@@ -166,6 +166,7 @@ import PageList_ShiftMaster from "./Masters/PageList_ShiftMaster";
 import ReportBuilderStudio from "./Reports/ReportBuilderStudio";
 import DynamicCustomReportViewer from "./Reports/DynamicCustomReportViewer";
 import ActiveJobCardsReport from "./Reports/ActiveJobCardsReport";
+import ContainerComparisonReport from "./Reports/ContainerComparisonReport";
 
 const Markup = () => {
   const { menuToggle } = useContext(ThemeContext);
@@ -328,6 +329,7 @@ const Markup = () => {
     { url: "ReportBuilder/:editReportId", component: <ReportBuilderStudio/> },
     { url: "CustomReport/:reportId", component: <DynamicCustomReportViewer/> },
     { url: "ActiveJobCards", component: <ActiveJobCardsReport/> },
+    { url: "ContainerComparisonReport", component: <ContainerComparisonReport/> },
 
   ];
   let path = window.location.pathname;
@@ -369,7 +371,7 @@ const Markup = () => {
       'table-bootstrap-basic'
     ];
     if (publicPages.includes(route.url)) return true;
-    if (route.url.startsWith('ReportBuilder') || route.url.startsWith('CustomReport') || route.url === 'DepartmentMaster' || route.url === 'department-master' || route.url === 'ActiveJobCards') return true;
+    if (route.url.startsWith('ReportBuilder') || route.url.startsWith('CustomReport') || route.url === 'DepartmentMaster' || route.url === 'department-master' || route.url === 'ActiveJobCards' || route.url === 'ContainerComparisonReport') return true;
 
     const checkPath = getParentPath(route.url).toLowerCase().replace(/^\//, '');
     const perm = permissions.find(p => (p.ModulePath || p.Path)?.toLowerCase().replace(/^\//, '') === checkPath);

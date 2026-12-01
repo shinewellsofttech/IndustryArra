@@ -112,6 +112,10 @@ const allReportingItems = [
         to: 'ItemMachiningTimeReport',
     },
     {
+        title: 'CONTAINER COMPARISON (PLAN vs ACTUAL)',
+        to: 'ContainerComparisonReport',
+    },
+    {
         title: 'CONTAINER TRACK REPORT',
         to: 'Report_ContainerWise',
     },
@@ -191,7 +195,8 @@ const filterByPermissions = (menuList, permissions, isAdmin = false) => {
             item.to === 'ReportBuilder' || 
             item.to === 'DepartmentMaster' || 
             item.to === 'department-master' ||
-            item.to === 'ActiveJobCards'
+            item.to === 'ActiveJobCards' ||
+            item.to === 'ContainerComparisonReport'
         ) {
             return true;
         }
