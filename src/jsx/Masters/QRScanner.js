@@ -2690,7 +2690,7 @@ const ScannedJobCardView = ({
   onPauseMachine = null,
   onResumeMachine = null
 }) => {
-  const cat = String(parsedIds?.F_CategoryMaster || jobCard?.F_CategoryMaster || "");
+  const cat = String(jobCard?.F_CategoryMaster || parsedIds?.F_CategoryMaster || "");
   
   const responsiveStyles = (
     <style>{`
@@ -4197,9 +4197,15 @@ const QRScanner = () => {
     }
 
     try {
+      // When searching by component ID or specific JobCardNo, do not restrict to a single category in the initial fetch.
+      // BOM components are unique to an item, and legacy printed cards may contain an incorrect category
+      // from multi-select print sessions. Passing "" allows GetJobCardMasterByContainerId to return all cards
+      // for this container line & item so the exact component/card is resolved with 100% precision.
+      const queryCategory = (ids.F_ComponentsMaster || ids.JobCardNo) ? "" : (ids.F_CategoryMaster || "");
+
       let vformData = new FormData();
       vformData.append("F_ContainerMasterL", ids.F_ContainerMasterL);
-      vformData.append("Categories",         ids.F_CategoryMaster);
+      vformData.append("Categories",         queryCategory);
       vformData.append("F_ItemMaster",        ids.F_ItemMaster);
 
       let jobCards = [];
@@ -4214,7 +4220,7 @@ const QRScanner = () => {
         );
       } catch (e) { /* no job cards */ }
 
-      // Filter to matching component/job card (by JobCardNo or F_ComponentsMaster)
+      // Filter to matching component/job card (strictly by JobCardNo or F_ComponentsMaster or exact Category)
       const matchingCard = Array.isArray(jobCards)
         ? (ids.JobCardNo 
             ? jobCards.find(
@@ -4226,17 +4232,25 @@ const QRScanner = () => {
                 (c) => String(c.F_ComponentsMaster) === String(ids.F_ComponentsMaster)
               )
             : null) ||
-          jobCards[0]
+          (!ids.F_ComponentsMaster && !ids.JobCardNo && ids.F_CategoryMaster
+            ? jobCards.find(
+                (c) => String(c.F_CategoryMaster) === String(ids.F_CategoryMaster)
+              )
+            : null)
         : null;
 
       setJobCardData(matchingCard || null);
 
       let machines = [];
+      const effectiveCategory = matchingCard?.F_CategoryMaster || ids.F_CategoryMaster || "";
+      const updatedParsedIds = { ...ids, F_CategoryMaster: effectiveCategory };
+      setParsedIds(updatedParsedIds);
+
       if (matchingCard) {
         // Prepare API call for GetJobCardL using matching job card details
         let vformDataL = new FormData();
         vformDataL.append("F_ContainerMasterL", ids.F_ContainerMasterL);
-        vformDataL.append("Categories",         ids.F_CategoryMaster);
+        vformDataL.append("Categories",         effectiveCategory);
         vformDataL.append("F_ItemMaster",        ids.F_ItemMaster);
         vformDataL.append("F_JobCardMaster",    matchingCard.ID);
         vformDataL.append("F_JobCardMasterH",   matchingCard.ID);
@@ -4303,7 +4317,7 @@ const QRScanner = () => {
           machineList: jobCardMachines,
           machineData: matchingMachine || null,
           selectedMachineId: matchingMachine ? String(matchingMachine.ID) : "",
-          parsedIds: ids,
+          parsedIds: updatedParsedIds,
           isMinimized: false,
           label: `JC-${jcNo}`
         };
@@ -4317,7 +4331,8 @@ const QRScanner = () => {
               jobCardData: matchingCard,
               machineList: jobCardMachines,
               machineData: matchingMachine || s.machineData,
-              selectedMachineId: matchingMachine ? String(matchingMachine.ID) : s.selectedMachineId
+              selectedMachineId: matchingMachine ? String(matchingMachine.ID) : s.selectedMachineId,
+              parsedIds: updatedParsedIds
             };
           }
           return s;

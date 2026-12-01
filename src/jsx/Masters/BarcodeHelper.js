@@ -68,8 +68,24 @@ export const getBarcodeValue = (jobCard, F_ContainerMasterL, F_ItemMaster, F_Cat
   const item = jobCard?.F_ItemMaster || F_ItemMaster || '';
   const component = jobCard?.F_ComponentsMaster || '';
   
-  // Prefer the specific job card's own category ID; fallback to the first ID if comma-separated
+  // 1. Prefer the specific job card's own category ID directly from database
   let category = jobCard?.F_CategoryMaster;
+
+  // 2. If missing, infer category from JobCardNo prefix/suffix (/W -> 1, /J -> 15, /MD -> 5, /M -> 4)
+  if (!category && jobCard?.JobCardNo) {
+    const jcNo = String(jobCard.JobCardNo).toUpperCase();
+    if (jcNo.includes('/MD')) {
+      category = '5';
+    } else if (jcNo.includes('/M')) {
+      category = '4';
+    } else if (jcNo.includes('/J')) {
+      category = '15';
+    } else if (jcNo.includes('/W')) {
+      category = '1';
+    }
+  }
+
+  // 3. Fallback to passed F_CategoryMaster
   if (!category && F_CategoryMaster) {
     category = typeof F_CategoryMaster === 'string' && F_CategoryMaster.includes(',')
       ? F_CategoryMaster.split(',')[0].trim()
