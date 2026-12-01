@@ -368,8 +368,13 @@ function ContainerEntrySystem() {
     setDepartmentStatusData(obj);
     
     const deptName = typeof dept === 'object' && dept ? dept.Name : dept;
-    const isMachineTracking = typeof dept === 'object' && dept ? (dept.IsMachineTracking === true || dept.IsMachineTracking === 1 || dept.Id === 1) : (deptName === 'Components');
-    const deptId = typeof dept === 'object' && dept ? dept.Id : (
+    const matchedDept = typeof dept === 'object' && dept ? dept : activeDepartments.find(
+      (d) => String(d.Name || '').toUpperCase() === String(deptName || '').toUpperCase()
+    );
+    const isMachineTracking = matchedDept
+      ? (matchedDept.IsMachineTracking === true || matchedDept.IsMachineTracking === 1)
+      : (String(deptName || '').toUpperCase() === 'COMPONENTS' || String(deptName || '').toUpperCase() === 'MACHINING');
+    const deptId = matchedDept ? matchedDept.Id : (
       deptName == 'Components' ? 1 : 
       deptName == 'Assembly' ? 2 : 
       deptName == 'Sanding' ? 3 : 
@@ -429,11 +434,12 @@ function ContainerEntrySystem() {
         console.error("Error fetching department quantity:", error);
       }
     }
-  }, [componentsModalLoading, dispatch]);
+  }, [componentsModalLoading, dispatch, activeDepartments]);
 
   // Check if all required fields are filled
   const isFormValid = () => {
-    return startDate && endDate && actualQuantity;
+    const qty = Number(actualQuantity);
+    return Boolean(startDate && endDate && endDate >= startDate && Number.isFinite(qty) && qty > 0);
   };
 
   // Simple save function with loading protection
@@ -875,9 +881,9 @@ function ContainerEntrySystem() {
   // Handle actual quantity change with validation
   const handleActualQuantityChange = (e) => {
     const value = e.target.value;
-    const maxAllowed = (departmentStatusData?.Quantity || 0) + doneQty;
+    const maxAllowed = Math.max(0, (departmentStatusData?.Quantity || 0) - doneQty);
     
-    if (value === '' || (parseInt(value) >= 0 && parseInt(value) <= maxAllowed)) {
+    if (value === '' || (parseInt(value, 10) >= 0 && parseInt(value, 10) <= maxAllowed)) {
       setActualQuantity(value);
     }
   };
@@ -1731,7 +1737,6 @@ function ContainerEntrySystem() {
                     border: '1px solid #ccc', 
                     fontSize: '12px'
                   }}
-                  onKeyDown={handleDateKeyDown}
                 />
               </div>
               
@@ -1747,7 +1752,6 @@ function ContainerEntrySystem() {
                     border: '1px solid #ccc', 
                     fontSize: '12px'
                   }}
-                  onKeyDown={handleDateKeyDown}
                 />
               </div>
               
@@ -1760,7 +1764,7 @@ function ContainerEntrySystem() {
                     value={actualQuantity}
                     onChange={handleActualQuantityChange}
                     min="0"
-                    max={(departmentStatusData?.Quantity || 0) + doneQty}
+                    max={Math.max(0, (departmentStatusData?.Quantity || 0) - doneQty)}
                     style={{ 
                       flex: 1, 
                       border: 'none', 

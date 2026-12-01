@@ -358,8 +358,13 @@ function ContainerEntryReport() {
     setDepartmentStatusData(obj);
     
     const deptName = typeof dept === 'object' && dept ? dept.Name : dept;
-    const isMachineTracking = typeof dept === 'object' && dept ? (dept.IsMachineTracking === true || dept.IsMachineTracking === 1 || dept.Id === 1) : (deptName === 'Components');
-    const deptId = typeof dept === 'object' && dept ? dept.Id : (
+    const matchedDept = typeof dept === 'object' && dept ? dept : activeDepartments.find(
+      (d) => String(d.Name || '').toUpperCase() === String(deptName || '').toUpperCase()
+    );
+    const isMachineTracking = matchedDept
+      ? (matchedDept.IsMachineTracking === true || matchedDept.IsMachineTracking === 1)
+      : (String(deptName || '').toUpperCase() === 'COMPONENTS' || String(deptName || '').toUpperCase() === 'MACHINING');
+    const deptId = matchedDept ? matchedDept.Id : (
       deptName == 'Components' ? 1 : 
       deptName == 'Assembly' ? 2 : 
       deptName == 'Sanding' ? 3 : 
@@ -425,7 +430,7 @@ function ContainerEntryReport() {
         console.error("Error fetching department quantity:", error);
       }
     }
-  }, [componentsModalLoading, dispatch]);
+  }, [componentsModalLoading, dispatch, activeDepartments]);
 
   // Check if all required fields are filled
   const isFormValid = () => {
@@ -703,9 +708,9 @@ function ContainerEntryReport() {
   // Handle actual quantity change with validation
   const handleActualQuantityChange = (e) => {
     const value = e.target.value;
-    const maxAllowed = (departmentStatusData?.Quantity || 0) + doneQty;
+    const maxAllowed = Math.max(0, (departmentStatusData?.Quantity || 0) - doneQty);
     
-    if (value === '' || (parseInt(value) >= 0 && parseInt(value) <= maxAllowed)) {
+    if (value === '' || (parseInt(value, 10) >= 0 && parseInt(value, 10) <= maxAllowed)) {
       setActualQuantity(value);
     }
   };

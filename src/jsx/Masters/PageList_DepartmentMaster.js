@@ -10,6 +10,23 @@ import {
   FaFolderOpen, FaCheckCircle, FaExclamationTriangle 
 } from "react-icons/fa";
 
+const STAGE_KEY_OPTIONS = [
+  { value: "", label: "-- Not Mapped --" },
+  { value: "WoodIssue", label: "WoodIssue (Wood Issue)" },
+  { value: "PreCutting", label: "PreCutting (Pre Cutting)" },
+  { value: "Machining", label: "Machining (Machining)" },
+  { value: "ComponentStore", label: "ComponentStore (Component Store)" },
+  { value: "Assembly", label: "Assembly (Assembly)" },
+  { value: "Metal", label: "Metal (Metal - Parallel)" },
+  { value: "Upholstery", label: "Upholstery (Upholstery - Parallel)" },
+  { value: "Sanding", label: "Sanding (Sanding)" },
+  { value: "Polish", label: "Polish (Polish)" },
+  { value: "Fitting", label: "Fitting (Fitting - Convergence)" },
+  { value: "Qc", label: "Qc (QC)" },
+  { value: "FinalQc", label: "FinalQc (Final QC)" },
+  { value: "Packing", label: "Packing (Packing)" },
+];
+
 export const PageList_DepartmentMaster = () => {
   const [departments, setDepartments] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -25,7 +42,12 @@ export const PageList_DepartmentMaster = () => {
     name: "",
     code: "",
     sequence: 0,
+    planningStageKey: "",
+    trackingModeId: 1,
     isMachineTracking: false,
+    isParallel: false,
+    requiresConvergence: false,
+    isReportable: true,
     colorCode: "#2563eb",
     description: "",
     isActive: true,
@@ -115,7 +137,12 @@ export const PageList_DepartmentMaster = () => {
       name: "",
       code: "",
       sequence: nextSeq,
+      planningStageKey: "",
+      trackingModeId: 1,
       isMachineTracking: false,
+      isParallel: false,
+      requiresConvergence: false,
+      isReportable: true,
       colorCode: "#4f46e5",
       description: "",
       isActive: true,
@@ -130,7 +157,12 @@ export const PageList_DepartmentMaster = () => {
       name: dept.Name || "",
       code: dept.Code || "",
       sequence: dept.Sequence || 0,
+      planningStageKey: dept.PlanningStageKey || "",
+      trackingModeId: dept.TrackingModeId || (dept.IsMachineTracking ? 2 : dept.IsParallel ? 3 : 1),
       isMachineTracking: !!dept.IsMachineTracking,
+      isParallel: !!dept.IsParallel,
+      requiresConvergence: !!dept.RequiresConvergence,
+      isReportable: dept.IsReportable !== false && dept.IsReportable !== 0,
       colorCode: dept.ColorCode || "#4f46e5",
       description: dept.Description || "",
       isActive: dept.IsActive !== false && dept.IsActive !== 0,
@@ -155,7 +187,12 @@ export const PageList_DepartmentMaster = () => {
         Name: formData.name.trim(),
         Code: formData.code.trim() || formData.name.trim().substring(0, 4).toUpperCase(),
         Sequence: Number(formData.sequence) || 0,
+        PlanningStageKey: formData.planningStageKey || null,
+        TrackingModeId: Number(formData.trackingModeId) || (formData.isMachineTracking ? 2 : formData.isParallel ? 3 : 1),
         IsMachineTracking: !!formData.isMachineTracking,
+        IsParallel: !!formData.isParallel,
+        RequiresConvergence: !!formData.requiresConvergence,
+        IsReportable: !!formData.isReportable,
         ColorCode: formData.colorCode || "#4f46e5",
         Description: formData.description?.trim() || "",
         IsActive: !!formData.isActive,
@@ -297,6 +334,7 @@ export const PageList_DepartmentMaster = () => {
                     <th style={{ width: "60px", textAlign: "center" }}>Seq</th>
                     <th>Department Name</th>
                     <th style={{ width: "120px" }}>Code</th>
+                    <th>Stage Key &amp; Flags</th>
                     <th>Tracking Type</th>
                     <th style={{ width: "100px", textAlign: "center" }}>Status</th>
                     <th style={{ width: "150px", textAlign: "center" }}>Actions</th>
@@ -357,9 +395,25 @@ export const PageList_DepartmentMaster = () => {
                           <code>{dept.Code || "-"}</code>
                         </td>
                         <td>
+                          {dept.PlanningStageKey ? (
+                            <Badge bg="dark" className="me-1">{dept.PlanningStageKey}</Badge>
+                          ) : (
+                            <span className="text-muted small me-1">Unmapped</span>
+                          )}
+                          {!!dept.IsParallel && <Badge bg="primary" className="me-1">Parallel</Badge>}
+                          {!!dept.RequiresConvergence && <Badge bg="warning" text="dark" className="me-1">Convergence</Badge>}
+                          {(dept.IsReportable === false || dept.IsReportable === 0) && (
+                            <Badge bg="secondary">Excluded</Badge>
+                          )}
+                        </td>
+                        <td>
                           {dept.IsMachineTracking ? (
                             <Badge bg="info" className="px-2 py-1">
                               <FaCogs className="me-1" /> Machine Level (Components)
+                            </Badge>
+                          ) : (dept.IsParallel || dept.TrackingModeId === 3) ? (
+                            <Badge bg="primary" className="px-2 py-1">
+                              <FaBoxes className="me-1" /> Parallel Sub-Assembly
                             </Badge>
                           ) : (
                             <Badge bg="secondary" className="px-2 py-1">
@@ -467,18 +521,73 @@ export const PageList_DepartmentMaster = () => {
             <Form.Group className="mb-3">
               <Form.Label>Tracking Type</Form.Label>
               <Form.Select
-                value={formData.isMachineTracking ? "machine" : "transfer"}
-                onChange={(e) => setFormData({ ...formData, isMachineTracking: e.target.value === "machine" })}
+                value={formData.isMachineTracking ? "machine" : formData.isParallel ? "parallel" : "transfer"}
+                onChange={(e) => {
+                  const val = e.target.value;
+                  setFormData({
+                    ...formData,
+                    isMachineTracking: val === "machine",
+                    isParallel: val === "parallel",
+                    trackingModeId: val === "machine" ? 2 : val === "parallel" ? 3 : 1,
+                  });
+                }}
               >
-                <option value="transfer">Batch / Container Transfer (Assembly, Sanding, Polish, QC, Pack)</option>
-                <option value="machine">Machine Level / Components (Wood Issue, CNC, Machine cuts)</option>
+                <option value="transfer">Batch / Container Transfer (Pre Cutting, Assembly, Sanding, Polish, Fitting, QC, Final QC, Pack)</option>
+                <option value="machine">Machine Level / Components (Machining QR)</option>
+                <option value="parallel">Parallel Sub-Assembly (Metal, Upholstery)</option>
               </Form.Select>
               <Form.Text className="text-muted">
                 {formData.isMachineTracking
                   ? "Tracks individual parts across machine QR scanners."
+                  : formData.isParallel
+                  ? "Runs in parallel and converges at Fitting."
                   : "Tracks container quantity transitions between departments."}
               </Form.Text>
             </Form.Group>
+
+            <Row>
+              <Col md={6}>
+                <Form.Group className="mb-3">
+                  <Form.Label>Target Plan Stage Key</Form.Label>
+                  <Form.Select
+                    value={formData.planningStageKey}
+                    onChange={(e) => setFormData({ ...formData, planningStageKey: e.target.value })}
+                  >
+                    {STAGE_KEY_OPTIONS.map((opt) => (
+                      <option key={opt.value} value={opt.value}>{opt.label}</option>
+                    ))}
+                  </Form.Select>
+                </Form.Group>
+              </Col>
+              <Col md={6}>
+                <Form.Group className="mb-3">
+                  <Form.Label>Intake Flags</Form.Label>
+                  <div className="d-flex flex-column gap-1 mt-1">
+                    <Form.Check
+                      type="switch"
+                      id="department-reportable-switch"
+                      label="Include in Floor Reporting"
+                      checked={formData.isReportable}
+                      onChange={(e) => setFormData({ ...formData, isReportable: e.target.checked })}
+                    />
+                    <Form.Check
+                      type="switch"
+                      id="department-parallel-switch"
+                      label="Parallel Sub-Assembly"
+                      checked={formData.isParallel}
+                      onChange={(e) => setFormData({ ...formData, isParallel: e.target.checked })}
+                    />
+                    <Form.Check
+                      type="switch"
+                      id="department-convergence-switch"
+                      label="Convergence Gate (Fitting)"
+                      checked={formData.requiresConvergence}
+                      onChange={(e) => setFormData({ ...formData, requiresConvergence: e.target.checked })}
+                    />
+                  </div>
+                </Form.Group>
+              </Col>
+            </Row>
 
             <Row>
               <Col md={6}>

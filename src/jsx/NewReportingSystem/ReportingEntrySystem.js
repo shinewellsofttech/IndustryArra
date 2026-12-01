@@ -6,6 +6,8 @@ import { Pie } from 'react-chartjs-2';
 import { Chart as ChartJS, ArcElement, Tooltip, Legend } from 'chart.js';
 import { Fn_AddEditData, Fn_FillListData, Fn_GetReport } from '../../store/Functions';
 import { API_WEB_URLS } from '../../constants/constAPI';
+import { ToastContainer, toast } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css';
 import { 
   FaCircle, 
   FaSpinner, 
@@ -316,44 +318,62 @@ const ReportingEntrySystem = () => {
   };
 
   const handleSaveItem = async (item) => {
+    const key = item.F_ContainerMasterL || item.Id;
+    const updatedItem = {
+      ...item,
+      ...editedItems[key]
+    };
+
+    const qty = Number(updatedItem.ReportQty);
+    const maxQty = Number(updatedItem.Quantity || 0);
+    if (!Number.isFinite(qty) || qty <= 0) {
+      toast.error('Please enter a Report Qty greater than 0.');
+      return;
+    }
+    if (maxQty > 0 && qty > maxQty) {
+      toast.error(`Report Qty (${qty}) cannot exceed Planned Qty (${maxQty}).`);
+      return;
+    }
+    if (!updatedItem.StartDate) {
+      toast.error('Please select a Start Date.');
+      return;
+    }
+    if (updatedItem.EndDate && updatedItem.EndDate.split('T')[0] < updatedItem.StartDate.split('T')[0]) {
+      toast.error('End Date cannot be earlier than Start Date.');
+      return;
+    }
+
     setIsLoading(true);
     try {
-      const key = item.F_ContainerMasterL || item.Id;
-      const updatedItem = {
-        ...item,
-        ...editedItems[key]
-      };
-      console.log('Save Item Data:', updatedItem);
-
-      // Create FormData with required parameters
       const vFormData = new FormData();
       vFormData.append('F_ContainerMaster', updatedItem.F_ContainerMaster);
       vFormData.append('F_ContainerMasterL', updatedItem.F_ContainerMasterL);
       vFormData.append('StartDate', updatedItem.StartDate || '');
       vFormData.append('EndDate', updatedItem.EndDate || '');
-      vFormData.append('ReportQty', updatedItem.ReportQty);
+      vFormData.append('ReportQty', qty);
       vFormData.append('DepartmentId', selectedDepartment?.DepartmentId);
 
-      // Make API call to save item data
-      await Fn_AddEditData(
+      const res = await Fn_AddEditData(
         dispatch,
         setState,
         { arguList: { id: 0, formData: vFormData } },
         'TransferDataByDepartment/0/token',
         true
       );
-      console.log('Item saved successfully');
-      // Clear the edited data for this item after save
+      if (res?.id === -1 || res?.Id === -1) {
+        toast.error('Save rejected: Quantity exceeds allowed item quantity.');
+        return;
+      }
       setEditedItems(prev => {
         const updated = { ...prev };
         delete updated[key];
         return updated;
       });
       await reloadData();
-      alert('Item data saved successfully!');
+      toast.success('Item data saved successfully!');
     } catch (error) {
       console.error('Error saving item:', error);
-      alert('Error saving item data: ' + error.message);
+      toast.error('Error saving item data: ' + (error?.message || 'Unexpected error'));
     } finally {
       setIsLoading(false);
     }
@@ -601,6 +621,23 @@ const ReportingEntrySystem = () => {
                     e.currentTarget.style.boxShadow = 'none';
                   }}
                 >
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%', marginBottom: '10px', gap: '6px' }}>
+                      <span style={{ fontSize: '11px', fontWeight: '700', color: '#6c757d' }}>
+                        {department.Sequence ? `#${department.Sequence}` : ''}
+                      </span>
+                      <div style={{ display: 'flex', gap: '4px', flexWrap: 'wrap' }}>
+                        {(department.IsParallel === true || department.IsParallel === 1) && (
+                          <span style={{ fontSize: '10px', fontWeight: '600', padding: '2px 6px', borderRadius: '10px', backgroundColor: '#e0e7ff', color: '#3730a3' }}>
+                            Parallel
+                          </span>
+                        )}
+                        {(department.RequiresConvergence === true || department.RequiresConvergence === 1) && (
+                          <span style={{ fontSize: '10px', fontWeight: '600', padding: '2px 6px', borderRadius: '10px', backgroundColor: '#fef3c7', color: '#92400e' }}>
+                            Convergence
+                          </span>
+                        )}
+                      </div>
+                    </div>
                   <div style={{ fontSize: '15px', fontWeight: '600', color: '#495057', marginBottom: '12px', textAlign: 'center' }}>
                     {department.DepartmentName}
                   </div>
@@ -799,6 +836,8 @@ const ReportingEntrySystem = () => {
                         </label>
                         <input
                           type="number"
+                          min={0}
+                          max={item.Quantity}
                           value={getItemValue(item, 'ReportQty')}
                           onChange={(e) => handleDateChange(item.F_ContainerMasterL || item.Id, 'ReportQty', parseFloat(e.target.value) || 0)}
                           onFocus={(e) => e.target.select()}
@@ -854,14 +893,15 @@ const ReportingEntrySystem = () => {
                     </div>
                     <button
                       onClick={() => handleSaveItem(item)}
+                      disabled={isLoading}
                       style={{
                         width: '100%',
                         padding: '8px 12px',
-                        backgroundColor: '#3b82f6',
+                        backgroundColor: isLoading ? '#93c5fd' : '#3b82f6',
                         color: '#fff',
                         border: 'none',
                         borderRadius: '4px',
-                        cursor: 'pointer',
+                        cursor: isLoading ? 'not-allowed' : 'pointer',
                         fontWeight: '600',
                         fontSize: '12px',
                         transition: 'all 0.3s ease'
@@ -1177,6 +1217,7 @@ const ReportingEntrySystem = () => {
           <Spinner color="primary" style={{ width: '3rem', height: '3rem' }} />
         </div>
       )}
+      <ToastContainer position="top-right" autoClose={3000} />
     </Row>
   );
 };

@@ -84,9 +84,9 @@ export function checkAutoLogin(dispatch, navigate) {
             return;
         }
 
-        // 2. Check session duration against expiresIn & dateOfCreation if present
-        if (userData.dateOfCreation && userData.expiresIn) {
-            const expireDate = new Date(userData.dateOfCreation);
+        // 2. Check session duration against loginTime & expiresIn if present
+        if (userData.loginTime && userData.expiresIn) {
+            const expireDate = new Date(userData.loginTime);
             expireDate.setSeconds(expireDate.getSeconds() + userData.expiresIn);
             const todaysDate = new Date();
 
