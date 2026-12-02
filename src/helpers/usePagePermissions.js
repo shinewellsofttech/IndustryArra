@@ -34,11 +34,6 @@ const usePagePermissions = (modulePath) => {
             (p) => (p.ModulePath || p.Path)?.toLowerCase().replace(/^\//, '') === normModulePath
         );
 
-        // For DepartmentMaster & ActiveJobCards: if not explicitly configured in permissions, default to allowing full access
-        if ((normModulePath === 'departmentmaster' || normModulePath === 'department-master' || normModulePath === 'activejobcards') && !perm) {
-            return { canView: true, canAdd: true, canEdit: true, canDelete: true };
-        }
-
         // Module not found in permission list — deny all restricted actions
         if (!perm) {
             return { canView: false, canAdd: false, canEdit: false, canDelete: false };

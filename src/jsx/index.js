@@ -355,6 +355,7 @@ const Markup = () => {
       case 'EditWoodIssue': return 'AddWoodIssue';
       case 'department-master': return 'DepartmentMaster';
       case 'AddDepartment': return 'DepartmentMaster';
+      case 'ReportBuilder/:editReportId': return 'ReportBuilder';
       default: return url;
     }
   };
@@ -371,7 +372,7 @@ const Markup = () => {
       'table-bootstrap-basic'
     ];
     if (publicPages.includes(route.url)) return true;
-    if (route.url.startsWith('ReportBuilder') || route.url.startsWith('CustomReport') || route.url === 'DepartmentMaster' || route.url === 'department-master' || route.url === 'ActiveJobCards' || route.url === 'ContainerComparisonReport') return true;
+    if (route.url.startsWith('CustomReport')) return true;
 
     const checkPath = getParentPath(route.url).toLowerCase().replace(/^\//, '');
     const perm = permissions.find(p => (p.ModulePath || p.Path)?.toLowerCase().replace(/^\//, '') === checkPath);
@@ -395,7 +396,7 @@ const Markup = () => {
       "UserMasterCrud", "UserRole", "WoodComponentReport", "AddWoodIssue", "QRScanner",
       "WoodIssueScanner", "GlobalOptions", "Report_ContainerWise",
       "MachineDelayDashboard", "MachineRunningStatusReport", "ItemMachiningTimeReport", "ShiftMaster",
-      "DepartmentMaster"
+      "DepartmentMaster", "ContainerComparisonReport", "ActiveJobCards", "ReportBuilder"
     ];
 
     if (allModulesList.some(m => m.toLowerCase().replace(/^\//, '') === checkPath)) {

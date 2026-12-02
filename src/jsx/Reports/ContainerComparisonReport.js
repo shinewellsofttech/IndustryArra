@@ -37,6 +37,7 @@ import {
 } from "react-icons/fa";
 import { API_WEB_URLS } from "../../constants/constAPI";
 import { ThemeContext } from "../../context/ThemeContext";
+import usePagePermissions from "../../helpers/usePagePermissions";
 
 /* ============================================================================
    Shared Formatting & Status Helpers
@@ -151,6 +152,7 @@ const getAuth = () => {
    Main Component
    ============================================================================ */
 const ContainerComparisonReport = () => {
+    const { canView } = usePagePermissions("ContainerComparisonReport");
     const themeCtx = useContext(ThemeContext);
     const isDark =
         (themeCtx?.background?.value ||
@@ -250,8 +252,12 @@ const ContainerComparisonReport = () => {
     }, [searchText, filterMode, fromDate, toDate]);
 
     useEffect(() => {
-        fetchSummary();
-    }, [fetchSummary]);
+        if (canView) {
+            fetchSummary();
+        } else {
+            setLoading(false);
+        }
+    }, [fetchSummary, canView]);
 
     const openContainerModal = async (containerRow) => {
         if (!containerRow) return;
@@ -779,6 +785,22 @@ const ContainerComparisonReport = () => {
     /* ========================================================================
        Render
        ======================================================================== */
+    if (!canView) {
+        return (
+            <div className="container-fluid py-5">
+                <Card className="border-0 shadow-sm text-center p-5">
+                    <Card.Body>
+                        <FaExclamationTriangle size={40} className="text-danger mb-3" />
+                        <h5 className="fw-bold">Access Denied</h5>
+                        <p className="text-muted mb-0">
+                            You do not have permission to view Container Comparison Report. Please contact Administrator via Permission Matrix.
+                        </p>
+                    </Card.Body>
+                </Card>
+            </div>
+        );
+    }
+
     return (
         <div className={`container-fluid py-3 ccr-wrap ${isDark ? "ccr-dark" : "ccr-light"}`} style={{ minHeight: "100vh" }}>
             <style>{`

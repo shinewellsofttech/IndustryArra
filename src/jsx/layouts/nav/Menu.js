@@ -190,14 +190,7 @@ const filterByPermissions = (menuList, permissions, isAdmin = false) => {
         return menuList;
     }
     return menuList.filter(item => {
-        if (
-            item.to === 'dashboard' || 
-            item.to === 'ReportBuilder' || 
-            item.to === 'DepartmentMaster' || 
-            item.to === 'department-master' ||
-            item.to === 'ActiveJobCards' ||
-            item.to === 'ContainerComparisonReport'
-        ) {
+        if (item.to === 'dashboard') {
             return true;
         }
         const itemPath = (item.to || '').toLowerCase().replace(/^\//, '');
