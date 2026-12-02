@@ -57,7 +57,10 @@ export const generateCode128SVG = (text) => {
 
 
 /**
- * Encodes all 4 core IDs into the QR barcode value using - separator (excluding machine ID).
+ * Encodes core IDs into the QR barcode value using '-' separator (excluding machine ID).
+ * Supports ALL job card categories (/W -> 1, /SA -> 2, /SSA -> 3, /M -> 4, /MD -> 5, /J -> 15, /SM -> 16)
+ * and appends exact JobCardMaster.ID in slot 6 (leaving slot 5 empty for optional Machine ID)
+ * so new prints lock to the exact PK while remaining backward-compatible with legacy 4/5-part slips.
  * @param {object} jobCard - The job card object
  * @param {string|number} F_ContainerMasterL
  * @param {string|number} F_ItemMaster
@@ -67,15 +70,23 @@ export const getBarcodeValue = (jobCard, F_ContainerMasterL, F_ItemMaster, F_Cat
   const container = jobCard?.F_ContainerMasterL || F_ContainerMasterL || '';
   const item = jobCard?.F_ItemMaster || F_ItemMaster || '';
   const component = jobCard?.F_ComponentsMaster || '';
+  const jobCardId = jobCard?.ID || jobCard?.Id || '';
   
   // 1. Prefer the specific job card's own category ID directly from database
   let category = jobCard?.F_CategoryMaster;
 
-  // 2. If missing, infer category from JobCardNo prefix/suffix (/W -> 1, /J -> 15, /MD -> 5, /M -> 4)
+  // 2. If missing, infer category from JobCardNo suffix across ALL departments/categories
+  //    (check longer prefixes like /SSA, /SA, /MD, /SM before /M, /J, /W)
   if (!category && jobCard?.JobCardNo) {
     const jcNo = String(jobCard.JobCardNo).toUpperCase();
-    if (jcNo.includes('/MD')) {
+    if (jcNo.includes('/SSA')) {
+      category = '3';
+    } else if (jcNo.includes('/SA')) {
+      category = '2';
+    } else if (jcNo.includes('/MD')) {
       category = '5';
+    } else if (jcNo.includes('/SM')) {
+      category = '16';
     } else if (jcNo.includes('/M')) {
       category = '4';
     } else if (jcNo.includes('/J')) {
@@ -93,7 +104,10 @@ export const getBarcodeValue = (jobCard, F_ContainerMasterL, F_ItemMaster, F_Cat
   }
   category = category || '';
   
-  const val = `${container}-${item}-${component}-${category}`;
+  // Slot 5 (index 4) is reserved for Machine ID; Slot 6 (index 5) carries unique JobCardMaster.ID when present
+  const val = jobCardId
+    ? `${container}-${item}-${component}-${category}--${jobCardId}`
+    : `${container}-${item}-${component}-${category}`;
   console.log("getBarcodeValue generated:", val);
   return val;
 };
@@ -101,9 +115,10 @@ export const getBarcodeValue = (jobCard, F_ContainerMasterL, F_ItemMaster, F_Cat
 /**
  * Parses a QR scanned value back into its component IDs.
  * Supports both new format (- separated) and previous format (| separated).
- * Supports 4-part, 5-part, Wood Issue (WI-...), and direct JobCardNo values.
+ * Supports 4-part, 5-part (with Machine ID), 6-part (with JobCardMaster.ID or JobCardNo),
+ * Wood Issue (WI-...), and direct JobCardNo values across all departments.
  * @param {string} barcodeValue
- * @returns {{ F_ContainerMasterL, F_ItemMaster, F_ComponentsMaster, F_CategoryMaster, F_MachineMaster, JobCardNo }}
+ * @returns {{ F_ContainerMasterL, F_ItemMaster, F_ComponentsMaster, F_CategoryMaster, F_MachineMaster, F_JobCardMaster, JobCardNo }}
  */
 export const parseBarcodeValue = (barcodeValue) => {
   if (!barcodeValue) return null;
@@ -121,23 +136,31 @@ export const parseBarcodeValue = (barcodeValue) => {
       F_ComponentsMaster: "",
       F_CategoryMaster: "",
       F_MachineMaster: "",
+      F_JobCardMaster: "",
       JobCardNo: cleanVal
     };
     console.log("parseBarcodeValue parsed WI format:", parsed);
     return parsed;
   }
 
+  const buildSegmentedResult = (parts) => {
+    const slot5 = (parts[5] || '').trim();
+    const isNumericPk = /^\d+$/.test(slot5);
+    return {
+      F_ContainerMasterL: (parts[0] || '').trim(),
+      F_ItemMaster: (parts[1] || '').trim(),
+      F_ComponentsMaster: (parts[2] || '').trim(),
+      F_CategoryMaster: (parts[3] || '').trim(),
+      F_MachineMaster: (parts[4] || '').trim(),
+      F_JobCardMaster: isNumericPk ? slot5 : '',
+      JobCardNo: isNumericPk ? '' : slot5,
+    };
+  };
+
   // Try splitting by '-' first
   let parts = cleanVal.split('-');
   if (parts.length >= 4) {
-    const parsed = {
-      F_ContainerMasterL: parts[0] || '',
-      F_ItemMaster: parts[1] || '',
-      F_ComponentsMaster: parts[2] || '',
-      F_CategoryMaster: parts[3] || '',
-      F_MachineMaster: parts[4] || '',
-      JobCardNo: parts[5] || '',
-    };
+    const parsed = buildSegmentedResult(parts);
     console.log("parseBarcodeValue successfully parsed using '-' separator:", parsed);
     return parsed;
   }
@@ -145,19 +168,12 @@ export const parseBarcodeValue = (barcodeValue) => {
   // Fallback to '|' separator
   parts = cleanVal.split('|');
   if (parts.length >= 4) {
-    const parsed = {
-      F_ContainerMasterL: parts[0] || '',
-      F_ItemMaster: parts[1] || '',
-      F_ComponentsMaster: parts[2] || '',
-      F_CategoryMaster: parts[3] || '',
-      F_MachineMaster: parts[4] || '',
-      JobCardNo: parts[5] || '',
-    };
+    const parsed = buildSegmentedResult(parts);
     console.log("parseBarcodeValue successfully parsed using '|' separator:", parsed);
     return parsed;
   }
   
-  // If value is a direct JobCardNo (e.g. A740/W1)
+  // If value is a direct JobCardNo (e.g. B716/W11, B716/M1, B704/MD3, SB100/SA1, A841/SSA1)
   if (cleanVal.length >= 2) {
     const parsed = {
       JobCardNo: cleanVal,
@@ -166,6 +182,7 @@ export const parseBarcodeValue = (barcodeValue) => {
       F_ComponentsMaster: '',
       F_CategoryMaster: '',
       F_MachineMaster: '',
+      F_JobCardMaster: '',
     };
     console.log("parseBarcodeValue parsed as direct JobCardNo:", parsed);
     return parsed;
