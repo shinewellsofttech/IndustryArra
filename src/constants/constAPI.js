@@ -50,6 +50,8 @@ export const API_WEB_URLS = {
   CONTAINER_COMPARISON_TIMELINE: "ContainerComparisonReport/Timeline",
   CONTAINER_COMPARISON_STAGE_DETAIL: "ContainerComparisonReport/StageDetail",
   CONTAINER_COMPARISON_ITEM_TIMELINE: "ContainerComparisonReport/ItemTimeline",
+  MACHINE_FLOW_BOARD: "MachineFlowMonitor/Board",
+  MACHINE_FLOW_ROUTE: "MachineFlowMonitor/JobCardRoute",
   DEPARTMENT_MASTER: "DepartmentMaster",
   DEPARTMENT_MASTER_ACTIVE: "DepartmentMaster/Active",
   DEPARTMENT_MASTER_REORDER: "DepartmentMaster/Reorder",

@@ -112,6 +112,10 @@ const allReportingItems = [
         to: 'ItemMachiningTimeReport',
     },
     {
+        title: 'MACHINE FLOW & BLINK MONITOR',
+        to: 'MachineFlowMonitor',
+    },
+    {
         title: 'CONTAINER COMPARISON (PLAN vs ACTUAL)',
         to: 'ContainerComparisonReport',
     },

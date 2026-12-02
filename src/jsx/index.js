@@ -167,6 +167,7 @@ import ReportBuilderStudio from "./Reports/ReportBuilderStudio";
 import DynamicCustomReportViewer from "./Reports/DynamicCustomReportViewer";
 import ActiveJobCardsReport from "./Reports/ActiveJobCardsReport";
 import ContainerComparisonReport from "./Reports/ContainerComparisonReport";
+import MachineFlowMonitor from "./Reports/MachineFlowMonitor";
 
 const Markup = () => {
   const { menuToggle } = useContext(ThemeContext);
@@ -330,6 +331,7 @@ const Markup = () => {
     { url: "CustomReport/:reportId", component: <DynamicCustomReportViewer/> },
     { url: "ActiveJobCards", component: <ActiveJobCardsReport/> },
     { url: "ContainerComparisonReport", component: <ContainerComparisonReport/> },
+    { url: "MachineFlowMonitor", component: <MachineFlowMonitor/> },
 
   ];
   let path = window.location.pathname;
@@ -396,7 +398,7 @@ const Markup = () => {
       "UserMasterCrud", "UserRole", "WoodComponentReport", "AddWoodIssue", "QRScanner",
       "WoodIssueScanner", "GlobalOptions", "Report_ContainerWise",
       "MachineDelayDashboard", "MachineRunningStatusReport", "ItemMachiningTimeReport", "ShiftMaster",
-      "DepartmentMaster", "ContainerComparisonReport", "ActiveJobCards", "ReportBuilder"
+      "DepartmentMaster", "ContainerComparisonReport", "ActiveJobCards", "ReportBuilder", "MachineFlowMonitor"
     ];
 
     if (allModulesList.some(m => m.toLowerCase().replace(/^\//, '') === checkPath)) {
