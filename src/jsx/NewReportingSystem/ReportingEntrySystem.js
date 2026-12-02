@@ -1,11 +1,14 @@
-import React, { useState } from 'react';
-import { Row, Col, Card, CardHeader, CardBody, Modal, ModalHeader, ModalBody, ModalFooter, Button, Table, Input, Spinner } from 'reactstrap';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
+import { Row, Col, Card, CardHeader, CardBody, Modal, ModalHeader, ModalBody, ModalFooter, Button, Table, Input, Spinner, Badge } from 'reactstrap';
 import { useDispatch } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
+import axios from 'axios';
+import * as signalR from '@microsoft/signalr';
 import { Pie } from 'react-chartjs-2';
 import { Chart as ChartJS, ArcElement, Tooltip, Legend } from 'chart.js';
 import { Fn_AddEditData, Fn_FillListData, Fn_GetReport } from '../../store/Functions';
 import { API_WEB_URLS } from '../../constants/constAPI';
+import usePagePermissions from '../../helpers/usePagePermissions';
 import { ToastContainer, toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import { 
@@ -22,7 +25,11 @@ import {
   FaCogs, 
   FaFolderOpen, 
   FaList, 
-  FaListOl 
+  FaListOl,
+  FaQrcode,
+  FaCheck,
+  FaExternalLinkAlt,
+  FaBoxes
 } from 'react-icons/fa';
 
 ChartJS.register(ArcElement, Tooltip, Legend);
@@ -43,6 +50,22 @@ const ReportingEntrySystem = () => {
   const [selectedSequenceItem, setSelectedSequenceItem] = useState(null);
   const [selectedDepartment, setSelectedDepartment] = useState(null);
   const [editedItems, setEditedItems] = useState({});
+  const [showWoodIssueSheetModal, setShowWoodIssueSheetModal] = useState(false);
+  const [woodIssueLoading, setWoodIssueLoading] = useState(false);
+  const [woodIssueDetail, setWoodIssueDetail] = useState(null);
+  const [woodIssueItemContext, setWoodIssueItemContext] = useState(null);
+
+  const { canEdit: canEditWoodIssue } = usePagePermissions("WoodIssueScanner");
+
+  const authUser = JSON.parse(localStorage.getItem("authUser") || "{}");
+  const authUserId = authUser?.id || authUser?.UserId || 0;
+  const authToken = localStorage.getItem("token") || authUser?.token || "";
+  const baseRoot = (API_WEB_URLS.BASE || "").endsWith("/") ? API_WEB_URLS.BASE : `${API_WEB_URLS.BASE}/`;
+  const WOOD_SCANNER_API = `${baseRoot}WoodIssueScanner/${authUserId}/token`;
+  const getAuthHeaders = () => ({
+    headers: authToken ? { Authorization: `Bearer ${authToken}` } : {}
+  });
+
   const API_URL_ByStatus = `${API_WEB_URLS.MASTER}/0/token/NewReportingByStatus`;
   const API_URL_ByContainer = `${API_WEB_URLS.MASTER}/0/token/NewReportingByContainer`;
   const API_URL_ByDepartment1 = `${API_WEB_URLS.MASTER}/0/token/NewTransferDataH`;
@@ -54,7 +77,7 @@ const ReportingEntrySystem = () => {
     { id: 3, title: 'Done', color: '#8b5cf6', icon: FaCheckCircle }
   ];
 
-  const reloadData = async () => {
+  const reloadData = useCallback(async () => {
     if (selectedCard) {
       await Fn_FillListData(dispatch, setState, "ContainerArray", `${API_URL_ByStatus}/Id/${selectedCard}`);
     }
@@ -71,7 +94,39 @@ const ReportingEntrySystem = () => {
         await Fn_GetReport(dispatch, setState, "DepartmentWiseData", 'GetTransferDataByDepartment/0/token', { arguList: { id: 0, formData: vformData } }, true);
       }
     }
-  };
+  }, [dispatch, selectedCard, selectedContainer, selectedDepartment, API_URL_ByStatus, API_URL_ByContainer, API_URL_ByDepartment1]);
+
+  const reloadDataRef = useRef(reloadData);
+  useEffect(() => {
+    reloadDataRef.current = reloadData;
+  }, [reloadData]);
+
+  // Real-time SignalR sync when Wood Issue Scanner or Job Card QR updates happen on floor
+  useEffect(() => {
+    const hubBase = (API_WEB_URLS.BASE || "").replace(/\/api\/V1\/?$/i, "");
+    if (!hubBase) return;
+    const connection = new signalR.HubConnectionBuilder()
+      .withUrl(`${hubBase}/qrScannerHub`)
+      .withAutomaticReconnect()
+      .build();
+
+    let timer = null;
+    const triggerRefresh = () => {
+      if (timer) clearTimeout(timer);
+      timer = setTimeout(() => {
+        reloadDataRef.current?.().catch(() => {});
+      }, 450);
+    };
+
+    connection.on("ReceiveWoodIssueUpdate", triggerRefresh);
+    connection.on("ReceiveUpdate", triggerRefresh);
+
+    connection.start().catch(() => {});
+    return () => {
+      if (timer) clearTimeout(timer);
+      connection.stop().catch(() => {});
+    };
+  }, []);
 
   const handleCardClick = async (card) => {
     setIsLoading(true);
@@ -209,6 +264,75 @@ const ReportingEntrySystem = () => {
     } finally {
       setIsLoading(false);
     }
+  };
+
+  const handleOpenWoodIssueSheet = async (item) => {
+    const woodIssueId = Number(item?.WoodIssueId || 0);
+    const containerLId = Number(item?.F_ContainerMasterL || 0);
+    const itemId = Number(item?.F_ItemMaster || 0);
+
+    setWoodIssueItemContext(item);
+    setWoodIssueDetail(null);
+    setShowWoodIssueSheetModal(true);
+    setWoodIssueLoading(true);
+    try {
+      const url = woodIssueId > 0
+        ? `${WOOD_SCANNER_API}/GetDetails/${woodIssueId}`
+        : `${WOOD_SCANNER_API}/GetDetailsByContainerItem/${containerLId}/${itemId}`;
+      const res = await axios.get(url, getAuthHeaders());
+      if (res.data?.success && res.data?.data) {
+        setWoodIssueDetail(res.data.data);
+      } else {
+        toast.info('No Wood Issue Scanner sheet found for this item.');
+      }
+    } catch (err) {
+      toast.error(err?.response?.data?.message || 'Failed to load Wood Issue Scanner details.');
+    } finally {
+      setWoodIssueLoading(false);
+    }
+  };
+
+  const handleInlineToggleWoodIssued = async (comp) => {
+    if (!canEditWoodIssue) {
+      toast.warning('You do not have edit permission on Wood Issue Scanner.');
+      return;
+    }
+    const nextIssued = !comp.IsIssued;
+    try {
+      const res = await axios.post(`${WOOD_SCANNER_API}/ToggleIssued`, {
+        woodIssueComponentId: comp.Id,
+        isIssued: nextIssued,
+        userId: authUserId
+      }, getAuthHeaders());
+
+      if (res.data?.success) {
+        const updated = res.data.data || {};
+        setWoodIssueDetail(prev => prev ? ({
+          ...prev,
+          components: (prev.components || []).map(c =>
+            c.Id === comp.Id
+              ? { ...c, IsIssued: nextIssued ? 1 : 0, IssuedDate: updated.IssuedDate || c.IssuedDate }
+              : c
+          )
+        }) : prev);
+        toast.success(nextIssued ? `${comp.Description} marked as Issued` : `${comp.Description} unmarked`);
+        await reloadData();
+      }
+    } catch (err) {
+      toast.error(err?.response?.data?.message || 'Failed to update Wood Issue status.');
+    }
+  };
+
+  const openWoodIssueScannerPage = (woodIssueId, containerLId, itemId, compId) => {
+    const params = new URLSearchParams();
+    if (woodIssueId) params.set('woodIssueId', woodIssueId);
+    else if (containerLId && itemId) {
+      params.set('containerLId', containerLId);
+      params.set('itemId', itemId);
+    }
+    if (compId) params.set('compId', compId);
+    const qs = params.toString();
+    navigate(qs ? `/WoodIssueScanner?${qs}` : '/WoodIssueScanner');
   };
 
   const handleWoodIssueDateChange = async (id, field, value) => {
@@ -638,9 +762,19 @@ const ReportingEntrySystem = () => {
                         )}
                       </div>
                     </div>
-                  <div style={{ fontSize: '15px', fontWeight: '600', color: '#495057', marginBottom: '12px', textAlign: 'center' }}>
+                  <div style={{ fontSize: '15px', fontWeight: '600', color: '#495057', marginBottom: '6px', textAlign: 'center' }}>
                     {department.DepartmentName}
                   </div>
+                  {department.PlanningStageKey === 'WoodIssue' && (
+                    <div style={{ marginBottom: '8px', textAlign: 'center' }}>
+                      <Badge color={department.WoodIssueSheetCount > 0 ? 'success' : 'secondary'} pill style={{ fontSize: '10px' }}>
+                        <FaQrcode className="me-1" />
+                        {department.WoodIssueSheetCount > 0
+                          ? `${department.WoodIssuedCompCount || 0}/${department.WoodTotalCompCount || 0} Comp Issued (${department.WoodIssueSheetCount} Sheets)`
+                          : 'Wood Issue Scanner Synced'}
+                      </Badge>
+                    </div>
+                  )}
                   <div style={{ height: '130px', width: '130px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                     <Pie
                       data={{
@@ -696,9 +830,47 @@ const ReportingEntrySystem = () => {
       <Modal isOpen={showDetailsModal} toggle={() => setShowDetailsModal(false)} size="lg">
         <ModalHeader toggle={() => setShowDetailsModal(false)}>
           <FaFileImport className="me-2" />
-          Import Details - <strong>{selectedDepartment?.DepartmentName}</strong>
+          {selectedDepartment?.PlanningStageKey === 'WoodIssue' || selectedDepartment?.DepartmentId === 8
+            ? 'Wood Issue Scanner Live Status'
+            : 'Import Details'} - <strong>{selectedDepartment?.DepartmentName}</strong>
         </ModalHeader>
         <ModalBody style={{ maxHeight: '70vh', overflowY: 'auto' }}>
+          {(selectedDepartment?.PlanningStageKey === 'WoodIssue' || selectedDepartment?.DepartmentId === 8) && (
+            <div style={{
+              marginBottom: '18px',
+              padding: '14px 16px',
+              borderRadius: '8px',
+              background: 'linear-gradient(135deg, #ecfdf5 0%, #eff6ff 100%)',
+              border: '1px solid #a7f3d0',
+              display: 'flex',
+              flexWrap: 'wrap',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: '12px'
+            }}>
+              <div>
+                <div style={{ fontWeight: '700', fontSize: '13px', color: '#065f46', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                  <FaQrcode /> Synced with Wood Issue Scanner Reporting
+                </div>
+                <div style={{ fontSize: '12px', color: '#374151', marginTop: '3px' }}>
+                  Sheets: <strong>{(state?.DepartmentWiseData || []).filter(i => i.WoodIssueId > 0).length}</strong> | Components Issued:{' '}
+                  <strong>
+                    {(state?.DepartmentWiseData || []).reduce((acc, i) => acc + Number(i.WoodIssuedComponents || 0), 0)} /{' '}
+                    {(state?.DepartmentWiseData || []).reduce((acc, i) => acc + Number(i.WoodTotalComponents || 0), 0)}
+                  </strong>{' '}
+                  | Issue CFT: <strong>{(state?.DepartmentWiseData || []).reduce((acc, i) => acc + Number(i.TotalIssueCFT || 0), 0).toFixed(2)}</strong>
+                </div>
+              </div>
+              <Button
+                color="success"
+                size="sm"
+                onClick={() => openWoodIssueScannerPage()}
+                style={{ fontWeight: '600', fontSize: '12px' }}
+              >
+                <FaQrcode className="me-1" /> Open Wood Issue QR Scanner
+              </Button>
+            </div>
+          )}
           {/* Items Quantity Distribution Chart */}
           {state?.DepartmentWiseData && state?.DepartmentWiseData.length > 0 && (
             <div style={{ marginBottom: '30px', backgroundColor: '#f8f9fa', padding: '20px', borderRadius: '8px' }}>
@@ -739,41 +911,58 @@ const ReportingEntrySystem = () => {
           <h6 style={{ marginBottom: '15px', fontWeight: '600' }}>Item Details</h6>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: '15px' }}>
             {state?.DepartmentWiseData && state?.DepartmentWiseData.length > 0 ? (
-              state?.DepartmentWiseData.map((item) => (
+              state?.DepartmentWiseData.map((item) => {
+                const isWoodIssueDept = selectedDepartment?.PlanningStageKey === 'WoodIssue' || selectedDepartment?.DepartmentId === 8;
+                const hasWoodSheet = isWoodIssueDept && Number(item.WoodIssueId || 0) > 0;
+                const wiIssued = Number(item.WoodIssuedComponents || 0);
+                const wiTotal = Number(item.WoodTotalComponents || 0);
+                const wiPending = Math.max(0, wiTotal - wiIssued);
+                const pieReported = hasWoodSheet ? wiIssued : Number(item.ReportQty || 0);
+                const pieRemaining = hasWoodSheet ? wiPending : Math.max(0, Number(item.Quantity || 0) - Number(item.ReportQty || 0));
+                const pieTotal = hasWoodSheet ? wiTotal : Number(item.Quantity || 0);
+
+                return (
                 <div
                   key={item.F_ContainerMasterL || item.Id}
                   style={{
                     padding: '15px',
                     backgroundColor: '#fff',
-                    border: '1px solid #dee2e6',
+                    border: hasWoodSheet && wiTotal > 0 && wiIssued >= wiTotal ? '1px solid #86efac' : '1px solid #dee2e6',
                     borderRadius: '8px',
                     boxShadow: '0 1px 3px rgba(0,0,0,0.1)'
                   }}
                 >
-                  <div style={{ marginBottom: '12px', borderBottom: '2px solid #e9ecef', paddingBottom: '10px' }}>
-                    <div style={{ fontSize: '14px', fontWeight: '600', color: '#495057', marginBottom: '4px' }}>
-                      {item.ItemCode}
+                  <div style={{ marginBottom: '12px', borderBottom: '2px solid #e9ecef', paddingBottom: '10px', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '8px' }}>
+                    <div>
+                      <div style={{ fontSize: '14px', fontWeight: '600', color: '#495057', marginBottom: '4px' }}>
+                        {item.ItemCode}
+                      </div>
+                      <div style={{ fontSize: '12px', color: '#6c757d' }}>
+                        {item.ItemName}
+                      </div>
                     </div>
-                    <div style={{ fontSize: '12px', color: '#6c757d' }}>
-                      {item.ItemName}
-                    </div>
+                    {hasWoodSheet && (
+                      <Badge color={wiTotal > 0 && wiIssued >= wiTotal ? 'success' : wiIssued > 0 ? 'warning' : 'secondary'} style={{ fontSize: '10px', whiteSpace: 'nowrap' }}>
+                        Sheet #{item.WoodIssueId}
+                      </Badge>
+                    )}
                   </div>
 
-                  {/* Pie Chart for Item Qty Distribution */}
+                  {/* Pie Chart for Item Qty / Component Distribution */}
                   <div style={{ height: '120px', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '10px' }}>
                     <Pie
                       data={{
-                        labels: ['Reported', 'Remaining'],
+                        labels: hasWoodSheet ? ['Components Issued', 'Pending'] : ['Reported', 'Remaining'],
                         datasets: [{
-                          data: [item.ReportQty, (item.Quantity - item.ReportQty)],
+                          data: [pieReported, pieRemaining],
                           backgroundColor: [
-                            item.ReportQty === item.Quantity ? '#d4edda' :
-                              item.ReportQty > 0 ? '#fff3cd' : '#f8d7da',
+                            pieTotal > 0 && pieReported >= pieTotal ? '#d4edda' :
+                              pieReported > 0 ? '#fff3cd' : '#f8d7da',
                             '#e9ecef'
                           ],
                           borderColor: [
-                            item.ReportQty === item.Quantity ? '#28a745' :
-                              item.ReportQty > 0 ? '#ffc107' : '#dc3545',
+                            pieTotal > 0 && pieReported >= pieTotal ? '#28a745' :
+                              pieReported > 0 ? '#ffc107' : '#dc3545',
                             '#d1d5db'
                           ],
                           borderWidth: 1
@@ -827,97 +1016,162 @@ const ReportingEntrySystem = () => {
                     </div>
                   </div>
 
-                  {/* Start Date and End Date */}
-                  <div style={{ marginTop: '12px', paddingTop: '12px', borderTop: '1px solid #e9ecef' }}>
-                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px', marginBottom: '12px' }}>
-                      <div>
-                        <label style={{ fontWeight: '600', color: '#495057', fontSize: '11px', display: 'block', marginBottom: '4px' }}>
-                          Report Qty / Actual qty ({item.Quantity}):
-                        </label>
-                        <input
-                          type="number"
-                          min={0}
-                          max={item.Quantity}
-                          value={getItemValue(item, 'ReportQty')}
-                          onChange={(e) => handleDateChange(item.F_ContainerMasterL || item.Id, 'ReportQty', parseFloat(e.target.value) || 0)}
-                          onFocus={(e) => e.target.select()}
-                          style={{
-                            width: '100%',
-                            padding: '6px 8px',
-                            fontSize: '11px',
-                            border: '1px solid #dee2e6',
-                            borderRadius: '4px',
-                            boxSizing: 'border-box'
-                          }}
-                        />
+                  {/* Start Date / End Date OR Live Wood Issue Scanner Controls */}
+                  {hasWoodSheet ? (
+                    <div style={{ marginTop: '12px', paddingTop: '12px', borderTop: '1px solid #e9ecef' }}>
+                      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px', fontSize: '11px', marginBottom: '10px', backgroundColor: '#f8fafc', padding: '8px', borderRadius: '6px' }}>
+                        <div>
+                          <span style={{ fontWeight: '600', color: '#495057' }}>Components Issued:</span>
+                          <div style={{ color: wiTotal > 0 && wiIssued >= wiTotal ? '#15803d' : '#b45309', fontWeight: '700' }}>
+                            {wiIssued} / {wiTotal} ({wiTotal > 0 ? ((wiIssued * 100) / wiTotal).toFixed(0) : 0}%)
+                          </div>
+                        </div>
+                        <div>
+                          <span style={{ fontWeight: '600', color: '#495057' }}>Item Qty / Calc:</span>
+                          <div style={{ color: '#495057', fontWeight: '600' }}>{item.ReportQty} / {item.Quantity}</div>
+                        </div>
+                        <div>
+                          <span style={{ fontWeight: '600', color: '#495057' }}>Final / Issue CFT:</span>
+                          <div style={{ color: '#0369a1', fontWeight: '600' }}>
+                            {Number(item.TotalFinalCFT || 0).toFixed(2)} / {Number(item.TotalIssueCFT || 0).toFixed(2)}
+                          </div>
+                        </div>
+                        <div>
+                          <span style={{ fontWeight: '600', color: '#495057' }}>Excess CFT:</span>
+                          <div style={{ color: Number(item.TotalExcessCFT || 0) > 0 ? '#dc2626' : '#6c757d', fontWeight: '600' }}>
+                            {Number(item.TotalExcessCFT || 0).toFixed(2)} {item.WoodExtraLogCount > 0 ? `(${item.WoodExtraLogCount} logs)` : ''}
+                          </div>
+                        </div>
+                        <div>
+                          <span style={{ fontWeight: '600', color: '#495057' }}>First Issued:</span>
+                          <div style={{ color: '#6c757d' }}>{displayTextDate(item.StartDate)}</div>
+                        </div>
+                        <div>
+                          <span style={{ fontWeight: '600', color: '#495057' }}>Last / Done:</span>
+                          <div style={{ color: '#6c757d' }}>{displayTextDate(item.EndDate)}</div>
+                        </div>
                       </div>
-                      <div></div>
-                    </div>
-                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px', marginBottom: '12px' }}>
-                      <div>
-                        <label style={{ fontWeight: '600', color: '#495057', fontSize: '11px', display: 'block', marginBottom: '4px' }}>
-                          Start Date:
-                        </label>
-                        <input
-                          type="date"
-                          value={getItemValue(item, 'StartDate') ? getItemValue(item, 'StartDate').split('T')[0] : ''}
-                          onChange={(e) => handleDateChange(item.F_ContainerMasterL || item.Id, 'StartDate', e.target.value)}
-                          style={{
-                            width: '100%',
-                            padding: '6px 8px',
-                            fontSize: '11px',
-                            border: '1px solid #dee2e6',
-                            borderRadius: '4px',
-                            boxSizing: 'border-box'
-                          }}
-                        />
-                      </div>
-                      <div>
-                        <label style={{ fontWeight: '600', color: '#495057', fontSize: '11px', display: 'block', marginBottom: '4px' }}>
-                          End Date:
-                        </label>
-                        <input
-                          type="date"
-                          value={getItemValue(item, 'EndDate') ? getItemValue(item, 'EndDate').split('T')[0] : ''}
-                          onChange={(e) => handleDateChange(item.F_ContainerMasterL || item.Id, 'EndDate', e.target.value)}
-                          style={{
-                            width: '100%',
-                            padding: '6px 8px',
-                            fontSize: '11px',
-                            border: '1px solid #dee2e6',
-                            borderRadius: '4px',
-                            boxSizing: 'border-box'
-                          }}
-                        />
+                      <div style={{ display: 'flex', gap: '8px' }}>
+                        <Button
+                          color="primary"
+                          size="sm"
+                          onClick={() => handleOpenWoodIssueSheet(item)}
+                          style={{ flex: 1, fontWeight: '600', fontSize: '11px' }}
+                        >
+                          <FaBoxes className="me-1" /> Components ({wiIssued}/{wiTotal})
+                        </Button>
+                        <Button
+                          color="success"
+                          size="sm"
+                          outline
+                          onClick={() => openWoodIssueScannerPage(item.WoodIssueId, item.F_ContainerMasterL, item.F_ItemMaster)}
+                          style={{ fontWeight: '600', fontSize: '11px' }}
+                          title="Open this sheet in Wood Issue Scanner"
+                        >
+                          <FaQrcode className="me-1" /> Scanner
+                        </Button>
                       </div>
                     </div>
-                    <button
-                      onClick={() => handleSaveItem(item)}
-                      disabled={isLoading}
-                      style={{
-                        width: '100%',
-                        padding: '8px 12px',
-                        backgroundColor: isLoading ? '#93c5fd' : '#3b82f6',
-                        color: '#fff',
-                        border: 'none',
-                        borderRadius: '4px',
-                        cursor: isLoading ? 'not-allowed' : 'pointer',
-                        fontWeight: '600',
-                        fontSize: '12px',
-                        transition: 'all 0.3s ease'
-                      }}
-                      onMouseEnter={(e) => {
-                        e.currentTarget.style.backgroundColor = '#1d4ed8';
-                      }}
-                      onMouseLeave={(e) => {
-                        e.currentTarget.style.backgroundColor = '#3b82f6';
-                      }}
-                    >
-                      <FaSave className="me-2" />Save
-                    </button>
-                  </div>
+                  ) : (
+                    <div style={{ marginTop: '12px', paddingTop: '12px', borderTop: '1px solid #e9ecef' }}>
+                      {isWoodIssueDept && (
+                        <div style={{ marginBottom: '8px' }}>
+                          <Badge color="light" className="text-muted border" style={{ fontSize: '10px' }}>
+                            No Wood Issue Sheet generated — Manual Fallback
+                          </Badge>
+                        </div>
+                      )}
+                      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px', marginBottom: '12px' }}>
+                        <div>
+                          <label style={{ fontWeight: '600', color: '#495057', fontSize: '11px', display: 'block', marginBottom: '4px' }}>
+                            Report Qty / Actual qty ({item.Quantity}):
+                          </label>
+                          <input
+                            type="number"
+                            min={0}
+                            max={item.Quantity}
+                            value={getItemValue(item, 'ReportQty')}
+                            onChange={(e) => handleDateChange(item.F_ContainerMasterL || item.Id, 'ReportQty', parseFloat(e.target.value) || 0)}
+                            onFocus={(e) => e.target.select()}
+                            style={{
+                              width: '100%',
+                              padding: '6px 8px',
+                              fontSize: '11px',
+                              border: '1px solid #dee2e6',
+                              borderRadius: '4px',
+                              boxSizing: 'border-box'
+                            }}
+                          />
+                        </div>
+                        <div></div>
+                      </div>
+                      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px', marginBottom: '12px' }}>
+                        <div>
+                          <label style={{ fontWeight: '600', color: '#495057', fontSize: '11px', display: 'block', marginBottom: '4px' }}>
+                            Start Date:
+                          </label>
+                          <input
+                            type="date"
+                            value={getItemValue(item, 'StartDate') ? getItemValue(item, 'StartDate').split('T')[0] : ''}
+                            onChange={(e) => handleDateChange(item.F_ContainerMasterL || item.Id, 'StartDate', e.target.value)}
+                            style={{
+                              width: '100%',
+                              padding: '6px 8px',
+                              fontSize: '11px',
+                              border: '1px solid #dee2e6',
+                              borderRadius: '4px',
+                              boxSizing: 'border-box'
+                            }}
+                          />
+                        </div>
+                        <div>
+                          <label style={{ fontWeight: '600', color: '#495057', fontSize: '11px', display: 'block', marginBottom: '4px' }}>
+                            End Date:
+                          </label>
+                          <input
+                            type="date"
+                            value={getItemValue(item, 'EndDate') ? getItemValue(item, 'EndDate').split('T')[0] : ''}
+                            onChange={(e) => handleDateChange(item.F_ContainerMasterL || item.Id, 'EndDate', e.target.value)}
+                            style={{
+                              width: '100%',
+                              padding: '6px 8px',
+                              fontSize: '11px',
+                              border: '1px solid #dee2e6',
+                              borderRadius: '4px',
+                              boxSizing: 'border-box'
+                            }}
+                          />
+                        </div>
+                      </div>
+                      <button
+                        onClick={() => handleSaveItem(item)}
+                        disabled={isLoading}
+                        style={{
+                          width: '100%',
+                          padding: '8px 12px',
+                          backgroundColor: isLoading ? '#93c5fd' : '#3b82f6',
+                          color: '#fff',
+                          border: 'none',
+                          borderRadius: '4px',
+                          cursor: isLoading ? 'not-allowed' : 'pointer',
+                          fontWeight: '600',
+                          fontSize: '12px',
+                          transition: 'all 0.3s ease'
+                        }}
+                        onMouseEnter={(e) => {
+                          e.currentTarget.style.backgroundColor = '#1d4ed8';
+                        }}
+                        onMouseLeave={(e) => {
+                          e.currentTarget.style.backgroundColor = '#3b82f6';
+                        }}
+                      >
+                        <FaSave className="me-2" />Save
+                      </button>
+                    </div>
+                  )}
                 </div>
-              ))
+                );
+              })
             ) : (
               <div style={{ gridColumn: '1 / -1', textAlign: 'center', color: '#6c757d', padding: '30px' }}>
                 <p>No import details found</p>
@@ -1073,23 +1327,52 @@ const ReportingEntrySystem = () => {
                     <td className="text-start">{comp.ComponentName}</td>
                     <td>{comp.Size}</td>
 
-                    {/* Wood Issue */}
-                    <td>
-                      <Input
-                        type="date"
-                        bsSize="sm"
-                        value={formatDateOnly(comp.WoodIssueStartDate)}
-                        onChange={(e) => handleWoodIssueDateChange(comp.Id, 'WoodIssueStartDate', e.target.value)}
-                      />
-                    </td>
-                    <td>
-                      <Input
-                        type="date"
-                        bsSize="sm"
-                        value={formatDateOnly(comp.WoodIssueEndDate)}
-                        onChange={(e) => handleWoodIssueDateChange(comp.Id, 'WoodIssueEndDate', e.target.value)}
-                      />
-                    </td>
+                    {/* Wood Issue (Live synced from Wood Issue Scanner when sheet exists) */}
+                    {comp.HasWoodIssueSheet ? (
+                      <>
+                        <td>
+                          <Badge color={comp.WoodIsIssued ? 'success' : 'warning'} pill style={{ fontSize: '11px' }}>
+                            {comp.WoodIsIssued ? 'Issued (Scanner)' : 'Pending Scan'}
+                          </Badge>
+                        </td>
+                        <td>
+                          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px' }}>
+                            <span style={{ fontSize: '11px' }}>
+                              {comp.WoodIsIssued && comp.WoodIssuedDate ? displayTextDate(comp.WoodIssuedDate) : '-'}
+                            </span>
+                            <Button
+                              color="success"
+                              size="sm"
+                              outline
+                              onClick={() => openWoodIssueScannerPage(comp.WoodIssueId, comp.F_ContainerMasterL, comp.F_ItemMaster, comp.F_ComponentMaster)}
+                              title="Open in Wood Issue Scanner"
+                              style={{ padding: '2px 6px', fontSize: '11px' }}
+                            >
+                              <FaQrcode />
+                            </Button>
+                          </div>
+                        </td>
+                      </>
+                    ) : (
+                      <>
+                        <td>
+                          <Input
+                            type="date"
+                            bsSize="sm"
+                            value={formatDateOnly(comp.WoodIssueStartDate)}
+                            onChange={(e) => handleWoodIssueDateChange(comp.Id, 'WoodIssueStartDate', e.target.value)}
+                          />
+                        </td>
+                        <td>
+                          <Input
+                            type="date"
+                            bsSize="sm"
+                            value={formatDateOnly(comp.WoodIssueEndDate)}
+                            onChange={(e) => handleWoodIssueDateChange(comp.Id, 'WoodIssueEndDate', e.target.value)}
+                          />
+                        </td>
+                      </>
+                    )}
 
                     {/* Machine */}
                     <td>{displayTextDate(comp.MachineStartDate)}</td>
@@ -1202,6 +1485,137 @@ const ReportingEntrySystem = () => {
         </ModalBody>
         <ModalFooter>
           <Button color="secondary" onClick={() => setShowSequenceModal(false)}>
+            Close
+          </Button>
+        </ModalFooter>
+      </Modal>
+
+      {/* Inline Wood Issue Scanner Components Modal */}
+      <Modal isOpen={showWoodIssueSheetModal} toggle={() => setShowWoodIssueSheetModal(false)} size="xl">
+        <ModalHeader toggle={() => setShowWoodIssueSheetModal(false)}>
+          <FaQrcode className="me-2 text-success" />
+          Wood Issue Sheet Components
+          {woodIssueItemContext ? ` - ${woodIssueItemContext.ItemCode || ''} (${woodIssueItemContext.ItemName || ''})` : ''}
+        </ModalHeader>
+        <ModalBody style={{ maxHeight: '72vh', overflowY: 'auto' }}>
+          {woodIssueLoading ? (
+            <div className="text-center py-4">
+              <Spinner color="primary" />
+              <div className="mt-2 text-muted small">Loading Wood Issue Scanner sheet...</div>
+            </div>
+          ) : woodIssueDetail?.header ? (
+            <>
+              <div style={{
+                display: 'grid',
+                gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))',
+                gap: '10px',
+                padding: '12px',
+                borderRadius: '8px',
+                backgroundColor: '#f8fafc',
+                border: '1px solid #e2e8f0',
+                marginBottom: '14px',
+                fontSize: '12px'
+              }}>
+                <div>
+                  <span className="text-muted d-block">Sheet / Batch</span>
+                  <strong>#{woodIssueDetail.header.Id} / {woodIssueDetail.header.BatchNo || '-'}</strong>
+                </div>
+                <div>
+                  <span className="text-muted d-block">Container / Job Card</span>
+                  <strong>{woodIssueDetail.header.ContainerNumber} / {woodIssueDetail.header.JobCardInitial || '-'}</strong>
+                </div>
+                <div>
+                  <span className="text-muted d-block">Issued Progress</span>
+                  <strong className="text-success">
+                    {(woodIssueDetail.components || []).filter(c => c.IsIssued).length} / {(woodIssueDetail.components || []).length} Components
+                  </strong>
+                </div>
+                <div>
+                  <span className="text-muted d-block">Final / Issue CFT</span>
+                  <strong>{Number(woodIssueDetail.header.TotalFinalCFT || 0).toFixed(2)} / {Number(woodIssueDetail.header.TotalIssueCFT || 0).toFixed(2)}</strong>
+                </div>
+                <div>
+                  <span className="text-muted d-block">Excess CFT</span>
+                  <strong className={Number(woodIssueDetail.header.TotalExcessCFT || 0) > 0 ? 'text-danger' : ''}>
+                    {Number(woodIssueDetail.header.TotalExcessCFT || 0).toFixed(2)}
+                  </strong>
+                </div>
+              </div>
+
+              <Table bordered hover responsive size="sm" className="text-center align-middle" style={{ fontSize: '12px' }}>
+                <thead className="table-light">
+                  <tr>
+                    <th>#</th>
+                    <th className="text-start">Component</th>
+                    <th>Category</th>
+                    <th>Final Size (cm)</th>
+                    <th>Issue Size (in)</th>
+                    <th>Batch Qty</th>
+                    <th>Final CFT</th>
+                    <th>Issue CFT</th>
+                    <th>Excess CFT</th>
+                    <th>Status / Issued Date</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {(woodIssueDetail.components || []).map((comp) => (
+                    <tr key={comp.Id} className={comp.IsIssued ? 'table-success' : ''}>
+                      <td>{comp.SNo}</td>
+                      <td className="text-start fw-semibold">{comp.Description}</td>
+                      <td>{comp.CategoryName || '-'}</td>
+                      <td>{`${comp.L1 || 0} x ${comp.W1 || 0} x ${comp.T1 || 0}`}</td>
+                      <td>{`${comp.L2 || 0} x ${comp.W2 || 0} x ${comp.T2 || 0}`}</td>
+                      <td>{comp.BatchQtyIssue || comp.BatchQty || 0}</td>
+                      <td>{Number(comp.FinalCFT || 0).toFixed(2)}</td>
+                      <td>{Number(comp.IssueCFT || 0).toFixed(2)}</td>
+                      <td className={Number(comp.ExcessIssueCFT || 0) > 0 ? 'text-danger fw-bold' : ''}>
+                        {Number(comp.ExcessIssueCFT || 0).toFixed(2)}
+                        {comp.ExtraLogCount > 0 && <Badge color="danger" pill className="ms-1">{comp.ExtraLogCount}</Badge>}
+                      </td>
+                      <td>
+                        {comp.IsIssued ? (
+                          <div>
+                            <Badge color="success" pill>Issued</Badge>
+                            <div style={{ fontSize: '10px', color: '#4b5563', marginTop: '2px' }}>
+                              {comp.IssuedDate ? displayTextDate(comp.IssuedDate) : ''}
+                            </div>
+                          </div>
+                        ) : (
+                          <Badge color="warning" pill>Pending</Badge>
+                        )}
+                      </td>
+                      <td>
+                        <Button
+                          color={comp.IsIssued ? 'outline-secondary' : 'success'}
+                          size="sm"
+                          disabled={!canEditWoodIssue}
+                          onClick={() => handleInlineToggleWoodIssued(comp)}
+                          style={{ fontSize: '11px', padding: '3px 8px' }}
+                          title={canEditWoodIssue ? 'Toggle Issued status (syncs WoodIssueScanner + ReportingEntrySystem)' : 'Read-only permission'}
+                        >
+                          <FaCheck className="me-1" />{comp.IsIssued ? 'Issued' : 'Mark Issued'}
+                        </Button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </Table>
+            </>
+          ) : (
+            <div className="text-center text-muted py-4">No Wood Issue sheet details found.</div>
+          )}
+        </ModalBody>
+        <ModalFooter>
+          {woodIssueDetail?.header?.Id && (
+            <Button
+              color="success"
+              onClick={() => openWoodIssueScannerPage(woodIssueDetail.header.Id)}
+            >
+              <FaExternalLinkAlt className="me-1" /> Open in Full Wood Issue QR Scanner
+            </Button>
+          )}
+          <Button color="secondary" onClick={() => setShowWoodIssueSheetModal(false)}>
             Close
           </Button>
         </ModalFooter>

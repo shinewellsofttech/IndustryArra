@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState, useCallback, useContext } from "react";
+import { useLocation } from "react-router-dom";
 import { Row, Col, Card, Table, Button, Modal, Form, Badge, Spinner } from "react-bootstrap";
 import { Html5Qrcode } from "html5-qrcode";
 import axios from "axios";
@@ -56,6 +57,7 @@ const formatNumber = (value, decimals = 1) => {
 };
 
 const WoodIssueScanner = () => {
+  const location = useLocation();
   const { background } = useContext(ThemeContext);
   const isDarkMode = background?.value === "dark";
 
@@ -137,6 +139,22 @@ const WoodIssueScanner = () => {
       }
     };
   }, []);
+
+  // ─── Auto-load sheet when navigated with deep-link query params (?woodIssueId=... or ?containerLId=...&itemId=...)
+  useEffect(() => {
+    const params = new URLSearchParams(location.search || "");
+    const qWoodIssueId = Number(params.get("woodIssueId") || 0);
+    const qContainerLId = Number(params.get("containerLId") || 0);
+    const qItemId = Number(params.get("itemId") || 0);
+    const qCompId = params.get("compId");
+
+    if (qWoodIssueId > 0) {
+      loadSheetDetails(qWoodIssueId, qCompId);
+    } else if (qContainerLId > 0 && qItemId > 0) {
+      loadSheetByContainerItem(qContainerLId, qItemId, qCompId);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [location.search]);
 
   // ─── Camera Controls ───────────────────────────────────────────────────────
   const startCamera = async (targetFacingMode = null) => {
@@ -364,15 +382,29 @@ const WoodIssueScanner = () => {
   }, []);
 
   // ─── Fetch Sheet Details by WoodIssueId ────────────────────────────────────
-  const loadSheetDetails = async (woodIssueId) => {
+  const loadSheetDetails = async (woodIssueId, targetCompId = null) => {
     setFetchLoading(true);
     setFetchError(null);
     try {
       const res = await axios.get(`${BASE_API}/GetDetails/${woodIssueId}`, getHeaders());
       if (res.data?.success && res.data.data) {
         setSheetHeader(res.data.data.header);
-        setSheetComponents(res.data.data.components || []);
+        const comps = res.data.data.components || [];
+        setSheetComponents(comps);
         setSheetSummary(res.data.data.summary || []);
+
+        if (targetCompId) {
+          const match = comps.find(
+            (c) => String(c.F_ComponentMaster) === String(targetCompId) || String(c.Id) === String(targetCompId)
+          );
+          if (match) {
+            setHighlightComponentId(match.Id);
+            setTimeout(() => {
+              const el = document.getElementById(`comp-row-${match.Id}`);
+              if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
+            }, 300);
+          }
+        }
       } else {
         setFetchError("Wood Issue sheet not found.");
       }
