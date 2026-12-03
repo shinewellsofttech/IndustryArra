@@ -1,9 +1,12 @@
-import React, { useState, useCallback } from "react";
+import React, { useState, useCallback, useEffect, useMemo, useRef, useContext } from "react";
 import axios from "axios";
+import * as signalR from "@microsoft/signalr";
+import ReactApexChart from "react-apexcharts";
 import { useDispatch } from "react-redux";
 import { useLocation, useNavigate } from "react-router-dom";
 import { Fn_AddEditData, Fn_FillListData, Fn_GetReport } from "../../store/Functions";
 import { API_WEB_URLS } from "../../constants/constAPI";
+import { ThemeContext } from "../../context/ThemeContext";
 import {
   Modal,
   ModalHeader,
@@ -16,8 +19,17 @@ import {
   CardBody,
   Row,
   Col,
+  Badge,
+  Spinner,
 } from "reactstrap";
 import PageList_ClosingReport from "../Masters/PageList_ClosingReport";
+
+const getProgressColor = (pct) => {
+  const n = Number(pct || 0);
+  if (n >= 100) return "#22c55e";
+  if (n > 0) return "#f59e0b";
+  return "#ef4444";
+};
 
 function ContainerEntryReport() {
   const [state, setState] = useState({
@@ -77,31 +89,132 @@ function ContainerEntryReport() {
   // Search state
   const [searchTerm, setSearchTerm] = useState("");
 
+  const { background } = useContext(ThemeContext);
+  const isDark = background?.value === "dark";
+
+  const [overviewContainers, setOverviewContainers] = useState([]);
+  const [overviewLoading, setOverviewLoading] = useState(false);
+  const [liveConnected, setLiveConnected] = useState(false);
+
+  // Wood Issue Scanner Inline Modal states (when clicking WOOD ISSUE stage)
+  const [woodIssueModalOpen, setWoodIssueModalOpen] = useState(false);
+  const [woodIssueModalLoading, setWoodIssueModalLoading] = useState(false);
+  const [woodIssueDetail, setWoodIssueDetail] = useState(null);
+  const [woodIssueItemInfo, setWoodIssueItemInfo] = useState(null);
+
+  const authUser = JSON.parse(localStorage.getItem("authUser") || "{}");
+  const authUserId = authUser?.id || authUser?.UserId || 0;
+  const authToken = localStorage.getItem("token") || authUser?.token || "";
+  const baseRoot = (API_WEB_URLS.BASE || "").endsWith("/") ? API_WEB_URLS.BASE : `${API_WEB_URLS.BASE}/`;
+  const WOOD_SCANNER_API = `${baseRoot}WoodIssueScanner/${authUserId}/token`;
+  const getAuthHeaders = () => ({
+    headers: authToken ? { Authorization: `Bearer ${authToken}` } : {},
+  });
+
   const dispatch = useDispatch();
   const location = useLocation();
   const navigate = useNavigate();
 
-  // Static status cards: Not Started, Running, Done (no GetContainerMachiningStatusPercent API)
-  const getStatusDistribution = () => {
-    const statusMap = { 0: "Not Started", 1: "Running", 2: "Done" };
-    const colorMap = { 0: "#dc3545", 1: "#ffc107", 2: "#28a745" };
-    return [0, 1, 2].map((statusCode) => ({
-      name: statusMap[statusCode],
-      data: [0],
-      color: colorMap[statusCode],
-      count: "-",
-      statusCode,
-    }));
-  };
+  const fetchOverviewContainers = useCallback(async (silent = false) => {
+    if (!silent) setOverviewLoading(true);
+    try {
+      const list = await Fn_FillListData(
+        dispatch,
+        setState,
+        "FillArray",
+        `${API_WEB_URLS.MASTER}/0/token/NewReportingByStatus/Id/0`
+      );
+      if (Array.isArray(list)) {
+        setOverviewContainers(list);
+      }
+    } catch (error) {
+      console.error("Error loading shipment overview:", error);
+    } finally {
+      if (!silent) setOverviewLoading(false);
+    }
+  }, [dispatch]);
 
-  // Handle status box click with loading protection
+  useEffect(() => {
+    fetchOverviewContainers();
+  }, [fetchOverviewContainers]);
+
+  const activeRefreshRef = useRef(null);
+  useEffect(() => {
+    activeRefreshRef.current = async () => {
+      await fetchOverviewContainers(true);
+      if (departmentModalOpen && selectedContainer?.Id) {
+        const vformData = new FormData();
+        vformData.append("F_ContainerMaster", selectedContainer.Id);
+        await Fn_GetReport(
+          dispatch,
+          setGridData,
+          "tenderData",
+          "GetContainerDepartmentStatus/0/token",
+          { arguList: { id: 0, formData: vformData } },
+          true
+        );
+      }
+    };
+  }, [fetchOverviewContainers, departmentModalOpen, selectedContainer, dispatch]);
+
+  useEffect(() => {
+    const hubBase = (API_WEB_URLS.BASE || "").replace(/\/api\/V1\/?$/i, "");
+    if (!hubBase) return;
+    const connection = new signalR.HubConnectionBuilder()
+      .withUrl(`${hubBase}/qrScannerHub`)
+      .withAutomaticReconnect()
+      .build();
+
+    let timer = null;
+    const triggerRefresh = () => {
+      if (timer) clearTimeout(timer);
+      timer = setTimeout(() => {
+        activeRefreshRef.current?.().catch(() => {});
+      }, 450);
+    };
+
+    connection.on("ReceiveWoodIssueUpdate", triggerRefresh);
+    connection.on("ReceiveUpdate", triggerRefresh);
+
+    connection.start()
+      .then(() => setLiveConnected(true))
+      .catch(() => setLiveConnected(false));
+
+    connection.onreconnected(() => setLiveConnected(true));
+    connection.onclose(() => setLiveConnected(false));
+
+  return () => {
+      if (timer) clearTimeout(timer);
+      connection.stop().catch(() => {});
+    };
+  }, []);
+
+  // Computed live status distribution synced with 13 stages + Wood Issue Scanner
+  const getStatusDistribution = useCallback(() => {
+    const all = Array.isArray(overviewContainers) ? overviewContainers : [];
+    const notStarted = all.filter((c) => Number(c.CompletionPercentage || 0) === 0);
+    const running = all.filter((c) => {
+      const p = Number(c.CompletionPercentage || 0);
+      return p > 0 && p < 100;
+    });
+    const done = all.filter((c) => Number(c.CompletionPercentage || 0) >= 100);
+    const pctOf = (len) => (all.length > 0 ? Number(((len * 100) / all.length).toFixed(1)) : 0);
+
+    return [
+      { name: "Not Started", data: [pctOf(notStarted.length)], color: "#dc3545", count: notStarted.length, statusCode: 0, rows: notStarted },
+      { name: "Running", data: [pctOf(running.length)], color: "#ffc107", count: running.length, statusCode: 1, rows: running },
+      { name: "Done", data: [pctOf(done.length)], color: "#28a745", count: done.length, statusCode: 2, rows: done },
+    ];
+  }, [overviewContainers]);
+
+  // Handle status box / graph click with fast synced overview list (fallback to API_URL1 if empty)
   const handleStatusBoxClick = useCallback(async (statusCode) => {
     if (statusCode === null || statusCode === undefined) {
       console.error("Invalid status code:", statusCode);
       return;
     }
 
-    if (modalLoading) return; // Prevent multiple calls
+    if (modalLoading) return;
 
     const statusMap = { 0: "Not Started", 1: "Running", 2: "Done" };
     const statusName = statusMap[statusCode] || "Unknown";
@@ -113,19 +226,30 @@ function ContainerEntryReport() {
     setSearchTerm("");
 
     try {
-      await Fn_FillListData(
-        dispatch,
-        setState,
-        "FillArray1",
-        `${API_URL1}/Id/${statusCode}`
-      );
+      const matchedBucket = getStatusDistribution().find((b) => b.statusCode === Number(statusCode));
+      if (overviewContainers.length > 0 && matchedBucket) {
+        const mapped = matchedBucket.rows.map((c) => ({
+          Id: c.ContainerMasterId,
+          Name: c.ContainerNumber,
+          StatusCode: Number(statusCode),
+          CompletionPercentage: c.CompletionPercentage,
+        }));
+        setState((prev) => ({ ...prev, FillArray1: mapped }));
+      } else {
+        await Fn_FillListData(
+          dispatch,
+          setState,
+          "FillArray1",
+          `${API_URL1}/Id/${statusCode}`
+        );
+      }
     } catch (error) {
       console.error("Error fetching container data:", error);
       setState((prev) => ({ ...prev, FillArray1: [] }));
     } finally {
       setModalLoading(false);
     }
-  }, [modalLoading, dispatch]);
+  }, [modalLoading, dispatch, overviewContainers, getStatusDistribution, API_URL1]);
 
   const toggleModal = () => {
     setModalOpen(!modalOpen);
@@ -403,6 +527,33 @@ function ContainerEntryReport() {
         setComponentsModalLoading(false);
       }
     }
+    else if (matchedDept?.PlanningStageKey === "WoodIssue" || deptId === 8) {
+      setWoodIssueItemInfo(obj);
+      setWoodIssueDetail(null);
+      setWoodIssueModalOpen(true);
+      setWoodIssueModalLoading(true);
+      try {
+        const res = await axios.get(`${WOOD_SCANNER_API}/GetDetailsByContainerItem/${obj?.ContainerLId}/0`, getAuthHeaders());
+        if (res.data?.success && res.data?.data) {
+          setWoodIssueDetail(res.data.data);
+          return;
+        }
+      } catch {
+        // Fallback to TransferData modal if no Wood Issue sheet exists yet
+      } finally {
+        setWoodIssueModalLoading(false);
+      }
+      setWoodIssueModalOpen(false);
+      try {
+        const result = await Fn_FillListData(dispatch, setState, "FillArray6", `${API_URL2}/${deptId}/${obj?.ContainerLId}`);
+        await Fn_FillListData(dispatch, setState, "FillArray5", `${API_URL3}/${deptId}/${obj?.ContainerLId}`);
+        const doneQtyValue = result && result.length > 0 ? result[0].DoneQty : 0;
+        setDoneQty(doneQtyValue);
+        setDepartmentStatusModalOpen(true);
+      } catch (error) {
+        console.error("Error fetching fallback wood issue data:", error);
+      }
+    }
     else {
       console.log('Dynamic department clicked:', deptName, 'Id:', deptId);
       
@@ -430,7 +581,7 @@ function ContainerEntryReport() {
         console.error("Error fetching department quantity:", error);
       }
     }
-  }, [componentsModalLoading, dispatch, activeDepartments]);
+  }, [componentsModalLoading, dispatch, activeDepartments, WOOD_SCANNER_API]);
 
   // Check if all required fields are filled
   const isFormValid = () => {
@@ -515,7 +666,7 @@ function ContainerEntryReport() {
     else color = '#adb5bd'; // gray for other/unknown
 
     const deptTitle = typeof dept === 'object' && dept ? dept.Name : dept;
-    return (
+  return (
       <span 
         style={{
           display: 'inline-block',
@@ -544,7 +695,7 @@ function ContainerEntryReport() {
     else if (value === 1) color = '#ffc107'; // yellow
     else if (value === 2) color = '#28a745'; // green
     else color = '#adb5bd'; // gray for other/unknown
-    return (
+  return (
       <span 
         style={{
           display: 'inline-block',
@@ -714,6 +865,204 @@ function ContainerEntryReport() {
       setActualQuantity(value);
     }
   };
+
+
+  const openWoodIssueScannerPage = (woodIssueId, containerLId, compId) => {
+    const params = new URLSearchParams();
+    if (woodIssueId) params.set("woodIssueId", woodIssueId);
+    else if (containerLId) {
+      params.set("containerLId", containerLId);
+      params.set("itemId", "0");
+    }
+    if (compId) params.set("compId", compId);
+    const qs = params.toString();
+    navigate(qs ? `/WoodIssueScanner?${qs}` : "/WoodIssueScanner");
+  };
+
+  // Overview Graph Series & Options (Clickable!)
+  const statusBuckets = getStatusDistribution();
+  const topActiveShipments = useMemo(() => {
+    const running = overviewContainers.filter((c) => {
+      const p = Number(c.CompletionPercentage || 0);
+      return p > 0 && p < 100;
+    });
+    const pool = running.length > 0 ? running : overviewContainers;
+    return [...pool]
+      .sort((a, b) => Number(b.CompletionPercentage || 0) - Number(a.CompletionPercentage || 0))
+      .slice(0, 12);
+  }, [overviewContainers]);
+
+  const chartTextColor = isDark ? "#cbd5e1" : "#334155";
+  const chartGridColor = isDark ? "#334155" : "#e2e8f0";
+
+  const statusDonutOptions = useMemo(() => ({
+    chart: {
+      type: "donut",
+      background: "transparent",
+      events: {
+        dataPointSelection: (_e, _ctx, cfg) => {
+          const picked = statusBuckets[cfg.dataPointIndex];
+          if (picked) handleStatusBoxClick(picked.statusCode);
+        },
+      },
+    },
+    labels: statusBuckets.map((s) => s.name),
+    colors: statusBuckets.map((s) => s.color),
+    theme: { mode: isDark ? "dark" : "light" },
+    legend: { position: "bottom", labels: { colors: chartTextColor } },
+    dataLabels: { enabled: true, formatter: (v) => `${v.toFixed(1)}%` },
+    plotOptions: {
+      pie: {
+        donut: {
+          size: "62%",
+          labels: {
+            show: true,
+            total: {
+              show: true,
+              label: "Shipments",
+              color: chartTextColor,
+              formatter: () => `${overviewContainers.length}`,
+            },
+          },
+        },
+      },
+    },
+    tooltip: {
+      y: { formatter: (val) => `${val} shipments (Click slice to open list)` },
+    },
+  }), [statusBuckets, overviewContainers.length, isDark, chartTextColor, handleStatusBoxClick]);
+
+  const topShipmentsBarOptions = useMemo(() => ({
+    chart: {
+      type: "bar",
+      background: "transparent",
+      toolbar: { show: false },
+      events: {
+        dataPointSelection: (_e, _ctx, cfg) => {
+          const c = topActiveShipments[cfg.dataPointIndex];
+          if (c) handleRowClick({ Id: c.ContainerMasterId, Name: c.ContainerNumber });
+        },
+      },
+    },
+    plotOptions: {
+      bar: { horizontal: true, borderRadius: 5, barHeight: "62%", distributed: true },
+    },
+    colors: topActiveShipments.map((c) => getProgressColor(c.CompletionPercentage)),
+    theme: { mode: isDark ? "dark" : "light" },
+    legend: { show: false },
+    dataLabels: {
+      enabled: true,
+      formatter: (v) => `${Number(v).toFixed(1)}%`,
+      style: { fontSize: "11px", colors: ["#fff"] },
+    },
+    xaxis: {
+      max: 100,
+      categories: topActiveShipments.map((c) => c.ContainerNumber),
+      labels: { style: { colors: chartTextColor }, formatter: (v) => `${v}%` },
+    },
+    yaxis: { labels: { style: { colors: chartTextColor, fontWeight: 600 } } },
+    grid: { borderColor: chartGridColor },
+    tooltip: {
+      y: { formatter: (v) => `${Number(v).toFixed(2)}% complete (Click bar to inspect stage matrix)` },
+    },
+  }), [topActiveShipments, isDark, chartTextColor, chartGridColor, handleRowClick]);
+
+  // Department Status Matrix Stacked Chart (Level 2 Modal)
+  const deptStageChartData = useMemo(() => {
+    const items = Array.isArray(gridData) ? gridData : [];
+    const depts = activeDepartments && activeDepartments.length > 0
+      ? activeDepartments.map((d) => d.Name)
+      : ["COMPONENTS", "ASSEMBLY", "SANDING", "POLISH", "FITTING", "QC", "PACKAGING"];
+
+    const doneArr = [];
+    const runArr = [];
+    const pendArr = [];
+    depts.forEach((name) => {
+      let dCnt = 0;
+      let rCnt = 0;
+      let pCnt = 0;
+      items.forEach((item) => {
+        const val = item[name] !== undefined
+          ? item[name]
+          : item[name.toUpperCase()] !== undefined
+            ? item[name.toUpperCase()]
+            : item[name.toLowerCase()] !== undefined ? item[name.toLowerCase()] : 0;
+        if (val === 2 || val === 3) dCnt += 1;
+        else if (val === 1) rCnt += 1;
+        else pCnt += 1;
+      });
+      doneArr.push(dCnt);
+      runArr.push(rCnt);
+      pendArr.push(pCnt);
+    });
+    return {
+      categories: depts,
+      series: [
+        { name: "Done", data: doneArr },
+        { name: "Running", data: runArr },
+        { name: "Not Started", data: pendArr },
+      ],
+    };
+  }, [gridData, activeDepartments]);
+
+  const deptStageBarOptions = useMemo(() => ({
+    chart: { type: "bar", stacked: true, background: "transparent", toolbar: { show: false } },
+    plotOptions: { bar: { horizontal: false, columnWidth: "54%", borderRadius: 4 } },
+    colors: ["#28a745", "#ffc107", "#dc3545"],
+    theme: { mode: isDark ? "dark" : "light" },
+    xaxis: {
+      categories: deptStageChartData.categories,
+      labels: { style: { colors: chartTextColor, fontSize: "11px" }, rotate: -25 },
+    },
+    yaxis: { labels: { style: { colors: chartTextColor } }, title: { text: "Items", style: { color: chartTextColor } } },
+    legend: { position: "top", labels: { colors: chartTextColor } },
+    grid: { borderColor: chartGridColor },
+  }), [deptStageChartData.categories, isDark, chartTextColor, chartGridColor]);
+
+  // Component Stage Chart (Level 3 Components Modal)
+  const componentChartStats = useMemo(() => {
+    const rows = Array.isArray(state.DepartmentOneData) ? state.DepartmentOneData : [];
+    const fields = [
+      { key: "IsWoodIssue", label: "Wood Issue" },
+      { key: "IsMachine", label: "Machine" },
+      { key: "IsComponentStorage", label: "Storage" },
+      { key: "IsComponentSanding", label: "Sanding" },
+    ];
+    const done = [];
+    const run = [];
+    const pend = [];
+    fields.forEach((f) => {
+      let d = 0; let r = 0; let p = 0;
+      rows.forEach((row) => {
+        const v = Number(row[f.key] || 0);
+        if (v === 2) d += 1;
+        else if (v === 1) r += 1;
+        else p += 1;
+      });
+      done.push(d);
+      run.push(r);
+      pend.push(p);
+    });
+    return {
+      categories: fields.map((f) => f.label),
+      series: [
+        { name: "Completed", data: done },
+        { name: "In Progress", data: run },
+        { name: "Not Started", data: pend },
+      ],
+    };
+  }, [state.DepartmentOneData]);
+
+  const componentChartOptions = useMemo(() => ({
+    chart: { type: "bar", stacked: true, background: "transparent", toolbar: { show: false } },
+    plotOptions: { bar: { horizontal: true, barHeight: "55%", borderRadius: 4 } },
+    colors: ["#28a745", "#ffc107", "#dc3545"],
+    theme: { mode: isDark ? "dark" : "light" },
+    xaxis: { labels: { style: { colors: chartTextColor } } },
+    yaxis: { categories: componentChartStats.categories, labels: { style: { colors: chartTextColor, fontWeight: 600 } } },
+    legend: { position: "top", labels: { colors: chartTextColor } },
+    grid: { borderColor: chartGridColor },
+  }), [componentChartStats.categories, isDark, chartTextColor, chartGridColor]);
 
 
   return (
@@ -1181,31 +1530,97 @@ function ContainerEntryReport() {
       </style>
       <Row>
         <Col lg="12">
-          <Card>
-            <CardHeader>
-              <h4 className="card-title">Shipment Machining Status Report</h4>
-              <p className="card-text">
-                Click on any status box to view detailed container list
-              </p>
+          <Card className="mb-3">
+            <CardHeader className="d-flex flex-wrap justify-content-between align-items-center gap-2">
+              <div>
+                <h4 className="card-title mb-1 d-flex align-items-center gap-2">
+                  Shipment Status &amp; Production Report
+                  <Badge color={liveConnected ? "success" : "secondary"} pill style={{ fontSize: "11px" }}>
+                    {liveConnected ? "LIVE SYNC" : "MANUAL"}
+                  </Badge>
+                </h4>
+                <p className="card-text text-muted small mb-0">
+                  Synced with 13-Stage Tracking &amp; Wood Issue Scanner • Click any KPI card, graph slice, or container bar to drill down
+                </p>
+              </div>
+              <Button color="primary" size="sm" onClick={() => fetchOverviewContainers(false)} disabled={overviewLoading}>
+                <i className={`fas fa-sync-alt me-1 ${overviewLoading ? "fa-spin" : ""}`}></i> Refresh
+              </Button>
             </CardHeader>
             <CardBody>
-              <div className="status-boxes-container">
-                {getStatusDistribution().map((status, index) => (
-                  <div
-                    key={index}
-                    className={`status-box ${status.name.toLowerCase().replace(' ', '-')}`}
-                    onClick={() => handleStatusBoxClick(status.statusCode)}
-                    title={`Click to view ${status.name} containers`}
-                  >
-                    <div className="status-box-icon">
-                      {status.name === 'Not Started' && <i className="fas fa-times-circle"></i>}
-                      {status.name === 'Running' && <i className="fas fa-clock"></i>}
-                      {status.name === 'Done' && <i className="fas fa-check-circle"></i>}
+              {/* Clickable KPI Cards */}
+              <Row className="g-3 mb-4">
+                {statusBuckets.map((status) => (
+                  <Col md="4" key={status.statusCode}>
+                    <div
+                      onClick={() => handleStatusBoxClick(status.statusCode)}
+                      title={`Click to view ${status.name} shipments`}
+                      style={{
+                        cursor: "pointer",
+                        padding: "18px 20px",
+                        borderRadius: "12px",
+                        borderLeft: `5px solid ${status.color}`,
+                        backgroundColor: isDark ? "#0f172a" : "#f8fafc",
+                        border: `1px solid ${isDark ? "#334155" : "#e2e8f0"}`,
+                        boxShadow: "0 2px 6px rgba(0,0,0,0.05)",
+                        display: "flex",
+                        justifyContent: "space-between",
+                        alignItems: "center",
+                        transition: "transform 0.2s ease",
+                      }}
+                    >
+                      <div>
+                        <div className="text-muted small fw-bold text-uppercase">{status.name}</div>
+                        <h3 className="mb-0 fw-bold" style={{ color: status.color }}>
+                          {overviewLoading ? "..." : status.count}
+                        </h3>
+                        <div className="small text-muted">{status.data[0]}% of {overviewContainers.length} shipments</div>
+                      </div>
+                      <div style={{ fontSize: "32px", color: status.color, opacity: 0.85 }}>
+                        {status.statusCode === 0 && <i className="fas fa-times-circle"></i>}
+                        {status.statusCode === 1 && <i className="fas fa-clock"></i>}
+                        {status.statusCode === 2 && <i className="fas fa-check-circle"></i>}
+                      </div>
                     </div>
-                    <div className="status-box-title">{status.name}</div>
-                  </div>
+                  </Col>
                 ))}
-              </div>
+              </Row>
+
+              {/* Interactive Clickable Graphs */}
+              <Row className="g-3">
+                <Col lg="4" md="5">
+                  <div style={{ padding: "12px", borderRadius: "10px", backgroundColor: isDark ? "#0f172a" : "#f8fafc", border: `1px solid ${isDark ? "#334155" : "#e2e8f0"}`, height: "100%" }}>
+                    <div className="d-flex justify-content-between align-items-center mb-2">
+                      <strong className="small">Lifecycle Split (Clickable)</strong>
+                      <small className="text-muted">Click slice</small>
+                    </div>
+                    <ReactApexChart
+                      options={statusDonutOptions}
+                      series={statusBuckets.map((s) => s.count)}
+                      type="donut"
+                      height={290}
+                    />
+                  </div>
+                </Col>
+                <Col lg="8" md="7">
+                  <div style={{ padding: "12px", borderRadius: "10px", backgroundColor: isDark ? "#0f172a" : "#f8fafc", border: `1px solid ${isDark ? "#334155" : "#e2e8f0"}`, height: "100%" }}>
+                    <div className="d-flex justify-content-between align-items-center mb-2">
+                      <strong className="small">Top Active Shipments Completion (%)</strong>
+                      <small className="text-muted">Click bar to open stage matrix</small>
+                    </div>
+                    {topActiveShipments.length > 0 ? (
+                      <ReactApexChart
+                        options={topShipmentsBarOptions}
+                        series={[{ name: "Completion %", data: topActiveShipments.map((c) => Number(c.CompletionPercentage || 0)) }]}
+                        type="bar"
+                        height={290}
+                      />
+                    ) : (
+                      <div className="text-center text-muted py-5">Loading shipment progress chart...</div>
+                    )}
+                  </div>
+                </Col>
+              </Row>
             </CardBody>
           </Card>
         </Col>
@@ -1272,7 +1687,7 @@ function ContainerEntryReport() {
                       const containerName = container.Name ?? "N/A";
                       const statusCode = container.StatusCode ?? 0;
 
-                      return (
+  return (
                         <tr
                           key={containerId}
                           onClick={() => handleRowClick(container)}
@@ -1363,7 +1778,7 @@ function ContainerEntryReport() {
                           (pageNumber >= currentPage - 1 &&
                             pageNumber <= currentPage + 1)
                         ) {
-                          return (
+  return (
                             <li
                               key={pageNumber}
                               className={`page-item ${
@@ -1382,7 +1797,7 @@ function ContainerEntryReport() {
                           pageNumber === currentPage - 2 ||
                           pageNumber === currentPage + 2
                         ) {
-                          return (
+  return (
                             <li key={pageNumber} className="page-item disabled">
                               <span className="page-link">...</span>
                             </li>
@@ -1447,7 +1862,20 @@ function ContainerEntryReport() {
               <p className="mt-2">Loading department status...</p>
             </div>
           ) : getFilteredDepartmentItems().length > 0 ? (
-            <div className="table-responsive">
+            <>
+              <div className="mb-3 p-3 rounded" style={{ backgroundColor: isDark ? "#0f172a" : "#f8fafc", border: `1px solid ${isDark ? "#334155" : "#e2e8f0"}` }}>
+                <div className="d-flex justify-content-between align-items-center mb-1">
+                  <strong className="small">Stage-Wise Item Completion Graph (Including Wood Issue Scanner Sync)</strong>
+                  <small className="text-muted">Click any stage cell in the table below for details</small>
+                </div>
+                <ReactApexChart
+                  options={deptStageBarOptions}
+                  series={deptStageChartData.series}
+                  type="bar"
+                  height={230}
+                />
+              </div>
+              <div className="table-responsive">
               <table className="table table-striped table-hover table-bordered align-middle">
                 <thead className="table-dark">
                   <tr>
@@ -1488,7 +1916,7 @@ function ContainerEntryReport() {
                             : (item[dept.Name.toUpperCase()] !== undefined 
                               ? item[dept.Name.toUpperCase()] 
                               : (item[dept.Name.toLowerCase()] !== undefined ? item[dept.Name.toLowerCase()] : 0));
-                          return (
+  return (
                             <td key={dept.Id} style={{ verticalAlign: 'middle', textAlign: 'center' }}>
                               {renderDepartmentStatusRectangle(statusVal, dept, item)}
                             </td>
@@ -1509,7 +1937,8 @@ function ContainerEntryReport() {
                   ))}
                 </tbody>
               </table>
-            </div>
+              </div>
+            </>
           ) : (
             <div className="no-search-results">
               <i className="fas fa-search"></i>
@@ -1657,6 +2086,17 @@ function ContainerEntryReport() {
                 </div>
               </div>
               
+              {/* Component Stage Breakdown Graph */}
+              <div style={{ marginBottom: 18, padding: 14, background: isDark ? '#0f172a' : '#fff', borderRadius: 8, boxShadow: '0 2px 4px rgba(0,0,0,0.05)' }}>
+                <div className="small fw-bold mb-1">Component Sub-Stage Breakdown (Wood Issue Synced with Scanner)</div>
+                <ReactApexChart
+                  options={componentChartOptions}
+                  series={componentChartStats.series}
+                  type="bar"
+                  height={180}
+                />
+              </div>
+
               {/* Status Legend */}
               <div style={{ display: 'flex', gap: 24, marginBottom: 18, justifyContent: 'center', alignItems: 'center' }}>
                 <span style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
@@ -1723,22 +2163,46 @@ function ContainerEntryReport() {
                               <span style={{ color: '#adb5bd', fontSize: 12 }}>No Image</span>
                             )}
                           </td>
-                          {/* WOOD ISSUE */}
-                          <td style={{ minWidth: 200, border: '2px solid #adb5bd' }}>
-                            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8 }}>
-                              <div style={{ display: 'flex', alignItems: 'center', gap: 12, margin: '4px 0', minWidth: 180 }}>
-                                <label style={{ fontWeight: 600, fontSize: 14, minWidth: 80 }}>Start Date</label>
-                                <span style={{ fontSize: 14, color: '#495057', fontWeight: 500, whiteSpace: 'nowrap' }}>
-                                  {row.WoodIssueStartDate ? row.WoodIssueStartDate.split('T')[0] : 'N/A'}
-                                </span>
+                          {/* WOOD ISSUE (Synced with Wood Issue Scanner when sheet exists) */}
+                          <td style={{ minWidth: 210, border: '2px solid #adb5bd' }}>
+                            {row.HasWoodIssueSheet ? (
+                              <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6 }}>
+                                <Badge color={row.WoodIsIssued ? 'success' : 'warning'} pill style={{ fontSize: 12 }}>
+                                  {row.WoodIsIssued ? 'Issued (Scanner)' : 'Pending Scan'}
+                                </Badge>
+                                <div style={{ fontSize: 12, color: '#495057' }}>
+                                  {row.WoodIsIssued && row.WoodIssuedDate ? toDisplayDateTime(row.WoodIssuedDate) : 'Not issued yet'}
+                                </div>
+                                {Number(row.WoodExcessIssueCFT || 0) > 0 && (
+                                  <Badge color="danger" pill style={{ fontSize: 11 }}>
+                                    Excess CFT: {Number(row.WoodExcessIssueCFT).toFixed(2)}
+                                  </Badge>
+                                )}
+                                <button
+                                  type="button"
+                                  onClick={() => openWoodIssueScannerPage(row.WoodIssueId, row.F_ContainerMasterL, row.F_ComponentMaster)}
+                                  className="btn btn-outline-success btn-sm"
+                                  style={{ fontSize: 11, padding: '2px 8px' }}
+                                >
+                                  <i className="fas fa-qrcode me-1"></i> Open in Scanner
+                                </button>
                               </div>
-                              <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                                <label style={{ fontWeight: 600, fontSize: 14, minWidth: 80 }}>End Date</label>
-                                <span style={{ fontSize: 14, color: '#495057', fontWeight: 500, whiteSpace: 'nowrap' }}>
-                                  {row.WoodIssueEndDate ? row.WoodIssueEndDate.split('T')[0] : 'N/A'}
-                                </span>
+                            ) : (
+                              <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8 }}>
+                                <div style={{ display: 'flex', alignItems: 'center', gap: 12, margin: '4px 0', minWidth: 180 }}>
+                                  <label style={{ fontWeight: 600, fontSize: 14, minWidth: 80 }}>Start Date</label>
+                                  <span style={{ fontSize: 14, color: '#495057', fontWeight: 500, whiteSpace: 'nowrap' }}>
+                                    {row.WoodIssueStartDate ? row.WoodIssueStartDate.split('T')[0] : 'N/A'}
+                                  </span>
+                                </div>
+                                <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                                  <label style={{ fontWeight: 600, fontSize: 14, minWidth: 80 }}>End Date</label>
+                                  <span style={{ fontSize: 14, color: '#495057', fontWeight: 500, whiteSpace: 'nowrap' }}>
+                                    {row.WoodIssueEndDate ? row.WoodIssueEndDate.split('T')[0] : 'N/A'}
+                                  </span>
+                                </div>
                               </div>
-                            </div>
+                            )}
                           </td>
                           {/* MACHINE */}
                           <td style={{ minWidth: 240, border: '2px solid #adb5bd' }}>
@@ -1889,6 +2353,95 @@ function ContainerEntryReport() {
         </ModalBody>
         <ModalFooter>
           <Button color="secondary" onClick={toggleMachineSequenceModal}>Close</Button>
+        </ModalFooter>
+      </Modal>
+
+      {/* Wood Issue Scanner Sheet Modal (when clicking WOOD ISSUE stage in Shipment Report) */}
+      <Modal isOpen={woodIssueModalOpen} toggle={() => setWoodIssueModalOpen(false)} size="xl" centered>
+        <ModalHeader toggle={() => setWoodIssueModalOpen(false)}>
+          <i className="fas fa-qrcode text-success me-2"></i>
+          Wood Issue Scanner Sheet — {woodIssueItemInfo?.ItemName || ""} ({selectedContainer?.Name || ""})
+        </ModalHeader>
+        <ModalBody style={{ maxHeight: "72vh", overflowY: "auto" }}>
+          {woodIssueModalLoading ? (
+            <div className="text-center py-4">
+              <Spinner color="primary" />
+              <div className="mt-2 small text-muted">Loading Wood Issue Scanner details...</div>
+            </div>
+          ) : woodIssueDetail?.header ? (
+            <>
+              <div style={{
+                display: "grid",
+                gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))",
+                gap: "10px",
+                padding: "12px",
+                borderRadius: "8px",
+                backgroundColor: isDark ? "#0f172a" : "#f8fafc",
+                border: `1px solid ${isDark ? "#334155" : "#e2e8f0"}`,
+                marginBottom: "14px",
+                fontSize: "12px",
+              }}>
+                <div><span className="text-muted d-block">Sheet / Batch</span><strong>#{woodIssueDetail.header.Id} / {woodIssueDetail.header.BatchNo || "-"}</strong></div>
+                <div><span className="text-muted d-block">Job Card</span><strong>{woodIssueDetail.header.JobCardInitial || "-"}</strong></div>
+                <div><span className="text-muted d-block">Components Issued</span><strong className="text-success">{(woodIssueDetail.components || []).filter((c) => c.IsIssued).length} / {(woodIssueDetail.components || []).length}</strong></div>
+                <div><span className="text-muted d-block">Final / Issue CFT</span><strong>{Number(woodIssueDetail.header.TotalFinalCFT || 0).toFixed(2)} / {Number(woodIssueDetail.header.TotalIssueCFT || 0).toFixed(2)}</strong></div>
+                <div><span className="text-muted d-block">Excess CFT</span><strong className={Number(woodIssueDetail.header.TotalExcessCFT || 0) > 0 ? "text-danger" : ""}>{Number(woodIssueDetail.header.TotalExcessCFT || 0).toFixed(2)}</strong></div>
+              </div>
+              <Table bordered hover responsive size="sm" className="text-center align-middle" style={{ fontSize: "12px" }}>
+                <thead className="table-light">
+                  <tr>
+                    <th>#</th>
+                    <th className="text-start">Component</th>
+                    <th>Category</th>
+                    <th>Final Size (cm)</th>
+                    <th>Issue Size (in)</th>
+                    <th>Batch Qty</th>
+                    <th>Final CFT</th>
+                    <th>Issue CFT</th>
+                    <th>Excess CFT</th>
+                    <th>Status / Issued Date</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {(woodIssueDetail.components || []).map((comp) => (
+                    <tr key={comp.Id} className={comp.IsIssued ? "table-success" : ""}>
+                      <td>{comp.SNo}</td>
+                      <td className="text-start fw-semibold">{comp.Description}</td>
+                      <td>{comp.CategoryName || "-"}</td>
+                      <td>{`${comp.L1 || 0} x ${comp.W1 || 0} x ${comp.T1 || 0}`}</td>
+                      <td>{`${comp.L2 || 0} x ${comp.W2 || 0} x ${comp.T2 || 0}`}</td>
+                      <td>{comp.BatchQtyIssue || comp.BatchQty || 0}</td>
+                      <td>{Number(comp.FinalCFT || 0).toFixed(2)}</td>
+                      <td>{Number(comp.IssueCFT || 0).toFixed(2)}</td>
+                      <td className={Number(comp.ExcessIssueCFT || 0) > 0 ? "text-danger fw-bold" : ""}>
+                        {Number(comp.ExcessIssueCFT || 0).toFixed(2)}
+                      </td>
+                      <td>
+                        {comp.IsIssued ? (
+                          <div>
+                            <Badge color="success" pill>Issued</Badge>
+                            <div style={{ fontSize: "10px", color: "#4b5563" }}>{comp.IssuedDate || ""}</div>
+                          </div>
+                        ) : (
+                          <Badge color="warning" pill>Pending</Badge>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </Table>
+            </>
+          ) : (
+            <div className="text-center text-muted py-4">No Wood Issue sheet found for this item.</div>
+          )}
+        </ModalBody>
+        <ModalFooter>
+          {woodIssueDetail?.header?.Id && (
+            <Button color="success" size="sm" onClick={() => openWoodIssueScannerPage(woodIssueDetail.header.Id)}>
+              <i className="fas fa-qrcode me-1"></i> Open in Full Wood Issue QR Scanner
+            </Button>
+          )}
+          <Button color="secondary" size="sm" onClick={() => setWoodIssueModalOpen(false)}>Close</Button>
         </ModalFooter>
       </Modal>
     </div>

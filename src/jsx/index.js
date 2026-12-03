@@ -149,6 +149,7 @@ import AddEdit_MachineMaster from "./Masters/AddEdit_MachineMaster";
 import PageList_DepartmentMaster from "./Masters/PageList_DepartmentMaster";
 import TotalItemSummary from "./Masters/TotalItemSummary";
 import ReportingEntrySystem from "./NewReportingSystem/ReportingEntrySystem";
+import ReportingShowSystem from "./NewReportingSystem/ReportingShowSystem";
 import QRScanner from "./Masters/QRScanner";
 import WoodIssueScanner from "./Masters/WoodIssueScanner";
 import MachineDelayDashboard from "./Reports/MachineDelayDashboard";
@@ -319,6 +320,7 @@ const Markup = () => {
     { url: "WoodComponentReport", component: <WoodComponentReport/> },
     { url: "ContainerMasterReport", component: <ContainerMasterReport/> },
     { url: "ReportingEntrySystem", component: <ReportingEntrySystem/> },
+    { url: "ReportingShowSystem", component: <ReportingShowSystem/> },
     { url: "QRScanner", component: <QRScanner/> },
     { url: "WoodIssueScanner", component: <WoodIssueScanner/> },
     { url: "MachineDelayDashboard", component: <MachineDelayDashboard/> },
@@ -393,7 +395,7 @@ const Markup = () => {
       "AddOtherSlip", "ALSlip", "CardMaster", "CategoryMaster", "ClosingReport", 
       "componentMaster", "AddALSlip", "dashboard", "TotalItemSummary", "ItemMaster", 
       "JobCardForm", "MachineComponentMapReport", "MachineMaster", "ManualReportEntry", 
-      "ModuleMaster", "ReportingEntrySystem", "PermissionMatrix", "ContainerEntrySystem", 
+      "ModuleMaster", "ReportingEntrySystem", "ReportingShowSystem", "PermissionMatrix", "ContainerEntrySystem", 
       "ContainerMaster", "ContainerMasterReport", "ContainerEntryReport", 
       "UserMasterCrud", "UserRole", "WoodComponentReport", "AddWoodIssue", "QRScanner",
       "WoodIssueScanner", "GlobalOptions", "Report_ContainerWise",

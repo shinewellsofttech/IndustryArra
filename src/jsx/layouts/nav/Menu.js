@@ -88,6 +88,10 @@ const allReportingItems = [
         to: 'ReportingEntrySystem',
     },
     {
+        title: 'NEW REPORTING SHOW',
+        to: 'ReportingShowSystem',
+    },
+    {
         title: 'SCANNER REPORTING',
         to: 'QRScanner',
     },
