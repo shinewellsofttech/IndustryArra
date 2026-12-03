@@ -1106,26 +1106,39 @@ const MachineFlowMonitor = () => {
                         <Row className="g-3">
                             {machineLanes.map((lane) => {
                                 const incoming = toNum(lane.IncomingReadyCount);
+                                const outgoing = toNum(lane.OutgoingReadyCount);
                                 const running = toNum(lane.RunningCount);
                                 const paused = toNum(lane.PausedCount);
+                                const queuedStart = toNum(lane.QueuedStartCount);
                                 const incomingList = jobCards.filter(
                                     (c) => c.FlowStatus === "READY_TO_MOVE" && String(c.NextMachineId) === String(lane.MachineId)
+                                );
+                                const outgoingList = jobCards.filter(
+                                    (c) => c.FlowStatus === "READY_TO_MOVE" && String(c.FromMachineId) === String(lane.MachineId)
                                 );
                                 const runningList = jobCards.filter(
                                     (c) => (c.FlowStatus === "RUNNING" || c.FlowStatus === "PAUSED") && String(c.CurrentMachineId) === String(lane.MachineId)
                                 );
                                 return (
                                     <Col xl={4} lg={6} md={6} key={lane.MachineId}>
-                                        <Card className={`h-100 shadow-sm ${incoming > 0 ? "mfm-blink-high" : "border-0"}`}>
-                                            <Card.Header className="py-2 d-flex justify-content-between align-items-center">
-                                                <div>
-                                                    <div className="fw-bold small">{lane.MachineName}</div>
-                                                    <div className="text-muted" style={{ fontSize: "0.7rem" }}>{lane.MachineType} &bull; Done Today: {lane.CompletedTodayCount}</div>
+                                        <Card className={`h-100 shadow-sm ${incoming > 0 ? "mfm-blink-high" : outgoing > 0 ? "mfm-blink-fresh" : "border-0"}`}>
+                                            <Card.Header className="py-2 d-flex justify-content-between align-items-start gap-2">
+                                                <div style={{ minWidth: 0 }}>
+                                                    <div className="fw-bold mfm-title" style={{ fontSize: "0.9rem" }}>{lane.MachineName}</div>
+                                                    <div className="text-muted" style={{ fontSize: "0.7rem" }}>
+                                                        {lane.MachineType} &bull; Done Today: {lane.CompletedTodayCount}
+                                                        {queuedStart > 0 ? ` • Queued Start: ${queuedStart}` : ""}
+                                                    </div>
                                                 </div>
-                                                <div className="d-flex gap-1">
+                                                <div className="d-flex flex-wrap justify-content-end gap-1">
                                                     {incoming > 0 && (
                                                         <Badge bg="warning" text="dark" className="mfm-blink-pill">
                                                             {incoming} Ready In
+                                                        </Badge>
+                                                    )}
+                                                    {outgoing > 0 && (
+                                                        <Badge bg="success" className="mfm-blink-pill">
+                                                            {outgoing} Lying Here
                                                         </Badge>
                                                     )}
                                                     {running > 0 && <Badge bg="info">{running} Run</Badge>}
@@ -1135,27 +1148,84 @@ const MachineFlowMonitor = () => {
                                             <Card.Body className="p-2" style={{ fontSize: "0.78rem" }}>
                                                 <div className="mb-2">
                                                     <div className="fw-bold text-warning mb-1" style={{ fontSize: "0.7rem" }}>
-                                                        <FaBolt className="me-1" />READY AT INPUT ({incomingList.length}):
+                                                        <FaBolt className="me-1" />READY AT INPUT ({incoming || incomingList.length}):
                                                     </div>
                                                     {incomingList.length === 0 ? (
                                                         <div className="text-muted small">None waiting</div>
                                                     ) : (
-                                                        <div className="d-flex flex-wrap gap-1">
-                                                            {incomingList.map((jc) => (
-                                                                <Badge
-                                                                    key={jc.JobCardId}
-                                                                    bg="warning"
-                                                                    text="dark"
-                                                                    style={{ cursor: "pointer" }}
+                                                        <div className="d-flex flex-column gap-1" style={{ maxHeight: 155, overflowY: "auto" }}>
+                                                            {incomingList.slice(0, 20).map((jc) => (
+                                                                <div
+                                                                    key={`in-${jc.JobCardId}`}
                                                                     onClick={() => openRouteModal(jc)}
-                                                                    title={`From ${jc.FromMachineName} (${formatMins(jc.WaitingMinutes)} ago)`}
+                                                                    className="px-2 py-1 rounded d-flex justify-content-between align-items-center gap-2"
+                                                                    style={{
+                                                                        cursor: "pointer",
+                                                                        background: isDark ? "rgba(245, 158, 11, 0.16)" : "#fef3c7",
+                                                                        border: "1px solid rgba(245, 158, 11, 0.45)",
+                                                                        fontSize: "0.72rem"
+                                                                    }}
+                                                                    title={`Click for full route • Finished at ${jc.FromMachineName || "-"} (${formatMins(jc.WaitingMinutes)} ago)`}
                                                                 >
-                                                                    {jc.JobCardNo} ({jc.ContainerNumber}) &bull; {formatMins(jc.WaitingMinutes)}
-                                                                </Badge>
+                                                                    <div style={{ minWidth: 0 }} className="text-truncate">
+                                                                        <strong className="text-primary">{jc.JobCardNo}</strong>{" "}
+                                                                        <span className="text-muted">({jc.ContainerNumber})</span>{" "}
+                                                                        &bull; <span className="fw-semibold">At: {jc.FromMachineName || "Prev M/C"}</span>
+                                                                    </div>
+                                                                    <Badge bg="warning" text="dark" style={{ fontSize: "0.65rem", flexShrink: 0 }}>
+                                                                        {formatMins(jc.WaitingMinutes)}
+                                                                    </Badge>
+                                                                </div>
                                                             ))}
+                                                            {incomingList.length > 20 && (
+                                                                <div className="text-muted text-center" style={{ fontSize: "0.68rem" }}>
+                                                                    +{incomingList.length - 20} more incoming cards
+                                                                </div>
+                                                            )}
                                                         </div>
                                                     )}
                                                 </div>
+
+                                                <div className="pt-2 mb-2 border-top">
+                                                    <div className="fw-bold text-success mb-1" style={{ fontSize: "0.7rem" }}>
+                                                        <FaArrowRight className="me-1" />LYING AT THIS MACHINE &mdash; MOVE TO NEXT ({outgoing || outgoingList.length}):
+                                                    </div>
+                                                    {outgoingList.length === 0 ? (
+                                                        <div className="text-muted small">No finished stock waiting pickup here</div>
+                                                    ) : (
+                                                        <div className="d-flex flex-column gap-1" style={{ maxHeight: 155, overflowY: "auto" }}>
+                                                            {outgoingList.slice(0, 20).map((jc) => (
+                                                                <div
+                                                                    key={`out-${jc.JobCardId}`}
+                                                                    onClick={() => openRouteModal(jc)}
+                                                                    className="px-2 py-1 rounded d-flex justify-content-between align-items-center gap-2"
+                                                                    style={{
+                                                                        cursor: "pointer",
+                                                                        background: isDark ? "rgba(16, 185, 129, 0.16)" : "#dcfce7",
+                                                                        border: "1px solid rgba(16, 185, 129, 0.45)",
+                                                                        fontSize: "0.72rem"
+                                                                    }}
+                                                                    title={`Lying on ${lane.MachineName} • Move to ${jc.NextMachineName || "-"}`}
+                                                                >
+                                                                    <div style={{ minWidth: 0 }} className="text-truncate">
+                                                                        <strong className="text-primary">{jc.JobCardNo}</strong>{" "}
+                                                                        <span className="text-muted">({jc.ContainerNumber})</span>{" "}
+                                                                        &rarr; <span className="fw-semibold">Next: {jc.NextMachineName || "-"}</span>
+                                                                    </div>
+                                                                    <Badge bg="success" style={{ fontSize: "0.65rem", flexShrink: 0 }}>
+                                                                        {formatMins(jc.WaitingMinutes)}
+                                                                    </Badge>
+                                                                </div>
+                                                            ))}
+                                                            {outgoingList.length > 20 && (
+                                                                <div className="text-muted text-center" style={{ fontSize: "0.68rem" }}>
+                                                                    +{outgoingList.length - 20} more waiting pickup
+                                                                </div>
+                                                            )}
+                                                        </div>
+                                                    )}
+                                                </div>
+
                                                 <div className="pt-2 border-top">
                                                     <div className="fw-bold text-info mb-1" style={{ fontSize: "0.7rem" }}>
                                                         <FaPlayCircle className="me-1" />CURRENTLY ON MACHINE ({runningList.length}):
@@ -1163,16 +1233,27 @@ const MachineFlowMonitor = () => {
                                                     {runningList.length === 0 ? (
                                                         <div className="text-muted small">Machine Idle / Free</div>
                                                     ) : (
-                                                        <div className="d-flex flex-wrap gap-1">
+                                                        <div className="d-flex flex-column gap-1">
                                                             {runningList.map((jc) => (
-                                                                <Badge
-                                                                    key={jc.JobCardId}
-                                                                    bg={jc.FlowStatus === "PAUSED" ? "secondary" : "info"}
-                                                                    style={{ cursor: "pointer" }}
+                                                                <div
+                                                                    key={`run-${jc.JobCardId}`}
                                                                     onClick={() => openRouteModal(jc)}
+                                                                    className="px-2 py-1 rounded d-flex justify-content-between align-items-center gap-2"
+                                                                    style={{
+                                                                        cursor: "pointer",
+                                                                        background: isDark ? "rgba(14, 165, 233, 0.16)" : "#e0f2fe",
+                                                                        border: "1px solid rgba(14, 165, 233, 0.4)",
+                                                                        fontSize: "0.72rem"
+                                                                    }}
                                                                 >
-                                                                    {jc.JobCardNo} ({jc.ContainerNumber})
-                                                                </Badge>
+                                                                    <div style={{ minWidth: 0 }} className="text-truncate">
+                                                                        <strong>{jc.JobCardNo}</strong> ({jc.ContainerNumber}) &bull;{" "}
+                                                                        <span className="text-muted">Next: {jc.NextMachineName || "Last Step"}</span>
+                                                                    </div>
+                                                                    <Badge bg={jc.FlowStatus === "PAUSED" ? "secondary" : "info"} style={{ fontSize: "0.65rem", flexShrink: 0 }}>
+                                                                        {jc.FlowStatus === "PAUSED" ? "Paused" : formatMins(jc.RunningElapsedMins)}
+                                                                    </Badge>
+                                                                </div>
                                                             ))}
                                                         </div>
                                                     )}
