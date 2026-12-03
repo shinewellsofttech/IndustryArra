@@ -1058,8 +1058,11 @@ function ContainerEntryReport() {
     plotOptions: { bar: { horizontal: true, barHeight: "55%", borderRadius: 4 } },
     colors: ["#28a745", "#ffc107", "#dc3545"],
     theme: { mode: isDark ? "dark" : "light" },
-    xaxis: { labels: { style: { colors: chartTextColor } } },
-    yaxis: { categories: componentChartStats.categories, labels: { style: { colors: chartTextColor, fontWeight: 600 } } },
+    xaxis: {
+      categories: componentChartStats.categories,
+      labels: { style: { colors: chartTextColor } },
+    },
+    yaxis: { labels: { style: { colors: chartTextColor, fontWeight: 600 } } },
     legend: { position: "top", labels: { colors: chartTextColor } },
     grid: { borderColor: chartGridColor },
   }), [componentChartStats.categories, isDark, chartTextColor, chartGridColor]);
