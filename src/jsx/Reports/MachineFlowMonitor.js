@@ -38,7 +38,8 @@ import {
     FaVolumeMute,
     FaExclamationTriangle,
     FaRoute,
-    FaForward
+    FaForward,
+    FaMapMarkerAlt
 } from "react-icons/fa";
 import { API_WEB_URLS } from "../../constants/constAPI";
 import { ThemeContext } from "../../context/ThemeContext";
@@ -218,6 +219,7 @@ const MachineFlowMonitor = () => {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
     const [activeTab, setActiveTab] = useState("dispatch"); // dispatch | graph | bays | charts
+    const [bayPickupFilter, setBayPickupFilter] = useState({}); // { [machineId]: fromMachineName }
     const [searchText, setSearchText] = useState("");
     const [containerId, setContainerId] = useState("");
     const [categoryId, setCategoryId] = useState("");
@@ -1119,6 +1121,23 @@ const MachineFlowMonitor = () => {
                                 const runningList = jobCards.filter(
                                     (c) => (c.FlowStatus === "RUNNING" || c.FlowStatus === "PAUSED") && String(c.CurrentMachineId) === String(lane.MachineId)
                                 );
+                                const pickupCounts = incomingList.reduce((acc, jc) => {
+                                    const src = jc.FromMachineName || "Prev M/C";
+                                    acc[src] = (acc[src] || 0) + 1;
+                                    return acc;
+                                }, {});
+                                const pickupEntries = Object.entries(pickupCounts).sort((a, b) => b[1] - a[1]);
+                                const activePickupSrc = bayPickupFilter[lane.MachineId] || "";
+                                const visibleIncoming = activePickupSrc
+                                    ? incomingList.filter((jc) => (jc.FromMachineName || "Prev M/C") === activePickupSrc)
+                                    : incomingList;
+                                const destCounts = outgoingList.reduce((acc, jc) => {
+                                    const dst = jc.NextMachineName || "Next M/C";
+                                    acc[dst] = (acc[dst] || 0) + 1;
+                                    return acc;
+                                }, {});
+                                const destEntries = Object.entries(destCounts).sort((a, b) => b[1] - a[1]);
+
                                 return (
                                     <Col xl={4} lg={6} md={6} key={lane.MachineId}>
                                         <Card className={`h-100 shadow-sm ${incoming > 0 ? "mfm-blink-high" : outgoing > 0 ? "mfm-blink-fresh" : "border-0"}`}>
@@ -1147,41 +1166,76 @@ const MachineFlowMonitor = () => {
                                             </Card.Header>
                                             <Card.Body className="p-2" style={{ fontSize: "0.78rem" }}>
                                                 <div className="mb-2">
-                                                    <div className="fw-bold text-warning mb-1" style={{ fontSize: "0.7rem" }}>
-                                                        <FaBolt className="me-1" />READY AT INPUT ({incoming || incomingList.length}):
+                                                    <div className="fw-bold text-warning mb-1 d-flex justify-content-between align-items-center" style={{ fontSize: "0.7rem" }}>
+                                                        <span><FaBolt className="me-1" />READY AT INPUT ({incoming || incomingList.length})</span>
+                                                        {activePickupSrc && (
+                                                            <span
+                                                                className="text-primary"
+                                                                style={{ cursor: "pointer", textDecoration: "underline" }}
+                                                                onClick={() => setBayPickupFilter((p) => ({ ...p, [lane.MachineId]: "" }))}
+                                                            >
+                                                                Show All ({incomingList.length})
+                                                            </span>
+                                                        )}
                                                     </div>
-                                                    {incomingList.length === 0 ? (
+
+                                                    {pickupEntries.length > 0 && (
+                                                        <div className="d-flex flex-wrap gap-1 mb-1">
+                                                            {pickupEntries.map(([srcName, cnt]) => {
+                                                                const selected = activePickupSrc === srcName;
+                                                                return (
+                                                                    <Badge
+                                                                        key={srcName}
+                                                                        bg={selected ? "primary" : "light"}
+                                                                        text={selected ? "light" : "dark"}
+                                                                        className="border"
+                                                                        style={{ cursor: "pointer", fontSize: "0.66rem", fontWeight: 600 }}
+                                                                        onClick={() => setBayPickupFilter((p) => ({ ...p, [lane.MachineId]: selected ? "" : srcName }))}
+                                                                        title={`Click to filter items lying at ${srcName}`}
+                                                                    >
+                                                                        <FaMapMarkerAlt className="me-1 text-danger" />
+                                                                        {srcName} ({cnt})
+                                                                    </Badge>
+                                                                );
+                                                            })}
+                                                        </div>
+                                                    )}
+
+                                                    {visibleIncoming.length === 0 ? (
                                                         <div className="text-muted small">None waiting</div>
                                                     ) : (
-                                                        <div className="d-flex flex-column gap-1" style={{ maxHeight: 155, overflowY: "auto" }}>
-                                                            {incomingList.slice(0, 20).map((jc) => (
+                                                        <div className="d-flex flex-column gap-1" style={{ maxHeight: 220, overflowY: "auto" }}>
+                                                            {visibleIncoming.map((jc) => (
                                                                 <div
                                                                     key={`in-${jc.JobCardId}`}
                                                                     onClick={() => openRouteModal(jc)}
-                                                                    className="px-2 py-1 rounded d-flex justify-content-between align-items-center gap-2"
+                                                                    className="px-2 py-1 rounded"
                                                                     style={{
                                                                         cursor: "pointer",
                                                                         background: isDark ? "rgba(245, 158, 11, 0.16)" : "#fef3c7",
                                                                         border: "1px solid rgba(245, 158, 11, 0.45)",
                                                                         fontSize: "0.72rem"
                                                                     }}
-                                                                    title={`Click for full route • Finished at ${jc.FromMachineName || "-"} (${formatMins(jc.WaitingMinutes)} ago)`}
+                                                                    title={`Click for full route • Lying on ${jc.FromMachineName || "-"} (${formatMins(jc.WaitingMinutes)} ago)`}
                                                                 >
-                                                                    <div style={{ minWidth: 0 }} className="text-truncate">
-                                                                        <strong className="text-primary">{jc.JobCardNo}</strong>{" "}
-                                                                        <span className="text-muted">({jc.ContainerNumber})</span>{" "}
-                                                                        &bull; <span className="fw-semibold">At: {jc.FromMachineName || "Prev M/C"}</span>
+                                                                    <div className="d-flex justify-content-between align-items-center gap-2">
+                                                                        <div style={{ minWidth: 0 }} className="text-truncate">
+                                                                            <strong className="text-primary">{jc.JobCardNo}</strong>{" "}
+                                                                            <span className="text-muted">({jc.ContainerNumber})</span>{" "}
+                                                                            <span className="text-muted">&bull; {jc.ComponentName} ({toNum(jc.ComponentQty)})</span>
+                                                                        </div>
+                                                                        <Badge bg="warning" text="dark" style={{ fontSize: "0.64rem", flexShrink: 0 }}>
+                                                                            {formatMins(jc.WaitingMinutes)}
+                                                                        </Badge>
                                                                     </div>
-                                                                    <Badge bg="warning" text="dark" style={{ fontSize: "0.65rem", flexShrink: 0 }}>
-                                                                        {formatMins(jc.WaitingMinutes)}
-                                                                    </Badge>
+                                                                    <div className="d-flex align-items-center justify-content-between mt-1" style={{ fontSize: "0.68rem" }}>
+                                                                        <span className="fw-bold text-danger">
+                                                                            <FaMapMarkerAlt className="me-1" />Abhi Hai: {jc.FromMachineName || "Prev M/C"}
+                                                                        </span>
+                                                                        <span className="text-muted">&rarr; {lane.MachineName}</span>
+                                                                    </div>
                                                                 </div>
                                                             ))}
-                                                            {incomingList.length > 20 && (
-                                                                <div className="text-muted text-center" style={{ fontSize: "0.68rem" }}>
-                                                                    +{incomingList.length - 20} more incoming cards
-                                                                </div>
-                                                            )}
                                                         </div>
                                                     )}
                                                 </div>
@@ -1190,15 +1244,24 @@ const MachineFlowMonitor = () => {
                                                     <div className="fw-bold text-success mb-1" style={{ fontSize: "0.7rem" }}>
                                                         <FaArrowRight className="me-1" />LYING AT THIS MACHINE &mdash; MOVE TO NEXT ({outgoing || outgoingList.length}):
                                                     </div>
+                                                    {destEntries.length > 0 && (
+                                                        <div className="d-flex flex-wrap gap-1 mb-1">
+                                                            {destEntries.map(([dstName, cnt]) => (
+                                                                <Badge key={dstName} bg="success" style={{ fontSize: "0.65rem" }}>
+                                                                    &rarr; {dstName} ({cnt})
+                                                                </Badge>
+                                                            ))}
+                                                        </div>
+                                                    )}
                                                     {outgoingList.length === 0 ? (
                                                         <div className="text-muted small">No finished stock waiting pickup here</div>
                                                     ) : (
-                                                        <div className="d-flex flex-column gap-1" style={{ maxHeight: 155, overflowY: "auto" }}>
-                                                            {outgoingList.slice(0, 20).map((jc) => (
+                                                        <div className="d-flex flex-column gap-1" style={{ maxHeight: 200, overflowY: "auto" }}>
+                                                            {outgoingList.map((jc) => (
                                                                 <div
                                                                     key={`out-${jc.JobCardId}`}
                                                                     onClick={() => openRouteModal(jc)}
-                                                                    className="px-2 py-1 rounded d-flex justify-content-between align-items-center gap-2"
+                                                                    className="px-2 py-1 rounded"
                                                                     style={{
                                                                         cursor: "pointer",
                                                                         background: isDark ? "rgba(16, 185, 129, 0.16)" : "#dcfce7",
@@ -1207,21 +1270,24 @@ const MachineFlowMonitor = () => {
                                                                     }}
                                                                     title={`Lying on ${lane.MachineName} • Move to ${jc.NextMachineName || "-"}`}
                                                                 >
-                                                                    <div style={{ minWidth: 0 }} className="text-truncate">
-                                                                        <strong className="text-primary">{jc.JobCardNo}</strong>{" "}
-                                                                        <span className="text-muted">({jc.ContainerNumber})</span>{" "}
-                                                                        &rarr; <span className="fw-semibold">Next: {jc.NextMachineName || "-"}</span>
+                                                                    <div className="d-flex justify-content-between align-items-center gap-2">
+                                                                        <div style={{ minWidth: 0 }} className="text-truncate">
+                                                                            <strong className="text-primary">{jc.JobCardNo}</strong>{" "}
+                                                                            <span className="text-muted">({jc.ContainerNumber})</span>{" "}
+                                                                            <span className="text-muted">&bull; {jc.ComponentName} ({toNum(jc.ComponentQty)})</span>
+                                                                        </div>
+                                                                        <Badge bg="success" style={{ fontSize: "0.64rem", flexShrink: 0 }}>
+                                                                            {formatMins(jc.WaitingMinutes)}
+                                                                        </Badge>
                                                                     </div>
-                                                                    <Badge bg="success" style={{ fontSize: "0.65rem", flexShrink: 0 }}>
-                                                                        {formatMins(jc.WaitingMinutes)}
-                                                                    </Badge>
+                                                                    <div className="d-flex align-items-center justify-content-between mt-1" style={{ fontSize: "0.68rem" }}>
+                                                                        <span className="fw-bold text-success">
+                                                                            <FaMapMarkerAlt className="me-1" />Yahan Hai: {lane.MachineName}
+                                                                        </span>
+                                                                        <span className="fw-semibold">&rarr; Next: {jc.NextMachineName || "-"}</span>
+                                                                    </div>
                                                                 </div>
                                                             ))}
-                                                            {outgoingList.length > 20 && (
-                                                                <div className="text-muted text-center" style={{ fontSize: "0.68rem" }}>
-                                                                    +{outgoingList.length - 20} more waiting pickup
-                                                                </div>
-                                                            )}
                                                         </div>
                                                     )}
                                                 </div>
@@ -1248,6 +1314,7 @@ const MachineFlowMonitor = () => {
                                                                 >
                                                                     <div style={{ minWidth: 0 }} className="text-truncate">
                                                                         <strong>{jc.JobCardNo}</strong> ({jc.ContainerNumber}) &bull;{" "}
+                                                                        <span className="text-info fw-semibold">On: {lane.MachineName}</span> &rarr;{" "}
                                                                         <span className="text-muted">Next: {jc.NextMachineName || "Last Step"}</span>
                                                                     </div>
                                                                     <Badge bg={jc.FlowStatus === "PAUSED" ? "secondary" : "info"} style={{ fontSize: "0.65rem", flexShrink: 0 }}>
