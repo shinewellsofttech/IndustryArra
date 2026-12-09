@@ -77,96 +77,136 @@ const allDocumentationItems = [
     }
 ];
 
-// Master list of all reporting menu items
+// Master list of all reporting menu items grouped cleanly into subsections
 const allReportingItems = [
     {
-        title: '⚡ REPORT BUILDER STUDIO',
-        to: 'ReportBuilder',
+        title: 'FLOOR SCANNERS & LIVE FLOW',
+        to: '#',
+        hasMenu: true,
+        content: [
+            {
+                title: 'SCANNER REPORTING',
+                to: 'QRScanner',
+            },
+            {
+                title: 'WOOD ISSUE SCANNER',
+                to: 'WoodIssueScanner',
+            },
+            {
+                title: 'MACHINE FLOW & BLINK MONITOR',
+                to: 'MachineFlowMonitor',
+            }
+        ]
     },
     {
-        title: 'NEW REPORTING ENTRY',
-        to: 'ReportingEntrySystem',
+        title: 'REPORTING ENTRY (INTAKE)',
+        to: '#',
+        hasMenu: true,
+        content: [
+            {
+                title: 'NEW REPORTING ENTRY',
+                to: 'ReportingEntrySystem',
+            },
+            {
+                title: 'SHIPMENT ENTRY SYSTEM',
+                to: 'ContainerEntrySystem',
+            },
+            {
+                title: 'MANUAL REPORT ENTRY',
+                to: 'ManualReportEntry',
+            }
+        ]
     },
     {
-        title: 'NEW REPORTING SHOW',
-        to: 'ReportingShowSystem',
+        title: 'SHIPMENT & SHOW ANALYTICS',
+        to: '#',
+        hasMenu: true,
+        content: [
+            {
+                title: 'NEW REPORTING SHOW',
+                to: 'ReportingShowSystem',
+            },
+            {
+                title: 'SHIPMENT REPORT',
+                to: 'ContainerEntryReport',
+            },
+            {
+                title: 'CONTAINER COMPARISON (PLAN vs ACTUAL)',
+                to: 'ContainerComparisonReport',
+            },
+            {
+                title: 'CONTAINER TRACK REPORT',
+                to: 'Report_ContainerWise',
+            },
+            {
+                title: 'SHIPMENT MASTER REPORT',
+                to: 'ContainerMasterReport',
+            }
+        ]
     },
     {
-        title: 'SCANNER REPORTING',
-        to: 'QRScanner',
-    },
-    {
-        title: 'WOOD ISSUE SCANNER',
-        to: 'WoodIssueScanner',
-    },
-    {
-        title: 'MACHINE DELAY DASHBOARD',
-        to: 'MachineDelayDashboard',
-    },
-    {
-        title: 'MACHINE RUNNING STATUS',
-        to: 'MachineRunningStatusReport',
-    },
-    {
-        title: 'ACTIVE JOB CARDS',
-        to: 'ActiveJobCards',
-    },
-    {
-        title: 'ITEM MACHINING TIME',
-        to: 'ItemMachiningTimeReport',
-    },
-    {
-        title: 'MACHINE FLOW & BLINK MONITOR',
-        to: 'MachineFlowMonitor',
-    },
-    {
-        title: 'CONTAINER COMPARISON (PLAN vs ACTUAL)',
-        to: 'ContainerComparisonReport',
-    },
-    {
-        title: 'CONTAINER TRACK REPORT',
-        to: 'Report_ContainerWise',
-    },
-    {
-        title: 'SHIPMENT REPORT',
-        to: 'ContainerEntryReport',
-    },
-    {
-        title: 'SHIPMENT ENTRY SYSTEM',
-        to: 'ContainerEntrySystem',
-    },
-    {
-        title: 'WOOD COMPONENT REPORT',
-        to: 'WoodComponentReport',
-    },
-    {
-        title: 'SHIPMENT MASTER REPORT',
-        to: 'ContainerMasterReport',
-    },
-    {
-        title: 'CLOSING REPORT',
-        to: 'ClosingReport',
-    },
-    {
-        title: 'MACHINE COMPONENT REPORT',
-        to: 'MachineComponentMapReport',
-    },
-    {
-        title: 'MANUAL REPORT ENTRY',
-        to: 'ManualReportEntry',
-    },
-    {
-        title: 'ITEM SUMMARY',
-        to: 'TotalItemSummary',
+        title: 'MACHINE, COMPONENT & STUDIO',
+        to: '#',
+        hasMenu: true,
+        content: [
+            {
+                title: 'MACHINE DELAY DASHBOARD',
+                to: 'MachineDelayDashboard',
+            },
+            {
+                title: 'MACHINE RUNNING STATUS',
+                to: 'MachineRunningStatusReport',
+            },
+            {
+                title: 'MACHINE SWITCH REPORT',
+                to: 'MachineSwitchReport',
+            },
+            {
+                title: 'ACTIVE JOB CARDS',
+                to: 'ActiveJobCards',
+            },
+            {
+                title: 'ITEM MACHINING TIME',
+                to: 'ItemMachiningTimeReport',
+            },
+            {
+                title: 'WOOD COMPONENT REPORT',
+                to: 'WoodComponentReport',
+            },
+            {
+                title: 'MACHINE COMPONENT REPORT',
+                to: 'MachineComponentMapReport',
+            },
+            {
+                title: 'CLOSING REPORT',
+                to: 'ClosingReport',
+            },
+            {
+                title: 'ITEM SUMMARY',
+                to: 'TotalItemSummary',
+            },
+            {
+                title: '⚡ REPORT BUILDER STUDIO',
+                to: 'ReportBuilder',
+            }
+        ]
     }
 ];
+
+// Flatten nested menu groups into leaf items
+const flattenMenuItems = (items = []) =>
+    items.flatMap(item =>
+        Array.isArray(item.content) && item.content.length > 0
+            ? flattenMenuItems(item.content)
+            : (item.to && item.to !== '#' ? [item] : [])
+    );
 
 // Get all unique menu items for the module sync and general uses
 export const getAllUniqueMenuItems = () => {
     const all = [
         { title: 'DASHBOARD', to: 'dashboard' },
-        ...allDocumentationItems,
-        ...allReportingItems
+        ...flattenMenuItems(allDocumentationItems),
+        ...flattenMenuItems(allReportingItems)
     ];
     const seen = new Set();
     return all.filter(item => {
@@ -189,25 +229,33 @@ const isUserAdmin = (userData) => {
     return false;
 };
 
-// Filter function based on role wise permission list
+// Filter function based on role wise permission list (recursive for nested subsections)
 const filterByPermissions = (menuList, permissions, isAdmin = false) => {
-    if (isAdmin) {
+    if (isAdmin || !permissions || permissions.length === 0) {
         return menuList;
     }
-    if (!permissions || permissions.length === 0) {
-        return menuList;
-    }
-    return menuList.filter(item => {
+    return menuList.reduce((acc, item) => {
+        if (Array.isArray(item.content) && item.content.length > 0) {
+            const filteredChildren = filterByPermissions(item.content, permissions, isAdmin);
+            if (filteredChildren.length > 0) {
+                acc.push({ ...item, content: filteredChildren });
+            }
+            return acc;
+        }
         if (item.to === 'dashboard') {
-            return true;
+            acc.push(item);
+            return acc;
         }
         const itemPath = (item.to || '').toLowerCase().replace(/^\//, '');
         const perm = permissions.find(p => {
             const pPath = (p.ModulePath || p.Path || '').toLowerCase().replace(/^\//, '');
             return pPath === itemPath;
         });
-        return perm ? !!perm.IsView : false;
-    });
+        if (perm && !!perm.IsView) {
+            acc.push(item);
+        }
+        return acc;
+    }, []);
 };
 
 // Generate final menu list based on the user's rolewise permissions
@@ -225,7 +273,13 @@ export const getMenuList = () => {
     ];
 
     const filteredDocumentation = filterByPermissions(allDocumentationItems, permissions, isAdmin);
-    const filteredReporting = filterByPermissions(allReportingItems, permissions, isAdmin);
+    let filteredReporting = filterByPermissions(allReportingItems, permissions, isAdmin);
+    if (!isAdmin) {
+        const flatReporting = flattenMenuItems(filteredReporting);
+        if (flatReporting.length > 0 && flatReporting.length <= 4) {
+            filteredReporting = flatReporting;
+        }
+    }
 
     // Dynamic Saved Reports from Local Cache or Server
     let customReportsItems = [];

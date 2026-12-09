@@ -1,43 +1,50 @@
 export const API_WEB_URLS = {
-
-  BASE: "https://apiarra.shinewellsofttech.co.in/api/V1/",
+  BASE: "https://APISIRINBANGO.shinewellsofttech.co.in/api/V1/",
   // BASE: "http://192.168.31.70:7037/api/V1/",
   // BASE: "https://localhost:44379/api/V1/" ,
 
   LOGIN: "Authentication/Login",
   // IMAGEURL: "https://localhost:44379/MemberImages/",
   IMAGEURL: "https://apiarra.shinewellsofttech.co.in/MemberImages/",
-  IMAGEURL_PDF: "http://apicollegedesktop.shinewellinnovation.com/MemberImages/PDF/",
+  IMAGEURL_PDF:
+    "http://apicollegedesktop.shinewellinnovation.com/MemberImages/PDF/",
   //
   MASTER: "Masters",
   STUDENTCOURSEMAPDETAILS: "Masters/0/token/StudentCourseMap/Id/",
-  STUDENTCOURSEMAPDETAILS_OtherData: "Masters/0/token/StudentCourseMap_OtherData/Id/",
+  STUDENTCOURSEMAPDETAILS_OtherData:
+    "Masters/0/token/StudentCourseMap_OtherData/Id/",
 
-  FeesScheduleDetails_OtherData: "Masters/0/token/FeesScheduleList_OtherData/Id/",
+  FeesScheduleDetails_OtherData:
+    "Masters/0/token/FeesScheduleList_OtherData/Id/",
   FeesScheduleDetails: "Masters/0/token/FeesSchedule_CourseId/Id/",
 
   CourseFormWithAmount: "Masters/0/token/CourseFormWithAmount/Id/",
   StudentWithAdmissionNo: "Masters/0/token/StudentWithAdmissionNo/Id/",
-  
+
   RequestMasterDetails_OtherData: "Masters/0/token/RequestMaster_OtherData/Id/",
 
-  CourseMapDataByRegistrationId: "Masters/0/token/CourseMapDataByRegistrationId/Id/",
+  CourseMapDataByRegistrationId:
+    "Masters/0/token/CourseMapDataByRegistrationId/Id/",
   NotVerifiedPayment: "Masters/0/token/NotVerifiedPayment/Id/",
 
   StockMaster_OtherData: "Masters/0/token/StockMaster_OtherData/Id/",
-                      
-  ChapterDetails_OtherData  : "Masters/0/token/GetOnlineVideoDetail_Chapter/Id/",
-  ChapterDetails_NotesData  : "Masters/0/token/GetNotesDetail_Chapter/Id/",
+
+  ChapterDetails_OtherData: "Masters/0/token/GetOnlineVideoDetail_Chapter/Id/",
+  ChapterDetails_NotesData: "Masters/0/token/GetNotesDetail_Chapter/Id/",
   DesktopData: "Masters/0/token/DesktopData/Id/",
   MCQTotalScoreData: "Masters/0/token/MCQTotalScoreData/Id/",
 
   RackDetails_OtherData: "Masters/0/token/RackDetails_OtherData/Id/",
-  Certificate : 'Certificate',
-  ProductMaster : 'ProductMaster',
-  ItemTypeMaster : 'ItemTypeMaster',
+  Certificate: "Certificate",
+  ProductMaster: "ProductMaster",
+  ItemTypeMaster: "ItemTypeMaster",
   CUSTOMER: "CustomerMaster",
   JobCardStatus: "GetNextMachineJobByStatus",
   BYPASS_PRECEDING_MACHINES: "JobCardBypass/BypassPrecedingMachines",
+  AVAILABLE_MACHINES: "JobCardMachineSwap/AvailableMachines",
+  START_WITH_AUTO_SWITCH: "JobCardMachineSwap/StartWithAutoSwitch",
+  BATCH_START_WITH_AUTO_SWITCH: "JobCardMachineSwap/BatchStartWithAutoSwitch",
+  MACHINE_SWITCH_REPORT: "MachineSwitchReport",
   PAUSE_MACHINE: "JobCardPause/PauseMachine",
   RESUME_MACHINE: "JobCardPause/ResumeMachine",
   GET_PAUSE_LOGS: "JobCardPause/GetPauseLogs",
@@ -84,12 +91,12 @@ export const API_WEB_URLS = {
   CourseMasterL: "CourseMasterL",
   PlanH: "PlanH",
   PlanL: "PlanL",
-  McqMasterH : 'McqMasterH',
-  McqMasterL : 'McqMasterL',
+  McqMasterH: "McqMasterH",
+  McqMasterL: "McqMasterL",
   SearchPlan: "SearchPlan",
   CouponMaster: "CouponMaster",
-  QrImage : 'QrImage',
-  VerifyUtr : 'VerifyUtr',
+  QrImage: "QrImage",
+  VerifyUtr: "VerifyUtr",
 
   TypeMaster: "TypeMaster",
   PartnerMaster: "PartnerMaster",
@@ -129,10 +136,10 @@ export const API_WEB_URLS = {
   RackMaster: "RackMaster",
   SupplierMaster: "SupplierMaster",
   PurchaseMaster: "PurchaseMaster",
-  RackCapacityMapWithUniqueAccountNo : "RackCapacityMapWithUniqueAccountNo",
-  TeacherDocumentMapMaster :"TeacherDocumentMapMaster",
-  ManageVouchers :"ManageVouchers",
-  
+  RackCapacityMapWithUniqueAccountNo: "RackCapacityMapWithUniqueAccountNo",
+  TeacherDocumentMapMaster: "TeacherDocumentMapMaster",
+  ManageVouchers: "ManageVouchers",
+
   //Reports
   StudentDetails: "StudentDetails",
   StudentLedgerDetails: "StudentLedgerDetails",
@@ -140,7 +147,7 @@ export const API_WEB_URLS = {
   StudentReport: "StudentReport",
   StudentLessonDetails: "StudentLessonDetails",
   BalanceSheet: "BalanceSheet",
-  BalanceSheetAssest : "BalanceSheetAssest",
+  BalanceSheetAssest: "BalanceSheetAssest",
   TeachersReport: "TeachersReport",
   //KreditBEast
   PropertyDeal: "PropertyDeal",

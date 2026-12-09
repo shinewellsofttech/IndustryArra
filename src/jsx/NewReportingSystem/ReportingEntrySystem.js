@@ -50,6 +50,7 @@ const ReportingEntrySystem = () => {
   const [selectedSequenceItem, setSelectedSequenceItem] = useState(null);
   const [selectedDepartment, setSelectedDepartment] = useState(null);
   const [editedItems, setEditedItems] = useState({});
+  const [endBatchInputs, setEndBatchInputs] = useState({});
   const [showWoodIssueSheetModal, setShowWoodIssueSheetModal] = useState(false);
   const [woodIssueLoading, setWoodIssueLoading] = useState(false);
   const [woodIssueDetail, setWoodIssueDetail] = useState(null);
@@ -441,66 +442,14 @@ const ReportingEntrySystem = () => {
     }));
   };
 
-  const handleSaveItem = async (item) => {
-    const key = item.F_ContainerMasterL || item.Id;
-    const updatedItem = {
-      ...item,
-      ...editedItems[key]
-    };
-
-    const qty = Number(updatedItem.ReportQty);
-    const maxQty = Number(updatedItem.Quantity || 0);
-    if (!Number.isFinite(qty) || qty <= 0) {
-      toast.error('Please enter a Report Qty greater than 0.');
-      return;
-    }
-    if (maxQty > 0 && qty > maxQty) {
-      toast.error(`Report Qty (${qty}) cannot exceed Planned Qty (${maxQty}).`);
-      return;
-    }
-    if (!updatedItem.StartDate) {
-      toast.error('Please select a Start Date.');
-      return;
-    }
-    if (updatedItem.EndDate && updatedItem.EndDate.split('T')[0] < updatedItem.StartDate.split('T')[0]) {
-      toast.error('End Date cannot be earlier than Start Date.');
-      return;
-    }
-
-    setIsLoading(true);
-    try {
-      const vFormData = new FormData();
-      vFormData.append('F_ContainerMaster', updatedItem.F_ContainerMaster);
-      vFormData.append('F_ContainerMasterL', updatedItem.F_ContainerMasterL);
-      vFormData.append('StartDate', updatedItem.StartDate || '');
-      vFormData.append('EndDate', updatedItem.EndDate || '');
-      vFormData.append('ReportQty', qty);
-      vFormData.append('DepartmentId', selectedDepartment?.DepartmentId);
-
-      const res = await Fn_AddEditData(
-        dispatch,
-        setState,
-        { arguList: { id: 0, formData: vFormData } },
-        'TransferDataByDepartment/0/token',
-        true
-      );
-      if (res?.id === -1 || res?.Id === -1) {
-        toast.error('Save rejected: Quantity exceeds allowed item quantity.');
-        return;
+  const handleEndBatchChange = (itemId, field, value) => {
+    setEndBatchInputs(prev => ({
+      ...prev,
+      [itemId]: {
+        ...prev[itemId],
+        [field]: value
       }
-      setEditedItems(prev => {
-        const updated = { ...prev };
-        delete updated[key];
-        return updated;
-      });
-      await reloadData();
-      toast.success('Item data saved successfully!');
-    } catch (error) {
-      console.error('Error saving item:', error);
-      toast.error('Error saving item data: ' + (error?.message || 'Unexpected error'));
-    } finally {
-      setIsLoading(false);
-    }
+    }));
   };
 
   const getItemValue = (item, field) => {
@@ -508,7 +457,132 @@ const ReportingEntrySystem = () => {
     if (editedItems[key] && editedItems[key][field] !== undefined) {
       return editedItems[key][field];
     }
+    if (field === 'ReportQty') return '';
+    if (field === 'StartDate' || field === 'EndDate') return '';
     return item[field];
+  };
+
+  const getEndInputValue = (item, field, defaultVal = '') => {
+    const key = item.F_ContainerMasterL || item.Id;
+    if (endBatchInputs[key] && endBatchInputs[key][field] !== undefined) {
+      return endBatchInputs[key][field];
+    }
+    return defaultVal;
+  };
+
+  const submitTransferBatch = async (item, actionType) => {
+    const key = item.F_ContainerMasterL || item.Id;
+    const orderQty = Number(item.Quantity || 0);
+    const curStarted = Number(item.CurrentStartedQty ?? item.ReportQty ?? 0);
+    const curWip = Number(item.CurrentWipQty ?? 0);
+    const availStart = Number(item.AvailableToStartQty ?? Math.max(0, orderQty - curStarted));
+
+    let qty = 0;
+    let startDateVal = '';
+    let endDateVal = '';
+
+    if (actionType === 'END') {
+      const rawEndQty = getEndInputValue(item, 'EndQty', curWip > 0 ? curWip : '');
+      qty = Number(rawEndQty);
+      endDateVal = getEndInputValue(item, 'EndDate', '');
+      if (curWip <= 0) {
+        toast.info('No running WIP quantity available to complete in this department.');
+        return;
+      }
+      if (!Number.isFinite(qty) || qty <= 0) {
+        toast.warning('Please enter a valid End quantity greater than 0.');
+        return;
+      }
+      if (qty > curWip) {
+        toast.error(`Blocked: Cannot end ${qty} pcs. Only ${curWip} pcs are currently running (started).`);
+        return;
+      }
+      if (!endDateVal) {
+        toast.warning('Please select End Date to complete running batch.');
+        return;
+      }
+    } else {
+      const draft = editedItems[key] || {};
+      qty = Number(draft.ReportQty);
+      startDateVal = draft.StartDate || '';
+      endDateVal = draft.EndDate || '';
+
+      if (availStart <= 0) {
+        toast.error(item.BlockingReason || `Blocked: 0 pcs available to start. Complete previous stage (${item.PrevDepartmentName || 'previous stage'}) first.`);
+        return;
+      }
+      if (!Number.isFinite(qty) || qty <= 0) {
+        toast.warning('Please enter a valid quantity greater than 0.');
+        return;
+      }
+      if (qty > availStart) {
+        toast.error(
+          `Blocked: Only ${availStart} pcs available to start in ${selectedDepartment?.DepartmentName || 'this department'}. ` +
+          `${item.PrevDepartmentName ? `${item.PrevDepartmentName} has ${Number(item.PrevEndedQty || 0)} ended (${Number(item.PrevWipQty || 0)} running).` : `Order Qty limit is ${orderQty}.`}`
+        );
+        return;
+      }
+      if ((curStarted + qty) > orderQty) {
+        toast.error(`Blocked: Total quantity (${curStarted + qty}) exceeds Order Qty (${orderQty}).`);
+        return;
+      }
+      if (!startDateVal) {
+        toast.warning('Please select Start Date before starting batch.');
+        return;
+      }
+      if (endDateVal && endDateVal.split('T')[0] < startDateVal.split('T')[0]) {
+        toast.error('Invalid dates: End Date cannot be earlier than Start Date.');
+        return;
+      }
+    }
+
+    const effectiveAction = actionType === 'END'
+      ? 'END'
+      : (endDateVal ? 'START_AND_END' : 'START');
+
+    setIsLoading(true);
+    try {
+      const vFormData = new FormData();
+      vFormData.append('F_ContainerMaster', item.F_ContainerMaster || selectedContainer?.ContainerMasterId || 0);
+      vFormData.append('F_ContainerMasterL', item.F_ContainerMasterL || item.Id);
+      if (startDateVal) vFormData.append('StartDate', startDateVal);
+      if (endDateVal) vFormData.append('EndDate', endDateVal);
+      vFormData.append('ReportQty', qty);
+      vFormData.append('DepartmentId', selectedDepartment?.DepartmentId);
+      vFormData.append('UserId', authUserId || 0);
+      vFormData.append('ActionType', effectiveAction);
+
+      const res = await axios.post(
+        `${baseRoot}TransferDataByDepartment/${authUserId || 0}/token`,
+        vFormData,
+        getAuthHeaders()
+      );
+
+      if (res?.data?.success) {
+        if (actionType === 'END') {
+          setEndBatchInputs(prev => {
+            const next = { ...prev };
+            delete next[key];
+            return next;
+          });
+        } else {
+          setEditedItems(prev => {
+            const next = { ...prev };
+            delete next[key];
+            return next;
+          });
+        }
+        await reloadData();
+        toast.success(res.data.message || 'Saved successfully!');
+      } else {
+        toast.error(res?.data?.message || 'Save rejected by server validation.');
+      }
+    } catch (error) {
+      const errMsg = error?.response?.data?.message || error?.message || 'Unexpected error while saving.';
+      toast.error(errMsg);
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   const chartOptions = {
@@ -660,15 +734,23 @@ const ReportingEntrySystem = () => {
                           e.currentTarget.style.boxShadow = 'none';
                         }}
                       >
-                        <div style={{ fontSize: '16px', fontWeight: '600', color: '#495057', marginBottom: '12px', textAlign: 'center' }}>
+                        <div style={{ fontSize: '16px', fontWeight: '600', color: '#495057', marginBottom: '4px', textAlign: 'center' }}>
                           {container.ContainerNumber}
+                        </div>
+                        <div style={{ fontSize: '12px', color: '#64748b', fontWeight: '600', marginBottom: '10px', textAlign: 'center' }}>
+                          {Number(container.TotalCompletedUnits || 0).toLocaleString()} / {Number(container.TotalTargetUnits || 0).toLocaleString()} Qty
                         </div>
                         <div style={{ height: '150px', width: '150px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                           <Pie
                             data={{
-                              labels: ['Completed', 'Remaining'],
+                              labels: ['Completed Qty', 'Pending Qty'],
                               datasets: [{
-                                data: [container.CompletionPercentage.toFixed(2), (100 - container.CompletionPercentage).toFixed(2)],
+                                data: (Number(container.TotalCompletedUnits || 0) === 0 && Number(container.TotalPendingUnits || 0) === 0)
+                                  ? [0, 1]
+                                  : [
+                                      Number(container.TotalCompletedUnits || 0),
+                                      Number(container.TotalPendingUnits ?? Math.max(0, Number(container.TotalTargetUnits || 0) - Number(container.TotalCompletedUnits || 0)))
+                                    ],
                                 backgroundColor: [
                                   container.CompletionPercentage === 100 ? '#d4edda' :
                                     container.CompletionPercentage >= 50 ? '#fff3cd' : '#f8d7da',
@@ -690,7 +772,10 @@ const ReportingEntrySystem = () => {
                                 tooltip: {
                                   callbacks: {
                                     label: function (context) {
-                                      return context.label + ': ' + context.parsed + '%';
+                                      const realVal = context.dataIndex === 0
+                                        ? Number(container.TotalCompletedUnits || 0)
+                                        : Number(container.TotalPendingUnits ?? Math.max(0, Number(container.TotalTargetUnits || 0) - Number(container.TotalCompletedUnits || 0)));
+                                      return context.label + ': ' + realVal.toLocaleString() + ' Qty';
                                     }
                                   }
                                 }
@@ -762,8 +847,11 @@ const ReportingEntrySystem = () => {
                         )}
                       </div>
                     </div>
-                  <div style={{ fontSize: '15px', fontWeight: '600', color: '#495057', marginBottom: '6px', textAlign: 'center' }}>
+                  <div style={{ fontSize: '15px', fontWeight: '600', color: '#495057', marginBottom: '4px', textAlign: 'center' }}>
                     {department.DepartmentName}
+                  </div>
+                  <div style={{ fontSize: '12px', color: '#64748b', fontWeight: '600', marginBottom: '6px', textAlign: 'center' }}>
+                    {Number(department.CompletedUnits || 0).toLocaleString()} / {Number(department.TargetUnits || 0).toLocaleString()} {department.UnitLabel || 'PCS'}
                   </div>
                   {department.PlanningStageKey === 'WoodIssue' && (
                     <div style={{ marginBottom: '8px', textAlign: 'center' }}>
@@ -778,9 +866,14 @@ const ReportingEntrySystem = () => {
                   <div style={{ height: '130px', width: '130px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                     <Pie
                       data={{
-                        labels: ['Completed', 'Remaining'],
+                        labels: ['Completed Qty', 'Pending Qty'],
                         datasets: [{
-                          data: [department.CompletionPercentage.toFixed(2), (100 - department.CompletionPercentage).toFixed(2)],
+                          data: (Number(department.CompletedUnits || 0) === 0 && Number(department.PendingUnits || 0) === 0)
+                            ? [0, 1]
+                            : [
+                                Number(department.CompletedUnits || 0),
+                                Number(department.PendingUnits ?? Math.max(0, Number(department.TargetUnits || 0) - Number(department.CompletedUnits || 0)))
+                              ],
                           backgroundColor: [
                             department.CompletionPercentage === 100 ? '#d4edda' :
                               department.CompletionPercentage >= 50 ? '#fff3cd' : '#f8d7da',
@@ -802,7 +895,10 @@ const ReportingEntrySystem = () => {
                           tooltip: {
                             callbacks: {
                               label: function (context) {
-                                return context.label + ': ' + context.parsed + '%';
+                                const realVal = context.dataIndex === 0
+                                  ? Number(department.CompletedUnits || 0)
+                                  : Number(department.PendingUnits ?? Math.max(0, Number(department.TargetUnits || 0) - Number(department.CompletedUnits || 0)));
+                                return context.label + ': ' + realVal.toLocaleString() + ' ' + (department.UnitLabel || 'PCS');
                               }
                             }
                           }
@@ -1023,7 +1119,7 @@ const ReportingEntrySystem = () => {
                         <div>
                           <span style={{ fontWeight: '600', color: '#495057' }}>Components Issued:</span>
                           <div style={{ color: wiTotal > 0 && wiIssued >= wiTotal ? '#15803d' : '#b45309', fontWeight: '700' }}>
-                            {wiIssued} / {wiTotal} ({wiTotal > 0 ? ((wiIssued * 100) / wiTotal).toFixed(0) : 0}%)
+                            {wiIssued} / {wiTotal} Comp
                           </div>
                         </div>
                         <div>
@@ -1072,7 +1168,24 @@ const ReportingEntrySystem = () => {
                         </Button>
                       </div>
                     </div>
-                  ) : (
+                  ) : (() => {
+                    const itemKey = item.F_ContainerMasterL || item.Id;
+                    const orderQty = Number(item.Quantity || 0);
+                    const curStarted = Number(item.CurrentStartedQty ?? item.ReportQty ?? 0);
+                    const curEnded = Number(item.CurrentEndedQty ?? (item.EndDate ? item.ReportQty : 0) ?? 0);
+                    const curWip = Number(item.CurrentWipQty ?? Math.max(0, curStarted - curEnded));
+                    const availStart = Number(item.AvailableToStartQty ?? Math.max(0, orderQty - curStarted));
+                    const prevEnded = Number(item.PrevEndedQty ?? 0);
+                    const prevWip = Number(item.PrevWipQty ?? 0);
+                    let batches = [];
+                    try {
+                      if (item.OpenBatchesJson) batches = JSON.parse(item.OpenBatchesJson);
+                    } catch {
+                      batches = [];
+                    }
+                    const openBatches = Array.isArray(batches) ? batches.filter(b => !b.EndDate) : [];
+
+                    return (
                     <div style={{ marginTop: '12px', paddingTop: '12px', borderTop: '1px solid #e9ecef' }}>
                       {isWoodIssueDept && (
                         <div style={{ marginBottom: '8px' }}>
@@ -1081,94 +1194,207 @@ const ReportingEntrySystem = () => {
                           </Badge>
                         </div>
                       )}
-                      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px', marginBottom: '12px' }}>
-                        <div>
-                          <label style={{ fontWeight: '600', color: '#495057', fontSize: '11px', display: 'block', marginBottom: '4px' }}>
-                            Report Qty / Actual qty ({item.Quantity}):
-                          </label>
-                          <input
-                            type="number"
-                            min={0}
-                            max={item.Quantity}
-                            value={getItemValue(item, 'ReportQty')}
-                            onChange={(e) => handleDateChange(item.F_ContainerMasterL || item.Id, 'ReportQty', parseFloat(e.target.value) || 0)}
-                            onFocus={(e) => e.target.select()}
-                            style={{
-                              width: '100%',
-                              padding: '6px 8px',
-                              fontSize: '11px',
-                              border: '1px solid #dee2e6',
-                              borderRadius: '4px',
-                              boxSizing: 'border-box'
-                            }}
-                          />
+
+                      {/* Cross-Dept Handover & WIP Status Summary */}
+                      <div style={{ backgroundColor: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: '6px', padding: '8px', marginBottom: '10px', fontSize: '11px' }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
+                          <span style={{ fontWeight: '700', color: '#334155' }}>Order: {orderQty} pcs</span>
+                          <Badge
+                            color={curStarted >= orderQty && curWip === 0 ? 'primary' : availStart > 0 ? 'success' : 'danger'}
+                            style={{ fontSize: '10px' }}
+                          >
+                            {curStarted >= orderQty && curWip === 0
+                              ? 'All Completed'
+                              : `Available to Start: ${availStart} pcs`}
+                          </Badge>
                         </div>
-                        <div></div>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', color: '#475569', fontSize: '10.5px', flexWrap: 'wrap', gap: '4px' }}>
+                          <span>Started: <strong>{curStarted}</strong> | Ended: <strong className="text-success">{curEnded}</strong></span>
+                          {curWip > 0 && <span style={{ color: '#d97706', fontWeight: '700' }}>Running WIP: {curWip}</span>}
+                        </div>
+                        {!item.IsParallelStage && item.PrevDepartmentName && (
+                          <div style={{ marginTop: '4px', paddingTop: '4px', borderTop: '1px dashed #cbd5e1', color: '#475569', fontSize: '10.5px' }}>
+                            Prev (<strong>{item.PrevDepartmentName}</strong>): <strong>{prevEnded}</strong> Ended
+                            {prevWip > 0 && <span style={{ color: '#d97706', fontWeight: '600' }}> • {prevWip} running (not ended)</span>}
+                          </div>
+                        )}
+                        {item.BlockingReason && availStart <= 0 && curStarted < orderQty && (
+                          <div style={{ marginTop: '5px', color: '#dc2626', fontWeight: '600', fontSize: '10.5px' }}>
+                            {item.BlockingReason}
+                          </div>
+                        )}
                       </div>
-                      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px', marginBottom: '12px' }}>
-                        <div>
-                          <label style={{ fontWeight: '600', color: '#495057', fontSize: '11px', display: 'block', marginBottom: '4px' }}>
-                            Start Date:
-                          </label>
-                          <input
-                            type="date"
-                            value={getItemValue(item, 'StartDate') ? getItemValue(item, 'StartDate').split('T')[0] : ''}
-                            onChange={(e) => handleDateChange(item.F_ContainerMasterL || item.Id, 'StartDate', e.target.value)}
+
+                      {/* Start New Batch Section */}
+                      {curStarted < orderQty && (
+                        <div style={{ marginBottom: curWip > 0 ? '12px' : '0', paddingBottom: curWip > 0 ? '10px' : '0', borderBottom: curWip > 0 ? '1px dashed #cbd5e1' : 'none' }}>
+                          <div style={{ fontWeight: '700', fontSize: '11px', color: '#1e40af', marginBottom: '6px' }}>
+                            Start New Batch (Max: {availStart} pcs)
+                          </div>
+                          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px', marginBottom: '8px' }}>
+                            <div>
+                              <label style={{ fontWeight: '600', color: '#495057', fontSize: '10.5px', display: 'block', marginBottom: '3px' }}>
+                                Start Qty (Max {availStart}):
+                              </label>
+                              <input
+                                type="number"
+                                min={0}
+                                max={availStart}
+                                disabled={availStart <= 0}
+                                placeholder={availStart > 0 ? `1-${availStart}` : 'Locked (0)'}
+                                value={getItemValue(item, 'ReportQty')}
+                                onChange={(e) => handleDateChange(itemKey, 'ReportQty', e.target.value === '' ? '' : (parseFloat(e.target.value) || 0))}
+                                onFocus={(e) => e.target.select()}
+                                style={{
+                                  width: '100%',
+                                  padding: '5px 7px',
+                                  fontSize: '11px',
+                                  border: '1px solid #dee2e6',
+                                  borderRadius: '4px',
+                                  backgroundColor: availStart <= 0 ? '#f1f5f9' : '#fff',
+                                  boxSizing: 'border-box'
+                                }}
+                              />
+                            </div>
+                            <div>
+                              <label style={{ fontWeight: '600', color: '#495057', fontSize: '10.5px', display: 'block', marginBottom: '3px' }}>
+                                Start Date:
+                              </label>
+                              <input
+                                type="date"
+                                disabled={availStart <= 0}
+                                value={getItemValue(item, 'StartDate') ? String(getItemValue(item, 'StartDate')).split('T')[0] : ''}
+                                onChange={(e) => handleDateChange(itemKey, 'StartDate', e.target.value)}
+                                style={{
+                                  width: '100%',
+                                  padding: '5px 7px',
+                                  fontSize: '11px',
+                                  border: '1px solid #dee2e6',
+                                  borderRadius: '4px',
+                                  backgroundColor: availStart <= 0 ? '#f1f5f9' : '#fff',
+                                  boxSizing: 'border-box'
+                                }}
+                              />
+                            </div>
+                          </div>
+                          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px', alignItems: 'end' }}>
+                            <div>
+                              <label style={{ fontWeight: '600', color: '#495057', fontSize: '10.5px', display: 'block', marginBottom: '3px' }}>
+                                End Date (Optional):
+                              </label>
+                              <input
+                                type="date"
+                                disabled={availStart <= 0}
+                                value={getItemValue(item, 'EndDate') ? String(getItemValue(item, 'EndDate')).split('T')[0] : ''}
+                                onChange={(e) => handleDateChange(itemKey, 'EndDate', e.target.value)}
+                                style={{
+                                  width: '100%',
+                                  padding: '5px 7px',
+                                  fontSize: '11px',
+                                  border: '1px solid #dee2e6',
+                                  borderRadius: '4px',
+                                  backgroundColor: availStart <= 0 ? '#f1f5f9' : '#fff',
+                                  boxSizing: 'border-box'
+                                }}
+                              />
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() => submitTransferBatch(item, 'START')}
+                              disabled={isLoading}
+                              style={{
+                                width: '100%',
+                                padding: '7px 10px',
+                                backgroundColor: availStart <= 0 ? '#94a3b8' : (isLoading ? '#93c5fd' : '#3b82f6'),
+                                color: '#fff',
+                                border: 'none',
+                                borderRadius: '4px',
+                                cursor: isLoading ? 'not-allowed' : 'pointer',
+                                fontWeight: '600',
+                                fontSize: '11px'
+                              }}
+                            >
+                              <FaSave className="me-1" />
+                              {getItemValue(item, 'EndDate') ? 'Start & End' : 'Start Batch'}
+                            </button>
+                          </div>
+                        </div>
+                      )}
+
+                      {/* Complete / End Running WIP Section */}
+                      {curWip > 0 && (
+                        <div style={{ backgroundColor: '#fffbeb', border: '1px solid #fcd34d', borderRadius: '6px', padding: '8px' }}>
+                          <div style={{ fontWeight: '700', fontSize: '11px', color: '#b45309', marginBottom: '4px' }}>
+                            Complete Running WIP ({curWip} pcs pending End)
+                          </div>
+                          {openBatches.length > 0 && (
+                            <div style={{ fontSize: '10px', color: '#78350f', marginBottom: '6px' }}>
+                              Open: {openBatches.map(b => `${b.Qty} pcs (${b.StartDate})`).join(', ')}
+                            </div>
+                          )}
+                          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px', marginBottom: '8px' }}>
+                            <div>
+                              <label style={{ fontWeight: '600', color: '#78350f', fontSize: '10.5px', display: 'block', marginBottom: '3px' }}>
+                                End Qty (Max {curWip}):
+                              </label>
+                              <input
+                                type="number"
+                                min={1}
+                                max={curWip}
+                                value={getEndInputValue(item, 'EndQty', curWip)}
+                                onChange={(e) => handleEndBatchChange(itemKey, 'EndQty', e.target.value === '' ? '' : (parseFloat(e.target.value) || 0))}
+                                style={{
+                                  width: '100%',
+                                  padding: '5px 7px',
+                                  fontSize: '11px',
+                                  border: '1px solid #f59e0b',
+                                  borderRadius: '4px',
+                                  boxSizing: 'border-box'
+                                }}
+                              />
+                            </div>
+                            <div>
+                              <label style={{ fontWeight: '600', color: '#78350f', fontSize: '10.5px', display: 'block', marginBottom: '3px' }}>
+                                End Date:
+                              </label>
+                              <input
+                                type="date"
+                                value={getEndInputValue(item, 'EndDate', '')}
+                                onChange={(e) => handleEndBatchChange(itemKey, 'EndDate', e.target.value)}
+                                style={{
+                                  width: '100%',
+                                  padding: '5px 7px',
+                                  fontSize: '11px',
+                                  border: '1px solid #f59e0b',
+                                  borderRadius: '4px',
+                                  boxSizing: 'border-box'
+                                }}
+                              />
+                            </div>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => submitTransferBatch(item, 'END')}
+                            disabled={isLoading}
                             style={{
                               width: '100%',
-                              padding: '6px 8px',
-                              fontSize: '11px',
-                              border: '1px solid #dee2e6',
+                              padding: '7px 10px',
+                              backgroundColor: isLoading ? '#fcd34d' : '#16a34a',
+                              color: '#fff',
+                              border: 'none',
                               borderRadius: '4px',
-                              boxSizing: 'border-box'
+                              cursor: isLoading ? 'not-allowed' : 'pointer',
+                              fontWeight: '600',
+                              fontSize: '11px'
                             }}
-                          />
+                          >
+                            <FaCheck className="me-1" /> End / Complete Qty
+                          </button>
                         </div>
-                        <div>
-                          <label style={{ fontWeight: '600', color: '#495057', fontSize: '11px', display: 'block', marginBottom: '4px' }}>
-                            End Date:
-                          </label>
-                          <input
-                            type="date"
-                            value={getItemValue(item, 'EndDate') ? getItemValue(item, 'EndDate').split('T')[0] : ''}
-                            onChange={(e) => handleDateChange(item.F_ContainerMasterL || item.Id, 'EndDate', e.target.value)}
-                            style={{
-                              width: '100%',
-                              padding: '6px 8px',
-                              fontSize: '11px',
-                              border: '1px solid #dee2e6',
-                              borderRadius: '4px',
-                              boxSizing: 'border-box'
-                            }}
-                          />
-                        </div>
-                      </div>
-                      <button
-                        onClick={() => handleSaveItem(item)}
-                        disabled={isLoading}
-                        style={{
-                          width: '100%',
-                          padding: '8px 12px',
-                          backgroundColor: isLoading ? '#93c5fd' : '#3b82f6',
-                          color: '#fff',
-                          border: 'none',
-                          borderRadius: '4px',
-                          cursor: isLoading ? 'not-allowed' : 'pointer',
-                          fontWeight: '600',
-                          fontSize: '12px',
-                          transition: 'all 0.3s ease'
-                        }}
-                        onMouseEnter={(e) => {
-                          e.currentTarget.style.backgroundColor = '#1d4ed8';
-                        }}
-                        onMouseLeave={(e) => {
-                          e.currentTarget.style.backgroundColor = '#3b82f6';
-                        }}
-                      >
-                        <FaSave className="me-2" />Save
-                      </button>
+                      )}
                     </div>
-                  )}
+                    );
+                  })()}
                 </div>
                 );
               })

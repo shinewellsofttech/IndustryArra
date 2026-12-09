@@ -14,7 +14,6 @@ import {
 } from "react-bootstrap";
 import ReactFlow, { MiniMap, Controls, Background, MarkerType, Handle, Position } from "reactflow";
 import "reactflow/dist/style.css";
-import { motion, AnimatePresence } from "framer-motion";
 import ReactApexChart from "react-apexcharts";
 import { HubConnectionBuilder } from "@microsoft/signalr";
 import axios from "axios";
@@ -93,24 +92,26 @@ const playReadyChime = () => {
         osc.start();
         osc.stop(ctx.currentTime + 0.26);
     } catch {
-        // Ignore audio policy errors
+        // Ignore browser audio policy blocks
     }
 };
 
 const STATUS_META = {
-    READY_TO_MOVE: { label: "Ready For Next Machine", color: "#f59e0b", softBg: "#fef3c7", text: "#b45309", badge: "warning" },
-    RUNNING: { label: "Running Now", color: "#0ea5e9", softBg: "#e0f2fe", text: "#0369a1", badge: "info" },
-    PAUSED: { label: "Paused / Hold", color: "#f97316", softBg: "#ffedd5", text: "#c2410c", badge: "warning" },
-    QUEUED: { label: "Queued (Not Started)", color: "#64748b", softBg: "#f1f5f9", text: "#475569", badge: "secondary" },
-    COMPLETED: { label: "All Machines Done", color: "#16a34a", softBg: "#dcfce7", text: "#15803d", badge: "success" }
+    READY_TO_MOVE: { label: "Ready Pickup", color: "#f59e0b", softBg: "#fef3c7", text: "#b45309" },
+    RUNNING: { label: "Running", color: "#0ea5e9", softBg: "#e0f2fe", text: "#0369a1" },
+    PAUSED: { label: "Paused", color: "#f97316", softBg: "#ffedd5", text: "#c2410c" },
+    QUEUED: { label: "Queued", color: "#64748b", softBg: "#f1f5f9", text: "#475569" },
+    COMPLETED: { label: "Done", color: "#16a34a", softBg: "#dcfce7", text: "#15803d" }
 };
 
 const PRIORITY_META = {
-    CRITICAL: { label: "CRITICAL WAIT (>=2h)", cls: "mfm-blink-critical", color: "#ef4444" },
-    HIGH: { label: "READY PICKUP (30m-2h)", cls: "mfm-blink-high", color: "#f59e0b" },
-    FRESH: { label: "JUST READY (<30m)", cls: "mfm-blink-fresh", color: "#10b981" },
-    NORMAL: { label: "", cls: "", color: "#64748b" }
+    CRITICAL: { label: "CRITICAL (>=2h)", short: "Critical", color: "#dc2626", bg: "#fee2e2", rowCls: "mfm-row-critical" },
+    HIGH: { label: "WAIT (30m–2h)", short: "Wait 30m+", color: "#d97706", bg: "#fef3c7", rowCls: "mfm-row-high" },
+    FRESH: { label: "FRESH (<30m)", short: "Fresh", color: "#16a34a", bg: "#dcfce7", rowCls: "mfm-row-fresh" },
+    NORMAL: { label: "NORMAL", short: "Normal", color: "#64748b", bg: "#f1f5f9", rowCls: "" }
 };
+
+const PRIORITY_RANK = { CRITICAL: 3, HIGH: 2, FRESH: 1, NORMAL: 0 };
 
 const getAuth = () => {
     try {
@@ -124,7 +125,7 @@ const getAuth = () => {
 };
 
 /* ============================================================================
-   Custom ReactFlow Machine Node (With Blinking Incoming Ready Beacon)
+   Custom ReactFlow Machine Node (Sharp Industrial Styling + Ready Blink Dot)
    ============================================================================ */
 const MachineFlowNode = memo(({ data }) => {
     const { lane, isDark, onSelectMachine } = data;
@@ -137,11 +138,11 @@ const MachineFlowNode = memo(({ data }) => {
     return (
         <div
             onClick={() => onSelectMachine && onSelectMachine(lane)}
-            className={`mfm-rf-node ${isBlinking ? "mfm-blink-node" : ""}`}
+            className={isBlinking ? "mfm-blink-node" : ""}
             style={{
-                width: 235,
-                borderRadius: 12,
-                padding: "10px 12px",
+                width: 225,
+                borderRadius: 4,
+                padding: "8px 10px",
                 cursor: "pointer",
                 backgroundColor: isDark ? "#1e1e32" : "#ffffff",
                 color: isDark ? "#f8fafc" : "#0f172a",
@@ -151,50 +152,44 @@ const MachineFlowNode = memo(({ data }) => {
                         ? "2px solid #0ea5e9"
                         : `1px solid ${isDark ? "#353552" : "#cbd5e1"}`,
                 boxShadow: isBlinking
-                    ? "0 0 18px rgba(245, 158, 11, 0.45)"
-                    : "0 4px 12px rgba(15, 23, 42, 0.14)"
+                    ? "0 0 14px rgba(245, 158, 11, 0.35)"
+                    : "0 2px 8px rgba(15, 23, 42, 0.12)"
             }}
         >
-            <Handle type="target" position={Position.Left} style={{ background: isBlinking ? "#f59e0b" : "#94a3b8", width: 9, height: 9 }} />
+            <Handle type="target" position={Position.Left} style={{ background: isBlinking ? "#f59e0b" : "#94a3b8", width: 8, height: 8 }} />
 
             <div className="d-flex justify-content-between align-items-start gap-1 mb-1">
-                <div>
-                    <div className="fw-bold" style={{ fontSize: "0.82rem", lineHeight: 1.2 }}>{lane.MachineName}</div>
-                    <div style={{ fontSize: "0.68rem", opacity: 0.7 }}>{lane.MachineType} &bull; #{lane.MachineId}</div>
+                <div style={{ minWidth: 0 }}>
+                    <div className="fw-bold text-truncate" style={{ fontSize: "0.82rem" }}>{lane.MachineName}</div>
+                    <div style={{ fontSize: "0.66rem", opacity: 0.72 }}>{lane.MachineType} &bull; #{lane.MachineId}</div>
                 </div>
                 {isBlinking && (
-                    <span className="badge bg-warning text-dark mfm-blink-pill" style={{ fontSize: "0.68rem", fontWeight: 700 }}>
-                        <FaBolt className="me-1" />{incoming} READY
+                    <span className="badge bg-warning text-dark mfm-blink-pill" style={{ fontSize: "0.65rem", fontWeight: 700, borderRadius: 2 }}>
+                        {incoming} READY
                     </span>
                 )}
             </div>
 
-            <div className="d-flex justify-content-between text-center mt-2 pt-2" style={{ borderTop: `1px dashed ${isDark ? "#33334e" : "#e2e8f0"}`, fontSize: "0.72rem" }}>
+            <div className="d-flex justify-content-between text-center mt-2 pt-1" style={{ borderTop: `1px dashed ${isDark ? "#33334e" : "#e2e8f0"}`, fontSize: "0.72rem" }}>
                 <div>
                     <div className="fw-bold text-info">{running}</div>
-                    <div style={{ fontSize: "0.64rem", opacity: 0.75 }}>Running</div>
+                    <div style={{ fontSize: "0.62rem", opacity: 0.75 }}>Run</div>
                 </div>
                 <div>
                     <div className="fw-bold text-warning">{incoming}</div>
-                    <div style={{ fontSize: "0.64rem", opacity: 0.75 }}>Incoming</div>
+                    <div style={{ fontSize: "0.62rem", opacity: 0.75 }}>In</div>
                 </div>
                 <div>
                     <div className="fw-bold" style={{ color: "#f97316" }}>{paused}</div>
-                    <div style={{ fontSize: "0.64rem", opacity: 0.75 }}>Paused</div>
+                    <div style={{ fontSize: "0.62rem", opacity: 0.75 }}>Hold</div>
                 </div>
                 <div>
                     <div className="fw-bold text-success">{doneToday}</div>
-                    <div style={{ fontSize: "0.64rem", opacity: 0.75 }}>Done Today</div>
+                    <div style={{ fontSize: "0.62rem", opacity: 0.75 }}>Done</div>
                 </div>
             </div>
 
-            {lane.IncomingReadyJobCardsCsv && (
-                <div className="mt-2 px-2 py-1 rounded text-truncate" style={{ fontSize: "0.68rem", background: isDark ? "rgba(245, 158, 11, 0.16)" : "#fef3c7", color: isDark ? "#fcd34d" : "#92400e" }} title={lane.IncomingReadyJobCardsCsv}>
-                    Wait: {lane.IncomingReadyJobCardsCsv}
-                </div>
-            )}
-
-            <Handle type="source" position={Position.Right} style={{ background: "#0ea5e9", width: 9, height: 9 }} />
+            <Handle type="source" position={Position.Right} style={{ background: "#0ea5e9", width: 8, height: 8 }} />
         </div>
     );
 });
@@ -212,21 +207,30 @@ const MachineFlowMonitor = () => {
             (typeof document !== "undefined" ? document.body?.getAttribute("data-theme-version") : "dark") ||
             "dark") === "dark";
 
-    const chartFore = isDark ? "#e2e8f0" : "#334155";
+    const chartFore = isDark ? "#e2e8f0" : "#0f172a";
+    const chartMuted = isDark ? "#94a3b8" : "#475569";
     const chartGrid = isDark ? "#2e2e4a" : "#e2e8f0";
+    const axisLineColor = isDark ? "#64748b" : "#475569";
 
-    // Board State
+    // Server Filters & Data State
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
-    const [activeTab, setActiveTab] = useState("dispatch"); // dispatch | graph | bays | charts
-    const [bayPickupFilter, setBayPickupFilter] = useState({}); // { [machineId]: fromMachineName }
+    const [activeTab, setActiveTab] = useState("dispatch"); // dispatch | bays | graph | charts
     const [searchText, setSearchText] = useState("");
     const [containerId, setContainerId] = useState("");
     const [categoryId, setCategoryId] = useState("");
     const [machineId, setMachineId] = useState("");
     const [stateFilter, setStateFilter] = useState("ACTIVE_OR_READY");
     const [lookbackDays, setLookbackDays] = useState("45");
+
+    // Client-Side Sorting & Quick Filtering (Sorted & Simplified UX)
     const [priorityFilter, setPriorityFilter] = useState("ALL"); // ALL | CRITICAL | HIGH | FRESH
+    const [targetAvailFilter, setTargetAvailFilter] = useState("ALL"); // ALL | FREE | BUSY
+    const [sortBy, setSortBy] = useState("URGENT_DESC"); // URGENT_DESC | FREE_FIRST | QTY_DESC | CARD_ASC
+    const [dispatchScope, setDispatchScope] = useState("BOTH"); // BOTH | READY_ONLY | OTHER_ONLY
+    const [selectedBayId, setSelectedBayId] = useState("");
+    const [bayPickupFilter, setBayPickupFilter] = useState("");
+    const [baySearch, setBaySearch] = useState("");
     const [soundEnabled, setSoundEnabled] = useState(false);
 
     const [jobCards, setJobCards] = useState([]);
@@ -249,7 +253,7 @@ const MachineFlowMonitor = () => {
     const [serverTime, setServerTime] = useState("");
     const [signalRStatus, setSignalRStatus] = useState("Connecting...");
 
-    // Level 2 Job Card Machine Route Modal
+    // Level 2 Job Card Route Modal
     const [routeModalOpen, setRouteModalOpen] = useState(false);
     const [routeLoading, setRouteLoading] = useState(false);
     const [routeHeader, setRouteHeader] = useState(null);
@@ -339,7 +343,7 @@ const MachineFlowMonitor = () => {
     }, []);
 
     /* ------------------------------------------------------------------------
-       Live SignalR Connection (qrScannerHub + periodic 30s wait-timer refresh)
+       Live SignalR Connection (qrScannerHub + 30s wait-timer sync)
        ------------------------------------------------------------------------ */
     const fetchBoardRef = useRef(fetchBoard);
     fetchBoardRef.current = fetchBoard;
@@ -393,19 +397,133 @@ const MachineFlowMonitor = () => {
     }, [canView]);
 
     /* ------------------------------------------------------------------------
-       Classified Buckets
+       Sorted & Filtered Dispatch Buckets + Machine Lanes
        ------------------------------------------------------------------------ */
+    const hasAnyFilters = Boolean(
+        searchText.trim() ||
+        containerId ||
+        categoryId ||
+        machineId ||
+        stateFilter !== "ACTIVE_OR_READY" ||
+        lookbackDays !== "45" ||
+        priorityFilter !== "ALL" ||
+        targetAvailFilter !== "ALL" ||
+        sortBy !== "URGENT_DESC"
+    );
+
+    const resetFilters = () => {
+        setSearchText("");
+        setContainerId("");
+        setCategoryId("");
+        setMachineId("");
+        setStateFilter("ACTIVE_OR_READY");
+        setLookbackDays("45");
+        setPriorityFilter("ALL");
+        setTargetAvailFilter("ALL");
+        setSortBy("URGENT_DESC");
+    };
+
     const readyCards = useMemo(() => {
-        return jobCards.filter((c) => {
+        const filtered = jobCards.filter((c) => {
             if (c.FlowStatus !== "READY_TO_MOVE") return false;
             if (priorityFilter !== "ALL" && c.PriorityLevel !== priorityFilter) return false;
+            if (targetAvailFilter === "FREE" && c.NextMachineIsBusy) return false;
+            if (targetAvailFilter === "BUSY" && !c.NextMachineIsBusy) return false;
             return true;
         });
-    }, [jobCards, priorityFilter]);
+
+        return [...filtered].sort((a, b) => {
+            if (sortBy === "FREE_FIRST") {
+                const freeDiff = Number(Boolean(a.NextMachineIsBusy)) - Number(Boolean(b.NextMachineIsBusy));
+                if (freeDiff !== 0) return freeDiff;
+                return toNum(b.WaitingMinutes) - toNum(a.WaitingMinutes);
+            }
+            if (sortBy === "QTY_DESC") {
+                return toNum(b.ComponentQty) - toNum(a.ComponentQty);
+            }
+            if (sortBy === "CARD_ASC") {
+                return String(a.JobCardNo || "").localeCompare(String(b.JobCardNo || ""));
+            }
+            // URGENT_DESC (Default): Priority tier -> Wait time descending -> Free machine first
+            const pDiff = (PRIORITY_RANK[b.PriorityLevel] || 0) - (PRIORITY_RANK[a.PriorityLevel] || 0);
+            if (pDiff !== 0) return pDiff;
+            const wDiff = toNum(b.WaitingMinutes) - toNum(a.WaitingMinutes);
+            if (wDiff !== 0) return wDiff;
+            return Number(Boolean(a.NextMachineIsBusy)) - Number(Boolean(b.NextMachineIsBusy));
+        });
+    }, [jobCards, priorityFilter, targetAvailFilter, sortBy]);
 
     const otherCards = useMemo(() => {
-        return jobCards.filter((c) => c.FlowStatus !== "READY_TO_MOVE");
-    }, [jobCards]);
+        const filtered = jobCards.filter((c) => c.FlowStatus !== "READY_TO_MOVE");
+        const flowOrder = { RUNNING: 1, PAUSED: 2, QUEUED: 3, COMPLETED: 4 };
+        return [...filtered].sort((a, b) => {
+            if (sortBy === "QTY_DESC") return toNum(b.ComponentQty) - toNum(a.ComponentQty);
+            if (sortBy === "CARD_ASC") return String(a.JobCardNo || "").localeCompare(String(b.JobCardNo || ""));
+            const fDiff = (flowOrder[a.FlowStatus] || 9) - (flowOrder[b.FlowStatus] || 9);
+            if (fDiff !== 0) return fDiff;
+            return toNum(b.RunningElapsedMins) - toNum(a.RunningElapsedMins);
+        });
+    }, [jobCards, sortBy]);
+
+    // Sorted Machine Bays: Blinking incoming first -> Outgoing waiting -> Running -> Idle
+    const sortedMachineLanes = useMemo(() => {
+        const q = baySearch.trim().toLowerCase();
+        const list = machineLanes.filter((l) => {
+            if (!q) return true;
+            return (
+                String(l.MachineName || "").toLowerCase().includes(q) ||
+                String(l.MachineType || "").toLowerCase().includes(q)
+            );
+        });
+        return [...list].sort((a, b) => {
+            const inDiff = toNum(b.IncomingReadyCount) - toNum(a.IncomingReadyCount);
+            if (inDiff !== 0) return inDiff;
+            const outDiff = toNum(b.OutgoingReadyCount) - toNum(a.OutgoingReadyCount);
+            if (outDiff !== 0) return outDiff;
+            const runDiff = toNum(b.RunningCount) - toNum(a.RunningCount);
+            if (runDiff !== 0) return runDiff;
+            return String(a.MachineName || "").localeCompare(String(b.MachineName || ""));
+        });
+    }, [machineLanes, baySearch]);
+
+    // Auto-select top active machine in Bay Master-Detail view
+    useEffect(() => {
+        if (sortedMachineLanes.length === 0) {
+            setSelectedBayId("");
+            return;
+        }
+        const exists = sortedMachineLanes.some((l) => String(l.MachineId) === String(selectedBayId));
+        if (!exists) {
+            setSelectedBayId(String(sortedMachineLanes[0].MachineId));
+            setBayPickupFilter("");
+        }
+    }, [sortedMachineLanes, selectedBayId]);
+
+    const activeBayLane = useMemo(
+        () => sortedMachineLanes.find((l) => String(l.MachineId) === String(selectedBayId)) || null,
+        [sortedMachineLanes, selectedBayId]
+    );
+
+    const activeBayDetails = useMemo(() => {
+        if (!activeBayLane) return { incomingList: [], outgoingList: [], runningList: [], pickupEntries: [] };
+        const mId = String(activeBayLane.MachineId);
+        const incomingList = jobCards
+            .filter((c) => c.FlowStatus === "READY_TO_MOVE" && String(c.NextMachineId) === mId)
+            .sort((a, b) => toNum(b.WaitingMinutes) - toNum(a.WaitingMinutes));
+        const outgoingList = jobCards
+            .filter((c) => c.FlowStatus === "READY_TO_MOVE" && String(c.FromMachineId) === mId)
+            .sort((a, b) => toNum(b.WaitingMinutes) - toNum(a.WaitingMinutes));
+        const runningList = jobCards.filter(
+            (c) => (c.FlowStatus === "RUNNING" || c.FlowStatus === "PAUSED") && String(c.CurrentMachineId) === mId
+        );
+        const pickupCounts = incomingList.reduce((acc, jc) => {
+            const src = jc.FromMachineName || "Prev M/C";
+            acc[src] = (acc[src] || 0) + 1;
+            return acc;
+        }, {});
+        const pickupEntries = Object.entries(pickupCounts).sort((a, b) => b[1] - a[1]);
+        return { incomingList, outgoingList, runningList, pickupEntries };
+    }, [activeBayLane, jobCards]);
 
     const handleMachineNodeSelect = useCallback((lane) => {
         setMachineId((prev) => (String(prev) === String(lane.MachineId) ? "" : String(lane.MachineId)));
@@ -431,7 +549,6 @@ const MachineFlowMonitor = () => {
             activeLaneIds.size === 0 ? true : activeLaneIds.has(String(l.MachineId))
         );
 
-        // Compute longest-path topological column so edges flow naturally left -> right
         const colDepth = {};
         visibleLanes.forEach((l) => { colDepth[String(l.MachineId)] = 0; });
         for (let iter = 0; iter < 12; iter++) {
@@ -462,7 +579,7 @@ const MachineFlowMonitor = () => {
                 nodes.push({
                     id: String(lane.MachineId),
                     type: "machineNode",
-                    position: { x: col * 310 + 30, y: rowIdx * 155 + 30 },
+                    position: { x: col * 290 + 25, y: rowIdx * 135 + 25 },
                     data: { lane, isDark, onSelectMachine: handleMachineNodeSelect }
                 });
             });
@@ -477,11 +594,11 @@ const MachineFlowMonitor = () => {
                 source: String(e.FromMachineId),
                 target: String(e.ToMachineId),
                 animated: true,
-                label: `${cnt} Ready (${formatMins(e.MaxWaitMins)} wait)`,
+                label: `${cnt} Ready (${formatMins(e.MaxWaitMins)})`,
                 labelStyle: { fill: "#ffffff", fontWeight: 700, fontSize: 11 },
                 labelBgStyle: { fill: strokeColor, fillOpacity: 0.95 },
-                labelBgPadding: [6, 4],
-                labelBgBorderRadius: 6,
+                labelBgPadding: [6, 3],
+                labelBgBorderRadius: 2,
                 style: { stroke: strokeColor, strokeWidth: Math.min(5, 2 + Math.floor(cnt / 2)) },
                 markerEnd: { type: MarkerType.ArrowClosed, color: strokeColor }
             };
@@ -491,10 +608,10 @@ const MachineFlowMonitor = () => {
     }, [machineLanes, transitionEdges, isDark, handleMachineNodeSelect]);
 
     /* ------------------------------------------------------------------------
-       ApexCharts (Classified & Machine Load Analytics)
+       Sharp Theme-Aware ApexCharts (Zero-Hover Counts, Full X/Y Axis Lines)
        ------------------------------------------------------------------------ */
     const machineLoadChart = useMemo(() => {
-        const top = machineLanes.filter((m) =>
+        const top = sortedMachineLanes.filter((m) =>
             toNum(m.IncomingReadyCount) + toNum(m.RunningCount) + toNum(m.PausedCount) + toNum(m.QueuedStartCount) > 0
         ).slice(0, 14);
 
@@ -503,62 +620,111 @@ const MachineFlowMonitor = () => {
                 { name: "Ready To Load (Blinking)", data: top.map((m) => toNum(m.IncomingReadyCount)) },
                 { name: "Running Now", data: top.map((m) => toNum(m.RunningCount)) },
                 { name: "Paused", data: top.map((m) => toNum(m.PausedCount)) },
-                { name: "Queued Start", data: top.map((m) => toNum(m.QueuedStartCount)) }
+                { name: "Queued", data: top.map((m) => toNum(m.QueuedStartCount)) }
             ],
             options: {
                 theme: { mode: isDark ? "dark" : "light" },
-                chart: { type: "bar", stacked: true, height: 320, background: "transparent", foreColor: chartFore, toolbar: { show: false } },
-                grid: { borderColor: chartGrid },
+                chart: { type: "bar", stacked: true, height: 340, background: "transparent", foreColor: chartFore, toolbar: { show: false } },
+                grid: { borderColor: chartGrid, strokeDashArray: 3 },
                 colors: ["#f59e0b", "#0ea5e9", "#f97316", "#64748b"],
-                plotOptions: { bar: { borderRadius: 3, columnWidth: "56%" } },
-                xaxis: { categories: top.map((m) => m.MachineName), labels: { rotate: -35, style: { fontSize: "11px", colors: chartFore } } },
-                yaxis: { labels: { style: { colors: chartFore } }, title: { text: "Job Cards", style: { color: chartFore } } },
+                stroke: { width: 1, colors: [isDark ? "#1e1e30" : "#ffffff"] },
+                plotOptions: {
+                    bar: {
+                        borderRadius: 0,
+                        columnWidth: "62%",
+                        dataLabels: {
+                            total: {
+                                enabled: true,
+                                offsetY: -4,
+                                style: { fontSize: "10px", fontWeight: 700, color: chartFore }
+                            }
+                        }
+                    }
+                },
+                dataLabels: {
+                    enabled: true,
+                    formatter: (v) => (toNum(v) > 0 ? String(v) : ""),
+                    style: { fontSize: "10px", fontWeight: 700, colors: ["#ffffff"] }
+                },
+                xaxis: {
+                    categories: top.map((m) => m.MachineName),
+                    title: { text: "Machines", style: { color: chartMuted, fontSize: "12px", fontWeight: 600 } },
+                    axisBorder: { show: true, color: axisLineColor, height: 1.5 },
+                    axisTicks: { show: true, color: axisLineColor, height: 6 },
+                    labels: { rotate: -30, style: { fontSize: "11px", colors: chartFore, fontWeight: 600 } }
+                },
+                yaxis: {
+                    title: { text: "Job Cards (Count)", style: { color: chartMuted, fontSize: "12px", fontWeight: 600 } },
+                    axisBorder: { show: true, color: axisLineColor, width: 1.5 },
+                    axisTicks: { show: true, color: axisLineColor, width: 6 },
+                    labels: { style: { colors: chartFore }, formatter: (v) => Math.round(toNum(v)).toString() }
+                },
                 legend: { position: "top", labels: { colors: chartFore } },
-                tooltip: { theme: isDark ? "dark" : "light" }
+                tooltip: { theme: isDark ? "dark" : "light", shared: true, intersect: false }
             }
         };
-    }, [machineLanes, isDark, chartFore, chartGrid]);
+    }, [sortedMachineLanes, isDark, chartFore, chartMuted, chartGrid, axisLineColor]);
 
-    const classificationDonut = useMemo(() => {
-        const keys = ["READY_TO_MOVE", "RUNNING", "PAUSED", "QUEUED", "COMPLETED"];
+    const lifecycleSummaryChart = useMemo(() => {
+        const categories = ["Ready (>=2h)", "Ready (<2h)", "Running", "Paused", "Queued", "Completed"];
+        const crit = toNum(kpis.CriticalReadyCount ?? kpis.criticalReadyCount);
+        const readyRest = Math.max(0, toNum(kpis.ReadyToMoveCount ?? kpis.readyToMoveCount) - crit);
         const vals = [
-            toNum(kpis.ReadyToMoveCount ?? kpis.readyToMoveCount),
+            crit,
+            readyRest,
             toNum(kpis.RunningCount ?? kpis.runningCount),
             toNum(kpis.PausedCount ?? kpis.pausedCount),
             toNum(kpis.QueuedCount ?? kpis.queuedCount),
             toNum(kpis.CompletedCount ?? kpis.completedCount)
         ];
+        const barColors = ["#dc2626", "#f59e0b", "#0ea5e9", "#f97316", "#64748b", "#16a34a"];
+
         return {
-            series: vals,
+            series: [{ name: "Job Cards", data: vals }],
             options: {
                 theme: { mode: isDark ? "dark" : "light" },
-                chart: { type: "donut", background: "transparent", foreColor: chartFore },
-                labels: keys.map((k) => STATUS_META[k].label),
-                colors: keys.map((k) => STATUS_META[k].color),
-                legend: { position: "bottom", labels: { colors: chartFore } },
-                tooltip: { theme: isDark ? "dark" : "light" },
+                chart: { type: "bar", height: 340, background: "transparent", foreColor: chartFore, toolbar: { show: false } },
+                grid: { borderColor: chartGrid, strokeDashArray: 3 },
+                colors: barColors,
                 plotOptions: {
-                    pie: {
-                        donut: {
-                            size: "62%",
-                            labels: {
-                                show: true,
-                                name: { color: chartFore },
-                                value: { color: isDark ? "#ffffff" : "#0f172a" },
-                                total: { show: true, label: "Job Cards", color: chartFore }
-                            }
-                        }
+                    bar: {
+                        horizontal: true,
+                        distributed: true,
+                        borderRadius: 0,
+                        barHeight: "64%",
+                        dataLabels: { position: "top" }
                     }
-                }
+                },
+                dataLabels: {
+                    enabled: true,
+                    offsetX: 6,
+                    formatter: (v) => `${toNum(v)} cards`,
+                    style: { fontSize: "11px", fontWeight: 700, colors: [chartFore] }
+                },
+                xaxis: {
+                    categories,
+                    title: { text: "Job Cards (Count)", style: { color: chartMuted, fontSize: "12px", fontWeight: 600 } },
+                    axisBorder: { show: true, color: axisLineColor, height: 1.5 },
+                    axisTicks: { show: true, color: axisLineColor, height: 6 },
+                    labels: { style: { colors: chartFore }, formatter: (v) => Math.round(toNum(v)).toString() }
+                },
+                yaxis: {
+                    title: { text: "Flow State", style: { color: chartMuted, fontSize: "12px", fontWeight: 600 } },
+                    axisBorder: { show: true, color: axisLineColor, width: 1.5 },
+                    axisTicks: { show: true, color: axisLineColor, width: 6 },
+                    labels: { style: { colors: chartFore, fontWeight: 600 } }
+                },
+                legend: { show: false },
+                tooltip: { theme: isDark ? "dark" : "light" }
             }
         };
-    }, [kpis, isDark, chartFore]);
+    }, [kpis, isDark, chartFore, chartMuted, chartGrid, axisLineColor]);
 
     /* ------------------------------------------------------------------------
        Excel Export
        ------------------------------------------------------------------------ */
     const exportExcel = () => {
-        const rows = jobCards.map((c) => ({
+        const rows = [...readyCards, ...otherCards].map((c) => ({
             JobCardNo: c.JobCardNo,
             Category: c.CategoryCode,
             Container: c.ContainerNumber,
@@ -574,13 +740,12 @@ const MachineFlowMonitor = () => {
             CurrentMachine: c.CurrentMachineName || "-",
             NextReadyMachine: c.NextMachineName || "-",
             NextMachineStatus: c.NextMachineIsBusy ? `Busy (${c.NextMachineBusyByJobCard})` : "Free",
-            CompletedOps: `${c.CompletedOps}/${c.TotalOps}`,
-            ProgressPct: toNum(c.ProgressPct)
+            CompletedOps: `${c.CompletedOps}/${c.TotalOps}`
         }));
         const ws = XLSX.utils.json_to_sheet(rows);
         const wb = XLSX.utils.book_new();
         XLSX.utils.book_append_sheet(wb, ws, "MachineFlow");
-        XLSX.writeFile(wb, `Machine_Flow_Handoff_${new Date().toISOString().slice(0, 10)}.xlsx`);
+        XLSX.writeFile(wb, `Machine_Flow_Monitor_${new Date().toISOString().slice(0, 10)}.xlsx`);
     };
 
     /* ------------------------------------------------------------------------
@@ -602,11 +767,15 @@ const MachineFlowMonitor = () => {
         );
     }
 
+    const readyTotalCount = toNum(kpis.ReadyToMoveCount ?? kpis.readyToMoveCount);
+    const critCount = toNum(kpis.CriticalReadyCount ?? kpis.criticalReadyCount);
+    const blinkingMcCount = toNum(kpis.BlinkingMachinesCount ?? kpis.blinkingMachinesCount);
+
     /* ========================================================================
        Render
        ======================================================================== */
     return (
-        <div className={`container-fluid py-3 mfm-wrap ${isDark ? "mfm-dark" : "mfm-light"}`} style={{ minHeight: "100vh" }}>
+        <div className={`container-fluid py-2 mfm-wrap ${isDark ? "mfm-dark" : "mfm-light"}`} style={{ minHeight: "100vh" }}>
             <style>{`
                 .mfm-light { background-color: #f8fafc; color: #0f172a; }
                 .mfm-dark { background-color: #12121f; color: #e2e8f0; }
@@ -614,69 +783,67 @@ const MachineFlowMonitor = () => {
                 .mfm-dark .text-muted, .mfm-dark .text-secondary, .mfm-dark-modal .text-muted { color: #94a3b8 !important; }
                 .mfm-dark .card, .mfm-dark-modal .card { background-color: #1e1e30 !important; color: #e2e8f0; border-color: #2f2f48 !important; }
                 .mfm-dark .card-header, .mfm-dark .bg-white, .mfm-dark-modal .card-header { background-color: #24243a !important; color: #f1f5f9 !important; border-color: #2f2f48 !important; }
+                .mfm-dark .mfm-strip-item { background-color: #1e1e30 !important; border-color: #2f2f48 !important; color: #e2e8f0 !important; }
                 .mfm-dark-modal .modal-body { background-color: #151524 !important; color: #e2e8f0 !important; }
                 .mfm-dark-modal .modal-footer { background-color: #1e1e30 !important; border-top-color: #2f2f48 !important; }
                 .mfm-dark table, .mfm-dark-modal table { color: #e2e8f0 !important; border-color: #2f2f48 !important; }
-                .mfm-dark thead.table-light th { background-color: #2a2a44 !important; color: #f8fafc !important; border-color: #3a3a5c !important; }
-                .mfm-light thead.table-light th { background-color: #f1f5f9 !important; color: #0f172a !important; }
+                .mfm-dark thead.table-light th, .mfm-dark-modal thead.table-light th { background-color: #24243a !important; color: #f8fafc !important; border-color: #3a3a5c !important; }
+                .mfm-light thead.table-light th, .mfm-light-modal thead.table-light th { background-color: #f1f5f9 !important; color: #0f172a !important; }
                 .mfm-dark .form-control, .mfm-dark .form-select, .mfm-dark .input-group-text { background-color: #26263d !important; color: #f8fafc !important; border-color: #3a3a5c !important; }
                 .mfm-dark .nav-pills { background-color: #1e1e30 !important; }
                 .mfm-dark .nav-pills .nav-link:not(.active) { color: #cbd5e1 !important; }
                 .mfm-dark .apexcharts-text, .mfm-dark .apexcharts-legend-text { fill: #e2e8f0 !important; color: #e2e8f0 !important; }
                 .mfm-wide-modal { max-width: 92vw !important; width: 92vw !important; }
 
-                @keyframes mfmPulseAmber {
-                    0%, 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.55); border-color: #f59e0b; }
-                    50% { box-shadow: 0 0 18px 4px rgba(245, 158, 11, 0.78); border-color: #fbbf24; }
-                }
-                @keyframes mfmPulseRed {
-                    0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.55); border-color: #ef4444; }
-                    50% { box-shadow: 0 0 20px 5px rgba(239, 68, 68, 0.85); border-color: #f87171; }
-                }
-                @keyframes mfmPulseEmerald {
-                    0%, 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.45); border-color: #10b981; }
-                    50% { box-shadow: 0 0 16px 3px rgba(16, 185, 129, 0.75); border-color: #34d399; }
-                }
                 @keyframes mfmPillBlink {
-                    0%, 100% { opacity: 1; transform: scale(1); }
-                    50% { opacity: 0.45; transform: scale(1.04); }
+                    0%, 100% { opacity: 1; }
+                    50% { opacity: 0.35; }
                 }
-                .mfm-blink-critical { animation: mfmPulseRed 1.15s ease-in-out infinite; border-width: 2px !important; border-style: solid !important; }
-                .mfm-blink-high { animation: mfmPulseAmber 1.35s ease-in-out infinite; border-width: 2px !important; border-style: solid !important; }
-                .mfm-blink-fresh { animation: mfmPulseEmerald 1.4s ease-in-out infinite; border-width: 2px !important; border-style: solid !important; }
-                .mfm-blink-node { animation: mfmPulseAmber 1.5s ease-in-out infinite; }
-                .mfm-blink-pill { animation: mfmPillBlink 1.1s ease-in-out infinite; }
-                .mfm-live-dot { width: 9px; height: 9px; border-radius: 50%; background: #22c55e; display: inline-block; animation: mfmPillBlink 1.2s ease-in-out infinite; }
+                @keyframes mfmNodeBorder {
+                    0%, 100% { border-color: #f59e0b; box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.45); }
+                    50% { border-color: #fbbf24; box-shadow: 0 0 12px 2px rgba(245, 158, 11, 0.65); }
+                }
+                .mfm-blink-pill { animation: mfmPillBlink 1.2s ease-in-out infinite; }
+                .mfm-blink-node { animation: mfmNodeBorder 1.5s ease-in-out infinite; }
+                .mfm-live-dot { width: 8px; height: 8px; border-radius: 50%; background: #22c55e; display: inline-block; animation: mfmPillBlink 1.2s ease-in-out infinite; }
+                .mfm-dot-blink { width: 9px; height: 9px; border-radius: 50%; display: inline-block; animation: mfmPillBlink 1.1s ease-in-out infinite; flex-shrink: 0; }
+                .mfm-row-critical { border-left: 4px solid #dc2626 !important; }
+                .mfm-row-high { border-left: 4px solid #f59e0b !important; }
+                .mfm-row-fresh { border-left: 4px solid #16a34a !important; }
             `}</style>
 
-            {/* Header & Live Controls */}
-            <Card className="border-0 shadow-sm mb-3">
-                <Card.Body className="py-3">
-                    <div className="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
-                        <div>
-                            <h4 className="mb-1 fw-bold d-flex align-items-center gap-2 mfm-title">
-                                <FaCogs className="text-warning" />
-                                Live Machine Flow &amp; Next-Machine Ready Monitor
-                                <span className="badge bg-success-subtle text-success border d-inline-flex align-items-center gap-1" style={{ fontSize: "0.72rem", background: "#dcfce7", color: "#15803d" }}>
-                                    <span className="mfm-live-dot" /> {signalRStatus}
-                                </span>
-                            </h4>
-                            <div className="small text-muted">
-                                Ek machine ka kaam khatam hote hi agle machine ke liye ready maal <strong>auto-blink</strong> hota hai &bull; All Categories (W, SA, SSA, M, MD, J) {serverTime ? `• Synced: ${serverTime}` : ""}
-                            </div>
+            {/* Compact Header & Unified Filter Bar */}
+            <Card className="border-0 shadow-sm mb-2">
+                <Card.Body className="py-2 px-3">
+                    <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                        <div className="d-flex align-items-center gap-2 flex-wrap">
+                            <FaCogs className="text-warning" />
+                            <h5 className="mb-0 fw-bold mfm-title">Machine Flow &amp; Handoff Monitor</h5>
+                            <span
+                                className="badge d-inline-flex align-items-center gap-1"
+                                style={{ fontSize: "0.7rem", background: isDark ? "#14532d" : "#dcfce7", color: isDark ? "#86efac" : "#15803d" }}
+                            >
+                                <span className="mfm-live-dot" /> {signalRStatus}
+                            </span>
+                            {serverTime && <span className="text-muted" style={{ fontSize: "0.72rem" }}>Synced {serverTime}</span>}
                         </div>
                         <div className="d-flex flex-wrap gap-2">
+                            {hasAnyFilters && (
+                                <Button variant="outline-danger" size="sm" onClick={resetFilters}>
+                                    Reset
+                                </Button>
+                            )}
                             <Button
                                 variant={soundEnabled ? "warning" : "outline-secondary"}
                                 size="sm"
                                 onClick={() => setSoundEnabled((prev) => !prev)}
-                                title="Sound beep when a new card finishes & becomes Ready-to-Move"
+                                title="Play sound alert when a new job card becomes ready for next machine"
                             >
                                 {soundEnabled ? <FaVolumeUp className="me-1" /> : <FaVolumeMute className="me-1" />}
-                                {soundEnabled ? "Alert Beep ON" : "Alert Muted"}
+                                {soundEnabled ? "Beep ON" : "Beep OFF"}
                             </Button>
                             <Button variant="outline-success" size="sm" onClick={exportExcel} disabled={jobCards.length === 0}>
-                                <FaFileExcel className="me-1" /> Export Excel
+                                <FaFileExcel className="me-1" /> Excel
                             </Button>
                             <Button variant="primary" size="sm" onClick={() => fetchBoard(false)} disabled={loading}>
                                 <FaSync className={`me-1 ${loading ? "fa-spin" : ""}`} /> Refresh
@@ -685,21 +852,21 @@ const MachineFlowMonitor = () => {
                     </div>
 
                     <Row className="g-2 align-items-end">
-                        <Col lg={3} md={4} sm={6}>
-                            <Form.Label className="small fw-semibold mb-1">Search Job Card / Container / Machine</Form.Label>
+                        <Col xl={2} lg={3} sm={6}>
+                            <Form.Label className="small fw-semibold text-muted mb-1">Search</Form.Label>
                             <div className="input-group input-group-sm">
                                 <span className="input-group-text"><FaSearch className="text-muted" /></span>
                                 <Form.Control
                                     type="text"
-                                    placeholder="e.g. B713/J1, N567, Panel Saw..."
+                                    placeholder="Card, Container, M/C..."
                                     value={searchText}
                                     onChange={(e) => setSearchText(e.target.value)}
                                     onKeyDown={(e) => { if (e.key === "Enter") fetchBoard(false); }}
                                 />
                             </div>
                         </Col>
-                        <Col lg={2} md={4} sm={6}>
-                            <Form.Label className="small fw-semibold mb-1">Container</Form.Label>
+                        <Col xl={2} lg={3} sm={6}>
+                            <Form.Label className="small fw-semibold text-muted mb-1">Container</Form.Label>
                             <Form.Select size="sm" value={containerId} onChange={(e) => setContainerId(e.target.value)}>
                                 <option value="">All Containers</option>
                                 {filterContainers.map((c) => (
@@ -707,29 +874,57 @@ const MachineFlowMonitor = () => {
                                 ))}
                             </Form.Select>
                         </Col>
-                        <Col lg={2} md={4} sm={6}>
-                            <Form.Label className="small fw-semibold mb-1">Department / Category</Form.Label>
+                        <Col xl={1} lg={2} sm={6}>
+                            <Form.Label className="small fw-semibold text-muted mb-1">Category</Form.Label>
                             <Form.Select size="sm" value={categoryId} onChange={(e) => setCategoryId(e.target.value)}>
-                                <option value="">All Categories</option>
+                                <option value="">All</option>
                                 {filterCategories.map((c) => (
                                     <option key={c.Id} value={c.Id}>{c.Name}</option>
                                 ))}
                             </Form.Select>
                         </Col>
-                        <Col lg={2} md={4} sm={6}>
-                            <Form.Label className="small fw-semibold mb-1">Classification</Form.Label>
-                            <Form.Select size="sm" value={stateFilter} onChange={(e) => setStateFilter(e.target.value)}>
-                                <option value="ACTIVE_OR_READY">Active + Ready + Queued</option>
-                                <option value="READY_TO_MOVE">Ready To Move (Blinking)</option>
-                                <option value="RUNNING">Running Now</option>
-                                <option value="PAUSED">Paused Only</option>
-                                <option value="QUEUED">Not Started (Queued)</option>
-                                <option value="COMPLETED">All Machines Done</option>
-                                <option value="ALL">All Classifications</option>
+                        <Col xl={2} lg={3} sm={6}>
+                            <Form.Label className="small fw-semibold text-muted mb-1">Machine</Form.Label>
+                            <Form.Select size="sm" value={machineId} onChange={(e) => setMachineId(e.target.value)}>
+                                <option value="">All Machines ({machineLanes.length})</option>
+                                {sortedMachineLanes.map((m) => (
+                                    <option key={m.MachineId} value={m.MachineId}>
+                                        {m.MachineName} {toNum(m.IncomingReadyCount) > 0 ? `(${m.IncomingReadyCount} ready)` : ""}
+                                    </option>
+                                ))}
                             </Form.Select>
                         </Col>
-                        <Col lg={1} md={4} sm={6}>
-                            <Form.Label className="small fw-semibold mb-1">Window</Form.Label>
+                        <Col xl={2} lg={3} sm={6}>
+                            <Form.Label className="small fw-semibold text-muted mb-1">State Filter</Form.Label>
+                            <Form.Select size="sm" value={stateFilter} onChange={(e) => setStateFilter(e.target.value)}>
+                                <option value="ACTIVE_OR_READY">Ready + Active + Queued</option>
+                                <option value="READY_TO_MOVE">Ready Pickup Only</option>
+                                <option value="RUNNING">Running Now</option>
+                                <option value="PAUSED">Paused Only</option>
+                                <option value="QUEUED">Queued Start</option>
+                                <option value="COMPLETED">All Done</option>
+                                <option value="ALL">All States</option>
+                            </Form.Select>
+                        </Col>
+                        <Col xl={1} lg={2} sm={4}>
+                            <Form.Label className="small fw-semibold text-muted mb-1">Target M/C</Form.Label>
+                            <Form.Select size="sm" value={targetAvailFilter} onChange={(e) => setTargetAvailFilter(e.target.value)}>
+                                <option value="ALL">All</option>
+                                <option value="FREE">Free Only</option>
+                                <option value="BUSY">Busy Only</option>
+                            </Form.Select>
+                        </Col>
+                        <Col xl={1} lg={2} sm={4}>
+                            <Form.Label className="small fw-semibold text-muted mb-1">Sort By</Form.Label>
+                            <Form.Select size="sm" value={sortBy} onChange={(e) => setSortBy(e.target.value)}>
+                                <option value="URGENT_DESC">Most Urgent</option>
+                                <option value="FREE_FIRST">Free M/C First</option>
+                                <option value="QTY_DESC">Highest PCS</option>
+                                <option value="CARD_ASC">Card A → Z</option>
+                            </Form.Select>
+                        </Col>
+                        <Col xl={1} lg={2} sm={4}>
+                            <Form.Label className="small fw-semibold text-muted mb-1">Lookback</Form.Label>
                             <Form.Select size="sm" value={lookbackDays} onChange={(e) => setLookbackDays(e.target.value)}>
                                 <option value="7">7d</option>
                                 <option value="14">14d</option>
@@ -737,128 +932,85 @@ const MachineFlowMonitor = () => {
                                 <option value="90">90d</option>
                             </Form.Select>
                         </Col>
-                        <Col lg={2} md={4} className="d-flex gap-2">
-                            <Button variant="dark" size="sm" className="w-100" onClick={() => fetchBoard(false)}>
-                                Apply
-                            </Button>
-                            {machineId && (
-                                <Button variant="outline-warning" size="sm" onClick={() => setMachineId("")} title="Clear machine filter">
-                                    Clear M/C
-                                </Button>
-                            )}
-                        </Col>
                     </Row>
                 </Card.Body>
             </Card>
 
             {error && (
-                <div className="alert alert-danger py-2 d-flex align-items-center gap-2">
+                <div className="alert alert-danger py-2 d-flex align-items-center gap-2 mb-2">
                     <FaExclamationTriangle /> <span>{error}</span>
                 </div>
             )}
 
-            {/* Classified KPI Cards */}
-            <Row className="g-3 mb-3">
-                <Col xl={3} md={6}>
-                    <Card
-                        className={`border-0 shadow-sm h-100 ${toNum(kpis.ReadyToMoveCount ?? kpis.readyToMoveCount) > 0 ? "mfm-blink-high" : ""}`}
-                        style={{ cursor: "pointer", borderLeft: "5px solid #f59e0b" }}
-                        onClick={() => setStateFilter((prev) => (prev === "READY_TO_MOVE" ? "ACTIVE_OR_READY" : "READY_TO_MOVE"))}
-                    >
-                        <Card.Body className="py-3">
-                            <div className="d-flex justify-content-between align-items-center">
-                                <span className="small fw-bold text-warning d-flex align-items-center gap-1">
-                                    <FaBolt className="mfm-blink-pill" /> BLINKING: READY FOR NEXT M/C
-                                </span>
-                                <Badge bg="warning" text="dark">{toNum(kpis.BlinkingMachinesCount ?? kpis.blinkingMachinesCount)} machines</Badge>
-                            </div>
-                            <div className="fs-3 fw-bold mt-1">{toNum(kpis.ReadyToMoveCount ?? kpis.readyToMoveCount)} <span className="fs-6 fw-normal text-muted">cards waiting pickup</span></div>
-                            <div className="d-flex gap-2 mt-1" style={{ fontSize: "0.72rem" }}>
-                                <span className="text-danger fw-bold">Critical (&gt;=2h): {toNum(kpis.CriticalReadyCount ?? kpis.criticalReadyCount)}</span>
-                                <span className="text-warning fw-bold">High: {toNum(kpis.HighReadyCount ?? kpis.highReadyCount)}</span>
-                                <span className="text-success fw-bold">Fresh: {toNum(kpis.FreshReadyCount ?? kpis.freshReadyCount)}</span>
-                            </div>
-                        </Card.Body>
-                    </Card>
-                </Col>
+            {/* Slim Single-Row Interactive Status Strip */}
+            <div className="d-flex flex-wrap gap-2 mb-2">
+                <div
+                    onClick={() => setStateFilter((p) => (p === "READY_TO_MOVE" ? "ACTIVE_OR_READY" : "READY_TO_MOVE"))}
+                    className={`mfm-strip-item flex-fill px-3 py-2 border rounded shadow-sm bg-white d-flex justify-content-between align-items-center`}
+                    style={{
+                        cursor: "pointer",
+                        borderLeft: "4px solid #f59e0b",
+                        minWidth: 230,
+                        outline: stateFilter === "READY_TO_MOVE" ? "2px solid #f59e0b" : "none"
+                    }}
+                >
+                    <div className="d-flex align-items-center gap-2">
+                        {readyTotalCount > 0 && <span className="mfm-dot-blink" style={{ backgroundColor: "#f59e0b" }} />}
+                        <span className="small fw-bold text-warning">Ready For Next M/C</span>
+                    </div>
+                    <div className="d-flex align-items-center gap-2">
+                        <strong className="fs-6">{readyTotalCount}</strong>
+                        <span className="small text-muted">({blinkingMcCount} M/Cs{critCount > 0 ? ` • ${critCount} ≥2h` : ""})</span>
+                    </div>
+                </div>
 
-                <Col xl={2} md={6} sm={6}>
-                    <Card
-                        className="border-0 shadow-sm h-100"
-                        style={{ borderLeft: "4px solid #0ea5e9", cursor: "pointer" }}
-                        onClick={() => setStateFilter((prev) => (prev === "RUNNING" ? "ACTIVE_OR_READY" : "RUNNING"))}
-                    >
-                        <Card.Body className="py-3">
-                            <div className="small fw-semibold text-info"><FaPlayCircle className="me-1" />Running Now</div>
-                            <div className="fs-3 fw-bold mt-1">{toNum(kpis.RunningCount ?? kpis.runningCount)}</div>
-                            <div className="small text-muted">Active scans</div>
-                        </Card.Body>
-                    </Card>
-                </Col>
+                {[
+                    { key: "RUNNING", label: "Running", val: toNum(kpis.RunningCount ?? kpis.runningCount), color: "#0ea5e9", icon: FaPlayCircle },
+                    { key: "PAUSED", label: "Paused", val: toNum(kpis.PausedCount ?? kpis.pausedCount), color: "#f97316", icon: FaPauseCircle },
+                    { key: "QUEUED", label: "Queued", val: toNum(kpis.QueuedCount ?? kpis.queuedCount), color: "#64748b", icon: FaClock },
+                    { key: "COMPLETED", label: "Done", val: toNum(kpis.CompletedCount ?? kpis.completedCount), color: "#16a34a", icon: FaCheckCircle }
+                ].map((item) => {
+                    const IconComp = item.icon;
+                    const active = stateFilter === item.key;
+                    return (
+                        <div
+                            key={item.key}
+                            onClick={() => setStateFilter((p) => (p === item.key ? "ACTIVE_OR_READY" : item.key))}
+                            className="mfm-strip-item px-3 py-2 border rounded shadow-sm bg-white d-flex align-items-center gap-2"
+                            style={{
+                                cursor: "pointer",
+                                borderLeft: `4px solid ${item.color}`,
+                                outline: active ? `2px solid ${item.color}` : "none"
+                            }}
+                        >
+                            <IconComp style={{ color: item.color }} />
+                            <span className="small fw-semibold text-muted">{item.label}</span>
+                            <strong className="fs-6" style={{ color: item.color }}>{item.val}</strong>
+                        </div>
+                    );
+                })}
+            </div>
 
-                <Col xl={2} md={4} sm={6}>
-                    <Card
-                        className="border-0 shadow-sm h-100"
-                        style={{ borderLeft: "4px solid #f97316", cursor: "pointer" }}
-                        onClick={() => setStateFilter((prev) => (prev === "PAUSED" ? "ACTIVE_OR_READY" : "PAUSED"))}
-                    >
-                        <Card.Body className="py-3">
-                            <div className="small fw-semibold" style={{ color: "#f97316" }}><FaPauseCircle className="me-1" />Paused / Hold</div>
-                            <div className="fs-3 fw-bold mt-1">{toNum(kpis.PausedCount ?? kpis.pausedCount)}</div>
-                            <div className="small text-muted">Temporarily held</div>
-                        </Card.Body>
-                    </Card>
-                </Col>
-
-                <Col xl={2} md={4} sm={6}>
-                    <Card
-                        className="border-0 shadow-sm h-100"
-                        style={{ borderLeft: "4px solid #64748b", cursor: "pointer" }}
-                        onClick={() => setStateFilter((prev) => (prev === "QUEUED" ? "ACTIVE_OR_READY" : "QUEUED"))}
-                    >
-                        <Card.Body className="py-3">
-                            <div className="small fw-semibold text-muted"><FaClock className="me-1" />Queued Start</div>
-                            <div className="fs-3 fw-bold mt-1">{toNum(kpis.QueuedCount ?? kpis.queuedCount)}</div>
-                            <div className="small text-muted">Pending 1st machine</div>
-                        </Card.Body>
-                    </Card>
-                </Col>
-
-                <Col xl={3} md={4} sm={6}>
-                    <Card
-                        className="border-0 shadow-sm h-100"
-                        style={{ borderLeft: "4px solid #16a34a", cursor: "pointer" }}
-                        onClick={() => setStateFilter((prev) => (prev === "COMPLETED" ? "ACTIVE_OR_READY" : "COMPLETED"))}
-                    >
-                        <Card.Body className="py-3">
-                            <div className="small fw-semibold text-success"><FaCheckCircle className="me-1" />All Machines Done</div>
-                            <div className="fs-3 fw-bold mt-1">{toNum(kpis.CompletedCount ?? kpis.completedCount)}</div>
-                            <div className="small text-muted">Ready for Component Store</div>
-                        </Card.Body>
-                    </Card>
-                </Col>
-            </Row>
-
-            {/* Navigation View Switcher */}
-            <Nav variant="pills" activeKey={activeTab} onSelect={(k) => setActiveTab(k || "dispatch")} className="mb-3 bg-white p-2 rounded shadow-sm gap-2">
+            {/* Clean View Switcher */}
+            <Nav variant="pills" activeKey={activeTab} onSelect={(k) => setActiveTab(k || "dispatch")} className="mb-2 bg-white p-2 rounded shadow-sm gap-2">
                 <Nav.Item>
                     <Nav.Link eventKey="dispatch" className="py-1 px-3 small fw-semibold">
-                        <FaBolt className="me-1" /> Live Blinking Handoff Board ({readyCards.length} Ready)
-                    </Nav.Link>
-                </Nav.Item>
-                <Nav.Item>
-                    <Nav.Link eventKey="graph" className="py-1 px-3 small fw-semibold">
-                        <FaProjectDiagram className="me-1" /> Interactive Factory Flow Graph ({transitionEdges.length} Live Links)
+                        <FaBolt className="me-1" /> Handoff Dispatch ({readyCards.length} Ready / {otherCards.length} Other)
                     </Nav.Link>
                 </Nav.Item>
                 <Nav.Item>
                     <Nav.Link eventKey="bays" className="py-1 px-3 small fw-semibold">
-                        <FaIndustry className="me-1" /> Machine Bay Queue ({machineLanes.length})
+                        <FaIndustry className="me-1" /> Machine Bays ({sortedMachineLanes.length})
+                    </Nav.Link>
+                </Nav.Item>
+                <Nav.Item>
+                    <Nav.Link eventKey="graph" className="py-1 px-3 small fw-semibold">
+                        <FaProjectDiagram className="me-1" /> Flow Network ({transitionEdges.length} Links)
                     </Nav.Link>
                 </Nav.Item>
                 <Nav.Item>
                     <Nav.Link eventKey="charts" className="py-1 px-3 small fw-semibold">
-                        <FaChartBar className="me-1" /> Graphical Load &amp; Classification
+                        <FaChartBar className="me-1" /> Load Charts
                     </Nav.Link>
                 </Nav.Item>
             </Nav>
@@ -866,220 +1018,498 @@ const MachineFlowMonitor = () => {
             {loading ? (
                 <div className="text-center py-5">
                     <Spinner animation="border" variant="warning" />
-                    <div className="mt-2 small text-muted">Scanning machine operations &amp; next-machine handoffs...</div>
+                    <div className="mt-2 small text-muted">Loading machine handoff queues...</div>
                 </div>
             ) : (
                 <>
                     {/* =========================================================
-                        TAB 1: LIVE BLINKING DISPATCH BOARD & CLASSIFIED TABLE
+                        TAB 1: SORTED & SIMPLIFIED HANDOFF DISPATCH TABLES
                         ========================================================= */}
                     {activeTab === "dispatch" && (
                         <>
-                            <Card className="border-0 shadow-sm mb-3">
-                                <Card.Header className="py-2 d-flex flex-wrap justify-content-between align-items-center gap-2">
-                                    <div className="fw-bold small d-flex align-items-center gap-2">
-                                        <FaBolt className="text-warning mfm-blink-pill" />
-                                        BLINKING READY-TO-MOVE MATERIAL ({readyCards.length}) — Ek Machine Khatam, Dusri Machine Ke Liye Ready
-                                    </div>
-                                    <div className="d-flex gap-1 flex-wrap">
-                                        {["ALL", "CRITICAL", "HIGH", "FRESH"].map((lvl) => (
-                                            <Button
-                                                key={lvl}
-                                                size="sm"
-                                                variant={priorityFilter === lvl ? "warning" : "outline-secondary"}
-                                                onClick={() => setPriorityFilter(lvl)}
-                                                style={{ fontSize: "0.72rem", padding: "2px 8px" }}
-                                            >
-                                                {lvl === "ALL" ? "All Urgency" : lvl}
-                                            </Button>
-                                        ))}
-                                    </div>
-                                </Card.Header>
-                                <Card.Body>
-                                    {readyCards.length === 0 ? (
-                                        <div className="text-center py-4 text-muted small">
-                                            Abhi koi job card beech mein waiting nahi hai (ya filter change karein).
+                            {/* Table Scope & Urgency Filter Sub-Bar */}
+                            <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                                <div className="d-flex flex-wrap gap-1 align-items-center">
+                                    {[
+                                        { id: "BOTH", label: `All (${readyCards.length + otherCards.length})` },
+                                        { id: "READY_ONLY", label: `Ready Pickup (${readyCards.length})` },
+                                        { id: "OTHER_ONLY", label: `Active / Queued / Done (${otherCards.length})` }
+                                    ].map((s) => (
+                                        <Button
+                                            key={s.id}
+                                            size="sm"
+                                            variant={dispatchScope === s.id ? "primary" : "outline-secondary"}
+                                            style={{ fontSize: "0.75rem", padding: "2px 10px" }}
+                                            onClick={() => setDispatchScope(s.id)}
+                                        >
+                                            {s.label}
+                                        </Button>
+                                    ))}
+                                </div>
+
+                                <div className="d-flex flex-wrap gap-1 align-items-center">
+                                    <span className="small text-muted me-1">Urgency:</span>
+                                    {[
+                                        { id: "ALL", label: "All" },
+                                        { id: "CRITICAL", label: `Critical ≥2h (${toNum(kpis.CriticalReadyCount ?? kpis.criticalReadyCount)})` },
+                                        { id: "HIGH", label: `30m–2h (${toNum(kpis.HighReadyCount ?? kpis.highReadyCount)})` },
+                                        { id: "FRESH", label: `Fresh <30m (${toNum(kpis.FreshReadyCount ?? kpis.freshReadyCount)})` }
+                                    ].map((lvl) => (
+                                        <Button
+                                            key={lvl.id}
+                                            size="sm"
+                                            variant={priorityFilter === lvl.id ? "warning" : "outline-secondary"}
+                                            style={{ fontSize: "0.72rem", padding: "2px 8px" }}
+                                            onClick={() => setPriorityFilter(lvl.id)}
+                                        >
+                                            {lvl.label}
+                                        </Button>
+                                    ))}
+                                </div>
+                            </div>
+
+                            {/* Ready-For-Next-Machine Priority Queue (Clean Sorted Table) */}
+                            {dispatchScope !== "OTHER_ONLY" && (
+                                <Card className="border-0 shadow-sm mb-3">
+                                    <Card.Header className="py-2 d-flex justify-content-between align-items-center flex-wrap gap-2">
+                                        <div className="fw-bold small d-flex align-items-center gap-2">
+                                            {readyCards.length > 0 && <span className="mfm-dot-blink" style={{ backgroundColor: "#f59e0b" }} />}
+                                            <span>Ready For Next Machine — Pickup Queue ({readyCards.length})</span>
                                         </div>
-                                    ) : (
-                                        <Row className="g-3">
-                                            <AnimatePresence>
-                                                {readyCards.slice(0, 60).map((c) => {
-                                                    const pMeta = PRIORITY_META[c.PriorityLevel] || PRIORITY_META.FRESH;
-                                                    return (
-                                                        <Col xl={4} lg={6} md={6} key={c.JobCardId}>
-                                                            <motion.div
-                                                                initial={{ opacity: 0, y: 8 }}
-                                                                animate={{ opacity: 1, y: 0 }}
-                                                                exit={{ opacity: 0 }}
-                                                                transition={{ duration: 0.2 }}
-                                                            >
-                                                                <Card
-                                                                    className={`h-100 shadow-sm ${pMeta.cls}`}
-                                                                    style={{ cursor: "pointer" }}
+                                        <span className="small text-muted">Click any row to open step-by-step Machine Route</span>
+                                    </Card.Header>
+                                    <Card.Body className="p-0">
+                                        {readyCards.length === 0 ? (
+                                            <div className="text-center py-4 text-muted small">
+                                                No cards waiting between machines for the current filters.
+                                            </div>
+                                        ) : (
+                                            <div className="table-responsive" style={{ maxHeight: dispatchScope === "READY_ONLY" ? 560 : 400, overflowY: "auto" }}>
+                                                <Table hover size="sm" className="mb-0 align-middle" style={{ fontSize: "0.82rem" }}>
+                                                    <thead className="table-light" style={{ position: "sticky", top: 0, zIndex: 2 }}>
+                                                        <tr>
+                                                            <th>Wait / Urgency</th>
+                                                            <th>Job Card</th>
+                                                            <th>Container &amp; Item</th>
+                                                            <th>Component</th>
+                                                            <th className="text-end">Qty</th>
+                                                            <th>Finished On</th>
+                                                            <th>Move To (Next M/C)</th>
+                                                            <th className="text-center">Target Status</th>
+                                                            <th className="text-center">Steps</th>
+                                                            <th className="text-center">Route</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        {readyCards.map((c) => {
+                                                            const pMeta = PRIORITY_META[c.PriorityLevel] || PRIORITY_META.FRESH;
+                                                            return (
+                                                                <tr
+                                                                    key={c.JobCardId}
                                                                     onClick={() => openRouteModal(c)}
+                                                                    className={pMeta.rowCls}
+                                                                    style={{ cursor: "pointer" }}
                                                                 >
-                                                                    <Card.Body className="p-3">
-                                                                        <div className="d-flex justify-content-between align-items-start gap-2 mb-2">
+                                                                    <td>
+                                                                        <div className="d-flex align-items-center gap-2">
+                                                                            <span className="mfm-dot-blink" style={{ backgroundColor: pMeta.color }} />
                                                                             <div>
-                                                                                <div className="d-flex align-items-center gap-2">
-                                                                                    <span className="fw-bold fs-6 text-primary">{c.JobCardNo}</span>
-                                                                                    <Badge bg="dark">{c.CategoryCode}</Badge>
-                                                                                    <Badge bg="secondary">{c.ContainerNumber}</Badge>
-                                                                                </div>
-                                                                                <div className="small fw-semibold mt-1">{c.ComponentName} <span className="text-muted">({toNum(c.ComponentQty)} pcs)</span></div>
-                                                                                <div className="small text-muted text-truncate" style={{ maxWidth: 260 }} title={c.ItemName}>
-                                                                                    {c.ItemCode} &mdash; {c.ItemName}
-                                                                                </div>
-                                                                            </div>
-                                                                            <div className="text-end">
-                                                                                <span className="badge bg-warning text-dark mfm-blink-pill" style={{ fontSize: "0.7rem" }}>
-                                                                                    <FaClock className="me-1" />{formatMins(c.WaitingMinutes)} wait
-                                                                                </span>
-                                                                                <div className="small text-muted mt-1" style={{ fontSize: "0.7rem" }}>
-                                                                                    {c.CompletedOps}/{c.TotalOps} steps ({toNum(c.ProgressPct)}%)
-                                                                                </div>
+                                                                                <div className="fw-bold" style={{ color: pMeta.color }}>{formatMins(c.WaitingMinutes)}</div>
+                                                                                <div style={{ fontSize: "0.68rem" }} className="text-muted">{pMeta.short}</div>
                                                                             </div>
                                                                         </div>
-
-                                                                        {/* Visual Machine -> Blinking Next Machine Handoff Box */}
-                                                                        <div
-                                                                            className="p-2 rounded d-flex align-items-center justify-content-between gap-2"
-                                                                            style={{
-                                                                                background: isDark ? "rgba(245, 158, 11, 0.12)" : "#fffbeb",
-                                                                                border: `1px dashed ${pMeta.color}`
-                                                                            }}
-                                                                        >
-                                                                            <div style={{ minWidth: 0, flex: 1 }}>
-                                                                                <div className="text-success fw-bold" style={{ fontSize: "0.68rem" }}>FINISHED ON</div>
-                                                                                <div className="fw-semibold small text-truncate">{c.FromMachineName}</div>
-                                                                                <div className="text-muted" style={{ fontSize: "0.66rem" }}>{formatDateTime(c.FromCompletedAt)}</div>
-                                                                            </div>
-
-                                                                            <div className="px-1 text-warning mfm-blink-pill">
-                                                                                <FaArrowRight size={18} />
-                                                                            </div>
-
-                                                                            <div className="text-end" style={{ minWidth: 0, flex: 1 }}>
-                                                                                <div className="fw-bold text-warning mfm-blink-pill" style={{ fontSize: "0.68rem" }}>
-                                                                                    READY FOR NEXT M/C
-                                                                                </div>
-                                                                                <div className="fw-bold small text-truncate">{c.NextMachineName}</div>
-                                                                                <div>
-                                                                                    {c.NextMachineIsBusy ? (
-                                                                                        <span className="badge bg-danger" style={{ fontSize: "0.65rem" }}>Busy ({c.NextMachineBusyByJobCard})</span>
-                                                                                    ) : (
-                                                                                        <span className="badge bg-success" style={{ fontSize: "0.65rem" }}>Free Now &mdash; Move!</span>
-                                                                                    )}
-                                                                                </div>
-                                                                            </div>
+                                                                    </td>
+                                                                    <td>
+                                                                        <span className="fw-bold text-primary">{c.JobCardNo}</span>{" "}
+                                                                        <Badge bg="dark" style={{ fontSize: "0.65rem" }}>{c.CategoryCode}</Badge>
+                                                                    </td>
+                                                                    <td>
+                                                                        <div className="fw-semibold">{c.ContainerNumber} &bull; {c.ItemCode}</div>
+                                                                        <div className="small text-muted text-truncate" style={{ maxWidth: 190 }} title={c.ItemName}>{c.ItemName}</div>
+                                                                    </td>
+                                                                    <td>{c.ComponentName}</td>
+                                                                    <td className="text-end fw-bold">{toNum(c.ComponentQty).toLocaleString()} pcs</td>
+                                                                    <td>
+                                                                        <div className="fw-semibold small">{c.FromMachineName || "-"}</div>
+                                                                        <div className="text-muted" style={{ fontSize: "0.68rem" }}>{formatDateTime(c.FromCompletedAt)}</div>
+                                                                    </td>
+                                                                    <td>
+                                                                        <div className="d-flex align-items-center gap-1 fw-bold text-warning">
+                                                                            <FaArrowRight size={11} />
+                                                                            <span>{c.NextMachineName || "-"}</span>
                                                                         </div>
-                                                                    </Card.Body>
-                                                                </Card>
-                                                            </motion.div>
-                                                        </Col>
-                                                    );
-                                                })}
-                                            </AnimatePresence>
-                                        </Row>
-                                    )}
-                                </Card.Body>
-                            </Card>
+                                                                    </td>
+                                                                    <td className="text-center">
+                                                                        {c.NextMachineIsBusy ? (
+                                                                            <Badge bg="danger" style={{ fontSize: "0.68rem" }}>
+                                                                                Busy ({c.NextMachineBusyByJobCard})
+                                                                            </Badge>
+                                                                        ) : (
+                                                                            <Badge bg="success" style={{ fontSize: "0.68rem" }}>
+                                                                                Free — Move Now
+                                                                            </Badge>
+                                                                        )}
+                                                                    </td>
+                                                                    <td className="text-center fw-semibold">
+                                                                        {c.CompletedOps}/{c.TotalOps}
+                                                                    </td>
+                                                                    <td className="text-center">
+                                                                        <Button size="sm" variant="outline-primary" style={{ fontSize: "0.7rem", padding: "2px 8px" }}>
+                                                                            <FaRoute className="me-1" /> Route
+                                                                        </Button>
+                                                                    </td>
+                                                                </tr>
+                                                            );
+                                                        })}
+                                                    </tbody>
+                                                </Table>
+                                            </div>
+                                        )}
+                                    </Card.Body>
+                                </Card>
+                            )}
 
-                            {/* Classified Table for Running / Paused / Queued / Completed Cards */}
-                            <Card className="border-0 shadow-sm">
-                                <Card.Header className="py-2 d-flex justify-content-between align-items-center">
-                                    <span className="fw-bold small"><FaListUl className="me-1" /> Classified Active / Queued / Completed Cards ({otherCards.length})</span>
-                                    <span className="small text-muted">Click any row for step-by-step Machine Route Modal</span>
-                                </Card.Header>
-                                <Card.Body className="p-0">
-                                    {otherCards.length === 0 ? (
-                                        <div className="text-center py-4 text-muted small">No cards in other states for this filter.</div>
-                                    ) : (
-                                        <div className="table-responsive">
-                                            <Table hover size="sm" className="mb-0 align-middle" style={{ fontSize: "0.82rem" }}>
-                                                <thead className="table-light">
+                            {/* Active / Paused / Queued / Done Table */}
+                            {dispatchScope !== "READY_ONLY" && (
+                                <Card className="border-0 shadow-sm">
+                                    <Card.Header className="py-2 d-flex justify-content-between align-items-center">
+                                        <span className="fw-bold small">
+                                            <FaListUl className="me-1" /> Active, Paused, Queued &amp; Done Cards ({otherCards.length})
+                                        </span>
+                                        <span className="small text-muted">Showing up to 150 rows</span>
+                                    </Card.Header>
+                                    <Card.Body className="p-0">
+                                        {otherCards.length === 0 ? (
+                                            <div className="text-center py-4 text-muted small">No cards in Running, Paused, Queued, or Done states.</div>
+                                        ) : (
+                                            <div className="table-responsive" style={{ maxHeight: dispatchScope === "OTHER_ONLY" ? 560 : 360, overflowY: "auto" }}>
+                                                <Table hover size="sm" className="mb-0 align-middle" style={{ fontSize: "0.82rem" }}>
+                                                    <thead className="table-light" style={{ position: "sticky", top: 0, zIndex: 2 }}>
+                                                        <tr>
+                                                            <th>State</th>
+                                                            <th>Job Card</th>
+                                                            <th>Container / Item</th>
+                                                            <th>Component</th>
+                                                            <th className="text-end">Qty</th>
+                                                            <th>Current / Last M/C</th>
+                                                            <th>Next M/C</th>
+                                                            <th style={{ minWidth: 120 }}>Ops Progress</th>
+                                                            <th className="text-center">Route</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        {otherCards.slice(0, 150).map((c) => {
+                                                            const sMeta = STATUS_META[c.FlowStatus] || STATUS_META.QUEUED;
+                                                            return (
+                                                                <tr key={c.JobCardId} onClick={() => openRouteModal(c)} style={{ cursor: "pointer" }}>
+                                                                    <td>
+                                                                        <span className="badge" style={{ backgroundColor: sMeta.softBg, color: sMeta.text, border: `1px solid ${sMeta.color}40` }}>
+                                                                            {sMeta.label}
+                                                                        </span>
+                                                                    </td>
+                                                                    <td>
+                                                                        <span className="fw-bold text-primary">{c.JobCardNo}</span>{" "}
+                                                                        <Badge bg="dark" style={{ fontSize: "0.65rem" }}>{c.CategoryCode}</Badge>
+                                                                    </td>
+                                                                    <td>
+                                                                        <div className="fw-semibold">{c.ContainerNumber} &bull; {c.ItemCode}</div>
+                                                                        <div className="small text-muted text-truncate" style={{ maxWidth: 190 }}>{c.ItemName}</div>
+                                                                    </td>
+                                                                    <td>{c.ComponentName}</td>
+                                                                    <td className="text-end fw-semibold">{toNum(c.ComponentQty).toLocaleString()} pcs</td>
+                                                                    <td className="small">
+                                                                        {c.CurrentMachineName ? (
+                                                                            <span className="fw-semibold text-info">
+                                                                                {c.CurrentMachineName} ({formatMins(c.RunningElapsedMins)})
+                                                                            </span>
+                                                                        ) : c.FromMachineName ? (
+                                                                            <span>{c.FromMachineName}</span>
+                                                                        ) : (
+                                                                            <span className="text-muted">Not started</span>
+                                                                        )}
+                                                                    </td>
+                                                                    <td className="small fw-semibold">
+                                                                        {c.NextMachineName || <span className="text-success">Completed</span>}
+                                                                    </td>
+                                                                    <td>
+                                                                        <div className="small fw-semibold mb-1">{c.CompletedOps}/{c.TotalOps} ops</div>
+                                                                        <ProgressBar now={toNum(c.ProgressPct)} variant={c.FlowStatus === "COMPLETED" ? "success" : "info"} style={{ height: 5 }} />
+                                                                    </td>
+                                                                    <td className="text-center">
+                                                                        <Button size="sm" variant="outline-primary" style={{ fontSize: "0.7rem", padding: "2px 8px" }}>
+                                                                            <FaRoute className="me-1" /> Route
+                                                                        </Button>
+                                                                    </td>
+                                                                </tr>
+                                                            );
+                                                        })}
+                                                    </tbody>
+                                                </Table>
+                                            </div>
+                                        )}
+                                    </Card.Body>
+                                </Card>
+                            )}
+                        </>
+                    )}
+
+                    {/* =========================================================
+                        TAB 2: MASTER-DETAIL MACHINE BAY QUEUE (NO HUGE CARD WALLS)
+                        ========================================================= */}
+                    {activeTab === "bays" && (
+                        <Row className="g-3">
+                            {/* Left: Sorted Machine List */}
+                            <Col lg={5}>
+                                <Card className="border-0 shadow-sm h-100">
+                                    <Card.Header className="py-2 d-flex justify-content-between align-items-center gap-2">
+                                        <span className="fw-bold small">Machines ({sortedMachineLanes.length})</span>
+                                        <Form.Control
+                                            size="sm"
+                                            type="text"
+                                            placeholder="Filter machine..."
+                                            value={baySearch}
+                                            onChange={(e) => setBaySearch(e.target.value)}
+                                            style={{ maxWidth: 180 }}
+                                        />
+                                    </Card.Header>
+                                    <Card.Body className="p-0">
+                                        <div className="table-responsive" style={{ maxHeight: 560, overflowY: "auto" }}>
+                                            <Table hover size="sm" className="mb-0 align-middle" style={{ fontSize: "0.8rem" }}>
+                                                <thead className="table-light" style={{ position: "sticky", top: 0, zIndex: 2 }}>
                                                     <tr>
-                                                        <th>Classification</th>
-                                                        <th>Job Card #</th>
-                                                        <th>Container / Item</th>
-                                                        <th>Component &amp; Qty</th>
-                                                        <th>Current / Last Machine</th>
-                                                        <th>Next Machine</th>
-                                                        <th style={{ minWidth: 130 }}>Route Progress</th>
-                                                        <th className="text-center">Inspect</th>
+                                                        <th>Machine</th>
+                                                        <th className="text-center">In (Ready)</th>
+                                                        <th className="text-center">Out</th>
+                                                        <th className="text-center">Run</th>
+                                                        <th className="text-center">Pause</th>
+                                                        <th className="text-center">Done</th>
                                                     </tr>
                                                 </thead>
                                                 <tbody>
-                                                    {otherCards.slice(0, 120).map((c) => {
-                                                        const sMeta = STATUS_META[c.FlowStatus] || STATUS_META.QUEUED;
+                                                    {sortedMachineLanes.map((lane) => {
+                                                        const isSel = String(lane.MachineId) === String(selectedBayId);
+                                                        const incoming = toNum(lane.IncomingReadyCount);
+                                                        const outgoing = toNum(lane.OutgoingReadyCount);
+                                                        const running = toNum(lane.RunningCount);
+                                                        const paused = toNum(lane.PausedCount);
                                                         return (
-                                                            <tr key={c.JobCardId} onClick={() => openRouteModal(c)} style={{ cursor: "pointer" }}>
+                                                            <tr
+                                                                key={lane.MachineId}
+                                                                onClick={() => {
+                                                                    setSelectedBayId(String(lane.MachineId));
+                                                                    setBayPickupFilter("");
+                                                                }}
+                                                                style={{
+                                                                    cursor: "pointer",
+                                                                    backgroundColor: isSel ? (isDark ? "#2a2a44" : "#eff6ff") : undefined,
+                                                                    borderLeft: incoming > 0 ? "4px solid #f59e0b" : running > 0 ? "4px solid #0ea5e9" : "4px solid transparent"
+                                                                }}
+                                                            >
                                                                 <td>
-                                                                    <span className="badge" style={{ backgroundColor: sMeta.softBg, color: sMeta.text, border: `1px solid ${sMeta.color}40` }}>
-                                                                        {sMeta.label}
-                                                                    </span>
-                                                                </td>
-                                                                <td>
-                                                                    <span className="fw-bold text-primary">{c.JobCardNo}</span>{" "}
-                                                                    <Badge bg="dark" style={{ fontSize: "0.66rem" }}>{c.CategoryCode}</Badge>
-                                                                </td>
-                                                                <td>
-                                                                    <div className="fw-semibold">{c.ContainerNumber} &bull; {c.ItemCode}</div>
-                                                                    <div className="small text-muted text-truncate" style={{ maxWidth: 200 }}>{c.ItemName}</div>
-                                                                </td>
-                                                                <td>
-                                                                    <div>{c.ComponentName}</div>
-                                                                    <div className="small text-muted">{toNum(c.ComponentQty)} pcs</div>
-                                                                </td>
-                                                                <td className="small">
-                                                                    {c.CurrentMachineName ? (
-                                                                        <span className="fw-semibold text-info">
-                                                                            {c.CurrentMachineName} ({formatMins(c.RunningElapsedMins)})
-                                                                        </span>
-                                                                    ) : c.FromMachineName ? (
-                                                                        <span>{c.FromMachineName}</span>
-                                                                    ) : (
-                                                                        <span className="text-muted">Not started</span>
-                                                                    )}
-                                                                </td>
-                                                                <td className="small fw-semibold">
-                                                                    {c.NextMachineName || <span className="text-success">Completed</span>}
-                                                                </td>
-                                                                <td>
-                                                                    <div className="small fw-semibold mb-1">{c.CompletedOps}/{c.TotalOps} ({toNum(c.ProgressPct)}%)</div>
-                                                                    <ProgressBar now={toNum(c.ProgressPct)} variant={c.FlowStatus === "COMPLETED" ? "success" : "info"} style={{ height: 6 }} />
+                                                                    <div className="fw-bold">{lane.MachineName}</div>
+                                                                    <div className="text-muted" style={{ fontSize: "0.68rem" }}>{lane.MachineType}</div>
                                                                 </td>
                                                                 <td className="text-center">
-                                                                    <Button size="sm" variant="outline-primary" style={{ fontSize: "0.72rem" }}>
-                                                                        <FaRoute className="me-1" /> Route
-                                                                    </Button>
+                                                                    {incoming > 0 ? (
+                                                                        <Badge bg="warning" text="dark" className="mfm-blink-pill">{incoming}</Badge>
+                                                                    ) : (
+                                                                        <span className="text-muted">0</span>
+                                                                    )}
                                                                 </td>
+                                                                <td className="text-center">
+                                                                    {outgoing > 0 ? <Badge bg="success">{outgoing}</Badge> : <span className="text-muted">0</span>}
+                                                                </td>
+                                                                <td className="text-center">
+                                                                    {running > 0 ? <Badge bg="info">{running}</Badge> : <span className="text-muted">0</span>}
+                                                                </td>
+                                                                <td className="text-center">
+                                                                    {paused > 0 ? <Badge bg="secondary">{paused}</Badge> : <span className="text-muted">0</span>}
+                                                                </td>
+                                                                <td className="text-center fw-semibold text-success">{toNum(lane.CompletedTodayCount)}</td>
                                                             </tr>
                                                         );
                                                     })}
                                                 </tbody>
                                             </Table>
                                         </div>
-                                    )}
-                                </Card.Body>
-                            </Card>
-                        </>
+                                    </Card.Body>
+                                </Card>
+                            </Col>
+
+                            {/* Right: Selected Machine Live Detail Panel */}
+                            <Col lg={7}>
+                                <Card className="border-0 shadow-sm h-100">
+                                    <Card.Header className="py-2 d-flex justify-content-between align-items-center flex-wrap gap-2">
+                                        <div>
+                                            <span className="fw-bold">
+                                                {activeBayLane ? `${activeBayLane.MachineName} (${activeBayLane.MachineType})` : "Select a machine"}
+                                            </span>
+                                            {activeBayLane && (
+                                                <span className="ms-2 small text-muted">
+                                                    Done Today: {toNum(activeBayLane.CompletedTodayCount)} &bull; Queued: {toNum(activeBayLane.QueuedStartCount)}
+                                                </span>
+                                            )}
+                                        </div>
+                                        {activeBayLane && (
+                                            <div className="d-flex gap-1">
+                                                <Badge bg="warning" text="dark">{activeBayDetails.incomingList.length} Ready Input</Badge>
+                                                <Badge bg="success">{activeBayDetails.outgoingList.length} Finished Here</Badge>
+                                                <Badge bg="info">{activeBayDetails.runningList.length} Active</Badge>
+                                            </div>
+                                        )}
+                                    </Card.Header>
+                                    <Card.Body className="p-3" style={{ maxHeight: 560, overflowY: "auto" }}>
+                                        {!activeBayLane ? (
+                                            <div className="text-center py-5 text-muted small">Click any machine on the left to view its input, output, and active queue.</div>
+                                        ) : (
+                                            <>
+                                                {/* Section 1: Incoming Ready */}
+                                                <div className="mb-3">
+                                                    <div className="d-flex justify-content-between align-items-center flex-wrap gap-1 mb-2">
+                                                        <span className="fw-bold small text-warning">
+                                                            <FaBolt className="me-1" /> READY TO LOAD HERE ({activeBayDetails.incomingList.length})
+                                                        </span>
+                                                        {activeBayDetails.pickupEntries.length > 0 && (
+                                                            <div className="d-flex flex-wrap gap-1">
+                                                                {bayPickupFilter && (
+                                                                    <Button size="sm" variant="link" className="p-0 me-1" style={{ fontSize: "0.72rem" }} onClick={() => setBayPickupFilter("")}>
+                                                                        Show All
+                                                                    </Button>
+                                                                )}
+                                                                {activeBayDetails.pickupEntries.map(([src, cnt]) => (
+                                                                    <Badge
+                                                                        key={src}
+                                                                        bg={bayPickupFilter === src ? "primary" : "light"}
+                                                                        text={bayPickupFilter === src ? "light" : "dark"}
+                                                                        className="border"
+                                                                        style={{ cursor: "pointer", fontSize: "0.68rem" }}
+                                                                        onClick={() => setBayPickupFilter((p) => (p === src ? "" : src))}
+                                                                    >
+                                                                        <FaMapMarkerAlt className="me-1 text-danger" />From {src} ({cnt})
+                                                                    </Badge>
+                                                                ))}
+                                                            </div>
+                                                        )}
+                                                    </div>
+                                                    {activeBayDetails.incomingList.length === 0 ? (
+                                                        <div className="small text-muted border rounded p-2">No material waiting to load on this machine.</div>
+                                                    ) : (
+                                                        <Table hover size="sm" className="mb-0 align-middle border" style={{ fontSize: "0.78rem" }}>
+                                                            <thead className="table-light">
+                                                                <tr>
+                                                                    <th>Job Card</th>
+                                                                    <th>Container / Component</th>
+                                                                    <th className="text-end">Qty</th>
+                                                                    <th>Currently At</th>
+                                                                    <th className="text-end">Wait</th>
+                                                                </tr>
+                                                            </thead>
+                                                            <tbody>
+                                                                {activeBayDetails.incomingList
+                                                                    .filter((jc) => !bayPickupFilter || (jc.FromMachineName || "Prev M/C") === bayPickupFilter)
+                                                                    .map((jc) => (
+                                                                        <tr key={`bay-in-${jc.JobCardId}`} onClick={() => openRouteModal(jc)} style={{ cursor: "pointer" }}>
+                                                                            <td className="fw-bold text-primary">{jc.JobCardNo}</td>
+                                                                            <td>{jc.ContainerNumber} &bull; {jc.ComponentName}</td>
+                                                                            <td className="text-end fw-semibold">{toNum(jc.ComponentQty)} pcs</td>
+                                                                            <td className="text-danger fw-semibold">{jc.FromMachineName || "Prev M/C"}</td>
+                                                                            <td className="text-end"><Badge bg="warning" text="dark">{formatMins(jc.WaitingMinutes)}</Badge></td>
+                                                                        </tr>
+                                                                    ))}
+                                                            </tbody>
+                                                        </Table>
+                                                    )}
+                                                </div>
+
+                                                {/* Section 2: Outgoing Ready */}
+                                                <div className="mb-3">
+                                                    <div className="fw-bold small text-success mb-2">
+                                                        <FaArrowRight className="me-1" /> FINISHED HERE &rarr; MOVE TO NEXT ({activeBayDetails.outgoingList.length})
+                                                    </div>
+                                                    {activeBayDetails.outgoingList.length === 0 ? (
+                                                        <div className="small text-muted border rounded p-2">No finished stock waiting pickup at this machine.</div>
+                                                    ) : (
+                                                        <Table hover size="sm" className="mb-0 align-middle border" style={{ fontSize: "0.78rem" }}>
+                                                            <thead className="table-light">
+                                                                <tr>
+                                                                    <th>Job Card</th>
+                                                                    <th>Container / Component</th>
+                                                                    <th className="text-end">Qty</th>
+                                                                    <th>Next Machine</th>
+                                                                    <th className="text-end">Wait</th>
+                                                                </tr>
+                                                            </thead>
+                                                            <tbody>
+                                                                {activeBayDetails.outgoingList.map((jc) => (
+                                                                    <tr key={`bay-out-${jc.JobCardId}`} onClick={() => openRouteModal(jc)} style={{ cursor: "pointer" }}>
+                                                                        <td className="fw-bold text-primary">{jc.JobCardNo}</td>
+                                                                        <td>{jc.ContainerNumber} &bull; {jc.ComponentName}</td>
+                                                                        <td className="text-end fw-semibold">{toNum(jc.ComponentQty)} pcs</td>
+                                                                        <td className="fw-semibold">&rarr; {jc.NextMachineName || "-"}</td>
+                                                                        <td className="text-end"><Badge bg="success">{formatMins(jc.WaitingMinutes)}</Badge></td>
+                                                                    </tr>
+                                                                ))}
+                                                            </tbody>
+                                                        </Table>
+                                                    )}
+                                                </div>
+
+                                                {/* Section 3: Currently On Machine */}
+                                                <div>
+                                                    <div className="fw-bold small text-info mb-2">
+                                                        <FaPlayCircle className="me-1" /> CURRENTLY ON MACHINE ({activeBayDetails.runningList.length})
+                                                    </div>
+                                                    {activeBayDetails.runningList.length === 0 ? (
+                                                        <div className="small text-muted border rounded p-2">Machine Idle / Free</div>
+                                                    ) : (
+                                                        <Table hover size="sm" className="mb-0 align-middle border" style={{ fontSize: "0.78rem" }}>
+                                                            <thead className="table-light">
+                                                                <tr>
+                                                                    <th>Job Card</th>
+                                                                    <th>Container / Component</th>
+                                                                    <th>Next Machine</th>
+                                                                    <th className="text-end">Elapsed</th>
+                                                                </tr>
+                                                            </thead>
+                                                            <tbody>
+                                                                {activeBayDetails.runningList.map((jc) => (
+                                                                    <tr key={`bay-run-${jc.JobCardId}`} onClick={() => openRouteModal(jc)} style={{ cursor: "pointer" }}>
+                                                                        <td className="fw-bold text-primary">{jc.JobCardNo}</td>
+                                                                        <td>{jc.ContainerNumber} &bull; {jc.ComponentName} ({toNum(jc.ComponentQty)})</td>
+                                                                        <td className="text-muted">{jc.NextMachineName || "Last Step"}</td>
+                                                                        <td className="text-end">
+                                                                            <Badge bg={jc.FlowStatus === "PAUSED" ? "secondary" : "info"}>
+                                                                                {jc.FlowStatus === "PAUSED" ? "Paused" : formatMins(jc.RunningElapsedMins)}
+                                                                            </Badge>
+                                                                        </td>
+                                                                    </tr>
+                                                                ))}
+                                                            </tbody>
+                                                        </Table>
+                                                    )}
+                                                </div>
+                                            </>
+                                        )}
+                                    </Card.Body>
+                                </Card>
+                            </Col>
+                        </Row>
                     )}
 
                     {/* =========================================================
-                        TAB 2: INTERACTIVE REACTFLOW MACHINE-TO-MACHINE GRAPH
+                        TAB 3: INTERACTIVE REACTFLOW MACHINE-TO-MACHINE GRAPH
                         ========================================================= */}
                     {activeTab === "graph" && (
                         <Card className="border-0 shadow-sm">
                             <Card.Header className="py-2 d-flex justify-content-between align-items-center flex-wrap gap-2">
                                 <span className="fw-bold small">
-                                    Live Machine Network — Blinking Nodes &amp; Animated Orange/Red Edges Show Ready Material Movement
+                                    Machine-to-Machine Flow &mdash; Orange/Red Animated Links Show Waiting Material
                                 </span>
-                                <span className="small text-muted">Click any machine node to filter its Ready Queue</span>
+                                <span className="small text-muted">Click a machine node to filter Dispatch</span>
                             </Card.Header>
-                            <Card.Body className="p-0" style={{ height: 620 }}>
+                            <Card.Body className="p-0" style={{ height: 600 }}>
                                 {flowGraph.nodes.length === 0 ? (
-                                    <div className="text-center py-5 text-muted">No active machine nodes or transitions for current filter.</div>
+                                    <div className="text-center py-5 text-muted">No active machine links for current filter.</div>
                                 ) : (
                                     <ReactFlow
                                         nodes={flowGraph.nodes}
@@ -1102,268 +1532,37 @@ const MachineFlowMonitor = () => {
                     )}
 
                     {/* =========================================================
-                        TAB 3: MACHINE-WISE CLASSIFIED BAY QUEUE
-                        ========================================================= */}
-                    {activeTab === "bays" && (
-                        <Row className="g-3">
-                            {machineLanes.map((lane) => {
-                                const incoming = toNum(lane.IncomingReadyCount);
-                                const outgoing = toNum(lane.OutgoingReadyCount);
-                                const running = toNum(lane.RunningCount);
-                                const paused = toNum(lane.PausedCount);
-                                const queuedStart = toNum(lane.QueuedStartCount);
-                                const incomingList = jobCards.filter(
-                                    (c) => c.FlowStatus === "READY_TO_MOVE" && String(c.NextMachineId) === String(lane.MachineId)
-                                );
-                                const outgoingList = jobCards.filter(
-                                    (c) => c.FlowStatus === "READY_TO_MOVE" && String(c.FromMachineId) === String(lane.MachineId)
-                                );
-                                const runningList = jobCards.filter(
-                                    (c) => (c.FlowStatus === "RUNNING" || c.FlowStatus === "PAUSED") && String(c.CurrentMachineId) === String(lane.MachineId)
-                                );
-                                const pickupCounts = incomingList.reduce((acc, jc) => {
-                                    const src = jc.FromMachineName || "Prev M/C";
-                                    acc[src] = (acc[src] || 0) + 1;
-                                    return acc;
-                                }, {});
-                                const pickupEntries = Object.entries(pickupCounts).sort((a, b) => b[1] - a[1]);
-                                const activePickupSrc = bayPickupFilter[lane.MachineId] || "";
-                                const visibleIncoming = activePickupSrc
-                                    ? incomingList.filter((jc) => (jc.FromMachineName || "Prev M/C") === activePickupSrc)
-                                    : incomingList;
-                                const destCounts = outgoingList.reduce((acc, jc) => {
-                                    const dst = jc.NextMachineName || "Next M/C";
-                                    acc[dst] = (acc[dst] || 0) + 1;
-                                    return acc;
-                                }, {});
-                                const destEntries = Object.entries(destCounts).sort((a, b) => b[1] - a[1]);
-
-                                return (
-                                    <Col xl={4} lg={6} md={6} key={lane.MachineId}>
-                                        <Card className={`h-100 shadow-sm ${incoming > 0 ? "mfm-blink-high" : outgoing > 0 ? "mfm-blink-fresh" : "border-0"}`}>
-                                            <Card.Header className="py-2 d-flex justify-content-between align-items-start gap-2">
-                                                <div style={{ minWidth: 0 }}>
-                                                    <div className="fw-bold mfm-title" style={{ fontSize: "0.9rem" }}>{lane.MachineName}</div>
-                                                    <div className="text-muted" style={{ fontSize: "0.7rem" }}>
-                                                        {lane.MachineType} &bull; Done Today: {lane.CompletedTodayCount}
-                                                        {queuedStart > 0 ? ` • Queued Start: ${queuedStart}` : ""}
-                                                    </div>
-                                                </div>
-                                                <div className="d-flex flex-wrap justify-content-end gap-1">
-                                                    {incoming > 0 && (
-                                                        <Badge bg="warning" text="dark" className="mfm-blink-pill">
-                                                            {incoming} Ready In
-                                                        </Badge>
-                                                    )}
-                                                    {outgoing > 0 && (
-                                                        <Badge bg="success" className="mfm-blink-pill">
-                                                            {outgoing} Lying Here
-                                                        </Badge>
-                                                    )}
-                                                    {running > 0 && <Badge bg="info">{running} Run</Badge>}
-                                                    {paused > 0 && <Badge bg="secondary">{paused} Pause</Badge>}
-                                                </div>
-                                            </Card.Header>
-                                            <Card.Body className="p-2" style={{ fontSize: "0.78rem" }}>
-                                                <div className="mb-2">
-                                                    <div className="fw-bold text-warning mb-1 d-flex justify-content-between align-items-center" style={{ fontSize: "0.7rem" }}>
-                                                        <span><FaBolt className="me-1" />READY AT INPUT ({incoming || incomingList.length})</span>
-                                                        {activePickupSrc && (
-                                                            <span
-                                                                className="text-primary"
-                                                                style={{ cursor: "pointer", textDecoration: "underline" }}
-                                                                onClick={() => setBayPickupFilter((p) => ({ ...p, [lane.MachineId]: "" }))}
-                                                            >
-                                                                Show All ({incomingList.length})
-                                                            </span>
-                                                        )}
-                                                    </div>
-
-                                                    {pickupEntries.length > 0 && (
-                                                        <div className="d-flex flex-wrap gap-1 mb-1">
-                                                            {pickupEntries.map(([srcName, cnt]) => {
-                                                                const selected = activePickupSrc === srcName;
-                                                                return (
-                                                                    <Badge
-                                                                        key={srcName}
-                                                                        bg={selected ? "primary" : "light"}
-                                                                        text={selected ? "light" : "dark"}
-                                                                        className="border"
-                                                                        style={{ cursor: "pointer", fontSize: "0.66rem", fontWeight: 600 }}
-                                                                        onClick={() => setBayPickupFilter((p) => ({ ...p, [lane.MachineId]: selected ? "" : srcName }))}
-                                                                        title={`Click to filter items lying at ${srcName}`}
-                                                                    >
-                                                                        <FaMapMarkerAlt className="me-1 text-danger" />
-                                                                        {srcName} ({cnt})
-                                                                    </Badge>
-                                                                );
-                                                            })}
-                                                        </div>
-                                                    )}
-
-                                                    {visibleIncoming.length === 0 ? (
-                                                        <div className="text-muted small">None waiting</div>
-                                                    ) : (
-                                                        <div className="d-flex flex-column gap-1" style={{ maxHeight: 220, overflowY: "auto" }}>
-                                                            {visibleIncoming.map((jc) => (
-                                                                <div
-                                                                    key={`in-${jc.JobCardId}`}
-                                                                    onClick={() => openRouteModal(jc)}
-                                                                    className="px-2 py-1 rounded"
-                                                                    style={{
-                                                                        cursor: "pointer",
-                                                                        background: isDark ? "rgba(245, 158, 11, 0.16)" : "#fef3c7",
-                                                                        border: "1px solid rgba(245, 158, 11, 0.45)",
-                                                                        fontSize: "0.72rem"
-                                                                    }}
-                                                                    title={`Click for full route • Lying on ${jc.FromMachineName || "-"} (${formatMins(jc.WaitingMinutes)} ago)`}
-                                                                >
-                                                                    <div className="d-flex justify-content-between align-items-center gap-2">
-                                                                        <div style={{ minWidth: 0 }} className="text-truncate">
-                                                                            <strong className="text-primary">{jc.JobCardNo}</strong>{" "}
-                                                                            <span className="text-muted">({jc.ContainerNumber})</span>{" "}
-                                                                            <span className="text-muted">&bull; {jc.ComponentName} ({toNum(jc.ComponentQty)})</span>
-                                                                        </div>
-                                                                        <Badge bg="warning" text="dark" style={{ fontSize: "0.64rem", flexShrink: 0 }}>
-                                                                            {formatMins(jc.WaitingMinutes)}
-                                                                        </Badge>
-                                                                    </div>
-                                                                    <div className="d-flex align-items-center justify-content-between mt-1" style={{ fontSize: "0.68rem" }}>
-                                                                        <span className="fw-bold text-danger">
-                                                                            <FaMapMarkerAlt className="me-1" />Abhi Hai: {jc.FromMachineName || "Prev M/C"}
-                                                                        </span>
-                                                                        <span className="text-muted">&rarr; {lane.MachineName}</span>
-                                                                    </div>
-                                                                </div>
-                                                            ))}
-                                                        </div>
-                                                    )}
-                                                </div>
-
-                                                <div className="pt-2 mb-2 border-top">
-                                                    <div className="fw-bold text-success mb-1" style={{ fontSize: "0.7rem" }}>
-                                                        <FaArrowRight className="me-1" />LYING AT THIS MACHINE &mdash; MOVE TO NEXT ({outgoing || outgoingList.length}):
-                                                    </div>
-                                                    {destEntries.length > 0 && (
-                                                        <div className="d-flex flex-wrap gap-1 mb-1">
-                                                            {destEntries.map(([dstName, cnt]) => (
-                                                                <Badge key={dstName} bg="success" style={{ fontSize: "0.65rem" }}>
-                                                                    &rarr; {dstName} ({cnt})
-                                                                </Badge>
-                                                            ))}
-                                                        </div>
-                                                    )}
-                                                    {outgoingList.length === 0 ? (
-                                                        <div className="text-muted small">No finished stock waiting pickup here</div>
-                                                    ) : (
-                                                        <div className="d-flex flex-column gap-1" style={{ maxHeight: 200, overflowY: "auto" }}>
-                                                            {outgoingList.map((jc) => (
-                                                                <div
-                                                                    key={`out-${jc.JobCardId}`}
-                                                                    onClick={() => openRouteModal(jc)}
-                                                                    className="px-2 py-1 rounded"
-                                                                    style={{
-                                                                        cursor: "pointer",
-                                                                        background: isDark ? "rgba(16, 185, 129, 0.16)" : "#dcfce7",
-                                                                        border: "1px solid rgba(16, 185, 129, 0.45)",
-                                                                        fontSize: "0.72rem"
-                                                                    }}
-                                                                    title={`Lying on ${lane.MachineName} • Move to ${jc.NextMachineName || "-"}`}
-                                                                >
-                                                                    <div className="d-flex justify-content-between align-items-center gap-2">
-                                                                        <div style={{ minWidth: 0 }} className="text-truncate">
-                                                                            <strong className="text-primary">{jc.JobCardNo}</strong>{" "}
-                                                                            <span className="text-muted">({jc.ContainerNumber})</span>{" "}
-                                                                            <span className="text-muted">&bull; {jc.ComponentName} ({toNum(jc.ComponentQty)})</span>
-                                                                        </div>
-                                                                        <Badge bg="success" style={{ fontSize: "0.64rem", flexShrink: 0 }}>
-                                                                            {formatMins(jc.WaitingMinutes)}
-                                                                        </Badge>
-                                                                    </div>
-                                                                    <div className="d-flex align-items-center justify-content-between mt-1" style={{ fontSize: "0.68rem" }}>
-                                                                        <span className="fw-bold text-success">
-                                                                            <FaMapMarkerAlt className="me-1" />Yahan Hai: {lane.MachineName}
-                                                                        </span>
-                                                                        <span className="fw-semibold">&rarr; Next: {jc.NextMachineName || "-"}</span>
-                                                                    </div>
-                                                                </div>
-                                                            ))}
-                                                        </div>
-                                                    )}
-                                                </div>
-
-                                                <div className="pt-2 border-top">
-                                                    <div className="fw-bold text-info mb-1" style={{ fontSize: "0.7rem" }}>
-                                                        <FaPlayCircle className="me-1" />CURRENTLY ON MACHINE ({runningList.length}):
-                                                    </div>
-                                                    {runningList.length === 0 ? (
-                                                        <div className="text-muted small">Machine Idle / Free</div>
-                                                    ) : (
-                                                        <div className="d-flex flex-column gap-1">
-                                                            {runningList.map((jc) => (
-                                                                <div
-                                                                    key={`run-${jc.JobCardId}`}
-                                                                    onClick={() => openRouteModal(jc)}
-                                                                    className="px-2 py-1 rounded d-flex justify-content-between align-items-center gap-2"
-                                                                    style={{
-                                                                        cursor: "pointer",
-                                                                        background: isDark ? "rgba(14, 165, 233, 0.16)" : "#e0f2fe",
-                                                                        border: "1px solid rgba(14, 165, 233, 0.4)",
-                                                                        fontSize: "0.72rem"
-                                                                    }}
-                                                                >
-                                                                    <div style={{ minWidth: 0 }} className="text-truncate">
-                                                                        <strong>{jc.JobCardNo}</strong> ({jc.ContainerNumber}) &bull;{" "}
-                                                                        <span className="text-info fw-semibold">On: {lane.MachineName}</span> &rarr;{" "}
-                                                                        <span className="text-muted">Next: {jc.NextMachineName || "Last Step"}</span>
-                                                                    </div>
-                                                                    <Badge bg={jc.FlowStatus === "PAUSED" ? "secondary" : "info"} style={{ fontSize: "0.65rem", flexShrink: 0 }}>
-                                                                        {jc.FlowStatus === "PAUSED" ? "Paused" : formatMins(jc.RunningElapsedMins)}
-                                                                    </Badge>
-                                                                </div>
-                                                            ))}
-                                                        </div>
-                                                    )}
-                                                </div>
-                                            </Card.Body>
-                                        </Card>
-                                    </Col>
-                                );
-                            })}
-                        </Row>
-                    )}
-
-                    {/* =========================================================
-                        TAB 4: GRAPHICAL APEXCHARTS ANALYTICS
+                        TAB 4: SHARP THEME-AWARE LOAD & LIFECYCLE CHARTS
                         ========================================================= */}
                     {activeTab === "charts" && (
                         <Row className="g-3">
-                            <Col lg={8}>
+                            <Col lg={7}>
                                 <Card className="border-0 shadow-sm h-100">
-                                    <Card.Header className="py-2 fw-bold small">
-                                        Machine-Wise Load vs. Blinking Ready Queue
+                                    <Card.Header className="py-2 d-flex justify-content-between align-items-center">
+                                        <span className="fw-bold small">Machine-Wise Queue (Ready / Running / Paused / Queued)</span>
+                                        <span className="small text-muted">Top 14 active machines</span>
                                     </Card.Header>
                                     <Card.Body className="p-2">
                                         <ReactApexChart
                                             options={machineLoadChart.options}
                                             series={machineLoadChart.series}
                                             type="bar"
-                                            height={320}
+                                            height={340}
                                         />
                                     </Card.Body>
                                 </Card>
                             </Col>
-                            <Col lg={4}>
+                            <Col lg={5}>
                                 <Card className="border-0 shadow-sm h-100">
                                     <Card.Header className="py-2 fw-bold small">
-                                        Classified Job Card Lifecycle Split
+                                        Job Cards by Urgency &amp; Flow State
                                     </Card.Header>
-                                    <Card.Body className="p-2 d-flex align-items-center justify-content-center">
+                                    <Card.Body className="p-2">
                                         <ReactApexChart
-                                            options={classificationDonut.options}
-                                            series={classificationDonut.series}
-                                            type="donut"
-                                            height={300}
+                                            options={lifecycleSummaryChart.options}
+                                            series={lifecycleSummaryChart.series}
+                                            type="bar"
+                                            height={340}
                                         />
                                     </Card.Body>
                                 </Card>
@@ -1374,30 +1573,25 @@ const MachineFlowMonitor = () => {
             )}
 
             {/* =================================================================
-                MODAL LEVEL 2: JOB CARD MACHINE ROUTE (STEP-BY-STEP WITH BLINK)
+                MODAL LEVEL 2: SEQUENTIAL JOB CARD ROUTE TIMELINE TABLE
                 ================================================================= */}
             <Modal
                 show={routeModalOpen}
                 onHide={() => setRouteModalOpen(false)}
                 size="xl"
                 dialogClassName="mfm-wide-modal"
-                contentClassName={isDark ? "mfm-dark-modal" : ""}
+                contentClassName={isDark ? "mfm-dark-modal" : "mfm-light-modal"}
                 centered
                 scrollable
             >
                 <Modal.Header closeButton className="bg-dark text-white py-2 px-3">
-                    <div>
-                        <div className="small text-warning fw-semibold">
-                            Machine Sequencing &amp; Handoff Route
-                        </div>
-                        <h5 className="mb-0 fw-bold text-white">
-                            {routeHeader?.JobCardNo || "Job Card"}{" "}
-                            {routeHeader && (
-                                <Badge bg="info" text="dark" className="ms-2">
-                                    {routeHeader.ContainerNumber} &bull; {routeHeader.CategoryCode}
-                                </Badge>
-                            )}
-                        </h5>
+                    <div className="d-flex align-items-center gap-2 flex-wrap">
+                        <h5 className="mb-0 fw-bold text-white">{routeHeader?.JobCardNo || "Job Card Route"}</h5>
+                        {routeHeader && (
+                            <Badge bg="info" text="dark">
+                                {routeHeader.ContainerNumber} &bull; {routeHeader.CategoryCode}
+                            </Badge>
+                        )}
                     </div>
                 </Modal.Header>
                 <Modal.Body>
@@ -1406,62 +1600,59 @@ const MachineFlowMonitor = () => {
                     ) : (
                         <>
                             {routeHeader && (
-                                <Row className="g-2 mb-3">
-                                    <Col md={4}>
-                                        <Card className="border-0 shadow-sm h-100">
-                                            <Card.Body className="py-2 px-3 small">
-                                                <div className="text-muted">Item &amp; Component</div>
-                                                <div className="fw-bold">{routeHeader.ItemCode} &mdash; {routeHeader.ItemName}</div>
-                                                <div className="text-primary fw-semibold">{routeHeader.ComponentName} ({toNum(routeHeader.ComponentQty)} pcs)</div>
-                                            </Card.Body>
-                                        </Card>
-                                    </Col>
-                                    <Col md={4}>
-                                        <Card className="border-0 shadow-sm h-100">
-                                            <Card.Body className="py-2 px-3 small">
-                                                <div className="text-muted">Last Finished Machine</div>
-                                                <div className="fw-bold">{formatDateTime(routeHeader.LastCompletedAt)}</div>
-                                            </Card.Body>
-                                        </Card>
-                                    </Col>
-                                    <Col md={4}>
-                                        <Card className="border-0 shadow-sm h-100">
-                                            <Card.Body className="py-2 px-3 small">
-                                                <div className="text-muted">Waiting Since Last Stop</div>
-                                                <div className="fw-bold text-warning fs-6">{formatMins(routeHeader.WaitingMinutes)}</div>
-                                            </Card.Body>
-                                        </Card>
-                                    </Col>
-                                </Row>
+                                <div className="d-flex flex-wrap gap-2 mb-3">
+                                    <div className="px-3 py-1 border rounded small">
+                                        <span className="text-muted">Item:</span> <strong>{routeHeader.ItemCode} &mdash; {routeHeader.ItemName}</strong>
+                                    </div>
+                                    <div className="px-3 py-1 border rounded small">
+                                        <span className="text-muted">Component:</span> <strong className="text-primary">{routeHeader.ComponentName} ({toNum(routeHeader.ComponentQty)} pcs)</strong>
+                                    </div>
+                                    <div className="px-3 py-1 border rounded small">
+                                        <span className="text-muted">Last Stop:</span> <strong>{formatDateTime(routeHeader.LastCompletedAt)}</strong>
+                                    </div>
+                                    <div className="px-3 py-1 border rounded small">
+                                        <span className="text-muted">Wait Since Stop:</span> <strong className="text-warning">{formatMins(routeHeader.WaitingMinutes)}</strong>
+                                    </div>
+                                </div>
                             )}
 
-                            <Row className="g-2">
-                                {routeOps.map((op) => {
-                                    const isReadyNext = op.StepState === "READY_NEXT";
-                                    const isRunning = op.StepState === "RUNNING";
-                                    const isDone = op.StepState === "DONE";
-                                    const isBypassed = op.StepState === "BYPASSED";
-                                    const isPaused = op.StepState === "PAUSED";
-                                    return (
-                                        <Col xl={3} lg={4} md={6} key={op.JCMLId}>
-                                            <Card
-                                                className={`h-100 shadow-sm ${isReadyNext ? "mfm-blink-high" : ""}`}
-                                                style={{
-                                                    borderTop: `4px solid ${
-                                                        isReadyNext ? "#f59e0b"
-                                                            : isRunning ? "#0ea5e9"
-                                                                : isDone ? "#16a34a"
-                                                                    : isPaused ? "#f97316"
-                                                                        : isBypassed ? "#94a3b8" : "#475569"
-                                                    }`
-                                                }}
-                                            >
-                                                <Card.Body className="p-2">
-                                                    <div className="d-flex justify-content-between align-items-start gap-1 mb-1">
-                                                        <div className="fw-bold small">
-                                                            <span className="badge bg-dark me-1">#{op.Series}</span>
-                                                            {op.MachineName}
-                                                        </div>
+                            <div className="table-responsive border rounded">
+                                <Table hover size="sm" className="mb-0 align-middle" style={{ fontSize: "0.82rem" }}>
+                                    <thead className="table-light">
+                                        <tr>
+                                            <th>Step #</th>
+                                            <th>Machine</th>
+                                            <th>Status</th>
+                                            <th>Start Time</th>
+                                            <th>End Time</th>
+                                            <th className="text-end">Duration</th>
+                                            <th>Operator</th>
+                                            <th>Notes / Availability</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {routeOps.map((op) => {
+                                            const isReadyNext = op.StepState === "READY_NEXT";
+                                            const isRunning = op.StepState === "RUNNING";
+                                            const isDone = op.StepState === "DONE";
+                                            const isBypassed = op.StepState === "BYPASSED";
+                                            const isPaused = op.StepState === "PAUSED";
+                                            return (
+                                                <tr
+                                                    key={op.JCMLId}
+                                                    style={{
+                                                        borderLeft: `4px solid ${
+                                                            isReadyNext ? "#f59e0b"
+                                                                : isRunning ? "#0ea5e9"
+                                                                    : isDone ? "#16a34a"
+                                                                        : isPaused ? "#f97316"
+                                                                            : isBypassed ? "#94a3b8" : "#475569"
+                                                        }`
+                                                    }}
+                                                >
+                                                    <td><Badge bg="dark">#{op.Series}</Badge></td>
+                                                    <td className="fw-bold">{op.MachineName}</td>
+                                                    <td>
                                                         {isReadyNext && (
                                                             <Badge bg="warning" text="dark" className="mfm-blink-pill">
                                                                 <FaBolt className="me-1" />READY NEXT
@@ -1471,34 +1662,35 @@ const MachineFlowMonitor = () => {
                                                         {isDone && <Badge bg="success"><FaCheckCircle className="me-1" />DONE</Badge>}
                                                         {isPaused && <Badge bg="warning" text="dark"><FaPauseCircle className="me-1" />PAUSED</Badge>}
                                                         {isBypassed && <Badge bg="secondary"><FaForward className="me-1" />BYPASSED</Badge>}
-                                                        {op.StepState === "PENDING" && <Badge bg="light" text="dark">PENDING</Badge>}
-                                                    </div>
-
-                                                    <div className="small text-muted" style={{ fontSize: "0.74rem" }}>
-                                                        <div>Start: {formatDateTime(op.StartTime)}</div>
-                                                        <div>End: {formatDateTime(op.EndTime)}</div>
-                                                        {toNum(op.ElapsedMinutes) > 0 && (
-                                                            <div className="fw-semibold text-primary">Duration: {formatMins(op.ElapsedMinutes)}</div>
+                                                        {op.StepState === "PENDING" && <Badge bg="light" text="dark" className="border">PENDING</Badge>}
+                                                    </td>
+                                                    <td className="small">{formatDateTime(op.StartTime)}</td>
+                                                    <td className="small">{formatDateTime(op.EndTime)}</td>
+                                                    <td className="text-end fw-semibold text-primary">
+                                                        {toNum(op.ElapsedMinutes) > 0 ? formatMins(op.ElapsedMinutes) : "-"}
+                                                    </td>
+                                                    <td className="small">{op.UserName || "-"}</td>
+                                                    <td className="small">
+                                                        {isReadyNext ? (
+                                                            op.EngagedByJobCardNo ? (
+                                                                <span className="text-danger fw-bold">Busy by {op.EngagedByJobCardNo}</span>
+                                                            ) : (
+                                                                <span className="text-success fw-bold">Free &mdash; Ready to Scan &amp; Start</span>
+                                                            )
+                                                        ) : isBypassed && op.BypassReason ? (
+                                                            <span className="text-warning">{op.BypassReason}</span>
+                                                        ) : isPaused && op.CurrentPauseReason ? (
+                                                            <span className="text-warning">{op.CurrentPauseReason}</span>
+                                                        ) : (
+                                                            <span className="text-muted">-</span>
                                                         )}
-                                                        {op.UserName && <div>Operator: {op.UserName}</div>}
-                                                        {isBypassed && op.BypassReason && <div className="text-warning">Reason: {op.BypassReason}</div>}
-                                                        {isPaused && op.CurrentPauseReason && <div className="text-warning">Paused: {op.CurrentPauseReason}</div>}
-                                                        {isReadyNext && (
-                                                            <div className="mt-1 fw-bold">
-                                                                {op.EngagedByJobCardNo ? (
-                                                                    <span className="text-danger">M/C Busy by {op.EngagedByJobCardNo}</span>
-                                                                ) : (
-                                                                    <span className="text-success">M/C Free &mdash; Scan &amp; Start Now!</span>
-                                                                )}
-                                                            </div>
-                                                        )}
-                                                    </div>
-                                                </Card.Body>
-                                            </Card>
-                                        </Col>
-                                    );
-                                })}
-                            </Row>
+                                                    </td>
+                                                </tr>
+                                            );
+                                        })}
+                                    </tbody>
+                                </Table>
+                            </div>
                         </>
                     )}
                 </Modal.Body>

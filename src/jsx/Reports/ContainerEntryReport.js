@@ -7,6 +7,9 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { Fn_AddEditData, Fn_FillListData, Fn_GetReport } from "../../store/Functions";
 import { API_WEB_URLS } from "../../constants/constAPI";
 import { ThemeContext } from "../../context/ThemeContext";
+import { getDynamicOneMonthWindow, shiftMonthsLocalISO, extractDateKey } from "../../helpers/dateRangeUtils";
+import { ToastContainer, toast } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
 import {
   Modal,
   ModalHeader,
@@ -21,15 +24,9 @@ import {
   Col,
   Badge,
   Spinner,
+  Input,
 } from "reactstrap";
 import PageList_ClosingReport from "../Masters/PageList_ClosingReport";
-
-const getProgressColor = (pct) => {
-  const n = Number(pct || 0);
-  if (n >= 100) return "#22c55e";
-  if (n > 0) return "#f59e0b";
-  return "#ef4444";
-};
 
 function ContainerEntryReport() {
   const [state, setState] = useState({
@@ -78,6 +75,7 @@ function ContainerEntryReport() {
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
   const [actualQuantity, setActualQuantity] = useState("");
+  const [handoverBalance, setHandoverBalance] = useState(null);
 
   // Add state for editing component dates
   const [componentEditData, setComponentEditData] = useState({});
@@ -90,11 +88,26 @@ function ContainerEntryReport() {
   const [searchTerm, setSearchTerm] = useState("");
 
   const { background } = useContext(ThemeContext);
-  const isDark = background?.value === "dark";
+  const isDark =
+    (background?.value ||
+      (typeof document !== "undefined" ? document.body?.getAttribute("data-theme-version") : "dark") ||
+      "dark") === "dark";
 
   const [overviewContainers, setOverviewContainers] = useState([]);
   const [overviewLoading, setOverviewLoading] = useState(false);
   const [liveConnected, setLiveConnected] = useState(false);
+
+  // Overview Multi-Criteria Filters
+  const [overviewSearch, setOverviewSearch] = useState("");
+  const [statusFilter, setStatusFilter] = useState("ALL");
+  const [qtySizeFilter, setQtySizeFilter] = useState("ALL");
+  const [stageProgressFilter, setStageProgressFilter] = useState("ALL");
+  const [inspFromDate, setInspFromDate] = useState(() => getDynamicOneMonthWindow("NEXT_1M").from);
+  const [inspToDate, setInspToDate] = useState(() => getDynamicOneMonthWindow("NEXT_1M").to);
+  const [inspGapLocked, setInspGapLocked] = useState(true);
+  const [inspPreset, setInspPreset] = useState("NEXT_1M");
+  const [sortMode, setSortMode] = useState("COMPLETED_DESC");
+  const [chartLimit, setChartLimit] = useState(12);
 
   // Wood Issue Scanner Inline Modal states (when clicking WOOD ISSUE stage)
   const [woodIssueModalOpen, setWoodIssueModalOpen] = useState(false);
@@ -201,9 +214,9 @@ function ContainerEntryReport() {
     const pctOf = (len) => (all.length > 0 ? Number(((len * 100) / all.length).toFixed(1)) : 0);
 
     return [
-      { name: "Not Started", data: [pctOf(notStarted.length)], color: "#dc3545", count: notStarted.length, statusCode: 0, rows: notStarted },
-      { name: "Running", data: [pctOf(running.length)], color: "#ffc107", count: running.length, statusCode: 1, rows: running },
-      { name: "Done", data: [pctOf(done.length)], color: "#28a745", count: done.length, statusCode: 2, rows: done },
+      { name: "Not Started", data: [pctOf(notStarted.length)], color: "#dc2626", count: notStarted.length, statusCode: 0, rows: notStarted },
+      { name: "Running", data: [pctOf(running.length)], color: "#f59e0b", count: running.length, statusCode: 1, rows: running },
+      { name: "Done", data: [pctOf(done.length)], color: "#16a34a", count: done.length, statusCode: 2, rows: done },
     ];
   }, [overviewContainers]);
 
@@ -570,8 +583,19 @@ function ContainerEntryReport() {
           "FillArray5",
           `${API_URL3}/${deptId}/${obj?.ContainerLId}`
         );
+        let bal = null;
+        try {
+          const balRes = await axios.get(
+            `${baseRoot}TransferDataByDepartment/Balance/${authUserId || 0}/token/${obj?.ContainerLId}/${deptId}`,
+            getAuthHeaders()
+          );
+          bal = balRes?.data?.data?.balance || null;
+        } catch {
+          bal = null;
+        }
         console.log('result1:', result1);
-        const doneQtyValue = result && result.length > 0 ? result[0].DoneQty : 0;
+        const doneQtyValue = bal?.CurrentEndedQty ?? (result && result.length > 0 ? result[0].DoneQty : 0);
+        setHandoverBalance(bal);
         setDoneQty(doneQtyValue);
         setStartDate("");
         setEndDate("");
@@ -579,19 +603,20 @@ function ContainerEntryReport() {
         setDepartmentStatusModalOpen(true);
       } catch (error) {
         console.error("Error fetching department quantity:", error);
+        toast.error("Error loading department details.");
       }
     }
-  }, [componentsModalLoading, dispatch, activeDepartments, WOOD_SCANNER_API]);
+  }, [componentsModalLoading, dispatch, activeDepartments, WOOD_SCANNER_API, baseRoot, authUserId]);
 
   // Check if all required fields are filled
   const isFormValid = () => {
     return startDate && endDate && actualQuantity;
   };
 
-  // Simple save function with loading protection
+  // Simple save function with loading protection + Toast validation
   const saveDepartmentStatus = useCallback(async () => {
     if (!isFormValid()) {
-      alert('Please fill all required fields: Start Date, End Date, and Actual Quantity');
+      toast.warning('Please fill all required fields: Start Date, End Date, and Actual Quantity');
       return;
     }
     
@@ -610,32 +635,21 @@ function ContainerEntryReport() {
         selectedDepartmentName == 'QC' ? 6 : 
         selectedDepartmentName == 'Packaging' ? 7 : null
       );
-      
-      console.log('departmentStatusData:', departmentStatusData);
-      console.log('DepartmentName:', selectedDepartmentName);
-      console.log('departmentId:', departmentId);
-      console.log('StartDate:', startDate);
-      console.log('EndDate:', endDate);
-      console.log('Actual:', actualQuantity);
 
       const vformData = new FormData();
-      vformData.append("F_ContainerMasterL", departmentStatusData.ContainerLId );
+      vformData.append("F_ContainerMasterL", departmentStatusData.ContainerLId);
       vformData.append("F_DepartmentMaster", departmentId);
-      vformData.append("UserId", user?.id);
+      vformData.append("UserId", user?.id || 0);
       vformData.append("Actual", actualQuantity);
       vformData.append("StartDate", startDate);
       vformData.append("EndDate", endDate);
 
-      await Fn_AddEditData(
-        dispatch,
-        setState,
-        { arguList: { id: 0, formData: vformData } },
-        'Transfer/0/token',
-        true,
-        "Id",
-        navigate,
-        "#"
+      const res = await axios.post(
+        `${baseRoot}Transfer/${user?.id || 0}/token`,
+        vformData,
+        getAuthHeaders()
       );
+      toast.success(res?.data?.message || "Saved successfully!");
       
       setDepartmentStatusModalOpen(false);
       
@@ -652,11 +666,12 @@ function ContainerEntryReport() {
         true
       );
     } catch (error) {
-      console.error("Error saving department status:", error);
+      const errMsg = error?.response?.data?.message || error?.message || "Error saving department status.";
+      toast.error(errMsg);
     } finally {
       setDepartmentStatusLoading(false);
     }
-  }, [isFormValid, departmentStatusLoading, selectedDepartmentName, departmentStatusData, startDate, endDate, actualQuantity, selectedContainer, dispatch, navigate]);
+  }, [isFormValid, departmentStatusLoading, selectedDepartmentId, selectedDepartmentName, departmentStatusData, startDate, endDate, actualQuantity, selectedContainer, dispatch, baseRoot]);
 
   function renderDepartmentStatusRectangle(value, dept, item) {
     let color = '';
@@ -879,63 +894,125 @@ function ContainerEntryReport() {
     navigate(qs ? `/WoodIssueScanner?${qs}` : "/WoodIssueScanner");
   };
 
-  // Overview Graph Series & Options (Clickable!)
+  // Overview Filtered Shipments + Graph Series & Options (Clickable!)
   const statusBuckets = getStatusDistribution();
+
+  const hasOverviewFilters = Boolean(
+    overviewSearch.trim() ||
+    statusFilter !== "ALL" ||
+    qtySizeFilter !== "ALL" ||
+    stageProgressFilter !== "ALL" ||
+    inspPreset !== "NEXT_1M" ||
+    sortMode !== "COMPLETED_DESC"
+  );
+
+  const handleInspFromChange = (val) => {
+    setInspFromDate(val);
+    if (!val) {
+      if (inspGapLocked) setInspToDate("");
+      setInspPreset("ALL");
+      return;
+    }
+    setInspPreset("CUSTOM");
+    if (inspGapLocked || !inspToDate || inspToDate < val) {
+      setInspToDate(shiftMonthsLocalISO(val, 1));
+    }
+  };
+
+  const handleInspToChange = (val) => {
+    setInspToDate(val);
+    if (!val) {
+      if (inspGapLocked) setInspFromDate("");
+      setInspPreset("ALL");
+      return;
+    }
+    setInspPreset("CUSTOM");
+    if (inspGapLocked || !inspFromDate || inspFromDate > val) {
+      setInspFromDate(shiftMonthsLocalISO(val, -1));
+    }
+  };
+
+  const applyInspPreset = (preset) => {
+    setInspPreset(preset);
+    const win = getDynamicOneMonthWindow(preset);
+    setInspFromDate(win.from);
+    setInspToDate(win.to);
+  };
+
+  const resetOverviewFilters = () => {
+    setOverviewSearch("");
+    setStatusFilter("ALL");
+    setQtySizeFilter("ALL");
+    setStageProgressFilter("ALL");
+    const win = getDynamicOneMonthWindow("NEXT_1M");
+    setInspFromDate(win.from);
+    setInspToDate(win.to);
+    setInspPreset("NEXT_1M");
+    setInspGapLocked(true);
+    setSortMode("COMPLETED_DESC");
+    setChartLimit(12);
+  };
+
+  const filteredOverviewContainers = useMemo(() => {
+    const q = overviewSearch.trim().toLowerCase();
+    const list = overviewContainers.filter((c) => {
+      if (q && !String(c.ContainerNumber || "").toLowerCase().includes(q)) return false;
+      const pct = Number(c.CompletionPercentage || 0);
+      const stCode = pct >= 100 ? "2" : pct > 0 ? "1" : "0";
+      if (statusFilter !== "ALL" && stCode !== statusFilter) return false;
+      const qty = Number(c.TotalOrderQty || 0);
+      if (qtySizeFilter === "SMALL" && qty >= 100) return false;
+      if (qtySizeFilter === "MEDIUM" && (qty < 100 || qty > 500)) return false;
+      if (qtySizeFilter === "LARGE" && qty <= 500) return false;
+      const doneDepts = Number(c.CompletedDeptsCount || 0);
+      const totalDepts = Number(c.TotalDeptsCount || 13);
+      if (stageProgressFilter === "NONE" && doneDepts !== 0) return false;
+      if (stageProgressFilter === "PARTIAL" && (doneDepts === 0 || doneDepts >= totalDepts)) return false;
+      if (stageProgressFilter === "FULL" && doneDepts < totalDepts) return false;
+      if (inspFromDate || inspToDate) {
+        const inspStr = extractDateKey(c.InspectionDate);
+        if (!inspStr) return false;
+        if (inspFromDate && inspStr < inspFromDate) return false;
+        if (inspToDate && inspStr > inspToDate) return false;
+      }
+      return true;
+    });
+    return [...list].sort((a, b) => {
+      if (sortMode === "COMPLETED_DESC") return Number(b.TotalCompletedUnits || 0) - Number(a.TotalCompletedUnits || 0);
+      if (sortMode === "PENDING_DESC") return Number(b.TotalPendingUnits || 0) - Number(a.TotalPendingUnits || 0);
+      if (sortMode === "ORDER_DESC") return Number(b.TotalOrderQty || 0) - Number(a.TotalOrderQty || 0);
+      if (sortMode === "INSP_ASC") {
+        const da = a.InspectionDate ? new Date(a.InspectionDate).getTime() : Number.MAX_SAFE_INTEGER;
+        const db = b.InspectionDate ? new Date(b.InspectionDate).getTime() : Number.MAX_SAFE_INTEGER;
+        return da - db;
+      }
+      if (sortMode === "NAME_ASC") return String(a.ContainerNumber || "").localeCompare(String(b.ContainerNumber || ""));
+      return 0;
+    });
+  }, [overviewContainers, overviewSearch, statusFilter, qtySizeFilter, stageProgressFilter, inspFromDate, inspToDate, sortMode]);
+
   const topActiveShipments = useMemo(() => {
-    const running = overviewContainers.filter((c) => {
+    const running = filteredOverviewContainers.filter((c) => {
       const p = Number(c.CompletionPercentage || 0);
       return p > 0 && p < 100;
     });
-    const pool = running.length > 0 ? running : overviewContainers;
-    return [...pool]
-      .sort((a, b) => Number(b.CompletionPercentage || 0) - Number(a.CompletionPercentage || 0))
-      .slice(0, 12);
-  }, [overviewContainers]);
+    const pool = statusFilter === "ALL" && inspPreset === "ALL" && !overviewSearch.trim() && qtySizeFilter === "ALL" && stageProgressFilter === "ALL" && running.length > 0
+      ? running
+      : filteredOverviewContainers;
+    return chartLimit > 0 ? pool.slice(0, chartLimit) : pool.slice(0, 30);
+  }, [filteredOverviewContainers, statusFilter, inspPreset, overviewSearch, qtySizeFilter, stageProgressFilter, chartLimit]);
 
-  const chartTextColor = isDark ? "#cbd5e1" : "#334155";
-  const chartGridColor = isDark ? "#334155" : "#e2e8f0";
-
-  const statusDonutOptions = useMemo(() => ({
-    chart: {
-      type: "donut",
-      background: "transparent",
-      events: {
-        dataPointSelection: (_e, _ctx, cfg) => {
-          const picked = statusBuckets[cfg.dataPointIndex];
-          if (picked) handleStatusBoxClick(picked.statusCode);
-        },
-      },
-    },
-    labels: statusBuckets.map((s) => s.name),
-    colors: statusBuckets.map((s) => s.color),
-    theme: { mode: isDark ? "dark" : "light" },
-    legend: { position: "bottom", labels: { colors: chartTextColor } },
-    dataLabels: { enabled: true, formatter: (v) => `${v.toFixed(1)}%` },
-    plotOptions: {
-      pie: {
-        donut: {
-          size: "62%",
-          labels: {
-            show: true,
-            total: {
-              show: true,
-              label: "Shipments",
-              color: chartTextColor,
-              formatter: () => `${overviewContainers.length}`,
-            },
-          },
-        },
-      },
-    },
-    tooltip: {
-      y: { formatter: (val) => `${val} shipments (Click slice to open list)` },
-    },
-  }), [statusBuckets, overviewContainers.length, isDark, chartTextColor, handleStatusBoxClick]);
+  const chartTextColor = isDark ? "#e2e8f0" : "#0f172a";
+  const chartMutedColor = isDark ? "#94a3b8" : "#475569";
+  const chartGridColor = isDark ? "#2f2f46" : "#e2e8f0";
+  const axisLineColor = isDark ? "#64748b" : "#475569";
 
   const topShipmentsBarOptions = useMemo(() => ({
     chart: {
       type: "bar",
+      stacked: true,
       background: "transparent",
+      foreColor: chartTextColor,
       toolbar: { show: false },
       events: {
         dataPointSelection: (_e, _ctx, cfg) => {
@@ -945,27 +1022,58 @@ function ContainerEntryReport() {
       },
     },
     plotOptions: {
-      bar: { horizontal: true, borderRadius: 5, barHeight: "62%", distributed: true },
+      bar: {
+        horizontal: false,
+        borderRadius: 0,
+        columnWidth: "66%",
+        dataLabels: {
+          total: {
+            enabled: true,
+            offsetY: -4,
+            formatter: (_val, opts) => {
+              const c = topActiveShipments[opts?.dataPointIndex];
+              return c ? `${Number(c.TotalCompletedUnits || 0).toLocaleString()}/${Number(c.TotalTargetUnits || 0).toLocaleString()}` : "";
+            },
+            style: { fontSize: "10px", fontWeight: 700, color: chartTextColor },
+          },
+        },
+      },
     },
-    colors: topActiveShipments.map((c) => getProgressColor(c.CompletionPercentage)),
+    stroke: { width: 1, colors: [isDark ? "#0f172a" : "#ffffff"] },
+    colors: ["#16a34a", "#f59e0b"],
     theme: { mode: isDark ? "dark" : "light" },
-    legend: { show: false },
+    legend: { position: "top", labels: { colors: chartTextColor } },
     dataLabels: {
       enabled: true,
-      formatter: (v) => `${Number(v).toFixed(1)}%`,
-      style: { fontSize: "11px", colors: ["#fff"] },
+      formatter: (v) => (Number(v) > 0 ? Number(v).toLocaleString() : ""),
+      style: { fontSize: "10px", fontWeight: 700, colors: ["#ffffff"] },
     },
     xaxis: {
-      max: 100,
-      categories: topActiveShipments.map((c) => c.ContainerNumber),
-      labels: { style: { colors: chartTextColor }, formatter: (v) => `${v}%` },
+      categories: topActiveShipments.map((c) => [c.ContainerNumber, `${Number(c.TotalOrderQty || 0).toLocaleString()} pcs`]),
+      title: { text: "Shipments (Container # & Order PCS)", style: { color: chartMutedColor, fontSize: "12px", fontWeight: 600 } },
+      axisBorder: { show: true, color: axisLineColor, height: 1.5 },
+      axisTicks: { show: true, color: axisLineColor, height: 6 },
+      labels: { style: { colors: chartTextColor, fontWeight: 600 }, rotate: 0 },
     },
-    yaxis: { labels: { style: { colors: chartTextColor, fontWeight: 600 } } },
-    grid: { borderColor: chartGridColor },
+    yaxis: {
+      title: { text: "Quantity (Units)", style: { color: chartMutedColor, fontSize: "12px", fontWeight: 600 } },
+      axisBorder: { show: true, color: axisLineColor, width: 1.5 },
+      axisTicks: { show: true, color: axisLineColor, width: 6 },
+      labels: { style: { colors: chartTextColor }, formatter: (v) => Math.round(Number(v || 0)).toLocaleString() },
+    },
+    grid: { borderColor: chartGridColor, strokeDashArray: 3, xaxis: { lines: { show: false } }, yaxis: { lines: { show: true } } },
     tooltip: {
-      y: { formatter: (v) => `${Number(v).toFixed(2)}% complete (Click bar to inspect stage matrix)` },
+      theme: isDark ? "dark" : "light",
+      shared: true,
+      intersect: false,
+      y: {
+        formatter: (v, opts) => {
+          const c = topActiveShipments[opts.dataPointIndex];
+          return `${Number(v || 0).toLocaleString()} units (Order: ${Number(c?.TotalOrderQty || 0).toLocaleString()} pcs • Click bar to inspect stage matrix)`;
+        },
+      },
     },
-  }), [topActiveShipments, isDark, chartTextColor, chartGridColor, handleRowClick]);
+  }), [topActiveShipments, isDark, chartTextColor, chartMutedColor, chartGridColor, axisLineColor, handleRowClick]);
 
   // Department Status Matrix Stacked Chart (Level 2 Modal)
   const deptStageChartData = useMemo(() => {
@@ -1006,18 +1114,46 @@ function ContainerEntryReport() {
   }, [gridData, activeDepartments]);
 
   const deptStageBarOptions = useMemo(() => ({
-    chart: { type: "bar", stacked: true, background: "transparent", toolbar: { show: false } },
-    plotOptions: { bar: { horizontal: false, columnWidth: "54%", borderRadius: 4 } },
-    colors: ["#28a745", "#ffc107", "#dc3545"],
+    chart: { type: "bar", stacked: true, background: "transparent", foreColor: chartTextColor, toolbar: { show: false } },
+    plotOptions: {
+      bar: {
+        horizontal: false,
+        columnWidth: "72%",
+        borderRadius: 0,
+        dataLabels: {
+          total: {
+            enabled: true,
+            offsetY: -4,
+            style: { fontSize: "10px", fontWeight: 700, color: chartTextColor },
+          },
+        },
+      },
+    },
+    stroke: { width: 1, colors: [isDark ? "#0f172a" : "#ffffff"] },
+    colors: ["#16a34a", "#f59e0b", "#dc2626"],
+    dataLabels: {
+      enabled: true,
+      formatter: (v) => (Number(v) > 0 ? Number(v) : ""),
+      style: { fontSize: "10px", fontWeight: 700, colors: ["#ffffff"] },
+    },
     theme: { mode: isDark ? "dark" : "light" },
     xaxis: {
       categories: deptStageChartData.categories,
-      labels: { style: { colors: chartTextColor, fontSize: "11px" }, rotate: -25 },
+      title: { text: "Department Stages", style: { color: chartMutedColor, fontSize: "12px", fontWeight: 600 } },
+      axisBorder: { show: true, color: axisLineColor, height: 1.5 },
+      axisTicks: { show: true, color: axisLineColor, height: 6 },
+      labels: { style: { colors: chartTextColor, fontSize: "11px", fontWeight: 600 }, rotate: -25 },
     },
-    yaxis: { labels: { style: { colors: chartTextColor } }, title: { text: "Items", style: { color: chartTextColor } } },
+    yaxis: {
+      axisBorder: { show: true, color: axisLineColor, width: 1.5 },
+      axisTicks: { show: true, color: axisLineColor, width: 6 },
+      labels: { style: { colors: chartTextColor }, formatter: (v) => Math.round(Number(v || 0)) },
+      title: { text: "Items Count", style: { color: chartMutedColor, fontSize: "12px", fontWeight: 600 } },
+    },
     legend: { position: "top", labels: { colors: chartTextColor } },
-    grid: { borderColor: chartGridColor },
-  }), [deptStageChartData.categories, isDark, chartTextColor, chartGridColor]);
+    grid: { borderColor: chartGridColor, strokeDashArray: 3, xaxis: { lines: { show: false } }, yaxis: { lines: { show: true } } },
+    tooltip: { theme: isDark ? "dark" : "light", shared: true, intersect: false },
+  }), [deptStageChartData.categories, isDark, chartTextColor, chartMutedColor, chartGridColor, axisLineColor]);
 
   // Component Stage Chart (Level 3 Components Modal)
   const componentChartStats = useMemo(() => {
@@ -1054,18 +1190,46 @@ function ContainerEntryReport() {
   }, [state.DepartmentOneData]);
 
   const componentChartOptions = useMemo(() => ({
-    chart: { type: "bar", stacked: true, background: "transparent", toolbar: { show: false } },
-    plotOptions: { bar: { horizontal: true, barHeight: "55%", borderRadius: 4 } },
-    colors: ["#28a745", "#ffc107", "#dc3545"],
+    chart: { type: "bar", stacked: true, background: "transparent", foreColor: chartTextColor, toolbar: { show: false } },
+    plotOptions: {
+      bar: {
+        horizontal: true,
+        barHeight: "76%",
+        borderRadius: 0,
+        dataLabels: {
+          total: {
+            enabled: true,
+            offsetX: 6,
+            style: { fontSize: "11px", fontWeight: 700, color: chartTextColor },
+          },
+        },
+      },
+    },
+    stroke: { width: 1, colors: [isDark ? "#0f172a" : "#ffffff"] },
+    colors: ["#16a34a", "#f59e0b", "#dc2626"],
+    dataLabels: {
+      enabled: true,
+      formatter: (v) => (Number(v) > 0 ? Number(v) : ""),
+      style: { fontSize: "11px", fontWeight: 700, colors: ["#ffffff"] },
+    },
     theme: { mode: isDark ? "dark" : "light" },
     xaxis: {
       categories: componentChartStats.categories,
-      labels: { style: { colors: chartTextColor } },
+      title: { text: "Components Quantity", style: { color: chartMutedColor, fontSize: "12px", fontWeight: 600 } },
+      axisBorder: { show: true, color: axisLineColor, height: 1.5 },
+      axisTicks: { show: true, color: axisLineColor, height: 6 },
+      labels: { style: { colors: chartTextColor }, formatter: (v) => Math.round(Number(v || 0)) },
     },
-    yaxis: { labels: { style: { colors: chartTextColor, fontWeight: 600 } } },
+    yaxis: {
+      title: { text: "Sub-Stages", style: { color: chartMutedColor, fontSize: "12px", fontWeight: 600 } },
+      axisBorder: { show: true, color: axisLineColor, width: 1.5 },
+      axisTicks: { show: true, color: axisLineColor, width: 6 },
+      labels: { style: { colors: chartTextColor, fontWeight: 600 } },
+    },
     legend: { position: "top", labels: { colors: chartTextColor } },
-    grid: { borderColor: chartGridColor },
-  }), [componentChartStats.categories, isDark, chartTextColor, chartGridColor]);
+    grid: { borderColor: chartGridColor, strokeDashArray: 3, xaxis: { lines: { show: true } }, yaxis: { lines: { show: false } } },
+    tooltip: { theme: isDark ? "dark" : "light", shared: true, intersect: false },
+  }), [componentChartStats.categories, isDark, chartTextColor, chartMutedColor, chartGridColor, axisLineColor]);
 
 
   return (
@@ -1534,96 +1698,278 @@ function ContainerEntryReport() {
       <Row>
         <Col lg="12">
           <Card className="mb-3">
-            <CardHeader className="d-flex flex-wrap justify-content-between align-items-center gap-2">
-              <div>
-                <h4 className="card-title mb-1 d-flex align-items-center gap-2">
-                  Shipment Status &amp; Production Report
-                  <Badge color={liveConnected ? "success" : "secondary"} pill style={{ fontSize: "11px" }}>
-                    {liveConnected ? "LIVE SYNC" : "MANUAL"}
-                  </Badge>
-                </h4>
-                <p className="card-text text-muted small mb-0">
-                  Synced with 13-Stage Tracking &amp; Wood Issue Scanner • Click any KPI card, graph slice, or container bar to drill down
-                </p>
+            <CardHeader className="d-flex flex-wrap justify-content-between align-items-center gap-2 py-2">
+              <div className="d-flex align-items-center gap-2 flex-wrap">
+                <h5 className="card-title mb-0 fw-bold">Shipment Status &amp; Production Report</h5>
+                <Badge color={liveConnected ? "success" : "secondary"} pill style={{ fontSize: "10px" }}>
+                  {liveConnected ? "LIVE" : "MANUAL"}
+                </Badge>
               </div>
-              <Button color="primary" size="sm" onClick={() => fetchOverviewContainers(false)} disabled={overviewLoading}>
-                <i className={`fas fa-sync-alt me-1 ${overviewLoading ? "fa-spin" : ""}`}></i> Refresh
-              </Button>
+              <div className="d-flex align-items-center gap-2">
+                {hasOverviewFilters && (
+                  <Button color="secondary" outline size="sm" onClick={resetOverviewFilters}>
+                    Reset Filters
+                  </Button>
+                )}
+                <Button color="primary" size="sm" onClick={() => fetchOverviewContainers(false)} disabled={overviewLoading}>
+                  <i className={`fas fa-sync-alt me-1 ${overviewLoading ? "fa-spin" : ""}`}></i> Refresh
+                </Button>
+              </div>
             </CardHeader>
-            <CardBody>
-              {/* Clickable KPI Cards */}
-              <Row className="g-3 mb-4">
-                {statusBuckets.map((status) => (
-                  <Col md="4" key={status.statusCode}>
-                    <div
-                      onClick={() => handleStatusBoxClick(status.statusCode)}
-                      title={`Click to view ${status.name} shipments`}
-                      style={{
-                        cursor: "pointer",
-                        padding: "18px 20px",
-                        borderRadius: "12px",
-                        borderLeft: `5px solid ${status.color}`,
-                        backgroundColor: isDark ? "#0f172a" : "#f8fafc",
-                        border: `1px solid ${isDark ? "#334155" : "#e2e8f0"}`,
-                        boxShadow: "0 2px 6px rgba(0,0,0,0.05)",
-                        display: "flex",
-                        justifyContent: "space-between",
-                        alignItems: "center",
-                        transition: "transform 0.2s ease",
-                      }}
-                    >
-                      <div>
-                        <div className="text-muted small fw-bold text-uppercase">{status.name}</div>
-                        <h3 className="mb-0 fw-bold" style={{ color: status.color }}>
-                          {overviewLoading ? "..." : status.count}
-                        </h3>
-                        <div className="small text-muted">{status.data[0]}% of {overviewContainers.length} shipments</div>
-                      </div>
-                      <div style={{ fontSize: "32px", color: status.color, opacity: 0.85 }}>
-                        {status.statusCode === 0 && <i className="fas fa-times-circle"></i>}
-                        {status.statusCode === 1 && <i className="fas fa-clock"></i>}
-                        {status.statusCode === 2 && <i className="fas fa-check-circle"></i>}
-                      </div>
+            <CardBody className="py-2">
+              {/* Comprehensive Filter Bar */}
+              <Row className="g-2 mb-2 align-items-end">
+                <Col xl="2" md="4" sm="6">
+                  <label className="small fw-semibold text-muted mb-1">Search Container</label>
+                  <Input
+                    bsSize="sm"
+                    type="text"
+                    placeholder="Container #..."
+                    value={overviewSearch}
+                    onChange={(e) => setOverviewSearch(e.target.value)}
+                  />
+                </Col>
+                <Col xl="2" md="4" sm="6">
+                  <label className="small fw-semibold text-muted mb-1">Status</label>
+                  <Input bsSize="sm" type="select" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
+                    <option value="ALL">All Status ({overviewContainers.length})</option>
+                    <option value="1">Running</option>
+                    <option value="0">Not Started</option>
+                    <option value="2">Done</option>
+                  </Input>
+                </Col>
+                <Col xl="2" md="4" sm="6">
+                  <label className="small fw-semibold text-muted mb-1">Order Size (PCS)</label>
+                  <Input bsSize="sm" type="select" value={qtySizeFilter} onChange={(e) => setQtySizeFilter(e.target.value)}>
+                    <option value="ALL">All Sizes</option>
+                    <option value="SMALL">&lt; 100 pcs</option>
+                    <option value="MEDIUM">100 – 500 pcs</option>
+                    <option value="LARGE">&gt; 500 pcs</option>
+                  </Input>
+                </Col>
+                <Col xl="2" md="4" sm="6">
+                  <label className="small fw-semibold text-muted mb-1">Stage Progress</label>
+                  <Input bsSize="sm" type="select" value={stageProgressFilter} onChange={(e) => setStageProgressFilter(e.target.value)}>
+                    <option value="ALL">All Stages</option>
+                    <option value="NONE">0 Stages Done</option>
+                    <option value="PARTIAL">In Progress</option>
+                    <option value="FULL">All Stages Done</option>
+                  </Input>
+                </Col>
+                <Col xl="2" lg="3" sm="6">
+                  <div className="d-flex justify-content-between align-items-center mb-1">
+                    <label className="small fw-semibold text-muted mb-0">Insp. From</label>
+                    <div className="d-flex gap-1 align-items-center">
+                      <button
+                        type="button"
+                        className={`btn btn-sm py-0 px-1 ${inspGapLocked ? "btn-primary" : "btn-outline-secondary"}`}
+                        style={{ fontSize: "10px", lineHeight: 1.3 }}
+                        onClick={() => setInspGapLocked((v) => !v)}
+                        title="Auto-keep 1-month dynamic gap between Insp. From and Insp. To"
+                      >
+                        1M Lock
+                      </button>
+                      <button
+                        type="button"
+                        className={`btn btn-sm py-0 px-1 ${inspPreset === "ALL" ? "btn-dark" : "btn-outline-secondary"}`}
+                        style={{ fontSize: "10px", lineHeight: 1.3 }}
+                        onClick={() => applyInspPreset("ALL")}
+                        title="Clear date filter to show All Dates"
+                      >
+                        All Dates
+                      </button>
                     </div>
-                  </Col>
-                ))}
+                  </div>
+                  <Input bsSize="sm" type="date" value={inspFromDate} onChange={(e) => handleInspFromChange(e.target.value)} />
+                </Col>
+                <Col xl="2" lg="3" sm="6">
+                  <div className="d-flex justify-content-between align-items-center mb-1">
+                    <label className="small fw-semibold text-muted mb-0">Insp. To (+1M)</label>
+                    <select
+                      className="form-select form-select-sm py-0"
+                      style={{ width: "auto", fontSize: "10px", height: "18px" }}
+                      value={inspPreset}
+                      onChange={(e) => applyInspPreset(e.target.value)}
+                    >
+                      <option value="NEXT_1M">Next 1M</option>
+                      <option value="LAST_1M">Last 1M</option>
+                      <option value="ROLLING_1M">±15D (1M)</option>
+                      <option value="ALL">All Dates</option>
+                      {inspPreset === "CUSTOM" && <option value="CUSTOM">Custom 1M</option>}
+                    </select>
+                  </div>
+                  <Input bsSize="sm" type="date" value={inspToDate} onChange={(e) => handleInspToChange(e.target.value)} />
+                </Col>
+                <Col xl="1" md="2" sm="6">
+                  <label className="small fw-semibold text-muted mb-1">Sort By</label>
+                  <Input bsSize="sm" type="select" value={sortMode} onChange={(e) => setSortMode(e.target.value)}>
+                    <option value="COMPLETED_DESC">Done ↓</option>
+                    <option value="PENDING_DESC">Pending ↓</option>
+                    <option value="ORDER_DESC">Order ↓</option>
+                    <option value="INSP_ASC">Insp. Date ↑</option>
+                    <option value="NAME_ASC">Name A→Z</option>
+                  </Input>
+                </Col>
+                <Col xl="1" md="2" sm="6">
+                  <label className="small fw-semibold text-muted mb-1">Chart Top</label>
+                  <Input bsSize="sm" type="select" value={chartLimit} onChange={(e) => setChartLimit(Number(e.target.value))}>
+                    <option value={12}>12</option>
+                    <option value={20}>20</option>
+                    <option value={30}>30</option>
+                    <option value={0}>All (30)</option>
+                  </Input>
+                </Col>
               </Row>
 
-              {/* Interactive Clickable Graphs */}
-              <Row className="g-3">
-                <Col lg="4" md="5">
-                  <div style={{ padding: "12px", borderRadius: "10px", backgroundColor: isDark ? "#0f172a" : "#f8fafc", border: `1px solid ${isDark ? "#334155" : "#e2e8f0"}`, height: "100%" }}>
-                    <div className="d-flex justify-content-between align-items-center mb-2">
-                      <strong className="small">Lifecycle Split (Clickable)</strong>
-                      <small className="text-muted">Click slice</small>
+              {/* Slim Clickable Metric Strip */}
+              <div className="d-flex flex-wrap gap-2 mb-3">
+                <div
+                  onClick={() => setStatusFilter("ALL")}
+                  className="px-3 py-1 rounded border d-flex align-items-center gap-2"
+                  style={{
+                    cursor: "pointer",
+                    borderLeft: "4px solid #3b82f6",
+                    backgroundColor: statusFilter === "ALL" ? (isDark ? "#1e293b" : "#eff6ff") : (isDark ? "#0f172a" : "#f8fafc"),
+                  }}
+                >
+                  <span className="small text-muted fw-semibold">Showing:</span>
+                  <strong style={{ color: "#3b82f6" }}>{overviewLoading ? "..." : filteredOverviewContainers.length} / {overviewContainers.length}</strong>
+                  <span className="small text-muted">
+                    ({filteredOverviewContainers.reduce((s, r) => s + Number(r.TotalOrderQty || 0), 0).toLocaleString()} pcs &bull; Done{" "}
+                    {filteredOverviewContainers.reduce((s, r) => s + Number(r.TotalCompletedUnits || 0), 0).toLocaleString()} /{" "}
+                    {filteredOverviewContainers.reduce((s, r) => s + Number(r.TotalTargetUnits || 0), 0).toLocaleString()})
+                  </span>
+                </div>
+                {statusBuckets.map((status) => {
+                  const codeStr = String(status.statusCode);
+                  const active = statusFilter === codeStr;
+                  const pcsTotal = status.rows.reduce((s, r) => s + Number(r.TotalOrderQty || 0), 0);
+                  return (
+                    <div
+                      key={status.statusCode}
+                      onClick={() => setStatusFilter((prev) => (prev === codeStr ? "ALL" : codeStr))}
+                      title={`Filter ${status.name} inline`}
+                      className="px-3 py-1 rounded border d-flex align-items-center gap-2"
+                      style={{
+                        cursor: "pointer",
+                        borderLeft: `4px solid ${status.color}`,
+                        backgroundColor: active ? (isDark ? "#1e293b" : "#f1f5f9") : (isDark ? "#0f172a" : "#f8fafc"),
+                      }}
+                    >
+                      <span className="small fw-semibold text-muted">{status.name}:</span>
+                      <strong style={{ color: status.color }}>{overviewLoading ? "..." : status.count}</strong>
+                      <span className="small text-muted">({pcsTotal.toLocaleString()} pcs)</span>
+                      <button
+                        type="button"
+                        className="btn btn-link btn-sm p-0 ms-1 text-muted"
+                        title={`Open ${status.name} popup list`}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleStatusBoxClick(status.statusCode);
+                        }}
+                      >
+                        <i className="fas fa-external-link-alt" style={{ fontSize: "10px" }}></i>
+                      </button>
                     </div>
-                    <ReactApexChart
-                      options={statusDonutOptions}
-                      series={statusBuckets.map((s) => s.count)}
-                      type="donut"
-                      height={290}
-                    />
-                  </div>
-                </Col>
-                <Col lg="8" md="7">
-                  <div style={{ padding: "12px", borderRadius: "10px", backgroundColor: isDark ? "#0f172a" : "#f8fafc", border: `1px solid ${isDark ? "#334155" : "#e2e8f0"}`, height: "100%" }}>
-                    <div className="d-flex justify-content-between align-items-center mb-2">
-                      <strong className="small">Top Active Shipments Completion (%)</strong>
-                      <small className="text-muted">Click bar to open stage matrix</small>
+                  );
+                })}
+              </div>
+
+              {/* Interactive Clickable Graph */}
+              <Row className="g-3 mb-3">
+                <Col lg="12">
+                  <div style={{ padding: "12px", borderRadius: "8px", backgroundColor: isDark ? "#0f172a" : "#f8fafc", border: `1px solid ${isDark ? "#334155" : "#e2e8f0"}` }}>
+                    <div className="d-flex flex-wrap justify-content-between align-items-center mb-2 gap-1">
+                      <div>
+                        <strong className="small">Active Shipments Progress — Completed vs Pending Qty ({topActiveShipments.length} shown)</strong>
+                        <div className="text-muted" style={{ fontSize: "11px" }}>
+                          <span style={{ color: "#16a34a", fontWeight: 700 }}>Green = Completed</span> &bull;{" "}
+                          <span style={{ color: "#d97706", fontWeight: 700 }}>Amber = Pending</span> &bull; Top label = Done / Target Units
+                        </div>
+                      </div>
+                      <small className="text-muted">Click bar for 13-stage matrix</small>
                     </div>
                     {topActiveShipments.length > 0 ? (
                       <ReactApexChart
                         options={topShipmentsBarOptions}
-                        series={[{ name: "Completion %", data: topActiveShipments.map((c) => Number(c.CompletionPercentage || 0)) }]}
+                        series={[
+                          { name: "Completed Qty", data: topActiveShipments.map((c) => Number(c.TotalCompletedUnits || 0)) },
+                          { name: "Pending Qty", data: topActiveShipments.map((c) => Number(c.TotalPendingUnits || 0)) },
+                        ]}
                         type="bar"
-                        height={290}
+                        height={340}
                       />
                     ) : (
-                      <div className="text-center text-muted py-5">Loading shipment progress chart...</div>
+                      <div className="text-center text-muted py-4 small">
+                        {overviewLoading ? "Loading shipment progress chart..." : "No shipments match the selected filters."}
+                      </div>
                     )}
                   </div>
                 </Col>
               </Row>
+
+              {/* Compact Shipments Matrix Table */}
+              <div style={{ maxHeight: "420px", overflowY: "auto", border: `1px solid ${isDark ? "#334155" : "#e2e8f0"}`, borderRadius: "8px" }}>
+                <Table hover size="sm" className="mb-0 align-middle" style={{ fontSize: "12.5px" }}>
+                  <thead style={{ position: "sticky", top: 0, zIndex: 2, backgroundColor: isDark ? "#1e293b" : "#f1f5f9" }}>
+                    <tr>
+                      <th>#</th>
+                      <th>Container #</th>
+                      <th className="text-center">Items</th>
+                      <th className="text-end">Order Qty</th>
+                      <th>Inspection Date</th>
+                      <th className="text-center">Stages Done</th>
+                      <th className="text-end">Units Done</th>
+                      <th className="text-end">Pending</th>
+                      <th className="text-end">Target</th>
+                      <th className="text-center">Status</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {filteredOverviewContainers.length === 0 ? (
+                      <tr>
+                        <td colSpan={10} className="text-center text-muted py-4">
+                          No shipments match the current filters.
+                          {(inspFromDate || inspToDate) && (
+                            <Button color="link" size="sm" className="ms-2 p-0" onClick={() => applyInspPreset("ALL")}>
+                              Show All Dates
+                            </Button>
+                          )}
+                        </td>
+                      </tr>
+                    ) : (
+                      filteredOverviewContainers.map((c, idx) => {
+                        const pct = Number(c.CompletionPercentage || 0);
+                        const stLabel = pct >= 100 ? "Done" : pct > 0 ? "Running" : "Not Started";
+                        const stColor = pct >= 100 ? "success" : pct > 0 ? "warning" : "danger";
+                        const inspStr = c.InspectionDate ? String(c.InspectionDate).slice(0, 10) : "-";
+                        return (
+                          <tr
+                            key={c.ContainerMasterId || idx}
+                            onClick={() => handleRowClick({ Id: c.ContainerMasterId, Name: c.ContainerNumber })}
+                            style={{ cursor: "pointer" }}
+                          >
+                            <td className="text-muted">{idx + 1}</td>
+                            <td className="fw-bold text-primary">{c.ContainerNumber}</td>
+                            <td className="text-center">{Number(c.ItemCount || 0)}</td>
+                            <td className="text-end fw-semibold">{Number(c.TotalOrderQty || 0).toLocaleString()} pcs</td>
+                            <td>{inspStr}</td>
+                            <td className="text-center fw-bold">
+                              {Number(c.CompletedDeptsCount || 0)} / {Number(c.TotalDeptsCount || 13)}
+                            </td>
+                            <td className="text-end fw-bold text-success">{Number(c.TotalCompletedUnits || 0).toLocaleString()}</td>
+                            <td className="text-end fw-bold text-warning">{Number(c.TotalPendingUnits || 0).toLocaleString()}</td>
+                            <td className="text-end text-muted">{Number(c.TotalTargetUnits || 0).toLocaleString()}</td>
+                            <td className="text-center">
+                              <Badge color={stColor} style={{ fontSize: "10.5px" }}>{stLabel}</Badge>
+                            </td>
+                          </tr>
+                        );
+                      })
+                    )}
+                  </tbody>
+                </Table>
+              </div>
             </CardBody>
           </Card>
         </Col>
@@ -1875,7 +2221,7 @@ function ContainerEntryReport() {
                   options={deptStageBarOptions}
                   series={deptStageChartData.series}
                   type="bar"
-                  height={230}
+                  height={290}
                 />
               </div>
               <div className="table-responsive">
@@ -1978,6 +2324,25 @@ function ContainerEntryReport() {
           </div>
         </ModalHeader>
         <ModalBody style={{ padding: '20px' }}>
+          {handoverBalance && (
+            <div className="mb-3 p-2 rounded border bg-light" style={{ fontSize: '12px' }}>
+              <div className="d-flex flex-wrap justify-content-between gap-2">
+                <span>Order: <strong>{Number(handoverBalance.OrderQty || 0)}</strong></span>
+                <span>Started: <strong>{Number(handoverBalance.CurrentStartedQty || 0)}</strong></span>
+                <span>Ended: <strong className="text-success">{Number(handoverBalance.CurrentEndedQty || 0)}</strong></span>
+                <span>Running WIP: <strong className="text-warning">{Number(handoverBalance.CurrentWipQty || 0)}</strong></span>
+                <span>Available: <strong className={Number(handoverBalance.AvailableToStartQty || 0) > 0 ? "text-success" : "text-danger"}>{Number(handoverBalance.AvailableToStartQty || 0)}</strong></span>
+              </div>
+              {handoverBalance.PrevDepartmentName && !handoverBalance.IsParallelStage && (
+                <div className="text-muted mt-1">
+                  Prev ({handoverBalance.PrevDepartmentName}): {Number(handoverBalance.PrevEndedQty || 0)} Ended ({Number(handoverBalance.PrevWipQty || 0)} Running)
+                </div>
+              )}
+              {handoverBalance.BlockingReason && (
+                <div className="text-danger fw-semibold mt-1">{handoverBalance.BlockingReason}</div>
+              )}
+            </div>
+          )}
           {state.FillArray5 && state.FillArray5.length > 0 ? (
             <div className="table-responsive">
               <table className="table table-striped table-hover" style={{ marginBottom: 0 }}>
@@ -2096,7 +2461,7 @@ function ContainerEntryReport() {
                   options={componentChartOptions}
                   series={componentChartStats.series}
                   type="bar"
-                  height={180}
+                  height={225}
                 />
               </div>
 
@@ -2447,6 +2812,7 @@ function ContainerEntryReport() {
           <Button color="secondary" size="sm" onClick={() => setWoodIssueModalOpen(false)}>Close</Button>
         </ModalFooter>
       </Modal>
+      <ToastContainer position="top-right" autoClose={3500} />
     </div>
   );
 }

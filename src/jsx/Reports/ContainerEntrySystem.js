@@ -4,6 +4,8 @@ import { useDispatch } from "react-redux";
 import { useLocation, useNavigate } from "react-router-dom";
 import { Fn_AddEditData, Fn_FillListData, Fn_GetReport } from "../../store/Functions";
 import { API_WEB_URLS } from "../../constants/constAPI";
+import { ToastContainer, toast } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
 import {
   Modal,
   ModalHeader,
@@ -66,6 +68,9 @@ function ContainerEntrySystem() {
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
   const [actualQuantity, setActualQuantity] = useState("");
+  const [handoverBalance, setHandoverBalance] = useState(null);
+  const [endWipQty, setEndWipQty] = useState("");
+  const [endWipDate, setEndWipDate] = useState("");
 
   // Add state for editing component dates
   const [componentEditData, setComponentEditData] = useState({});
@@ -417,6 +422,11 @@ function ContainerEntrySystem() {
       console.log('Dynamic department clicked:', deptName, 'Id:', deptId);
       
       try {
+        const authUser = JSON.parse(localStorage.getItem('authUser') || '{}');
+        const uid = authUser?.id || authUser?.UserId || 0;
+        const tok = localStorage.getItem('token') || authUser?.token || 'token';
+        const baseRoot = (API_WEB_URLS.BASE || '').endsWith('/') ? API_WEB_URLS.BASE : `${API_WEB_URLS.BASE}/`;
+
         const result = await Fn_FillListData(
           dispatch,
           setState,
@@ -424,79 +434,131 @@ function ContainerEntrySystem() {
           `${API_URL2}/${deptId}/${obj?.ContainerLId}`
         );
 
-        const doneQtyValue = result && result.length > 0 ? result[0].DoneQty : 0;
+        let bal = null;
+        try {
+          const balRes = await axios.get(
+            `${baseRoot}TransferDataByDepartment/Balance/${uid}/token/${obj?.ContainerLId}/${deptId}`,
+            { headers: tok ? { Authorization: `Bearer ${tok}` } : {} }
+          );
+          bal = balRes?.data?.data?.balance || null;
+        } catch {
+          bal = null;
+        }
+
+        const doneQtyValue = bal?.CurrentEndedQty ?? (result && result.length > 0 ? result[0].DoneQty : 0);
+        setHandoverBalance(bal);
         setDoneQty(doneQtyValue);
         setStartDate("");
         setEndDate("");
         setActualQuantity("");
+        setEndWipQty(bal?.CurrentWipQty > 0 ? String(bal.CurrentWipQty) : "");
+        setEndWipDate("");
         setDepartmentStatusModalOpen(true);
       } catch (error) {
         console.error("Error fetching department quantity:", error);
+        toast.error("Failed to fetch department quantity details.");
       }
     }
-  }, [componentsModalLoading, dispatch, activeDepartments]);
+  }, [componentsModalLoading, dispatch, activeDepartments, API_URL2]);
 
-  // Check if all required fields are filled
-  const isFormValid = () => {
-    const qty = Number(actualQuantity);
-    return Boolean(startDate && endDate && endDate >= startDate && Number.isFinite(qty) && qty > 0);
-  };
+  // Save Start / Complete Transfer via unified TransferDataByDepartment endpoint with full Toast feedback
+  const submitDepartmentTransfer = useCallback(async (actionType) => {
+    if (departmentStatusLoading) return;
+    const authUser = JSON.parse(localStorage.getItem('authUser') || '{}');
+    const uid = authUser?.id || authUser?.UserId || 0;
+    const tok = localStorage.getItem('token') || authUser?.token || 'token';
+    const baseRoot = (API_WEB_URLS.BASE || '').endsWith('/') ? API_WEB_URLS.BASE : `${API_WEB_URLS.BASE}/`;
 
-  // Simple save function with loading protection
-  const saveDepartmentStatus = useCallback(async () => {
-    if (!isFormValid()) {
-      alert('Please fill all required fields: Start Date, End Date, and Actual Quantity');
-      return;
+    const departmentId = selectedDepartmentId || (
+      selectedDepartmentName == 'Components' ? 1 :
+      selectedDepartmentName == 'Assembly' ? 2 :
+      selectedDepartmentName == 'Sanding' ? 3 :
+      selectedDepartmentName == 'Polish' ? 4 :
+      selectedDepartmentName == 'Fitting' ? 5 :
+      selectedDepartmentName == 'QC' ? 6 :
+      selectedDepartmentName == 'Packaging' ? 7 : null
+    );
+
+    const orderQty = Number(handoverBalance?.OrderQty ?? departmentStatusData?.Quantity ?? 0);
+    const curStarted = Number(handoverBalance?.CurrentStartedQty ?? doneQty ?? 0);
+    const curWip = Number(handoverBalance?.CurrentWipQty ?? 0);
+    const availStart = Number(handoverBalance?.AvailableToStartQty ?? Math.max(0, orderQty - curStarted));
+
+    let qty = 0;
+    let sDate = "";
+    let eDate = "";
+    let effectiveAction = "START";
+
+    if (actionType === "END") {
+      qty = Number(endWipQty);
+      eDate = endWipDate;
+      effectiveAction = "END";
+      if (curWip <= 0) {
+        toast.info("No running WIP quantity to complete.");
+        return;
+      }
+      if (!Number.isFinite(qty) || qty <= 0) {
+        toast.warning("Please enter End Quantity greater than 0.");
+        return;
+      }
+      if (qty > curWip) {
+        toast.error(`Blocked: Cannot end ${qty} pcs. Only ${curWip} pcs are currently running.`);
+        return;
+      }
+      if (!eDate) {
+        toast.warning("Please select End Date to complete running batch.");
+        return;
+      }
+    } else {
+      qty = Number(actualQuantity);
+      sDate = startDate;
+      eDate = endDate;
+      effectiveAction = eDate ? "START_AND_END" : "START";
+      if (availStart <= 0) {
+        toast.error(handoverBalance?.BlockingReason || `Blocked: 0 pcs available to start in ${selectedDepartmentName}. Complete previous stage first.`);
+        return;
+      }
+      if (!Number.isFinite(qty) || qty <= 0) {
+        toast.warning("Please enter Start Quantity greater than 0.");
+        return;
+      }
+      if (qty > availStart) {
+        toast.error(`Blocked: Only ${availStart} pcs available in ${selectedDepartmentName}. ${handoverBalance?.PrevDepartmentName ? `${handoverBalance.PrevDepartmentName} ended: ${handoverBalance.PrevEndedQty || 0} (${handoverBalance.PrevWipQty || 0} running).` : ""}`);
+        return;
+      }
+      if (!sDate) {
+        toast.warning("Please select Start Date.");
+        return;
+      }
+      if (eDate && eDate < sDate) {
+        toast.error("Invalid dates: End Date cannot be earlier than Start Date.");
+        return;
+      }
     }
-    
-    if (departmentStatusLoading) return; // Prevent multiple calls
-    
+
     setDepartmentStatusLoading(true);
-    
     try {
-      const user = JSON.parse(localStorage.getItem('authUser'));
-      const departmentId = selectedDepartmentId || (
-        selectedDepartmentName == 'Components' ? 1 : 
-        selectedDepartmentName == 'Assembly' ? 2 : 
-        selectedDepartmentName == 'Sanding' ? 3 : 
-        selectedDepartmentName == 'Polish' ? 4 : 
-        selectedDepartmentName == 'Fitting' ? 5 : 
-        selectedDepartmentName == 'QC' ? 6 : 
-        selectedDepartmentName == 'Packaging' ? 7 : null
-      );
-      
-      console.log('departmentStatusData:', departmentStatusData);
-      console.log('DepartmentName:', selectedDepartmentName);
-      console.log('departmentId:', departmentId);
-      console.log('StartDate:', startDate);
-      console.log('EndDate:', endDate);
-      console.log('Actual:', actualQuantity);
-
       const vformData = new FormData();
-      vformData.append("F_ContainerMasterL", departmentStatusData.ContainerLId );
-      vformData.append("F_DepartmentMaster", departmentId);
-      vformData.append("UserId", user?.id);
-      vformData.append("Actual", actualQuantity);
-      vformData.append("StartDate", startDate);
-      vformData.append("EndDate", endDate);
+      vformData.append("F_ContainerMaster", selectedContainer?.Id || 0);
+      vformData.append("F_ContainerMasterL", departmentStatusData.ContainerLId);
+      vformData.append("DepartmentId", departmentId);
+      vformData.append("UserId", uid);
+      vformData.append("ReportQty", qty);
+      if (sDate) vformData.append("StartDate", sDate);
+      if (eDate) vformData.append("EndDate", eDate);
+      vformData.append("ActionType", effectiveAction);
 
-      await Fn_AddEditData(
-        dispatch,
-        setState,
-        { arguList: { id: 0, formData: vformData } },
-        'Transfer/0/token',
-        true,
-        "Id",
-        navigate,
-        "#"
+      const res = await axios.post(
+        `${baseRoot}TransferDataByDepartment/${uid}/token`,
+        vformData,
+        { headers: tok ? { Authorization: `Bearer ${tok}` } : {} }
       );
-      
+
+      toast.success(res?.data?.message || "Saved successfully!");
       setDepartmentStatusModalOpen(false);
-      
-      // Refresh the parent department modal data
+
       let vformData2 = new FormData();
       vformData2.append("F_ContainerMaster", selectedContainer?.Id);
-
       await Fn_GetReport(
         dispatch,
         setGridData,
@@ -506,11 +568,12 @@ function ContainerEntrySystem() {
         true
       );
     } catch (error) {
-      console.error("Error saving department status:", error);
+      const errMsg = error?.response?.data?.message || error?.message || "Failed to save department transfer.";
+      toast.error(errMsg);
     } finally {
       setDepartmentStatusLoading(false);
     }
-  }, [isFormValid, departmentStatusLoading, selectedDepartmentName, departmentStatusData, startDate, endDate, actualQuantity, selectedContainer, dispatch, navigate]);
+  }, [departmentStatusLoading, selectedDepartmentId, selectedDepartmentName, handoverBalance, departmentStatusData, doneQty, endWipQty, endWipDate, actualQuantity, startDate, endDate, selectedContainer, dispatch]);
 
   function renderDepartmentStatusRectangle(value, dept, item) {
     let color = '';
@@ -878,14 +941,9 @@ function ContainerEntrySystem() {
     }
   };
 
-  // Handle actual quantity change with validation
+  // Handle actual quantity change cleanly (validated on submit via Toast for clear user feedback)
   const handleActualQuantityChange = (e) => {
-    const value = e.target.value;
-    const maxAllowed = Math.max(0, (departmentStatusData?.Quantity || 0) - doneQty);
-    
-    if (value === '' || (parseInt(value, 10) >= 0 && parseInt(value, 10) <= maxAllowed)) {
-      setActualQuantity(value);
-    }
+    setActualQuantity(e.target.value);
   };
 
 
@@ -1716,86 +1774,143 @@ function ContainerEntrySystem() {
       <Modal
         isOpen={departmentStatusModalOpen}
         toggle={() => setDepartmentStatusModalOpen(false)}
-        size="sm"
+        size="md"
         centered
       >
         <ModalHeader toggle={() => setDepartmentStatusModalOpen(false)}>
-          {selectedDepartmentName || 'Department Status'} ({doneQty})
+          {selectedDepartmentName || 'Department Status'} (Ended: {doneQty})
         </ModalHeader>
-        <ModalBody style={{ padding: '20px' }}>
-          {departmentStatusData && (
+        <ModalBody style={{ padding: '16px 20px' }}>
+          {departmentStatusData && (() => {
+            const orderQty = Number(handoverBalance?.OrderQty ?? departmentStatusData?.Quantity ?? 0);
+            const curStarted = Number(handoverBalance?.CurrentStartedQty ?? doneQty ?? 0);
+            const curWip = Number(handoverBalance?.CurrentWipQty ?? 0);
+            const availStart = Number(handoverBalance?.AvailableToStartQty ?? Math.max(0, orderQty - curStarted));
+
+            return (
             <div>
-              <div style={{ marginBottom: '15px' }}>
-                <label style={{ fontSize: '12px', fontWeight: '600', display: 'block', marginBottom: '5px' }}>START DATE</label>
-                <input
-                  type="date"
-                  value={startDate}
-                  onChange={(e) => setStartDate(e.target.value)}
-                  style={{ 
-                    width: '100%', 
-                    padding: '5px', 
-                    border: '1px solid #ccc', 
-                    fontSize: '12px'
-                  }}
-                />
-              </div>
-              
-              <div style={{ marginBottom: '15px' }}>
-                <label style={{ fontSize: '12px', fontWeight: '600', display: 'block', marginBottom: '5px' }}>END DATE</label>
-                <input
-                  type="date"
-                  value={endDate}
-                  onChange={(e) => setEndDate(e.target.value)}
-                  style={{ 
-                    width: '100%', 
-                    padding: '5px', 
-                    border: '1px solid #ccc', 
-                    fontSize: '12px'
-                  }}
-                />
-              </div>
-              
-              <div>
-                <label style={{ fontSize: '12px', fontWeight: '600', display: 'block', marginBottom: '5px' }}>QUANTITY</label>
-                <div style={{ display: 'flex', alignItems: 'center', border: '1px solid #ccc', padding: '5px' }}>
-                  <input
-                    type="number"
-                    placeholder="ACTUAL"
-                    value={actualQuantity}
-                    onChange={handleActualQuantityChange}
-                    min="0"
-                    max={Math.max(0, (departmentStatusData?.Quantity || 0) - doneQty)}
-                    style={{ 
-                      flex: 1, 
-                      border: 'none', 
-                      outline: 'none', 
-                      fontSize: '12px',
-                      textAlign: 'center'
-                    }}
-                  />
-                  <span style={{ margin: '0 5px', fontSize: '12px', fontWeight: '600' }}>/</span>
-                  <span style={{ 
-                    flex: 1, 
-                    fontSize: '12px', 
-                    fontWeight: '600', 
-                    textAlign: 'center' 
-                  }}>
-                    {departmentStatusData.Quantity || 0}
+              {/* Handover & WIP Summary */}
+              <div style={{ backgroundColor: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: '6px', padding: '10px', marginBottom: '12px', fontSize: '12px' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '4px' }}>
+                  <span>Order: <strong>{orderQty}</strong></span>
+                  <span style={{ fontWeight: 700, color: availStart > 0 ? '#15803d' : '#dc2626' }}>
+                    Available to Start: {availStart} pcs
                   </span>
                 </div>
+                <div style={{ color: '#475569', fontSize: '11.5px' }}>
+                  Started: <strong>{curStarted}</strong> | Ended: <strong className="text-success">{doneQty}</strong>
+                  {curWip > 0 && <span style={{ color: '#d97706', fontWeight: 700 }}> | Running WIP: {curWip}</span>}
+                </div>
+                {handoverBalance && !handoverBalance.IsParallelStage && handoverBalance.PrevDepartmentName && (
+                  <div style={{ marginTop: '4px', paddingTop: '4px', borderTop: '1px dashed #cbd5e1', fontSize: '11.5px', color: '#475569' }}>
+                    Prev (<strong>{handoverBalance.PrevDepartmentName}</strong>): <strong>{Number(handoverBalance.PrevEndedQty || 0)}</strong> Ended
+                    {Number(handoverBalance.PrevWipQty || 0) > 0 && <span style={{ color: '#d97706', fontWeight: 600 }}> • {Number(handoverBalance.PrevWipQty)} running</span>}
+                  </div>
+                )}
+                {handoverBalance?.BlockingReason && availStart <= 0 && curStarted < orderQty && (
+                  <div style={{ marginTop: '6px', color: '#dc2626', fontWeight: 600, fontSize: '11.5px' }}>
+                    {handoverBalance.BlockingReason}
+                  </div>
+                )}
               </div>
+
+              {curStarted < orderQty && (
+                <div style={{ marginBottom: curWip > 0 ? '14px' : '0' }}>
+                  <div style={{ fontSize: '12px', fontWeight: 700, color: '#1e40af', marginBottom: '8px' }}>
+                    Start Batch (Max: {availStart} pcs)
+                  </div>
+                  <div style={{ marginBottom: '10px' }}>
+                    <label style={{ fontSize: '11.5px', fontWeight: '600', display: 'block', marginBottom: '4px' }}>START DATE</label>
+                    <input
+                      type="date"
+                      disabled={availStart <= 0}
+                      value={startDate}
+                      onChange={(e) => setStartDate(e.target.value)}
+                      style={{ width: '100%', padding: '5px', border: '1px solid #ccc', fontSize: '12px' }}
+                    />
+                  </div>
+                  <div style={{ marginBottom: '10px' }}>
+                    <label style={{ fontSize: '11.5px', fontWeight: '600', display: 'block', marginBottom: '4px' }}>END DATE (Optional — leave blank to start WIP)</label>
+                    <input
+                      type="date"
+                      disabled={availStart <= 0}
+                      value={endDate}
+                      onChange={(e) => setEndDate(e.target.value)}
+                      style={{ width: '100%', padding: '5px', border: '1px solid #ccc', fontSize: '12px' }}
+                    />
+                  </div>
+                  <div style={{ marginBottom: '10px' }}>
+                    <label style={{ fontSize: '11.5px', fontWeight: '600', display: 'block', marginBottom: '4px' }}>QUANTITY (Max Available: {availStart})</label>
+                    <div style={{ display: 'flex', alignItems: 'center', border: '1px solid #ccc', padding: '5px' }}>
+                      <input
+                        type="number"
+                        disabled={availStart <= 0}
+                        placeholder={availStart > 0 ? `Max ${availStart}` : 'Locked (0)'}
+                        value={actualQuantity}
+                        onChange={handleActualQuantityChange}
+                        min="0"
+                        max={availStart}
+                        style={{ flex: 1, border: 'none', outline: 'none', fontSize: '12px', textAlign: 'center' }}
+                      />
+                      <span style={{ margin: '0 5px', fontSize: '12px', fontWeight: '600' }}>/</span>
+                      <span style={{ flex: 1, fontSize: '12px', fontWeight: '600', textAlign: 'center' }}>
+                        {availStart} avail
+                      </span>
+                    </div>
+                  </div>
+                  <Button
+                    color="primary"
+                    size="sm"
+                    className="w-100"
+                    onClick={() => submitDepartmentTransfer("START")}
+                    disabled={departmentStatusLoading}
+                  >
+                    {endDate ? 'Start & End Batch' : 'Start Batch (WIP)'}
+                  </Button>
+                </div>
+              )}
+
+              {curWip > 0 && (
+                <div style={{ backgroundColor: '#fffbeb', border: '1px solid #fcd34d', borderRadius: '6px', padding: '10px' }}>
+                  <div style={{ fontSize: '12px', fontWeight: 700, color: '#b45309', marginBottom: '8px' }}>
+                    Complete Running WIP ({curWip} pcs running)
+                  </div>
+                  <div style={{ marginBottom: '8px' }}>
+                    <label style={{ fontSize: '11.5px', fontWeight: '600', display: 'block', marginBottom: '4px' }}>END QTY (Max {curWip})</label>
+                    <input
+                      type="number"
+                      min="1"
+                      max={curWip}
+                      value={endWipQty}
+                      onChange={(e) => setEndWipQty(e.target.value)}
+                      style={{ width: '100%', padding: '5px', border: '1px solid #f59e0b', fontSize: '12px' }}
+                    />
+                  </div>
+                  <div style={{ marginBottom: '8px' }}>
+                    <label style={{ fontSize: '11.5px', fontWeight: '600', display: 'block', marginBottom: '4px' }}>END DATE</label>
+                    <input
+                      type="date"
+                      value={endWipDate}
+                      onChange={(e) => setEndWipDate(e.target.value)}
+                      style={{ width: '100%', padding: '5px', border: '1px solid #f59e0b', fontSize: '12px' }}
+                    />
+                  </div>
+                  <Button
+                    color="success"
+                    size="sm"
+                    className="w-100"
+                    onClick={() => submitDepartmentTransfer("END")}
+                    disabled={departmentStatusLoading}
+                  >
+                    Complete / End Running WIP
+                  </Button>
+                </div>
+              )}
             </div>
-          )}
+            );
+          })()}
         </ModalBody>
         <ModalFooter style={{ padding: '10px' }}>
-          <Button 
-            color="primary" 
-            size="sm" 
-            onClick={saveDepartmentStatus}
-            disabled={!isFormValid()}
-          >
-            Save
-          </Button>
           <Button color="secondary" size="sm" onClick={() => setDepartmentStatusModalOpen(false)}>
             Close
           </Button>
@@ -2252,6 +2367,7 @@ function ContainerEntrySystem() {
           <Button color="secondary" onClick={toggleMachineSequenceModal}>Close</Button>
         </ModalFooter>
       </Modal>
+      <ToastContainer position="top-right" autoClose={3500} />
     </div>
   );
 }

@@ -7,6 +7,8 @@ import { useNavigate } from "react-router-dom";
 import { HubConnectionBuilder, HttpTransportType } from "@microsoft/signalr";
 import { API_WEB_URLS } from "../../constants/constAPI";
 import axios from "axios";
+import { ToastContainer, toast } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
 import {
   FaForward,
   FaPauseCircle,
@@ -14,10 +16,6 @@ import {
   FaStop,
   FaPause,
   FaExclamationTriangle,
-  FaExchangeAlt,
-  FaExclamationCircle,
-  FaCheckDouble,
-  FaCheck,
   FaTimes,
   FaInfoCircle,
   FaHistory,
@@ -139,6 +137,187 @@ const getMachineOptionLabel = (m, skipMachineIds = "") => {
   const processStr = m.Process && String(m.Process).trim() !== "" ? m.Process : "General Operations";
 
   return `${statusLabel} | ${machineName} (${machineNo}) - ${processStr}`;
+};
+
+// Category <-> Machine Type Helpers (1 = Wood/Panel/Assembly, 4 = Metal)
+const isMetalCategory = (catId, catText = "") => {
+  const cid = Number(catId || 0);
+  if (cid === 4 || cid === 16) return true;
+  const txt = String(catText || "").trim().toUpperCase();
+  return txt === "M" || txt === "SM" || txt === "METAL" || txt === "SUB METAL";
+};
+
+const getExpectedMachineTypeForCard = (jobCard, parsedIds = null) => {
+  const catId = jobCard?.F_CategoryMaster || parsedIds?.F_CategoryMaster || 0;
+  const catText = jobCard?.Category || "";
+  return isMetalCategory(catId, catText) ? 4 : 1;
+};
+
+const getCardCategoryLabel = (jobCard, parsedIds = null) => {
+  const cat = String(jobCard?.F_CategoryMaster || parsedIds?.F_CategoryMaster || "");
+  if (cat === "4") return "Metal (M)";
+  if (cat === "16") return "Sub Metal (SM)";
+  if (cat === "5") return "MDF (MD)";
+  if (cat === "15") return "Jointing (J)";
+  if (cat === "2") return "Sub Assembly (SA)";
+  if (cat === "3") return "Sub Sub-Assembly (SSA)";
+  return jobCard?.Category || "Wood (W)";
+};
+
+const computeSwitchPreviewForMachine = (masterMach, cardMachineList = []) => {
+  if (!masterMach) return null;
+  const targetMasterId = String(masterMach.ID ?? masterMach.F_MachineMaster ?? "");
+  if (!targetMasterId) return null;
+
+  const targetName = masterMach.Name || masterMach.MachineName || `Machine #${targetMasterId}`;
+  const isRowBypassed = (m) =>
+    !!(m?.IsBypassed === 1 || m?.IsBypassed === true || m?.IsBypassed === "1" || (m?.UserName && String(m.UserName).includes("BYPASS")));
+  const isRowStarted = (m) => !!(m?.StartTime && String(m.StartTime).trim() !== "");
+
+  // 1. Check if running currently on this machine
+  const runningLine = (cardMachineList || []).find(
+    (m) => String(m.F_MachineMaster) === targetMasterId && isRowStarted(m) && !m.EndTime && !isRowBypassed(m)
+  );
+  if (runningLine) {
+    return {
+      mode: "ALREADY_RUNNING",
+      line: runningLine,
+      label: `⚡ Running on ${targetName}`,
+      shortBadge: "⚡ Running",
+      color: "#15803d",
+      bg: "#dcfce7",
+      border: "#86efac",
+    };
+  }
+
+  // 2. Check if mapped as an unstarted step on this Job Card
+  const unstartedMatchIdx = (cardMachineList || []).findIndex(
+    (m) => String(m.F_MachineMaster) === targetMasterId && !isRowStarted(m) && !isRowBypassed(m)
+  );
+
+  if (unstartedMatchIdx >= 0) {
+    const targetLine = cardMachineList[unstartedMatchIdx];
+    const precedingUnstarted = cardMachineList
+      .slice(0, unstartedMatchIdx)
+      .filter((m) => !isRowStarted(m) && !isRowBypassed(m));
+
+    if (precedingUnstarted.length === 0) {
+      return {
+        mode: "EXACT_NEXT",
+        line: targetLine,
+        label: `🟢 Exact Next (#${targetLine.Series || unstartedMatchIdx + 1} ${targetName})`,
+        shortBadge: "🟢 Exact Next",
+        color: "#15803d",
+        bg: "#dcfce7",
+        border: "#86efac",
+      };
+    }
+
+    const missedCsv = precedingUnstarted
+      .map((m) => `#${m.Series || "?"} ${m.MachineName || "Machine"}`)
+      .join(", ");
+    return {
+      mode: "SEQUENCE_SKIP",
+      line: targetLine,
+      missedCount: precedingUnstarted.length,
+      missedCsv,
+      label: `🔴 Sequence Skip (Skips ${precedingUnstarted.length}: ${missedCsv})`,
+      shortBadge: `🔴 Skip ${precedingUnstarted.length}`,
+      color: "#b91c1c",
+      bg: "#fee2e2",
+      border: "#fca5a5",
+    };
+  }
+
+  // 3. Not an unstarted planned step -> Alternate machine on next unstarted step
+  const firstUnstarted = (cardMachineList || []).find((m) => !isRowStarted(m) && !isRowBypassed(m));
+  if (firstUnstarted) {
+    const plannedName = firstUnstarted.MachineName || "Planned Machine";
+    return {
+      mode: "ALTERNATE_MACHINE",
+      line: firstUnstarted,
+      plannedName,
+      label: `🟠 Auto-Switch (Planned: ${plannedName} → ${targetName})`,
+      shortBadge: "🟠 Auto-Switch",
+      color: "#b45309",
+      bg: "#fef3c7",
+      border: "#fcd34d",
+    };
+  }
+
+  // 4. All steps already done
+  const completedLine = (cardMachineList || []).find(
+    (m) => String(m.F_MachineMaster) === targetMasterId && !!m.EndTime
+  );
+  if (completedLine) {
+    return {
+      mode: "ALREADY_COMPLETED",
+      line: completedLine,
+      label: `🛑 Already completed on ${targetName}`,
+      shortBadge: "🛑 Done",
+      color: "#475569",
+      bg: "#f1f5f9",
+      border: "#cbd5e1",
+    };
+  }
+
+  return {
+    mode: "ALL_DONE",
+    line: (cardMachineList || [])[0] || null,
+    label: "✅ All planned machine operations already completed",
+    shortBadge: "✅ All Done",
+    color: "#475569",
+    bg: "#f1f5f9",
+    border: "#cbd5e1",
+  };
+};
+
+const buildCardBindingForMasterMachine = (masterMach, cardMachineList = []) => {
+  if (!masterMach) {
+    return { selectedMachineId: "", machineData: null, switchPreview: null };
+  }
+  const preview = computeSwitchPreviewForMachine(masterMach, cardMachineList);
+  const targetMasterId = String(masterMach.ID ?? masterMach.F_MachineMaster ?? "");
+  const targetName = masterMach.Name || masterMach.MachineName || "Selected Machine";
+  const targetNo = masterMach.MachineNo ?? masterMach.SerialNo ?? "";
+
+  if (preview && preview.line && preview.mode !== "ALTERNATE_MACHINE") {
+    const row = preview.line;
+    return {
+      selectedMachineId: String(row.ID),
+      switchPreview: preview,
+      machineData: {
+        ...row,
+        EngagedJobCardNo: row.EngagedJobCardNo || masterMach.EngagedJobCardNo || "",
+        _targetMachineMasterId: Number(targetMasterId),
+        _switchPreview: preview,
+      },
+    };
+  }
+
+  const baseLine = preview?.line || (cardMachineList || [])[0] || {};
+  return {
+    selectedMachineId: `ALT:${targetMasterId}`,
+    switchPreview: preview,
+    machineData: {
+      ...baseLine,
+      ID: `ALT:${targetMasterId}`,
+      F_MachineMaster: Number(targetMasterId),
+      MachineName: targetName,
+      MachineNo: targetNo,
+      PlannedMachineName: preview?.plannedName || baseLine.MachineName || "",
+      EngagedJobCardNo: masterMach.EngagedJobCardNo || "",
+      StartTime: null,
+      EndTime: null,
+      StartDate: null,
+      EndDate: null,
+      IsPaused: 0,
+      IsBypassed: 0,
+      _targetMachineMasterId: Number(targetMasterId),
+      _isAlternateSelection: true,
+      _switchPreview: preview,
+    },
+  };
 };
 
 // ─── Machine Control Panel Component ─────────────────────────────────────────
@@ -359,7 +538,7 @@ const MachineControlPanel = ({
         <div style={{ display: "flex", gap: "10px", marginTop: "12px" }}>
           <button
             onClick={onStart}
-            disabled={actionLoading || hasStarted || hasEnded || !isPrevStarted || isEngagedElsewhere || isBypassed}
+            disabled={actionLoading || hasStarted || hasEnded || isEngagedElsewhere || isBypassed}
             style={{
               flex: 1,
               display: "flex",
@@ -369,11 +548,11 @@ const MachineControlPanel = ({
               padding: "10px 12px",
               borderRadius: "8px",
               border: "none",
-              backgroundColor: (hasStarted || hasEnded || !isPrevStarted || isEngagedElsewhere || isBypassed) ? "#cbd5e1" : "#16a34a",
+              backgroundColor: (hasStarted || hasEnded || isEngagedElsewhere || isBypassed) ? "#cbd5e1" : "#16a34a",
               color: "#fff",
               fontWeight: 600,
               fontSize: "13px",
-              cursor: (hasStarted || hasEnded || !isPrevStarted || isEngagedElsewhere || isBypassed) ? "not-allowed" : "pointer",
+              cursor: (hasStarted || hasEnded || isEngagedElsewhere || isBypassed) ? "not-allowed" : "pointer",
               transition: "all 0.2s",
               opacity: actionLoading ? 0.7 : 1,
             }}
@@ -444,7 +623,7 @@ const MachineControlPanel = ({
         </div>
       )}
 
-      {!isPrevStarted && !isBypassed && (
+      {!isPrevStarted && !isBypassed && !hasStarted && !hasEnded && (
         <div style={{
           marginTop: "12px",
           padding: "10px 12px",
@@ -455,14 +634,16 @@ const MachineControlPanel = ({
           flexDirection: "column",
           gap: "8px"
         }}>
-          <div style={{ color: "#dc2626", fontSize: "12.5px", fontWeight: 600, textAlign: "left", display: "flex", alignItems: "center", gap: "6px" }}>
+          <div style={{ color: "#b45309", fontSize: "12.5px", fontWeight: 600, textAlign: "left", display: "flex", alignItems: "center", gap: "6px" }}>
             <FaExclamationTriangle />
-            <span>Please start the previous machine ({prevMachineName || "preceding machine"}) first.</span>
+            <span>
+              Sequence Skip Mode: Preceding step ({prevMachineName || "previous machine"}) not started — clicking START will auto-skip {unstartedPrecedingCount} step(s) &amp; log to Machine Switch Report.
+            </span>
           </div>
           {onOpenBypassModal && unstartedPrecedingCount > 0 && (
             <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: "8px", paddingTop: "6px", borderTop: "1px dashed #fdba74" }}>
               <span style={{ fontSize: "11.5px", color: "#9a3412", fontWeight: 500 }}>
-                Using rejection or pre-sized material?
+                Or mark rejection bypass with custom note before start:
               </span>
               <button
                 type="button"
@@ -483,7 +664,7 @@ const MachineControlPanel = ({
                 }}
               >
                 <FaForward />
-                ⚡ Bypass Previous Machines ({unstartedPrecedingCount})
+                ⚡ Rejection Bypass ({unstartedPrecedingCount})
               </button>
             </div>
           )}
@@ -526,324 +707,370 @@ const getAuthHeaders = () => {
   return {};
 };
 
-// ─── Machine Swap Modal Component ──────────────────────────────────────────
-const MachineSwapModal = ({
-  isOpen,
-  onClose,
-  currentMachine,
-  jobCard,
-  availableMachines,
-  loadingMachines,
-  onSubmitSwap,
-  submitLoading,
-  isBulk = false,
-  sessionsList = []
+// ─── Top Working Machine Lock Bar (Machine-First Single-Step Selection) ─────
+const WorkingMachineLockBar = ({
+  masterMachines = [],
+  loading = false,
+  typeFilter = "ALL",
+  onTypeFilterChange,
+  workingMachineId = "",
+  onSelectWorkingMachine,
+  isKioskLocked = false,
 }) => {
-  const [targetMachineId, setTargetMachineId] = useState("");
-  const [reasonCategory, setReasonCategory] = useState("Workload Balancing / Long Queue");
-  const [customReason, setCustomReason] = useState("");
-  const [searchFilter, setSearchFilter] = useState("");
-
-  useEffect(() => {
-    if (isOpen) {
-      setTargetMachineId("");
-      setReasonCategory("Workload Balancing / Long Queue");
-      setCustomReason("");
-      setSearchFilter("");
-    }
-  }, [isOpen]);
-
-  if (!isOpen || !currentMachine) return null;
-
-  const currentMachId = currentMachine?.F_MachineMaster ?? currentMachine?.ID ?? currentMachine?.Id;
-  const isAlreadyStarted = !!(currentMachine.StartTime && String(currentMachine.StartTime).trim() !== "");
-
-  const filteredMachines = (availableMachines || []).filter(m => {
-    if (!searchFilter.trim()) return true;
-    const q = searchFilter.toLowerCase().trim();
-    const name = String(m.Name || m.MachineName || "").toLowerCase();
-    const no = String(m.MachineNo || m.Code || "").toLowerCase();
-    return name.includes(q) || no.includes(q);
+  const woodCount = masterMachines.filter((m) => Number(m.F_MachineTypeMaster || 1) !== 4).length;
+  const metalCount = masterMachines.filter((m) => Number(m.F_MachineTypeMaster || 1) === 4).length;
+  const filtered = masterMachines.filter((m) => {
+    const t = Number(m.F_MachineTypeMaster || 1);
+    if (typeFilter === "1") return t !== 4;
+    if (typeFilter === "4") return t === 4;
+    return true;
   });
+  const selected = masterMachines.find((m) => String(m.ID) === String(workingMachineId)) || null;
 
   return (
     <div style={{
-      position: "fixed",
-      top: 0,
-      left: 0,
-      right: 0,
-      bottom: 0,
-      backgroundColor: "rgba(15, 23, 42, 0.65)",
-      backdropFilter: "blur(3px)",
-      zIndex: 99999,
-      display: "flex",
-      alignItems: "center",
-      justifyContent: "center",
-      padding: "16px",
-      fontFamily: "Poppins, sans-serif"
+      background: "linear-gradient(135deg, #0f172a 0%, #1e293b 100%)",
+      border: "1px solid #334155",
+      borderRadius: "10px",
+      padding: "12px 16px",
+      marginBottom: "14px",
+      color: "#f8fafc",
+      boxShadow: "0 4px 12px rgba(15,23,42,0.18)"
     }}>
-      <div style={{
-        backgroundColor: "#fff",
-        borderRadius: "14px",
-        maxWidth: "540px",
-        width: "100%",
-        boxShadow: "0 25px 50px -12px rgba(0, 0, 0, 0.25)",
-        overflow: "hidden"
-      }}>
-        {/* Header */}
-        <div style={{
-          padding: "16px 20px",
-          background: "linear-gradient(135deg, #1e293b 0%, #0f172a 100%)",
-          color: "#fff",
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center"
-        }}>
-          <div>
-            <h5 style={{ margin: 0, fontSize: "16px", fontWeight: 700, color: "#fff", display: "flex", alignItems: "center", gap: "8px" }}>
-              <FaExchangeAlt style={{ color: "#38bdf8" }} />
-              {isBulk ? `Bulk Machine Switch (${sessionsList.length} Job Cards)` : "Change / Re-assign Machine"}
-            </h5>
-            <div style={{ color: "#94a3b8", fontSize: "12px", marginTop: "3px" }}>
-              {isBulk ? (
-                <span>
-                  Switching machine for {sessionsList.length} active sessions:{" "}
-                  <strong style={{ color: "#38bdf8" }}>
-                    {sessionsList.map(s => s.jobCardData?.JobCardNo || s.label).filter(Boolean).join(", ")}
-                  </strong>
-                </span>
-              ) : (
-                <span>Job Card: {jobCard?.JobCardNo || currentMachine?.JobCardNo || "N/A"}</span>
-              )}
-            </div>
-          </div>
-          <button
-            onClick={onClose}
-            style={{
-              background: "transparent",
-              border: "none",
-              color: "#94a3b8",
-              fontSize: "18px",
-              cursor: "pointer",
-              padding: "4px 8px"
-            }}
-          >
-            ✕
-          </button>
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: "8px", marginBottom: "8px" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: "8px", fontSize: "12.5px", fontWeight: 700, letterSpacing: "0.4px", color: "#34d399" }}>
+          <FaDesktop /> STEP 1: SELECT YOUR WORKING MACHINE (SELECT ONCE)
         </div>
-
-        {/* Body */}
-        <div style={{ padding: "20px", maxHeight: "75vh", overflowY: "auto" }}>
-          {isAlreadyStarted && (
-            <div style={{
-              backgroundColor: "#fef2f2",
-              border: "1px solid #fecaca",
-              borderRadius: "8px",
-              padding: "12px 14px",
-              marginBottom: "16px",
-              color: "#991b1b",
-              fontSize: "13px",
-              fontWeight: 600,
-              display: "flex",
-              alignItems: "center",
-              gap: "8px"
-            }}>
-              <FaExclamationCircle className="fs-16" />
-              <span>Cannot change machine: This operation has already started or completed on this step.</span>
-            </div>
-          )}
-
-          {/* Current Machine Info Card */}
-          <div style={{
-            backgroundColor: "#f8fafc",
-            border: "1px solid #e2e8f0",
-            borderRadius: "10px",
-            padding: "12px 16px",
-            marginBottom: "18px"
-          }}>
-            <div style={{ fontSize: "11px", fontWeight: 700, color: "#64748b", textTransform: "uppercase", letterSpacing: "0.5px" }}>
-              Current Machine
-            </div>
-            <div style={{ fontSize: "15px", fontWeight: 700, color: "#0f172a", marginTop: "2px" }}>
-              {currentMachine.MachineName || "Unnamed Machine"} ({currentMachine.MachineNo || "N/A"})
-            </div>
-            <div style={{ fontSize: "12px", color: "#475569", marginTop: "2px" }}>
-              <span style={{ fontWeight: 600 }}>Operation: </span>{currentMachine.Process || "General Operations"}
-            </div>
-          </div>
-
-          {/* New Machine Selection */}
-          <div style={{ marginBottom: "16px" }}>
-            <label style={{ fontSize: "12px", fontWeight: 700, color: "#334155", display: "block", marginBottom: "6px" }}>
-              Select New Machine <span style={{ color: "#ef4444" }}>*</span>
-            </label>
-
-            <input
-              type="text"
-              placeholder="Search machine name or code..."
-              value={searchFilter}
-              onChange={(e) => setSearchFilter(e.target.value)}
-              style={{
-                width: "100%",
-                padding: "8px 12px",
-                borderRadius: "6px",
-                border: "1px solid #cbd5e1",
-                fontSize: "13px",
-                marginBottom: "8px"
-              }}
-            />
-
-            {loadingMachines ? (
-              <div style={{ textAlign: "center", padding: "16px", color: "#64748b", fontSize: "13px" }}>
-                <span className="spinner-border spinner-border-sm mr-2"></span> Loading available machines...
-              </div>
-            ) : (
-              <select
-                value={targetMachineId}
-                onChange={(e) => setTargetMachineId(e.target.value)}
-                disabled={isAlreadyStarted}
+        <div style={{ display: "flex", gap: "6px", flexWrap: "wrap" }}>
+          {[
+            { key: "ALL", label: `All (${masterMachines.length})` },
+            { key: "1", label: `Wood / MDF (${woodCount})` },
+            { key: "4", label: `Metal (${metalCount})` }
+          ].map((tab) => {
+            const active = typeFilter === tab.key;
+            return (
+              <button
+                key={tab.key}
+                type="button"
+                disabled={isKioskLocked}
+                onClick={() => onTypeFilterChange && onTypeFilterChange(tab.key)}
                 style={{
-                  width: "100%",
-                  padding: "10px 12px",
-                  borderRadius: "8px",
-                  border: "1px solid #cbd5e1",
-                  backgroundColor: isAlreadyStarted ? "#f1f5f9" : "#fff",
-                  fontSize: "13.5px",
-                  fontWeight: 500,
-                  color: "#1e293b",
-                  outline: "none",
-                  cursor: isAlreadyStarted ? "not-allowed" : "pointer"
+                  padding: "3px 10px",
+                  fontSize: "11px",
+                  fontWeight: 700,
+                  borderRadius: "4px",
+                  border: active ? "1px solid #34d399" : "1px solid #475569",
+                  backgroundColor: active ? "#065f46" : "#0f172a",
+                  color: active ? "#ecfdf5" : "#94a3b8",
+                  cursor: isKioskLocked ? "not-allowed" : "pointer"
                 }}
               >
-                <option value="">
-                  {filteredMachines.length === 0
-                    ? "-- No Machines Available --"
-                    : `-- Choose Target Machine (${filteredMachines.length} available) --`}
-                </option>
-                {filteredMachines.map((m) => {
-                  const mId = m.ID ?? m.Id ?? m.F_MachineMaster;
-                  const isCurrent = String(mId) === String(currentMachId);
-                  const isBusy = !!(m.EngagedJobCardNo && String(m.EngagedJobCardNo).trim() !== "");
-                  const isInactive = m.IsActive === false || m.IsActive === 0 || m.IsActive === "0";
+                {tab.label}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
+        <select
+          value={workingMachineId || ""}
+          disabled={isKioskLocked || loading}
+          onChange={(e) => onSelectWorkingMachine && onSelectWorkingMachine(e.target.value)}
+          style={{
+            flex: "1 1 260px",
+            padding: "9px 12px",
+            borderRadius: "6px",
+            border: selected ? "1px solid #34d399" : "1px solid #475569",
+            backgroundColor: isKioskLocked ? "#1e293b" : "#0f172a",
+            color: "#f8fafc",
+            fontSize: "13px",
+            fontWeight: 600,
+            outline: "none",
+            cursor: isKioskLocked ? "not-allowed" : "pointer"
+          }}
+        >
+          <option value="">
+            {loading ? "Loading machines..." : "-- Select Working Machine ONCE (or pick after scanning) --"}
+          </option>
+          {filtered.map((m) => {
+            const busy = m.EngagedJobCardNo && String(m.EngagedJobCardNo).trim() !== "";
+            const runCnt = Number(m.ActiveRunningCount || 0);
+            const typeTag = Number(m.F_MachineTypeMaster || 1) === 4 ? "Metal" : "Wood";
+            const statusTxt = busy
+              ? `BUSY on ${m.EngagedJobCardNo}${runCnt > 1 ? ` (+${runCnt - 1})` : ""}`
+              : "Free";
+            return (
+              <option key={m.ID} value={String(m.ID)}>
+                {busy ? "⚠️" : "✅"} {m.Name} ({typeTag}) — {statusTxt}
+              </option>
+            );
+          })}
+        </select>
+
+        {selected && !isKioskLocked && (
+          <button
+            type="button"
+            onClick={() => onSelectWorkingMachine && onSelectWorkingMachine("")}
+            style={{
+              padding: "8px 12px",
+              borderRadius: "6px",
+              border: "1px solid #475569",
+              backgroundColor: "#1e293b",
+              color: "#cbd5e1",
+              fontSize: "12px",
+              fontWeight: 600,
+              cursor: "pointer",
+              whiteSpace: "nowrap"
+            }}
+            title="Clear locked working machine"
+          >
+            ✕ Change
+          </button>
+        )}
+      </div>
+
+      {selected && (
+        <div style={{ marginTop: "6px", fontSize: "11.5px", color: "#cbd5e1", display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
+          <span style={{ color: "#34d399", fontWeight: 700 }}>● LOCKED:</span>
+          <strong>{selected.Name}</strong>
+          <span style={{ color: "#94a3b8" }}>
+            ({Number(selected.F_MachineTypeMaster || 1) === 4 ? "Metal Machine" : "Wood / Panel Machine"}) — Now scan 1 or more Job Cards and click Start / Start All.
+          </span>
+        </div>
+      )}
+    </div>
+  );
+};
+
+// ─── Shared Machine Selection & Control Block (Wood / Metal / MDF) ──────────
+const MachineSelectionAndControlBlock = ({
+  accentColor = "#065f46",
+  jobCard,
+  parsedIds,
+  machineList = [],
+  selectedMachineId,
+  onMachineSelect,
+  machineData,
+  onStartMachine,
+  onStopMachine,
+  actionLoading,
+  skipMachineIds = "",
+  onOpenLogsModal = null,
+  onOpenBypassModal = null,
+  onPauseMachine = null,
+  onResumeMachine = null,
+  masterMachines = [],
+  workingMachineId = "",
+}) => {
+  const authUser = JSON.parse(localStorage.getItem("authUser") || "{}");
+  const kioskMachineId = authUser?.machineMaster;
+
+  const expectedType = getExpectedMachineTypeForCard(jobCard, parsedIds);
+  const categoryLabel = getCardCategoryLabel(jobCard, parsedIds);
+  const compatibleMasterMachines = (masterMachines || []).filter(
+    (m) => Number(m.F_MachineTypeMaster || 1) === expectedType
+  );
+  const plannedMasterIds = new Set((machineList || []).map((m) => String(m.F_MachineMaster)));
+  const alternateMasterMachines = compatibleMasterMachines.filter(
+    (m) => !plannedMasterIds.has(String(m.ID))
+  );
+
+  const preview =
+    machineData?._switchPreview ||
+    (machineData
+      ? computeSwitchPreviewForMachine(
+          {
+            ID: machineData._targetMachineMasterId || machineData.F_MachineMaster,
+            Name: machineData.MachineName,
+          },
+          machineList
+        )
+      : null);
+
+  const targetLineIdForIdx =
+    preview?.line?.ID || (machineData?._isAlternateSelection ? null : machineData?.ID);
+  const currentIndex =
+    machineList && targetLineIdForIdx != null
+      ? machineList.findIndex((m) => String(m.ID) === String(targetLineIdForIdx))
+      : -1;
+  const prevMachine = currentIndex > 0 ? machineList[currentIndex - 1] : null;
+  const isPrevStarted =
+    currentIndex > 0
+      ? !!(prevMachine && prevMachine.StartTime && String(prevMachine.StartTime).trim() !== "")
+      : true;
+  const prevMachineName = prevMachine
+    ? `${prevMachine.MachineName || "Unnamed Machine"} (${prevMachine.MachineNo || "N/A"})`
+    : "";
+  const unstartedPreceding =
+    currentIndex > 0 && machineList
+      ? machineList.slice(0, currentIndex).filter((m) => !m.StartTime || String(m.StartTime).trim() === "")
+      : [];
+  const unstartedPrecedingCount = unstartedPreceding.length;
+
+  return (
+    <div style={{ padding: "20px", borderTop: "1px solid #e2e8f0", background: "#f8fafc" }}>
+      <div style={{ marginBottom: "14px" }}>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "8px", marginBottom: "8px" }}>
+          <label style={{ fontSize: "11px", fontWeight: 700, color: accentColor, margin: 0, letterSpacing: "0.5px" }}>
+            <FaDesktop className="mr-2" style={{ color: accentColor }} />
+            {kioskMachineId || workingMachineId ? "WORKING MACHINE FOR THIS JOB CARD" : `SELECT ${categoryLabel.toUpperCase()} MACHINE`}
+          </label>
+          <div style={{ display: "flex", gap: "6px" }}>
+            {unstartedPrecedingCount > 0 && machineData && (!machineData.StartTime || String(machineData.StartTime).trim() === "") && onOpenBypassModal && (
+              <button
+                type="button"
+                onClick={() => onOpenBypassModal(machineData)}
+                disabled={actionLoading}
+                title="Mark previous machines bypassed with custom rejection reason"
+                style={{
+                  padding: "3px 10px",
+                  fontSize: "11.5px",
+                  fontWeight: 600,
+                  borderRadius: "5px",
+                  border: "1px solid #f97316",
+                  backgroundColor: "#fff7ed",
+                  color: "#ea580c",
+                  cursor: "pointer",
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: "4px"
+                }}
+              >
+                <FaForward /> Bypass ({unstartedPrecedingCount})
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => onOpenLogsModal && onOpenLogsModal(jobCard)}
+              style={{
+                padding: "3px 10px",
+                fontSize: "11.5px",
+                fontWeight: 600,
+                borderRadius: "5px",
+                border: "1px solid #cbd5e1",
+                backgroundColor: "#fff",
+                color: "#475569",
+                cursor: "pointer",
+                display: "inline-flex",
+                alignItems: "center",
+                gap: "4px"
+              }}
+            >
+              <FaHistory /> Logs
+            </button>
+          </div>
+        </div>
+
+        {/* Auto-Switch / Sequence Skip Inline Preview Pill */}
+        {preview && machineData && (
+          <div style={{
+            padding: "8px 12px",
+            borderRadius: "6px",
+            backgroundColor: preview.bg,
+            border: `1px solid ${preview.border}`,
+            color: preview.color,
+            fontSize: "12px",
+            fontWeight: 700,
+            marginBottom: "10px",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            flexWrap: "wrap",
+            gap: "6px"
+          }}>
+            <span>{preview.label}</span>
+            {preview.mode === "ALTERNATE_MACHINE" && (
+              <span style={{ fontSize: "11px", opacity: 0.9 }}>
+                (Auto-logs switch on Start)
+              </span>
+            )}
+            {preview.mode === "SEQUENCE_SKIP" && (
+              <span style={{ fontSize: "11px", opacity: 0.9 }}>
+                (Auto-logs skipped steps on Start)
+              </span>
+            )}
+          </div>
+        )}
+
+        {kioskMachineId ? (
+          machineData ? (
+            <div style={{
+              padding: "10px 14px",
+              borderRadius: "8px",
+              border: "1px solid #cbd5e1",
+              backgroundColor: "#fff",
+              fontSize: "14px",
+              fontWeight: 600,
+              color: "#1e293b",
+            }}>
+              {getMachineOptionLabel(machineData, skipMachineIds)}
+            </div>
+          ) : (
+            <div className="alert alert-warning" style={{ margin: 0, fontSize: "13px" }}>
+              Kiosk machine does not match this Job Card category or is inactive.
+            </div>
+          )
+        ) : (
+          <select
+            value={selectedMachineId || ""}
+            onChange={(e) => onMachineSelect && onMachineSelect(e.target.value)}
+            style={{
+              width: "100%",
+              padding: "10px 14px",
+              borderRadius: "8px",
+              border: "1px solid #cbd5e1",
+              backgroundColor: "#fff",
+              fontSize: "14px",
+              fontWeight: 500,
+              color: "#1e293b",
+              outline: "none",
+              cursor: "pointer",
+              boxShadow: "0 1px 2px 0 rgba(0, 0, 0, 0.05)",
+              fontFamily: "Poppins, sans-serif"
+            }}
+          >
+            <option value="">-- Choose {categoryLabel} Machine --</option>
+            {machineList && machineList.length > 0 && (
+              <optgroup label={`Planned Route Steps (${machineList.length})`}>
+                {machineList.map((m) => (
+                  <option key={`plan-${m.ID}`} value={String(m.ID)}>
+                    {getMachineOptionLabel(m, skipMachineIds)}
+                  </option>
+                ))}
+              </optgroup>
+            )}
+            {alternateMasterMachines.length > 0 && (
+              <optgroup label={`All Other ${categoryLabel} Machines — Auto-Switch (${alternateMasterMachines.length})`}>
+                {alternateMasterMachines.map((m) => {
+                  const busy = m.EngagedJobCardNo && String(m.EngagedJobCardNo).trim() !== "";
                   return (
-                    <option key={mId} value={mId} disabled={isCurrent || isInactive}>
-                      {isInactive ? `⛔ [BAND / INACTIVE] ` : isCurrent ? `[CURRENT] ` : isBusy ? `⚠️ [BUSY on JC: ${m.EngagedJobCardNo}] ` : `✅ `}
-                      {m.Name || m.MachineName || `Machine #${mId}`} {m.MachineNo ? `(${m.MachineNo})` : ""}
+                    <option key={`alt-${m.ID}`} value={`ALT:${m.ID}`}>
+                      {busy ? `⚠️ BUSY (${m.EngagedJobCardNo})` : "🔀 AUTO-SWITCH"} | {m.Name} {m.MachineNo ? `(${m.MachineNo})` : ""}
                     </option>
                   );
                 })}
-              </select>
+              </optgroup>
             )}
-          </div>
-
-          {/* Reason Category */}
-          <div style={{ marginBottom: "16px" }}>
-            <label style={{ fontSize: "12px", fontWeight: 700, color: "#334155", display: "block", marginBottom: "6px" }}>
-              Reason for Change <span style={{ color: "#ef4444" }}>*</span>
-            </label>
-            <select
-              value={reasonCategory}
-              onChange={(e) => setReasonCategory(e.target.value)}
-              disabled={isAlreadyStarted}
-              style={{
-                width: "100%",
-                padding: "9px 12px",
-                borderRadius: "8px",
-                border: "1px solid #cbd5e1",
-                fontSize: "13px",
-                color: "#1e293b",
-                backgroundColor: isAlreadyStarted ? "#f1f5f9" : "#fff"
-              }}
-            >
-              <option value="Workload Balancing / Long Queue">Workload Balancing / Long Queue</option>
-              <option value="Machine Breakdown / Maintenance">Machine Breakdown / Under Maintenance</option>
-              <option value="Operator Reassignment">Operator Reassignment</option>
-              <option value="Tooling / Setup Available on Machine">Tooling / Setup Available on Other Machine</option>
-              <option value="Quality / Calibration Issue">Quality / Calibration Issue</option>
-              <option value="Other">Other Reason</option>
-            </select>
-          </div>
-
-          {/* Additional Notes */}
-          <div style={{ marginBottom: "12px" }}>
-            <label style={{ fontSize: "12px", fontWeight: 600, color: "#475569", display: "block", marginBottom: "6px" }}>
-              Remarks / Specific Notes (Optional)
-            </label>
-            <textarea
-              rows="2"
-              placeholder="e.g. Panel Saw 1 maintenance, shifting to Panel Saw 2"
-              value={customReason}
-              onChange={(e) => setCustomReason(e.target.value)}
-              disabled={isAlreadyStarted}
-              style={{
-                width: "100%",
-                padding: "8px 12px",
-                borderRadius: "8px",
-                border: "1px solid #cbd5e1",
-                fontSize: "13px",
-                resize: "vertical"
-              }}
-            />
-          </div>
-        </div>
-
-        {/* Footer */}
-        <div style={{
-          padding: "14px 20px",
-          backgroundColor: "#f8fafc",
-          borderTop: "1px solid #e2e8f0",
-          display: "flex",
-          justifyContent: "flex-end",
-          gap: "10px"
-        }}>
-          <button
-            type="button"
-            onClick={onClose}
-            style={{
-              padding: "8px 16px",
-              borderRadius: "6px",
-              border: "1px solid #cbd5e1",
-              backgroundColor: "#fff",
-              color: "#475569",
-              fontSize: "13px",
-              fontWeight: 600,
-              cursor: "pointer"
-            }}
-          >
-            Cancel
-          </button>
-          <button
-            type="button"
-            onClick={() => onSubmitSwap(targetMachineId, reasonCategory, customReason)}
-            disabled={isAlreadyStarted || !targetMachineId || submitLoading}
-            style={{
-              padding: "8px 20px",
-              borderRadius: "6px",
-              border: "none",
-              backgroundColor: (isAlreadyStarted || !targetMachineId || submitLoading) ? "#94a3b8" : "#0284c7",
-              color: "#fff",
-              fontSize: "13px",
-              fontWeight: 600,
-              cursor: (isAlreadyStarted || !targetMachineId || submitLoading) ? "not-allowed" : "pointer",
-              display: "flex",
-              alignItems: "center",
-              gap: "8px"
-            }}
-          >
-            {submitLoading ? (
-              <>
-                <span className="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
-                {isBulk ? "Updating All Machines..." : "Updating..."}
-              </>
-            ) : (
-              <>
-                {isBulk ? <FaCheckDouble /> : <FaCheck />}{" "}
-                {isBulk ? `Update All (${sessionsList.length}) Machines` : "Update Machine"}
-              </>
-            )}
-          </button>
-        </div>
+          </select>
+        )}
       </div>
+
+      {machineData && (
+        <MachineControlPanel
+          machine={machineData}
+          onStart={onStartMachine}
+          onStop={onStopMachine}
+          onPause={() => onPauseMachine && onPauseMachine(machineData)}
+          onResume={() => onResumeMachine && onResumeMachine(machineData)}
+          actionLoading={actionLoading}
+          isPrevStarted={isPrevStarted}
+          prevMachineName={prevMachineName}
+          skipMachineIds={skipMachineIds}
+          onOpenBypassModal={() => onOpenBypassModal && onOpenBypassModal(machineData)}
+          unstartedPrecedingCount={unstartedPrecedingCount}
+        />
+      )}
     </div>
   );
 };
@@ -1592,27 +1819,14 @@ const ScannedWoodJobCard = ({
   actionLoading, 
   onRescan,
   skipMachineIds = "",
-  onOpenSwapModal = null,
   onOpenLogsModal = null,
   onOpenBypassModal = null,
   onPauseMachine = null,
-  onResumeMachine = null
+  onResumeMachine = null,
+  masterMachines = [],
+  workingMachineId = ""
 }) => {
   console.log("ScannedWoodJobCard received skipMachineIds prop:", skipMachineIds);
-  const currentIndex = machineList && machineData 
-    ? machineList.findIndex(m => String(m.ID) === String(machineData.ID)) 
-    : -1;
-  const prevMachine = currentIndex > 0 ? machineList[currentIndex - 1] : null;
-  const isPrevStarted = currentIndex > 0 
-    ? (prevMachine && prevMachine.StartTime && String(prevMachine.StartTime).trim() !== "") 
-    : true;
-  const prevMachineName = prevMachine ? `${prevMachine.MachineName || "Unnamed Machine"} (${prevMachine.MachineNo || "N/A"})` : "";
-
-  const unstartedPreceding = (currentIndex > 0 && machineList)
-    ? machineList.slice(0, currentIndex).filter(m => !m.StartTime || String(m.StartTime).trim() === "")
-    : [];
-  const unstartedPrecedingCount = unstartedPreceding.length;
-
   const cell = (label, value, labelStyle = {}, valueStyle = {}) => (
     <div className="responsive-cell" style={{ display: "flex", borderBottom: "1px solid #e2e8f0" }}>
       <div
@@ -1705,239 +1919,25 @@ const ScannedWoodJobCard = ({
           {cell("JOB CARD NO", jobCard.JobCardNo)}
         </div>
 
-        {/* Machine Selection Dropdown & Control Panel */}
-        <div style={{ padding: "20px", borderTop: "1px solid #e2e8f0", background: "#f8fafc" }}>
-          {(() => {
-            const authUser = JSON.parse(localStorage.getItem("authUser") || "{}");
-            const machineMasterId = authUser?.machineMaster;
-
-            if (machineMasterId) {
-              return machineData ? (
-                <div>
-                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "8px" }}>
-                    <label style={{ fontSize: "11px", fontWeight: 700, color: "#065f46", margin: 0, letterSpacing: "0.5px" }}>
-                      <FaDesktop className="mr-2" style={{ color: "#065f46" }} /> ASSIGNED MACHINE
-                    </label>
-                    <div style={{ display: "flex", gap: "6px" }}>
-                      {unstartedPrecedingCount > 0 && machineData && (!machineData.StartTime || String(machineData.StartTime).trim() === "") && (
-                        <button
-                          type="button"
-                          onClick={() => onOpenBypassModal && onOpenBypassModal(machineData)}
-                          disabled={actionLoading}
-                          title="Bypass previous machines for rejection material"
-                          style={{
-                            padding: "3px 10px",
-                            fontSize: "11.5px",
-                            fontWeight: 600,
-                            borderRadius: "5px",
-                            border: "1px solid #f97316",
-                            backgroundColor: "#fff7ed",
-                            color: "#ea580c",
-                            cursor: "pointer",
-                            display: "inline-flex",
-                            alignItems: "center",
-                            gap: "4px"
-                          }}
-                        >
-                          <FaForward /> Bypass ({unstartedPrecedingCount})
-                        </button>
-                      )}
-                      <button
-                        type="button"
-                        onClick={() => onOpenSwapModal && onOpenSwapModal(machineData)}
-                        disabled={actionLoading || (machineData?.StartTime && String(machineData.StartTime).trim() !== "")}
-                        title={machineData?.StartTime ? "Cannot change: operation already started" : "Switch / Update machine"}
-                        style={{
-                          padding: "3px 10px",
-                          fontSize: "11.5px",
-                          fontWeight: 600,
-                          borderRadius: "5px",
-                          border: "1px solid #10b981",
-                          backgroundColor: "#ecfdf5",
-                          color: "#047857",
-                          cursor: (machineData?.StartTime && String(machineData.StartTime).trim() !== "") ? "not-allowed" : "pointer",
-                          display: "inline-flex",
-                          alignItems: "center",
-                          gap: "4px"
-                        }}
-                      >
-                        <FaExchangeAlt /> Switch Machine
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => onOpenLogsModal && onOpenLogsModal(jobCard)}
-                        style={{
-                          padding: "3px 10px",
-                          fontSize: "11.5px",
-                          fontWeight: 600,
-                          borderRadius: "5px",
-                          border: "1px solid #cbd5e1",
-                          backgroundColor: "#fff",
-                          color: "#475569",
-                          cursor: "pointer",
-                          display: "inline-flex",
-                          alignItems: "center",
-                          gap: "4px"
-                        }}
-                      >
-                        <FaHistory /> Logs
-                      </button>
-                    </div>
-                  </div>
-                  <div style={{
-                    padding: "10px 14px",
-                    borderRadius: "8px",
-                    border: "1px solid #cbd5e1",
-                    backgroundColor: "#fff",
-                    fontSize: "14px",
-                    fontWeight: 600,
-                    color: "#1e293b",
-                    marginBottom: "16px"
-                  }}>
-                    {getMachineOptionLabel(machineData, skipMachineIds)}
-                  </div>
-                  <MachineControlPanel
-                    machine={machineData}
-                    onStart={onStartMachine}
-                    onStop={onStopMachine}
-                    onPause={() => onPauseMachine && onPauseMachine(machineData)}
-                    onResume={() => onResumeMachine && onResumeMachine(machineData)}
-                    actionLoading={actionLoading}
-                    isPrevStarted={isPrevStarted}
-                    prevMachineName={prevMachineName}
-                    skipMachineIds={skipMachineIds}
-                    onOpenBypassModal={() => onOpenBypassModal && onOpenBypassModal(machineData)}
-                    unstartedPrecedingCount={unstartedPrecedingCount}
-                  />
-                </div>
-              ) : (
-                <div className="alert alert-warning" style={{ margin: 0, fontSize: "13px" }}>
-                  Assigned machine is not mapped or not found for this Job Card.
-                </div>
-              );
-            }
-
-            return (
-              <>
-                <div style={{ marginBottom: "16px" }}>
-                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "8px" }}>
-                    <label style={{ fontSize: "11px", fontWeight: 700, color: "#065f46", margin: 0, letterSpacing: "0.5px" }}>
-                      <FaDesktop className="mr-2" style={{ color: "#065f46" }} /> SELECT MACHINE FOR OPERATION
-                    </label>
-                    <div style={{ display: "flex", gap: "6px" }}>
-                      {unstartedPrecedingCount > 0 && machineData && (!machineData.StartTime || String(machineData.StartTime).trim() === "") && (
-                        <button
-                          type="button"
-                          onClick={() => onOpenBypassModal && onOpenBypassModal(machineData)}
-                          disabled={actionLoading}
-                          title="Bypass previous machines for rejection material"
-                          style={{
-                            padding: "3px 10px",
-                            fontSize: "11.5px",
-                            fontWeight: 600,
-                            borderRadius: "5px",
-                            border: "1px solid #f97316",
-                            backgroundColor: "#fff7ed",
-                            color: "#ea580c",
-                            cursor: "pointer",
-                            display: "inline-flex",
-                            alignItems: "center",
-                            gap: "4px"
-                          }}
-                        >
-                          <FaForward /> Bypass ({unstartedPrecedingCount})
-                        </button>
-                      )}
-                      {machineData && (
-                        <button
-                          type="button"
-                          onClick={() => onOpenSwapModal && onOpenSwapModal(machineData)}
-                          disabled={actionLoading || (machineData?.StartTime && String(machineData.StartTime).trim() !== "")}
-                          title={machineData?.StartTime ? "Cannot change: operation already started" : "Switch / Update machine"}
-                          style={{
-                            padding: "3px 10px",
-                            fontSize: "11.5px",
-                            fontWeight: 600,
-                            borderRadius: "5px",
-                            border: "1px solid #10b981",
-                            backgroundColor: "#ecfdf5",
-                            color: "#047857",
-                            cursor: (machineData?.StartTime && String(machineData.StartTime).trim() !== "") ? "not-allowed" : "pointer",
-                            display: "inline-flex",
-                            alignItems: "center",
-                            gap: "4px"
-                          }}
-                        >
-                          <FaExchangeAlt /> Switch Machine
-                        </button>
-                      )}
-                      <button
-                        type="button"
-                        onClick={() => onOpenLogsModal && onOpenLogsModal(jobCard)}
-                        style={{
-                          padding: "3px 10px",
-                          fontSize: "11.5px",
-                          fontWeight: 600,
-                          borderRadius: "5px",
-                          border: "1px solid #cbd5e1",
-                          backgroundColor: "#fff",
-                          color: "#475569",
-                          cursor: "pointer",
-                          display: "inline-flex",
-                          alignItems: "center",
-                          gap: "4px"
-                        }}
-                      >
-                        <FaHistory /> Logs
-                      </button>
-                    </div>
-                  </div>
-                  <select
-                    value={selectedMachineId || ""}
-                    onChange={(e) => onMachineSelect(e.target.value)}
-                    style={{
-                      width: "100%",
-                      padding: "10px 14px",
-                      borderRadius: "8px",
-                      border: "1px solid #cbd5e1",
-                      backgroundColor: "#fff",
-                      fontSize: "14px",
-                      fontWeight: 500,
-                      color: "#1e293b",
-                      outline: "none",
-                      cursor: "pointer",
-                      boxShadow: "0 1px 2px 0 rgba(0, 0, 0, 0.05)",
-                      fontFamily: "Poppins, sans-serif"
-                    }}
-                  >
-                    <option value="">-- Choose Machine --</option>
-                    {machineList && machineList.map((m) => (
-                      <option key={m.ID} value={m.ID}>
-                        {getMachineOptionLabel(m, skipMachineIds)}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                {machineData && (
-                  <MachineControlPanel
-                    machine={machineData}
-                    onStart={onStartMachine}
-                    onStop={onStopMachine}
-                    onPause={() => onPauseMachine && onPauseMachine(machineData)}
-                    onResume={() => onResumeMachine && onResumeMachine(machineData)}
-                    actionLoading={actionLoading}
-                    isPrevStarted={isPrevStarted}
-                    prevMachineName={prevMachineName}
-                    skipMachineIds={skipMachineIds}
-                    onOpenBypassModal={() => onOpenBypassModal && onOpenBypassModal(machineData)}
-                    unstartedPrecedingCount={unstartedPrecedingCount}
-                  />
-                )}
-              </>
-            );
-          })()}
-        </div>
+        <MachineSelectionAndControlBlock
+          accentColor="#065f46"
+          jobCard={jobCard}
+          parsedIds={parsedIds}
+          machineList={machineList}
+          selectedMachineId={selectedMachineId}
+          onMachineSelect={onMachineSelect}
+          machineData={machineData}
+          onStartMachine={onStartMachine}
+          onStopMachine={onStopMachine}
+          actionLoading={actionLoading}
+          skipMachineIds={skipMachineIds}
+          onOpenLogsModal={onOpenLogsModal}
+          onOpenBypassModal={onOpenBypassModal}
+          onPauseMachine={onPauseMachine}
+          onResumeMachine={onResumeMachine}
+          masterMachines={masterMachines}
+          workingMachineId={workingMachineId}
+        />
       </div>
     </div>
   );
@@ -1956,26 +1956,13 @@ const ScannedMetalJobCard = ({
   actionLoading, 
   onRescan,
   skipMachineIds = "",
-  onOpenSwapModal = null,
   onOpenLogsModal = null,
   onOpenBypassModal = null,
   onPauseMachine = null,
-  onResumeMachine = null
+  onResumeMachine = null,
+  masterMachines = [],
+  workingMachineId = ""
 }) => {
-  const currentIndex = machineList && machineData 
-    ? machineList.findIndex(m => String(m.ID) === String(machineData.ID)) 
-    : -1;
-  const prevMachine = currentIndex > 0 ? machineList[currentIndex - 1] : null;
-  const isPrevStarted = currentIndex > 0 
-    ? (prevMachine && prevMachine.StartTime && String(prevMachine.StartTime).trim() !== "") 
-    : true;
-  const prevMachineName = prevMachine ? `${prevMachine.MachineName || "Unnamed Machine"} (${prevMachine.MachineNo || "N/A"})` : "";
-
-  const unstartedPreceding = (currentIndex > 0 && machineList)
-    ? machineList.slice(0, currentIndex).filter(m => !m.StartTime || String(m.StartTime).trim() === "")
-    : [];
-  const unstartedPrecedingCount = unstartedPreceding.length;
-
   const cell = (label, value, labelStyle = {}, valueStyle = {}) => (
     <div className="responsive-cell" style={{ display: "flex", borderBottom: "1px solid #e2e8f0" }}>
       <div
@@ -2068,239 +2055,25 @@ const ScannedMetalJobCard = ({
           {cell("JOB CARD NO", jobCard.JobCardNo)}
         </div>
 
-        {/* Machine Selection Dropdown & Control Panel */}
-        <div style={{ padding: "20px", borderTop: "1px solid #e2e8f0", background: "#f8fafc" }}>
-          {(() => {
-            const authUser = JSON.parse(localStorage.getItem("authUser") || "{}");
-            const machineMasterId = authUser?.machineMaster;
-
-            if (machineMasterId) {
-              return machineData ? (
-                <div>
-                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "8px" }}>
-                    <label style={{ fontSize: "11px", fontWeight: 700, color: "#1e3a8a", margin: 0, letterSpacing: "0.5px" }}>
-                      <FaDesktop className="mr-2" style={{ color: "#1e3a8a" }} /> ASSIGNED MACHINE
-                    </label>
-                    <div style={{ display: "flex", gap: "6px" }}>
-                      {unstartedPrecedingCount > 0 && machineData && (!machineData.StartTime || String(machineData.StartTime).trim() === "") && (
-                        <button
-                          type="button"
-                          onClick={() => onOpenBypassModal && onOpenBypassModal(machineData)}
-                          disabled={actionLoading}
-                          title="Bypass previous machines for rejection material"
-                          style={{
-                            padding: "3px 10px",
-                            fontSize: "11.5px",
-                            fontWeight: 600,
-                            borderRadius: "5px",
-                            border: "1px solid #f97316",
-                            backgroundColor: "#fff7ed",
-                            color: "#ea580c",
-                            cursor: "pointer",
-                            display: "inline-flex",
-                            alignItems: "center",
-                            gap: "4px"
-                          }}
-                        >
-                          <FaForward /> Bypass ({unstartedPrecedingCount})
-                        </button>
-                      )}
-                      <button
-                        type="button"
-                        onClick={() => onOpenSwapModal && onOpenSwapModal(machineData)}
-                        disabled={actionLoading || (machineData?.StartTime && String(machineData.StartTime).trim() !== "")}
-                        title={machineData?.StartTime ? "Cannot change: operation already started" : "Switch / Update machine"}
-                        style={{
-                          padding: "3px 10px",
-                          fontSize: "11.5px",
-                          fontWeight: 600,
-                          borderRadius: "5px",
-                          border: "1px solid #3b82f6",
-                          backgroundColor: "#eff6ff",
-                          color: "#1d4ed8",
-                          cursor: (machineData?.StartTime && String(machineData.StartTime).trim() !== "") ? "not-allowed" : "pointer",
-                          display: "inline-flex",
-                          alignItems: "center",
-                          gap: "4px"
-                        }}
-                      >
-                        <FaExchangeAlt /> Switch Machine
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => onOpenLogsModal && onOpenLogsModal(jobCard)}
-                        style={{
-                          padding: "3px 10px",
-                          fontSize: "11.5px",
-                          fontWeight: 600,
-                          borderRadius: "5px",
-                          border: "1px solid #cbd5e1",
-                          backgroundColor: "#fff",
-                          color: "#475569",
-                          cursor: "pointer",
-                          display: "inline-flex",
-                          alignItems: "center",
-                          gap: "4px"
-                        }}
-                      >
-                        <FaHistory /> Logs
-                      </button>
-                    </div>
-                  </div>
-                  <div style={{
-                    padding: "10px 14px",
-                    borderRadius: "8px",
-                    border: "1px solid #cbd5e1",
-                    backgroundColor: "#fff",
-                    fontSize: "14px",
-                    fontWeight: 600,
-                    color: "#1e293b",
-                    marginBottom: "16px"
-                  }}>
-                    {getMachineOptionLabel(machineData, skipMachineIds)}
-                  </div>
-                  <MachineControlPanel
-                    machine={machineData}
-                    onStart={onStartMachine}
-                    onStop={onStopMachine}
-                    onPause={() => onPauseMachine && onPauseMachine(machineData)}
-                    onResume={() => onResumeMachine && onResumeMachine(machineData)}
-                    actionLoading={actionLoading}
-                    isPrevStarted={isPrevStarted}
-                    prevMachineName={prevMachineName}
-                    skipMachineIds={skipMachineIds}
-                    onOpenBypassModal={() => onOpenBypassModal && onOpenBypassModal(machineData)}
-                    unstartedPrecedingCount={unstartedPrecedingCount}
-                  />
-                </div>
-              ) : (
-                <div className="alert alert-warning" style={{ margin: 0, fontSize: "13px" }}>
-                  Assigned machine is not mapped or not found for this Job Card.
-                </div>
-              );
-            }
-
-            return (
-              <>
-                <div style={{ marginBottom: "16px" }}>
-                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "8px" }}>
-                    <label style={{ fontSize: "11px", fontWeight: 700, color: "#1e3a8a", margin: 0, letterSpacing: "0.5px" }}>
-                      <FaDesktop className="mr-2" style={{ color: "#1e3a8a" }} /> SELECT MACHINE FOR OPERATION
-                    </label>
-                    <div style={{ display: "flex", gap: "6px" }}>
-                      {unstartedPrecedingCount > 0 && machineData && (!machineData.StartTime || String(machineData.StartTime).trim() === "") && (
-                        <button
-                          type="button"
-                          onClick={() => onOpenBypassModal && onOpenBypassModal(machineData)}
-                          disabled={actionLoading}
-                          title="Bypass previous machines for rejection material"
-                          style={{
-                            padding: "3px 10px",
-                            fontSize: "11.5px",
-                            fontWeight: 600,
-                            borderRadius: "5px",
-                            border: "1px solid #f97316",
-                            backgroundColor: "#fff7ed",
-                            color: "#ea580c",
-                            cursor: "pointer",
-                            display: "inline-flex",
-                            alignItems: "center",
-                            gap: "4px"
-                          }}
-                        >
-                          <FaForward /> Bypass ({unstartedPrecedingCount})
-                        </button>
-                      )}
-                      {machineData && (
-                        <button
-                          type="button"
-                          onClick={() => onOpenSwapModal && onOpenSwapModal(machineData)}
-                          disabled={actionLoading || (machineData?.StartTime && String(machineData.StartTime).trim() !== "")}
-                          title={machineData?.StartTime ? "Cannot change: operation already started" : "Switch / Update machine"}
-                          style={{
-                            padding: "3px 10px",
-                            fontSize: "11.5px",
-                            fontWeight: 600,
-                            borderRadius: "5px",
-                            border: "1px solid #3b82f6",
-                            backgroundColor: "#eff6ff",
-                            color: "#1d4ed8",
-                            cursor: (machineData?.StartTime && String(machineData.StartTime).trim() !== "") ? "not-allowed" : "pointer",
-                            display: "inline-flex",
-                            alignItems: "center",
-                            gap: "4px"
-                          }}
-                        >
-                          <FaExchangeAlt /> Switch Machine
-                        </button>
-                      )}
-                      <button
-                        type="button"
-                        onClick={() => onOpenLogsModal && onOpenLogsModal(jobCard)}
-                        style={{
-                          padding: "3px 10px",
-                          fontSize: "11.5px",
-                          fontWeight: 600,
-                          borderRadius: "5px",
-                          border: "1px solid #cbd5e1",
-                          backgroundColor: "#fff",
-                          color: "#475569",
-                          cursor: "pointer",
-                          display: "inline-flex",
-                          alignItems: "center",
-                          gap: "4px"
-                        }}
-                      >
-                        <FaHistory /> Logs
-                      </button>
-                    </div>
-                  </div>
-                  <select
-                    value={selectedMachineId || ""}
-                    onChange={(e) => onMachineSelect(e.target.value)}
-                    style={{
-                      width: "100%",
-                      padding: "10px 14px",
-                      borderRadius: "8px",
-                      border: "1px solid #cbd5e1",
-                      backgroundColor: "#fff",
-                      fontSize: "14px",
-                      fontWeight: 500,
-                      color: "#1e293b",
-                      outline: "none",
-                      cursor: "pointer",
-                      boxShadow: "0 1px 2px 0 rgba(0, 0, 0, 0.05)",
-                      fontFamily: "Poppins, sans-serif"
-                    }}
-                  >
-                    <option value="">-- Choose Machine --</option>
-                    {machineList && machineList.map((m) => (
-                      <option key={m.ID} value={m.ID}>
-                        {getMachineOptionLabel(m, skipMachineIds)}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                {machineData && (
-                  <MachineControlPanel
-                    machine={machineData}
-                    onStart={onStartMachine}
-                    onStop={onStopMachine}
-                    onPause={() => onPauseMachine && onPauseMachine(machineData)}
-                    onResume={() => onResumeMachine && onResumeMachine(machineData)}
-                    actionLoading={actionLoading}
-                    isPrevStarted={isPrevStarted}
-                    prevMachineName={prevMachineName}
-                    skipMachineIds={skipMachineIds}
-                    onOpenBypassModal={() => onOpenBypassModal && onOpenBypassModal(machineData)}
-                    unstartedPrecedingCount={unstartedPrecedingCount}
-                  />
-                )}
-              </>
-            );
-          })()}
-        </div>
+        <MachineSelectionAndControlBlock
+          accentColor="#1e3a8a"
+          jobCard={jobCard}
+          parsedIds={parsedIds}
+          machineList={machineList}
+          selectedMachineId={selectedMachineId}
+          onMachineSelect={onMachineSelect}
+          machineData={machineData}
+          onStartMachine={onStartMachine}
+          onStopMachine={onStopMachine}
+          actionLoading={actionLoading}
+          skipMachineIds={skipMachineIds}
+          onOpenLogsModal={onOpenLogsModal}
+          onOpenBypassModal={onOpenBypassModal}
+          onPauseMachine={onPauseMachine}
+          onResumeMachine={onResumeMachine}
+          masterMachines={masterMachines}
+          workingMachineId={workingMachineId}
+        />
       </div>
     </div>
   );
@@ -2319,26 +2092,13 @@ const ScannedMDFJobCard = ({
   actionLoading, 
   onRescan,
   skipMachineIds = "",
-  onOpenSwapModal = null,
   onOpenLogsModal = null,
   onOpenBypassModal = null,
   onPauseMachine = null,
-  onResumeMachine = null
+  onResumeMachine = null,
+  masterMachines = [],
+  workingMachineId = ""
 }) => {
-  const currentIndex = machineList && machineData 
-    ? machineList.findIndex(m => String(m.ID) === String(machineData.ID)) 
-    : -1;
-  const prevMachine = currentIndex > 0 ? machineList[currentIndex - 1] : null;
-  const isPrevStarted = currentIndex > 0 
-    ? (prevMachine && prevMachine.StartTime && String(prevMachine.StartTime).trim() !== "") 
-    : true;
-  const prevMachineName = prevMachine ? `${prevMachine.MachineName || "Unnamed Machine"} (${prevMachine.MachineNo || "N/A"})` : "";
-
-  const unstartedPreceding = (currentIndex > 0 && machineList)
-    ? machineList.slice(0, currentIndex).filter(m => !m.StartTime || String(m.StartTime).trim() === "")
-    : [];
-  const unstartedPrecedingCount = unstartedPreceding.length;
-
   const cell = (label, value, labelStyle = {}, valueStyle = {}) => (
     <div className="responsive-cell" style={{ display: "flex", borderBottom: "1px solid #e2e8f0" }}>
       <div
@@ -2431,239 +2191,25 @@ const ScannedMDFJobCard = ({
           {cell("JOB CARD NO", jobCard.JobCardNo)}
         </div>
 
-        {/* Machine Selection Dropdown & Control Panel */}
-        <div style={{ padding: "20px", borderTop: "1px solid #e2e8f0", background: "#f8fafc" }}>
-          {(() => {
-            const authUser = JSON.parse(localStorage.getItem("authUser") || "{}");
-            const machineMasterId = authUser?.machineMaster;
-
-            if (machineMasterId) {
-              return machineData ? (
-                <div>
-                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "8px" }}>
-                    <label style={{ fontSize: "11px", fontWeight: 700, color: "#c2410c", margin: 0, letterSpacing: "0.5px" }}>
-                      <FaDesktop className="mr-2" style={{ color: "#c2410c" }} /> ASSIGNED MACHINE
-                    </label>
-                    <div style={{ display: "flex", gap: "6px" }}>
-                      {unstartedPrecedingCount > 0 && machineData && (!machineData.StartTime || String(machineData.StartTime).trim() === "") && (
-                        <button
-                          type="button"
-                          onClick={() => onOpenBypassModal && onOpenBypassModal(machineData)}
-                          disabled={actionLoading}
-                          title="Bypass previous machines for rejection material"
-                          style={{
-                            padding: "3px 10px",
-                            fontSize: "11.5px",
-                            fontWeight: 600,
-                            borderRadius: "5px",
-                            border: "1px solid #f97316",
-                            backgroundColor: "#fff7ed",
-                            color: "#ea580c",
-                            cursor: "pointer",
-                            display: "inline-flex",
-                            alignItems: "center",
-                            gap: "4px"
-                          }}
-                        >
-                          <FaForward /> Bypass ({unstartedPrecedingCount})
-                        </button>
-                      )}
-                      <button
-                        type="button"
-                        onClick={() => onOpenSwapModal && onOpenSwapModal(machineData)}
-                        disabled={actionLoading || (machineData?.StartTime && String(machineData.StartTime).trim() !== "")}
-                        title={machineData?.StartTime ? "Cannot change: operation already started" : "Switch / Update machine"}
-                        style={{
-                          padding: "3px 10px",
-                          fontSize: "11.5px",
-                          fontWeight: 600,
-                          borderRadius: "5px",
-                          border: "1px solid #f97316",
-                          backgroundColor: "#fff7ed",
-                          color: "#c2410c",
-                          cursor: (machineData?.StartTime && String(machineData.StartTime).trim() !== "") ? "not-allowed" : "pointer",
-                          display: "inline-flex",
-                          alignItems: "center",
-                          gap: "4px"
-                        }}
-                      >
-                        <FaExchangeAlt /> Switch Machine
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => onOpenLogsModal && onOpenLogsModal(jobCard)}
-                        style={{
-                          padding: "3px 10px",
-                          fontSize: "11.5px",
-                          fontWeight: 600,
-                          borderRadius: "5px",
-                          border: "1px solid #cbd5e1",
-                          backgroundColor: "#fff",
-                          color: "#475569",
-                          cursor: "pointer",
-                          display: "inline-flex",
-                          alignItems: "center",
-                          gap: "4px"
-                        }}
-                      >
-                        <FaHistory /> Logs
-                      </button>
-                    </div>
-                  </div>
-                  <div style={{
-                    padding: "10px 14px",
-                    borderRadius: "8px",
-                    border: "1px solid #cbd5e1",
-                    backgroundColor: "#fff",
-                    fontSize: "14px",
-                    fontWeight: 600,
-                    color: "#1e293b",
-                    marginBottom: "16px"
-                  }}>
-                    {getMachineOptionLabel(machineData, skipMachineIds)}
-                  </div>
-                  <MachineControlPanel
-                    machine={machineData}
-                    onStart={onStartMachine}
-                    onStop={onStopMachine}
-                    onPause={() => onPauseMachine && onPauseMachine(machineData)}
-                    onResume={() => onResumeMachine && onResumeMachine(machineData)}
-                    actionLoading={actionLoading}
-                    isPrevStarted={isPrevStarted}
-                    prevMachineName={prevMachineName}
-                    skipMachineIds={skipMachineIds}
-                    onOpenBypassModal={() => onOpenBypassModal && onOpenBypassModal(machineData)}
-                    unstartedPrecedingCount={unstartedPrecedingCount}
-                  />
-                </div>
-              ) : (
-                <div className="alert alert-warning" style={{ margin: 0, fontSize: "13px" }}>
-                  Assigned machine is not mapped or not found for this Job Card.
-                </div>
-              );
-            }
-
-            return (
-              <>
-                <div style={{ marginBottom: "16px" }}>
-                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "8px" }}>
-                    <label style={{ fontSize: "11px", fontWeight: 700, color: "#c2410c", margin: 0, letterSpacing: "0.5px" }}>
-                      <FaDesktop className="mr-2" style={{ color: "#c2410c" }} /> SELECT MACHINE FOR OPERATION
-                    </label>
-                    <div style={{ display: "flex", gap: "6px" }}>
-                      {unstartedPrecedingCount > 0 && machineData && (!machineData.StartTime || String(machineData.StartTime).trim() === "") && (
-                        <button
-                          type="button"
-                          onClick={() => onOpenBypassModal && onOpenBypassModal(machineData)}
-                          disabled={actionLoading}
-                          title="Bypass previous machines for rejection material"
-                          style={{
-                            padding: "3px 10px",
-                            fontSize: "11.5px",
-                            fontWeight: 600,
-                            borderRadius: "5px",
-                            border: "1px solid #f97316",
-                            backgroundColor: "#fff7ed",
-                            color: "#ea580c",
-                            cursor: "pointer",
-                            display: "inline-flex",
-                            alignItems: "center",
-                            gap: "4px"
-                          }}
-                        >
-                          <FaForward /> Bypass ({unstartedPrecedingCount})
-                        </button>
-                      )}
-                      {machineData && (
-                        <button
-                          type="button"
-                          onClick={() => onOpenSwapModal && onOpenSwapModal(machineData)}
-                          disabled={actionLoading || (machineData?.StartTime && String(machineData.StartTime).trim() !== "")}
-                          title={machineData?.StartTime ? "Cannot change: operation already started" : "Switch / Update machine"}
-                          style={{
-                            padding: "3px 10px",
-                            fontSize: "11.5px",
-                            fontWeight: 600,
-                            borderRadius: "5px",
-                            border: "1px solid #f97316",
-                            backgroundColor: "#fff7ed",
-                            color: "#c2410c",
-                            cursor: (machineData?.StartTime && String(machineData.StartTime).trim() !== "") ? "not-allowed" : "pointer",
-                            display: "inline-flex",
-                            alignItems: "center",
-                            gap: "4px"
-                          }}
-                        >
-                          <FaExchangeAlt /> Switch Machine
-                        </button>
-                      )}
-                      <button
-                        type="button"
-                        onClick={() => onOpenLogsModal && onOpenLogsModal(jobCard)}
-                        style={{
-                          padding: "3px 10px",
-                          fontSize: "11.5px",
-                          fontWeight: 600,
-                          borderRadius: "5px",
-                          border: "1px solid #cbd5e1",
-                          backgroundColor: "#fff",
-                          color: "#475569",
-                          cursor: "pointer",
-                          display: "inline-flex",
-                          alignItems: "center",
-                          gap: "4px"
-                        }}
-                      >
-                        <FaHistory /> Logs
-                      </button>
-                    </div>
-                  </div>
-                  <select
-                    value={selectedMachineId || ""}
-                    onChange={(e) => onMachineSelect(e.target.value)}
-                    style={{
-                      width: "100%",
-                      padding: "10px 14px",
-                      borderRadius: "8px",
-                      border: "1px solid #cbd5e1",
-                      backgroundColor: "#fff",
-                      fontSize: "14px",
-                      fontWeight: 500,
-                      color: "#1e293b",
-                      outline: "none",
-                      cursor: "pointer",
-                      boxShadow: "0 1px 2px 0 rgba(0, 0, 0, 0.05)",
-                      fontFamily: "Poppins, sans-serif"
-                    }}
-                  >
-                    <option value="">-- Choose Machine --</option>
-                    {machineList && machineList.map((m) => (
-                      <option key={m.ID} value={m.ID}>
-                        {getMachineOptionLabel(m, skipMachineIds)}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                {machineData && (
-                  <MachineControlPanel
-                    machine={machineData}
-                    onStart={onStartMachine}
-                    onStop={onStopMachine}
-                    onPause={() => onPauseMachine && onPauseMachine(machineData)}
-                    onResume={() => onResumeMachine && onResumeMachine(machineData)}
-                    actionLoading={actionLoading}
-                    isPrevStarted={isPrevStarted}
-                    prevMachineName={prevMachineName}
-                    skipMachineIds={skipMachineIds}
-                    onOpenBypassModal={() => onOpenBypassModal && onOpenBypassModal(machineData)}
-                    unstartedPrecedingCount={unstartedPrecedingCount}
-                  />
-                )}
-              </>
-            );
-          })()}
-        </div>
+        <MachineSelectionAndControlBlock
+          accentColor="#c2410c"
+          jobCard={jobCard}
+          parsedIds={parsedIds}
+          machineList={machineList}
+          selectedMachineId={selectedMachineId}
+          onMachineSelect={onMachineSelect}
+          machineData={machineData}
+          onStartMachine={onStartMachine}
+          onStopMachine={onStopMachine}
+          actionLoading={actionLoading}
+          skipMachineIds={skipMachineIds}
+          onOpenLogsModal={onOpenLogsModal}
+          onOpenBypassModal={onOpenBypassModal}
+          onPauseMachine={onPauseMachine}
+          onResumeMachine={onResumeMachine}
+          masterMachines={masterMachines}
+          workingMachineId={workingMachineId}
+        />
       </div>
     </div>
   );
@@ -2688,7 +2234,9 @@ const ScannedJobCardView = ({
   onOpenLogsModal = null,
   onOpenBypassModal = null,
   onPauseMachine = null,
-  onResumeMachine = null
+  onResumeMachine = null,
+  masterMachines = [],
+  workingMachineId = ""
 }) => {
   const cat = String(jobCard?.F_CategoryMaster || parsedIds?.F_CategoryMaster || "");
   
@@ -2747,11 +2295,12 @@ const ScannedJobCardView = ({
         actionLoading={actionLoading}
         onRescan={onRescan}
         skipMachineIds={skipMachineIds}
-        onOpenSwapModal={onOpenSwapModal}
         onOpenLogsModal={onOpenLogsModal}
         onOpenBypassModal={onOpenBypassModal}
         onPauseMachine={onPauseMachine}
         onResumeMachine={onResumeMachine}
+        masterMachines={masterMachines}
+        workingMachineId={workingMachineId}
       />
     );
   } else if (cat === "5") {
@@ -2768,11 +2317,12 @@ const ScannedJobCardView = ({
         actionLoading={actionLoading}
         onRescan={onRescan}
         skipMachineIds={skipMachineIds}
-        onOpenSwapModal={onOpenSwapModal}
         onOpenLogsModal={onOpenLogsModal}
         onOpenBypassModal={onOpenBypassModal}
         onPauseMachine={onPauseMachine}
         onResumeMachine={onResumeMachine}
+        masterMachines={masterMachines}
+        workingMachineId={workingMachineId}
       />
     );
   } else {
@@ -2789,11 +2339,12 @@ const ScannedJobCardView = ({
         actionLoading={actionLoading}
         onRescan={onRescan}
         skipMachineIds={skipMachineIds}
-        onOpenSwapModal={onOpenSwapModal}
         onOpenLogsModal={onOpenLogsModal}
         onOpenBypassModal={onOpenBypassModal}
         onPauseMachine={onPauseMachine}
         onResumeMachine={onResumeMachine}
+        masterMachines={masterMachines}
+        workingMachineId={workingMachineId}
       />
     );
   }
@@ -2871,13 +2422,133 @@ const QRScanner = () => {
   const [selectedMachineId, setSelectedMachineId] = useState("");
   // ─────────────────────────────────────────────────────────────────────────────
 
-  // ── Machine Swap & Audit Logs State ──────────────────────────────────────────
-  const [isSwapModalOpen, setIsSwapModalOpen] = useState(false);
-  const [isBulkSwap, setIsBulkSwap] = useState(false);
-  const [swapTargetMachine, setSwapTargetMachine] = useState(null);
-  const [allAvailableMachines, setAllAvailableMachines] = useState([]);
-  const [swapMachinesLoading, setSwapMachinesLoading] = useState(false);
-  const [swapSubmitLoading, setSwapSubmitLoading] = useState(false);
+  // ── Machine-First Lock Bar & Master Machines State ───────────────────────────
+  const [masterMachines, setMasterMachines] = useState([]);
+  const [masterMachinesLoading, setMasterMachinesLoading] = useState(false);
+  const [workingMachineTypeFilter, setWorkingMachineTypeFilter] = useState("ALL");
+  const [workingMachineId, setWorkingMachineId] = useState(() => {
+    try {
+      const u = JSON.parse(localStorage.getItem("authUser") || "{}");
+      return u?.machineMaster ? String(u.machineMaster) : "";
+    } catch {
+      return "";
+    }
+  });
+  const workingMachineIdRef = useRef(workingMachineId);
+  const masterMachinesRef = useRef([]);
+  const scannedSessionsRef = useRef([]);
+
+  useEffect(() => {
+    workingMachineIdRef.current = workingMachineId;
+  }, [workingMachineId]);
+
+  useEffect(() => {
+    masterMachinesRef.current = masterMachines;
+  }, [masterMachines]);
+
+  useEffect(() => {
+    scannedSessionsRef.current = scannedSessions;
+  }, [scannedSessions]);
+
+  const isKioskLocked = useMemo(() => {
+    try {
+      const u = JSON.parse(localStorage.getItem("authUser") || "{}");
+      return !!(u?.machineMaster);
+    } catch {
+      return false;
+    }
+  }, []);
+
+  const fetchMasterMachines = useCallback(async () => {
+    setMasterMachinesLoading(true);
+    try {
+      const headers = getAuthHeaders();
+      const resp = await axios.get(
+        `${API_WEB_URLS.BASE}${API_WEB_URLS.AVAILABLE_MACHINES}/0/token`,
+        { headers }
+      );
+      const rawList =
+        resp?.data?.Data?.response ||
+        resp?.data?.data?.response ||
+        resp?.data?.response ||
+        resp?.data?.Data?.DataList ||
+        [];
+      const normalized = (Array.isArray(rawList) ? rawList : []).map((m) => {
+        const rawId = m.ID ?? m.Id ?? m.F_MachineMaster;
+        const rawType = Number(m.F_MachineTypeMaster || 1);
+        return {
+          ...m,
+          ID: rawId,
+          Name: m.Name || m.MachineName || `Machine #${rawId}`,
+          MachineNo: m.MachineNo ?? m.SerialNo ?? "",
+          F_MachineTypeMaster: rawType,
+          MachineTypeName: m.MachineTypeName || (rawType === 4 ? "Metal" : "Wood"),
+          EngagedJobCardNo: m.EngagedJobCardNo || "",
+          ActiveRunningCount: Number(m.ActiveRunningCount || 0),
+        };
+      });
+      setMasterMachines(normalized);
+      masterMachinesRef.current = normalized;
+    } catch (err) {
+      console.warn("Failed to load available machines:", err);
+    } finally {
+      setMasterMachinesLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchMasterMachines();
+  }, [fetchMasterMachines]);
+
+  const handleSelectWorkingMachine = (newMachId) => {
+    const cleanId = String(newMachId || "");
+    setWorkingMachineId(cleanId);
+    workingMachineIdRef.current = cleanId;
+
+    if (!cleanId) {
+      toast.info("Working machine lock cleared. You can pick any machine per Job Card or lock another.");
+      return;
+    }
+
+    const lockedMach = (masterMachinesRef.current || []).find((m) => String(m.ID) === cleanId);
+    if (!lockedMach) return;
+
+    const lockedType = Number(lockedMach.F_MachineTypeMaster || 1);
+    const typeLabel = lockedType === 4 ? "Metal" : "Wood";
+    toast.info(`Working machine set to ${lockedMach.Name} (${typeLabel}). Scan 1 or more Job Cards!`);
+
+    // Auto-bind any currently UNSTARTED queued sessions that match this machine's Category Type
+    setScannedSessions((prev) =>
+      prev.map((s) => {
+        const isStarted = !!(s.machineData?.StartTime && String(s.machineData.StartTime).trim() !== "");
+        if (isStarted) return s;
+        const cardExpectedType = getExpectedMachineTypeForCard(s.jobCardData, s.parsedIds);
+        if (cardExpectedType !== lockedType) return s;
+        const binding = buildCardBindingForMasterMachine(lockedMach, s.machineList || []);
+        return {
+          ...s,
+          selectedMachineId: binding.selectedMachineId,
+          machineData: binding.machineData,
+        };
+      })
+    );
+
+    if (jobCardData && !activeSessionId) {
+      const isStarted = !!(machineData?.StartTime && String(machineData.StartTime).trim() !== "");
+      if (!isStarted && getExpectedMachineTypeForCard(jobCardData, parsedIds) === lockedType) {
+        const binding = buildCardBindingForMasterMachine(lockedMach, machineList || []);
+        setSelectedMachineId(binding.selectedMachineId);
+        setMachineData(binding.machineData);
+      }
+    } else if (activeSession) {
+      const isStarted = !!(activeSession.machineData?.StartTime && String(activeSession.machineData.StartTime).trim() !== "");
+      if (!isStarted && getExpectedMachineTypeForCard(activeSession.jobCardData, activeSession.parsedIds) === lockedType) {
+        const binding = buildCardBindingForMasterMachine(lockedMach, activeSession.machineList || []);
+        setSelectedMachineId(binding.selectedMachineId);
+        setMachineData(binding.machineData);
+      }
+    }
+  };
 
   const [isLogsModalOpen, setIsLogsModalOpen] = useState(false);
   const [logsJobCard, setLogsJobCard] = useState(null);
@@ -3329,358 +3000,6 @@ const QRScanner = () => {
     }
   };
 
-  const handleOpenSwapModal = async (machine, isBulk = false) => {
-    if (!machine) return;
-    if (!isBulk) {
-      setIsBulkSwap(false);
-    }
-    setSwapTargetMachine(machine);
-    setIsSwapModalOpen(true);
-    setSwapMachinesLoading(true);
-
-    const headers = getAuthHeaders();
-    let machineOptions = [];
-
-    // Attempt 1: Call JobCardMachineSwap/AvailableMachines with auth
-    try {
-      const resp = await axios.get(
-        `${API_WEB_URLS.BASE}JobCardMachineSwap/AvailableMachines/0/token`,
-        { headers }
-      );
-      const list =
-        resp?.data?.Data?.response ||
-        resp?.data?.data?.response ||
-        resp?.data?.response ||
-        resp?.data?.Data?.DataList ||
-        resp?.data?.dataList ||
-        resp?.data?.data ||
-        resp?.data;
-      if (Array.isArray(list) && list.length > 0) {
-        machineOptions = list;
-      }
-    } catch (err) {
-      console.warn("AvailableMachines endpoint failed or returned error, attempting fallback to MachineMaster:", err);
-    }
-
-    // Attempt 2: Standard MachineMaster endpoint with auth headers
-    if (!machineOptions || machineOptions.length === 0) {
-      try {
-        const fallbackResp = await axios.get(
-          `${API_WEB_URLS.BASE}${API_WEB_URLS.MASTER}/0/token/MachineMaster/Id/0`,
-          { headers }
-        );
-        const fList =
-          fallbackResp?.data?.Data?.DataList ||
-          fallbackResp?.data?.data?.dataList ||
-          fallbackResp?.data?.dataList ||
-          fallbackResp?.data?.data?.response ||
-          fallbackResp?.data?.response ||
-          fallbackResp?.data;
-        if (Array.isArray(fList) && fList.length > 0) {
-          machineOptions = fList;
-        }
-      } catch (e) {
-        console.warn("MachineMaster fallback failed:", e);
-      }
-    }
-
-    // Attempt 3: In-memory machines from current job card / session
-    if (!machineOptions || machineOptions.length === 0) {
-      const stateMachines = (machineList && machineList.length > 0)
-        ? machineList
-        : (activeSession?.machineList && activeSession.machineList.length > 0)
-          ? activeSession.machineList
-          : [];
-      if (stateMachines.length > 0) {
-        machineOptions = stateMachines;
-      }
-    }
-
-    // Normalize machine records so ID, Name, MachineNo are guaranteed
-    const normalized = (machineOptions || []).map(m => {
-      const rawId = m.ID ?? m.Id ?? m.id ?? m.F_MachineMaster ?? m.MachineId ?? m.MachineMasterId;
-      const rawName = m.Name || m.MachineName || m.name || (m.MachineNo ? `Machine ${m.MachineNo}` : `Machine #${rawId}`);
-      const rawNo = m.MachineNo || m.Code || m.code || m.machineno || "";
-      const rawEngaged = m.EngagedJobCardNo || "";
-      return {
-        ...m,
-        ID: rawId,
-        Id: rawId,
-        Name: rawName,
-        MachineName: rawName,
-        MachineNo: rawNo,
-        EngagedJobCardNo: rawEngaged
-      };
-    }).filter(m => m.ID != null && String(m.ID).trim() !== "");
-
-    setAllAvailableMachines(normalized);
-    setSwapMachinesLoading(false);
-  };
-
-  const handleOpenBulkSwapModal = () => {
-    if (scannedSessions.length < 2) return;
-    const firstMachine = scannedSessions[0]?.machineData;
-    if (!firstMachine) return;
-    setIsBulkSwap(true);
-    handleOpenSwapModal(firstMachine, true);
-  };
-
-  const handleCloseSwapModal = () => {
-    setIsSwapModalOpen(false);
-    setSwapTargetMachine(null);
-    setIsBulkSwap(false);
-  };
-
-  const handleSubmitMachineSwap = async (targetMachineId, reasonCategory, customReason) => {
-    if (!targetMachineId) {
-      alert("Please select a target machine.");
-      return;
-    }
-
-    const authUser = JSON.parse(localStorage.getItem("authUser") || "{}");
-    const userName = authUser?.name || authUser?.username || authUser?.fullName || "Operator";
-    const userId = authUser?.id || authUser?.ID || "0";
-
-    // ── Bulk Switch Mode ──────────────────────────────────────────────────────
-    if (isBulkSwap) {
-      const allHaveMachine = scannedSessions.every(s => !!s.machineData);
-      const firstMachineId = scannedSessions[0]?.machineData
-        ? String(scannedSessions[0].machineData.F_MachineMaster || scannedSessions[0].machineData.ID || "")
-        : null;
-      const allSameMachine = allHaveMachine && scannedSessions.every(s => {
-        const mid = String(s.machineData.F_MachineMaster || s.machineData.ID || "");
-        return mid === firstMachineId;
-      });
-      const noneStarted = scannedSessions.every(s =>
-        !s.machineData?.StartTime || String(s.machineData.StartTime).trim() === ""
-      );
-
-      if (!allHaveMachine || !allSameMachine || !noneStarted) {
-        alert("Bulk switch requirement violated: All sessions must have the same unstarted machine selected.");
-        return;
-      }
-
-      const reasonText = customReason && customReason.trim()
-        ? `[Bulk Switch] ${reasonCategory}: ${customReason.trim()}`
-        : `[Bulk Switch] ${reasonCategory}`;
-
-      setSwapSubmitLoading(true);
-      let successCount = 0;
-      let errorCount = 0;
-      const errors = [];
-      const updatedSessionIds = [];
-
-      try {
-        const headers = getAuthHeaders();
-        const newMachObj = allAvailableMachines.find(m => String(m.ID ?? m.Id) === String(targetMachineId));
-        let resolvedNewMachineName = newMachObj?.Name || newMachObj?.MachineName || "Selected Machine";
-        let resolvedNewMachineNo = newMachObj?.MachineNo || "";
-
-        for (const session of scannedSessions) {
-          try {
-            const lineId = session.machineData.ID ?? session.machineData.Id;
-            const jcId = session.machineData.F_JobCardMaster || session.jobCardData?.ID || session.jobCardData?.Id || "0";
-
-            const vFormData = new FormData();
-            vFormData.append("JobCardLineId", lineId);
-            vFormData.append("F_JobCardMaster", jcId);
-            vFormData.append("NewMachineId", targetMachineId);
-            vFormData.append("Reason", reasonText);
-            vFormData.append("ChangedByUserName", userName);
-
-            const res = await axios.post(
-              `${API_WEB_URLS.BASE}JobCardMachineSwap/UpdateMachine/${userId}/token`,
-              vFormData,
-              { headers }
-            );
-
-            if (res?.data?.Success || res?.data?.success || res?.status === 200) {
-              successCount++;
-              updatedSessionIds.push(session.id);
-              if (res?.data?.Data?.NewMachineName) {
-                resolvedNewMachineName = res.data.Data.NewMachineName;
-              }
-              if (res?.data?.Data?.NewMachineNo) {
-                resolvedNewMachineNo = res.data.Data.NewMachineNo;
-              }
-            } else {
-              errorCount++;
-              errors.push(`${session.jobCardData?.JobCardNo || session.label}: ${res?.data?.Message || "Failed"}`);
-            }
-          } catch (itemErr) {
-            errorCount++;
-            const errMsg = itemErr?.response?.data?.Message || itemErr?.response?.data?.message || itemErr?.message || "Failed";
-            errors.push(`${session.jobCardData?.JobCardNo || session.label}: ${errMsg}`);
-          }
-        }
-
-        // Apply state updates for all sessions that succeeded
-        if (successCount > 0) {
-          setScannedSessions(prev => prev.map(s => {
-            if (updatedSessionIds.includes(s.id) && s.machineData) {
-              const lineId = s.machineData.ID ?? s.machineData.Id;
-              const updatedMachine = {
-                ...s.machineData,
-                F_MachineMaster: targetMachineId,
-                MachineName: resolvedNewMachineName,
-                MachineNo: resolvedNewMachineNo,
-                StartTime: null,
-                EndTime: null,
-                StartDate: null,
-                EndDate: null,
-              };
-
-              return {
-                ...s,
-                selectedMachineId: String(targetMachineId),
-                machineData: updatedMachine,
-                machineList: (s.machineList || []).map(m =>
-                  String(m.ID ?? m.Id) === String(lineId) ? updatedMachine : m
-                )
-              };
-            }
-            return s;
-          }));
-
-          // If active session was in the updated list, keep legacy single state synced
-          if (activeSessionId && updatedSessionIds.includes(activeSessionId)) {
-            setSelectedMachineId(String(targetMachineId));
-            if (machineData) {
-              setMachineData(prev => ({
-                ...prev,
-                F_MachineMaster: targetMachineId,
-                MachineName: resolvedNewMachineName,
-                MachineNo: resolvedNewMachineNo,
-                StartTime: null,
-                EndTime: null,
-                StartDate: null,
-                EndDate: null,
-              }));
-            }
-            if (machineList && machineList.length > 0) {
-              setMachineList(prevList => prevList.map(m =>
-                String(m.ID ?? m.Id) === String(swapTargetMachine?.ID ?? swapTargetMachine?.Id)
-                  ? {
-                      ...m,
-                      F_MachineMaster: targetMachineId,
-                      MachineName: resolvedNewMachineName,
-                      MachineNo: resolvedNewMachineNo,
-                      StartTime: null,
-                      EndTime: null,
-                      StartDate: null,
-                      EndDate: null,
-                    }
-                  : m
-              ));
-            }
-          }
-
-          if (errorCount === 0) {
-            alert(`✅ Bulk machine switch successful! All ${successCount} job cards updated to '${resolvedNewMachineName}'.`);
-          } else {
-            alert(`⚠️ Bulk machine switch finished with partial results:\n- ${successCount} succeeded\n- ${errorCount} failed\n\nErrors:\n${errors.join("\n")}`);
-          }
-
-          setIsSwapModalOpen(false);
-          setSwapTargetMachine(null);
-          setIsBulkSwap(false);
-        } else {
-          alert(`❌ Bulk machine switch failed for all job cards:\n${errors.join("\n")}`);
-        }
-      } catch (err) {
-        console.error("Bulk machine swap unexpected error:", err);
-        alert(`❌ Unexpected error during bulk machine switch: ${err?.message || "Failed"}`);
-      } finally {
-        setSwapSubmitLoading(false);
-      }
-      return;
-    }
-
-    // ── Single Switch Mode ────────────────────────────────────────────────────
-    if (!swapTargetMachine) {
-      alert("Please select a target machine.");
-      return;
-    }
-
-    if (swapTargetMachine.StartTime && String(swapTargetMachine.StartTime).trim() !== "") {
-      alert("Cannot change machine: this operation has already started or completed.");
-      return;
-    }
-
-    const reasonText = customReason && customReason.trim()
-      ? `${reasonCategory}: ${customReason.trim()}`
-      : reasonCategory;
-
-    setSwapSubmitLoading(true);
-    try {
-      const lineId = swapTargetMachine.ID ?? swapTargetMachine.Id;
-      const jcId = swapTargetMachine.F_JobCardMaster || jobCardData?.ID || jobCardData?.Id || "0";
-
-      const vFormData = new FormData();
-      vFormData.append("JobCardLineId", lineId);
-      vFormData.append("F_JobCardMaster", jcId);
-      vFormData.append("NewMachineId", targetMachineId);
-      vFormData.append("Reason", reasonText);
-      vFormData.append("ChangedByUserName", userName);
-
-      const headers = getAuthHeaders();
-      const res = await axios.post(
-        `${API_WEB_URLS.BASE}JobCardMachineSwap/UpdateMachine/${userId}/token`,
-        vFormData,
-        { headers }
-      );
-      if (res?.data?.Success || res?.data?.success || res?.status === 200) {
-        const newMachObj = allAvailableMachines.find(m => String(m.ID ?? m.Id) === String(targetMachineId));
-        const newMachineName = res?.data?.Data?.NewMachineName || newMachObj?.Name || newMachObj?.MachineName || "Selected Machine";
-        const newMachineNo = res?.data?.Data?.NewMachineNo || newMachObj?.MachineNo || "";
-
-        const updatedMachine = {
-          ...swapTargetMachine,
-          F_MachineMaster: targetMachineId,
-          MachineName: newMachineName,
-          MachineNo: newMachineNo,
-          StartTime: null,
-          EndTime: null,
-          StartDate: null,
-          EndDate: null,
-        };
-
-        setMachineData(updatedMachine);
-        setSelectedMachineId(String(targetMachineId));
-
-        const matchId = swapTargetMachine.ID ?? swapTargetMachine.Id;
-        setMachineList(prevList => prevList.map(m =>
-          String(m.ID ?? m.Id) === String(matchId) ? updatedMachine : m
-        ));
-
-        setScannedSessions(prev => prev.map(s => {
-          const matchLine = s.machineList?.find(m => String(m.ID ?? m.Id) === String(matchId));
-          if (matchLine) {
-            return {
-              ...s,
-              selectedMachineId: String(targetMachineId),
-              machineData: updatedMachine,
-              machineList: s.machineList.map(m => String(m.ID ?? m.Id) === String(matchId) ? updatedMachine : m)
-            };
-          }
-          return s;
-        }));
-
-        alert(`✅ Machine updated successfully to '${newMachineName}'!`);
-        setIsSwapModalOpen(false);
-        setSwapTargetMachine(null);
-      } else {
-        alert(res?.data?.Message || res?.data?.message || "Failed to update machine.");
-      }
-    } catch (err) {
-      console.error("Machine swap error:", err);
-      const errMsg = err?.response?.data?.Message || err?.response?.data?.message || err?.message || "Failed to update machine.";
-      alert(errMsg);
-    } finally {
-      setSwapSubmitLoading(false);
-    }
-  };
-
   const handleOpenLogsModal = async (jc) => {
     const targetJc = jc || (activeSession ? activeSession.jobCardData : null) || jobCardData;
     const jcId =
@@ -3769,28 +3088,56 @@ const QRScanner = () => {
 
   // ── Session helpers ───────────────────────────────────────────────────────────
 
+  /** Resolve binding for a session machine selector value (planned row ID or ALT:<masterId>) */
+  const resolveSelectionValue = (valueStr, cardMachineList = []) => {
+    const val = String(valueStr || "");
+    if (!val) return { selectedMachineId: "", machineData: null };
+    if (val.startsWith("ALT:")) {
+      const mId = val.slice(4);
+      const masterMach = (masterMachinesRef.current || []).find((m) => String(m.ID) === mId);
+      if (masterMach) {
+        return buildCardBindingForMasterMachine(masterMach, cardMachineList);
+      }
+    }
+    const matched = (cardMachineList || []).find((m) => String(m.ID) === val);
+    if (!matched) return { selectedMachineId: val, machineData: null };
+    const preview = computeSwitchPreviewForMachine(
+      { ID: matched.F_MachineMaster, Name: matched.MachineName },
+      cardMachineList
+    );
+    return {
+      selectedMachineId: String(matched.ID),
+      machineData: {
+        ...matched,
+        _targetMachineMasterId: Number(matched.F_MachineMaster),
+        _switchPreview: preview,
+      },
+    };
+  };
+
   /** Per-session machine select */
   const handleMachineSelectForSession = (sessionId, machineId) => {
-    setScannedSessions(prev => prev.map(s => {
-      if (s.id !== sessionId) return s;
-      const matched = s.machineList.find(m => String(m.ID) === String(machineId));
-      return { ...s, selectedMachineId: machineId, machineData: matched || null };
-    }));
-    // Also keep legacy state in sync for the active session
+    const sess = scannedSessions.find((s) => s.id === sessionId);
+    const resolved = resolveSelectionValue(machineId, sess?.machineList || []);
+    setScannedSessions((prev) =>
+      prev.map((s) =>
+        s.id !== sessionId
+          ? s
+          : { ...s, selectedMachineId: resolved.selectedMachineId, machineData: resolved.machineData }
+      )
+    );
     if (sessionId === activeSessionId) {
-      setSelectedMachineId(machineId);
-      setMachineData(scannedSessions.find(s => s.id === sessionId)?.machineList.find(m => String(m.ID) === String(machineId)) || null);
+      setSelectedMachineId(resolved.selectedMachineId);
+      setMachineData(resolved.machineData);
     }
   };
 
   /** Minimize current active session and restart camera for next scan */
   const handleMinimizeAndScanAnother = (sessionId) => {
-    // Minimize the current session (Unlimited sessions allowed)
-    setScannedSessions(prev => prev.map(s =>
-      s.id === sessionId ? { ...s, isMinimized: true } : s
-    ));
+    setScannedSessions((prev) =>
+      prev.map((s) => (s.id === sessionId ? { ...s, isMinimized: true } : s))
+    );
     setActiveSessionId(null);
-    // Clear legacy single-session state
     setJobCardData(null);
     setMachineData(null);
     setMachineList([]);
@@ -3798,23 +3145,20 @@ const QRScanner = () => {
     setParsedIds(null);
     setFetchError(null);
     setLastScanned(null);
-    // Restart camera
     startCamera(true);
   };
 
   /** Expand a minimized session */
   const handleExpandSession = (sessionId) => {
-    const session = scannedSessions.find(s => s.id === sessionId);
+    const session = scannedSessions.find((s) => s.id === sessionId);
     if (!session) return;
-    // Stop camera if active
     if (isCameraActiveRef.current) {
       stopCamera();
     }
-    setScannedSessions(prev => prev.map(s =>
-      s.id === sessionId ? { ...s, isMinimized: false } : s
-    ));
+    setScannedSessions((prev) =>
+      prev.map((s) => (s.id === sessionId ? { ...s, isMinimized: false } : s))
+    );
     setActiveSessionId(sessionId);
-    // Sync legacy state
     setJobCardData(session.jobCardData);
     setMachineData(session.machineData);
     setMachineList(session.machineList);
@@ -3824,7 +3168,7 @@ const QRScanner = () => {
 
   /** Remove a session */
   const handleRemoveSession = (sessionId) => {
-    setScannedSessions(prev => prev.filter(s => s.id !== sessionId));
+    setScannedSessions((prev) => prev.filter((s) => s.id !== sessionId));
     if (activeSessionId === sessionId) {
       setActiveSessionId(null);
       setJobCardData(null);
@@ -3835,85 +3179,124 @@ const QRScanner = () => {
     }
   };
 
-  /** Start all sessions that have a pending machine (skip busy ones) */
+  /** Start all queued pending sessions atomically on the same Working Machine (Batch Auto-Switch + Sequence Skip) */
   const handleBulkStartAll = async () => {
-    const shouldSkipValidation = (mach, skipListString) => {
-      if (!mach || !skipListString) return false;
-      const machId = mach.F_MachineMaster || mach.ID;
-      const list = skipListString.split(',').map(x => x.trim());
-      return list.includes(String(machId));
-    };
-
-    const currentSkipIds = skipMachineIdsRef.current;
-    const pendingSessions = scannedSessions.filter(s => {
-      if (!s.machineData) return false;
-      if (s.machineData.StartTime && String(s.machineData.StartTime).trim() !== "") return false;
-      return true;
-    });
+    const pendingSessions = scannedSessions.filter(
+      (s) => s.machineData && (!s.machineData.StartTime || String(s.machineData.StartTime).trim() === "")
+    );
 
     if (pendingSessions.length === 0) {
-      alert("No pending machines to start.");
+      toast.warning("No pending Job Cards to start.");
+      return;
+    }
+
+    const firstTargetMasterId = Number(
+      pendingSessions[0].machineData?._targetMachineMasterId ||
+      pendingSessions[0].machineData?.F_MachineMaster ||
+      workingMachineIdRef.current ||
+      0
+    );
+
+    if (!firstTargetMasterId) {
+      toast.error("Please select a Working Machine before starting.");
+      return;
+    }
+
+    const allTargetSameMachine = pendingSessions.every((s) => {
+      const tId = Number(s.machineData?._targetMachineMasterId || s.machineData?.F_MachineMaster || 0);
+      return tId === firstTargetMasterId;
+    });
+
+    if (!allTargetSameMachine) {
+      toast.error("All queued Job Cards must share the same Working Machine to Start All together.");
       return;
     }
 
     setBulkStartLoading(true);
-    const skippedLabels = [];
-    const failedLabels = [];
-    let startedCount = 0;
+    try {
+      const authUser = JSON.parse(localStorage.getItem("authUser") || "{}");
+      const userId = authUser?.id || authUser?.ID || "0";
+      const userName = authUser?.name || authUser?.username || authUser?.fullName || "Operator";
+      const nowStr = getFormattedDateTime();
+      const headers = getAuthHeaders();
 
-    for (const session of pendingSessions) {
-      const mach = session.machineData;
-      const isEngagedElsewhere = mach.EngagedJobCardNo &&
-        String(mach.EngagedJobCardNo).trim() !== "" &&
-        !shouldSkipValidation(mach, currentSkipIds);
+      const jcIds = pendingSessions
+        .map((s) => Number(s.jobCardData?.ID || s.machineData?.F_JobCardMaster || s.parsedIds?.F_JobCardMaster || 0))
+        .filter((id) => id > 0);
 
-      if (isEngagedElsewhere) {
-        skippedLabels.push(`${session.label} (Machine busy on ${mach.EngagedJobCardNo})`);
-        continue;
-      }
+      const res = await axios.post(
+        `${API_WEB_URLS.BASE}${API_WEB_URLS.BATCH_START_WITH_AUTO_SWITCH}/${userId}/token`,
+        {
+          TargetMachineMasterId: firstTargetMasterId,
+          JobCardMasterIds: jcIds,
+          StartDate: nowStr,
+          UserName: userName,
+          SourceMode: "MACHINE_FIRST_BATCH",
+        },
+        { headers }
+      );
 
-      try {
-        const user = JSON.parse(localStorage.getItem("authUser"));
-        const nowStr = getFormattedDateTime();
-        const vFormData = new FormData();
-        vFormData.append("F_JobCardMaster", mach.F_JobCardMaster || session.jobCardData?.ID || session.parsedIds?.F_JobCardMaster || "");
-        vFormData.append("F_MachineMaster", mach.F_MachineMaster || session.parsedIds?.F_MachineMaster || session.selectedMachineId || "");
-        vFormData.append("NewDate", nowStr);
-        vFormData.append("Type", "1");
+      const data = res?.data?.Data || res?.data?.data || {};
+      const itemResults = data.Results || data.results || [];
+      const startedCount = data.StartedCount ?? data.startedCount ?? 0;
+      const altCount = data.AlternateSwitchCount ?? data.alternateSwitchCount ?? 0;
+      const skipCount = data.SequenceSkipCount ?? data.sequenceSkipCount ?? 0;
+      const failedCount = data.FailedCount ?? data.failedCount ?? 0;
 
-        await Fn_AddEditData(
-          dispatch,
-          (s) => {},
-          { arguList: { id: 0, formData: vFormData } },
-          "UpdateTransferDateByJobCard/0/token",
-          true,
-          "Id",
-          () => {},
-          "#"
-        );
+      // Update local session states from batch response
+      setScannedSessions((prev) =>
+        prev.map((s) => {
+          const jcId = Number(s.jobCardData?.ID || s.machineData?.F_JobCardMaster || 0);
+          const item = itemResults.find((r) => Number(r.JobCardMasterId ?? r.jobCardMasterId) === jcId);
+          if (!item || Number(item.ReturnCode ?? item.returnCode) <= 0) return s;
+          const newLineId = item.JobCardLineId ?? item.jobCardLineId;
+          const updatedMach = {
+            ...s.machineData,
+            ID: newLineId || s.machineData.ID,
+            F_MachineMaster: firstTargetMasterId,
+            StartTime: nowStr,
+            StartDate: nowStr,
+            _isAlternateSelection: false,
+          };
+          return {
+            ...s,
+            selectedMachineId: String(newLineId || s.selectedMachineId),
+            machineData: updatedMach,
+            machineList: (s.machineList || []).map((m) =>
+              String(m.ID) === String(newLineId)
+                ? { ...m, F_MachineMaster: firstTargetMasterId, MachineName: updatedMach.MachineName, StartTime: nowStr, StartDate: nowStr }
+                : m
+            ),
+          };
+        })
+      );
 
-        const updatedMach = { ...mach, StartTime: nowStr, StartDate: nowStr };
-        setScannedSessions(prev => prev.map(s =>
-          s.id === session.id
-            ? { ...s, machineData: updatedMach, machineList: s.machineList.map(m => String(m.ID) === String(mach.ID) ? updatedMach : m) }
-            : s
-        ));
-        if (activeSessionId === session.id) {
-          setMachineData(updatedMach);
-          setMachineList(prev => prev.map(m => String(m.ID) === String(mach.ID) ? updatedMach : m));
+      // Keep active view synced + refresh job card & master machine states
+      if (activeSessionId) {
+        const activeSess = scannedSessions.find((s) => s.id === activeSessionId);
+        if (activeSess?.parsedIds) {
+          fetchJobCardData(activeSess.parsedIds, true);
         }
-        startedCount++;
-      } catch (err) {
-        failedLabels.push(session.label);
       }
+      fetchMasterMachines();
+
+      const summaryText = res?.data?.Message || `Started ${startedCount} Job Card(s).`;
+      if (failedCount > 0 || altCount > 0 || skipCount > 0) {
+        toast.warning(summaryText, { autoClose: 5500 });
+      } else {
+        toast.success(summaryText);
+      }
+    } catch (err) {
+      console.error("Batch Start With Auto-Switch error:", err);
+      const errMsg =
+        err?.response?.data?.Message ||
+        err?.response?.data?.message ||
+        err?.message ||
+        "Failed to start queued Job Cards.";
+      toast.error(errMsg, { autoClose: 5500 });
+    } finally {
+      setBulkStartLoading(false);
     }
-
-    setBulkStartLoading(false);
-
-    let msg = `✅ Started ${startedCount} machine(s).`;
-    if (skippedLabels.length > 0) msg += `\n\n⚠️ Skipped (machine busy):\n${skippedLabels.join('\n')}`;
-    if (failedLabels.length > 0) msg += `\n\n❌ Failed:\n${failedLabels.join('\n')}`;
-    alert(msg);
   };
 
   /** Stop all sessions that are currently running (have StartTime but no EndTime) */
@@ -3926,7 +3309,7 @@ const QRScanner = () => {
     });
 
     if (runningSessions.length === 0) {
-      alert("No running machines to stop.");
+      toast.warning("No running machines to stop.");
       return;
     }
 
@@ -3946,7 +3329,7 @@ const QRScanner = () => {
 
         await Fn_AddEditData(
           dispatch,
-          (s) => {},
+          () => {},
           { arguList: { id: 0, formData: vFormData } },
           "UpdateTransferDateByJobCard/0/token",
           true,
@@ -3974,10 +3357,13 @@ const QRScanner = () => {
     }
 
     setBulkStopLoading(false);
+    fetchMasterMachines();
 
-    let msg = `✅ Stopped ${stoppedCount} machine(s).`;
-    if (failedLabels.length > 0) msg += `\n\n❌ Failed:\n${failedLabels.join('\n')}`;
-    alert(msg);
+    if (failedLabels.length > 0) {
+      toast.warning(`Stopped ${stoppedCount} machine(s); failed: ${failedLabels.join(", ")}`);
+    } else {
+      toast.success(`Stopped ${stoppedCount} machine(s).`);
+    }
   };
 
   // Legacy single-session machine select (used when no multi-session active)
@@ -3985,171 +3371,143 @@ const QRScanner = () => {
     if (activeSessionId) {
       handleMachineSelectForSession(activeSessionId, machineId);
     } else {
-      setSelectedMachineId(machineId);
-      const matched = machineList.find(m => String(m.ID) === String(machineId));
-      setMachineData(matched || null);
+      const resolved = resolveSelectionValue(machineId, machineList);
+      setSelectedMachineId(resolved.selectedMachineId);
+      setMachineData(resolved.machineData);
     }
   };
 
   const handleStartMachine = async () => {
-    if (!machineData || actionLoading) return;
+    const activeMach = activeSession ? activeSession.machineData : machineData;
+    const activeJc = activeSession ? activeSession.jobCardData : jobCardData;
+    const activeParsed = activeSession ? activeSession.parsedIds : parsedIds;
+    if (!activeMach || actionLoading) return;
 
-    // Programmatic Validation: Check if machine is busy with another job card
-    const shouldSkipValidation = (mach, skipListString) => {
-      if (!mach || !skipListString) return false;
-      const machId = mach.F_MachineMaster || mach.ID || mach.Id || mach.MachineId || mach.MachineMasterId;
-      const list = skipListString.split(',').map(x => x.trim());
-      return list.includes(String(machId));
-    };
+    const jcMasterId = Number(activeJc?.ID || activeMach.F_JobCardMaster || activeParsed?.F_JobCardMaster || 0);
+    const targetMachMasterId = Number(
+      activeMach._targetMachineMasterId ||
+      activeMach.F_MachineMaster ||
+      workingMachineIdRef.current ||
+      0
+    );
 
-    // Use ref here to avoid stale closure — skipMachineIds from closure may be empty
-    const currentSkipIds = skipMachineIdsRef.current;
-    console.log("handleStartMachine: skipMachineIds from ref:", currentSkipIds);
-    const isEngagedElsewhere = machineData.EngagedJobCardNo && 
-                               String(machineData.EngagedJobCardNo).trim() !== "" &&
-                               !shouldSkipValidation(machineData, currentSkipIds);
-              
-    if (isEngagedElsewhere) {
-      alert(`This machine is currently active on Job Card No: ${machineData.EngagedJobCardNo}. Please end that operation first.`);
-      return;
-    }
-
-    // Programmatic Validation: Check if preceding machine has started
-    const currentIndex = (machineList || []).findIndex(m => String(m.ID) === String(machineData.ID));
-    const prevMachine = currentIndex > 0 ? machineList[currentIndex - 1] : null;
-    const isPrevStarted = currentIndex > 0 
-      ? (prevMachine && prevMachine.StartTime && String(prevMachine.StartTime).trim() !== "") 
-      : true;
-    if (!isPrevStarted) {
-      alert(`Please start the previous machine (${prevMachine?.MachineName || "preceding machine"}) first.`);
+    if (!jcMasterId || !targetMachMasterId) {
+      toast.error("Valid Job Card and Target Machine are required.");
       return;
     }
 
     setActionLoading(true);
     try {
-      const user = JSON.parse(localStorage.getItem("authUser"));
+      const authUser = JSON.parse(localStorage.getItem("authUser") || "{}");
+      const userId = authUser?.id || authUser?.ID || "0";
+      const userName = authUser?.name || authUser?.username || authUser?.fullName || "Operator";
       const nowStr = getFormattedDateTime();
-      
-      const vFormData = new FormData();
-      vFormData.append("F_JobCardMaster", machineData.F_JobCardMaster || jobCardData?.ID || parsedIds?.F_JobCardMaster || "");
-      vFormData.append("F_MachineMaster", machineData.F_MachineMaster || parsedIds?.F_MachineMaster || selectedMachineId || "");
-      vFormData.append("NewDate", nowStr);
-      vFormData.append("Type", "1");
+      const headers = getAuthHeaders();
 
-      console.log("--- handleStartMachine: Appended Form Data ---");
-      for (let [key, val] of vFormData.entries()) {
-        console.log(`${key}:`, val);
-      }
-
-      await Fn_AddEditData(
-        dispatch,
-        (s) => {}, // Dummy state setter
-        { arguList: { id: 0, formData: vFormData } },
-        "UpdateTransferDateByJobCard/0/token",
-        true,
-        "Id",
-        () => {}, // Dummy navigate
-        "#"
+      const res = await axios.post(
+        `${API_WEB_URLS.BASE}${API_WEB_URLS.START_WITH_AUTO_SWITCH}/${userId}/token`,
+        {
+          F_JobCardMaster: jcMasterId,
+          TargetMachineMasterId: targetMachMasterId,
+          StartDate: nowStr,
+          UserName: userName,
+          SourceMode: "MACHINE_FIRST_SINGLE",
+        },
+        { headers }
       );
 
-      // Update local state to reflect changes
+      const d = res?.data?.Data || res?.data?.data || {};
+      const newLineId = d.JobCardLineId ?? d.jobCardLineId ?? activeMach.ID;
+      const switchType = d.SwitchType ?? d.switchType ?? null;
+      const serverMsg = res?.data?.Message || "Machine started successfully!";
+
       const updatedData = {
-        ...machineData,
+        ...activeMach,
+        ID: newLineId || activeMach.ID,
+        F_MachineMaster: targetMachMasterId,
         StartTime: nowStr,
-        StartDate: nowStr
+        StartDate: nowStr,
+        _isAlternateSelection: false,
       };
       setMachineData(updatedData);
-      setMachineList(prevList => prevList.map(m => 
-        String(m.ID) === String(machineData.ID) ? updatedData : m
-      ));
-      if (activeSessionId) {
-        setScannedSessions(prev => prev.map(s =>
-          s.id === activeSessionId
-            ? { ...s, machineData: updatedData, machineList: s.machineList.map(m => String(m.ID) === String(machineData.ID) ? updatedData : m) }
-            : s
-        ));
+      setSelectedMachineId(String(newLineId || selectedMachineId));
+
+      if (activeParsed) {
+        fetchJobCardData(activeParsed, true);
       }
-      
-      alert("Machine started successfully!");
+      fetchMasterMachines();
+
+      if (switchType === "ALTERNATE_MACHINE" || switchType === "SEQUENCE_SKIP") {
+        toast.warning(serverMsg, { autoClose: 5000 });
+      } else {
+        toast.success(serverMsg);
+      }
     } catch (err) {
       console.error("Error starting machine:", err);
-      let errMsg = "Failed to start machine. Please try again.";
-      if (err?.response?.data?.Message) {
-        errMsg = err.response.data.Message;
-      } else if (err?.response?.data?.message) {
-        errMsg = err.response.data.message;
-      } else if (err?.message) {
-        errMsg = err.message;
-      } else if (typeof err === "string") {
-        errMsg = err;
-      }
-      alert(errMsg);
+      const errMsg =
+        err?.response?.data?.Message ||
+        err?.response?.data?.message ||
+        err?.message ||
+        "Failed to start machine. Please try again.";
+      toast.error(errMsg, { autoClose: 5000 });
     } finally {
       setActionLoading(false);
     }
   };
 
   const handleStopMachine = async () => {
-    if (!machineData || actionLoading) return;
+    const activeMach = activeSession ? activeSession.machineData : machineData;
+    const activeJc = activeSession ? activeSession.jobCardData : jobCardData;
+    const activeParsed = activeSession ? activeSession.parsedIds : parsedIds;
+    if (!activeMach || actionLoading) return;
+
     setActionLoading(true);
     try {
-      const user = JSON.parse(localStorage.getItem("authUser"));
       const nowStr = getFormattedDateTime();
-      
       const vFormData = new FormData();
-      vFormData.append("F_JobCardMaster", machineData.F_JobCardMaster || jobCardData?.ID || parsedIds?.F_JobCardMaster || "");
-      vFormData.append("F_MachineMaster", machineData.F_MachineMaster || parsedIds?.F_MachineMaster || selectedMachineId || "");
+      vFormData.append("F_JobCardMaster", activeMach.F_JobCardMaster || activeJc?.ID || activeParsed?.F_JobCardMaster || "");
+      vFormData.append("F_MachineMaster", activeMach.F_MachineMaster || activeParsed?.F_MachineMaster || selectedMachineId || "");
       vFormData.append("NewDate", nowStr);
       vFormData.append("Type", "2");
 
-      console.log("--- handleStopMachine: Appended Form Data ---");
-      for (let [key, val] of vFormData.entries()) {
-        console.log(`${key}:`, val);
-      }
-
       await Fn_AddEditData(
         dispatch,
-        (s) => {}, // Dummy state setter
+        () => {},
         { arguList: { id: 0, formData: vFormData } },
         "UpdateTransferDateByJobCard/0/token",
         true,
         "Id",
-        () => {}, // Dummy navigate
+        () => {},
         "#"
       );
 
-      // Update local state to reflect changes
       const updatedData = {
-        ...machineData,
+        ...activeMach,
         EndTime: nowStr,
         EndDate: nowStr
       };
       setMachineData(updatedData);
-      setMachineList(prevList => prevList.map(m => 
-        String(m.ID) === String(machineData.ID) ? updatedData : m
+      setMachineList(prevList => prevList.map(m =>
+        String(m.ID) === String(activeMach.ID) ? updatedData : m
       ));
       if (activeSessionId) {
         setScannedSessions(prev => prev.map(s =>
           s.id === activeSessionId
-            ? { ...s, machineData: updatedData, machineList: s.machineList.map(m => String(m.ID) === String(machineData.ID) ? updatedData : m) }
+            ? { ...s, machineData: updatedData, machineList: s.machineList.map(m => String(m.ID) === String(activeMach.ID) ? updatedData : m) }
             : s
         ));
       }
-      
-      alert("Machine stopped successfully!");
+
+      fetchMasterMachines();
+      toast.success("Machine stopped successfully!");
     } catch (err) {
       console.error("Error stopping machine:", err);
-      let errMsg = "Failed to stop machine. Please try again.";
-      if (err?.response?.data?.Message) {
-        errMsg = err.response.data.Message;
-      } else if (err?.response?.data?.message) {
-        errMsg = err.response.data.message;
-      } else if (err?.message) {
-        errMsg = err.message;
-      } else if (typeof err === "string") {
-        errMsg = err;
-      }
-      alert(errMsg);
+      const errMsg =
+        err?.response?.data?.Message ||
+        err?.response?.data?.message ||
+        err?.message ||
+        "Failed to stop machine. Please try again.";
+      toast.error(errMsg);
     } finally {
       setActionLoading(false);
     }
@@ -4302,36 +3660,89 @@ const QRScanner = () => {
       setMachineList(jobCardMachines);
 
       const authUser = JSON.parse(localStorage.getItem("authUser") || "{}");
-      const machineMasterId = authUser?.machineMaster;
+      const preferredWorkingMasterId = String(workingMachineIdRef.current || authUser?.machineMaster || "");
+      const lockedMasterObj = preferredWorkingMasterId
+        ? (masterMachinesRef.current || []).find((m) => String(m.ID) === preferredWorkingMasterId) || null
+        : null;
 
-      // Find matching machine: priority is authUser's machineMasterId, then previously selectedMachineId, then scanned F_MachineMaster
-      const currentSelectedId = selectedMachineIdRef.current;
-      let matchingMachine = null;
-      if (machineMasterId) {
-        matchingMachine = jobCardMachines.find(
-          (m) =>
-            String(m.ID) === String(machineMasterId) ||
-            String(m.F_MachineMaster) === String(machineMasterId)
+      // Category compatibility guard when Working Machine is locked BEFORE scanning
+      if (matchingCard && !isSilent && lockedMasterObj) {
+        const cardExpectedType = getExpectedMachineTypeForCard(matchingCard, updatedParsedIds);
+        const lockedMachineType = Number(lockedMasterObj.F_MachineTypeMaster || 1);
+        if (cardExpectedType !== lockedMachineType) {
+          const catLabel = getCardCategoryLabel(matchingCard, updatedParsedIds);
+          const machTypeLabel = lockedMachineType === 4 ? "Metal" : "Wood";
+          const mismatchMsg = `Category mismatch: Job Card ${matchingCard.JobCardNo} (${catLabel}) cannot run on ${machTypeLabel} machine "${lockedMasterObj.Name}".`;
+          setFetchError(mismatchMsg);
+          toast.error(mismatchMsg, { autoClose: 5500 });
+          setJobCardData(null);
+          return;
+        }
+      }
+
+      // Duplicate JobCard scan guard
+      if (matchingCard && !isSilent) {
+        const existingSession = (scannedSessionsRef.current || []).find(
+          (s) => String(s.jobCardData?.ID) === String(matchingCard.ID)
         );
-      } else if (currentSelectedId) {
-        matchingMachine = jobCardMachines.find(
-          (m) => String(m.ID) === String(currentSelectedId)
-        );
+        if (existingSession) {
+          toast.info(`Job Card ${matchingCard.JobCardNo} is already queued in your session bar.`);
+          setScannedSessions((prev) =>
+            prev.map((s) => (s.id === existingSession.id ? { ...s, isMinimized: false } : s))
+          );
+          setActiveSessionId(existingSession.id);
+          setJobCardData(existingSession.jobCardData);
+          setMachineList(existingSession.machineList);
+          setMachineData(existingSession.machineData);
+          setSelectedMachineId(existingSession.selectedMachineId);
+          setParsedIds(existingSession.parsedIds);
+          return;
+        }
+      }
+
+      // Resolve machine binding for this Job Card
+      let resolvedSelId = "";
+      let resolvedMachData = null;
+
+      if (matchingCard && lockedMasterObj) {
+        const binding = buildCardBindingForMasterMachine(lockedMasterObj, jobCardMachines);
+        resolvedSelId = binding.selectedMachineId;
+        resolvedMachData = binding.machineData;
       } else if (ids.F_MachineMaster) {
-        matchingMachine = jobCardMachines.find(
+        const matched = jobCardMachines.find(
           (m) =>
             String(m.ID) === String(ids.F_MachineMaster) ||
             String(m.F_MachineMaster) === String(ids.F_MachineMaster)
         );
+        if (matched) {
+          resolvedSelId = String(matched.ID);
+          resolvedMachData = {
+            ...matched,
+            _targetMachineMasterId: Number(matched.F_MachineMaster),
+            _switchPreview: computeSwitchPreviewForMachine(
+              { ID: matched.F_MachineMaster, Name: matched.MachineName },
+              jobCardMachines
+            ),
+          };
+        }
+      } else if (jobCardMachines.length > 0) {
+        // Default preview to first unstarted step if operator didn't pre-lock a machine
+        const firstUnstarted = jobCardMachines.find((m) => !m.StartTime && !(m.IsBypassed === 1 || m.IsBypassed === true));
+        if (firstUnstarted) {
+          resolvedSelId = String(firstUnstarted.ID);
+          resolvedMachData = {
+            ...firstUnstarted,
+            _targetMachineMasterId: Number(firstUnstarted.F_MachineMaster),
+            _switchPreview: computeSwitchPreviewForMachine(
+              { ID: firstUnstarted.F_MachineMaster, Name: firstUnstarted.MachineName },
+              jobCardMachines
+            ),
+          };
+        }
       }
 
-      if (matchingMachine) {
-        setMachineData(matchingMachine);
-        setSelectedMachineId(String(matchingMachine.ID));
-      } else {
-        setMachineData(null);
-        setSelectedMachineId("");
-      }
+      setMachineData(resolvedMachData);
+      setSelectedMachineId(resolvedSelId);
 
       // ── Create / register new session OR update existing in silent mode ─────
       if (matchingCard && !isSilent) {
@@ -4341,8 +3752,8 @@ const QRScanner = () => {
           id: newSessionId,
           jobCardData: matchingCard,
           machineList: jobCardMachines,
-          machineData: matchingMachine || null,
-          selectedMachineId: matchingMachine ? String(matchingMachine.ID) : "",
+          machineData: resolvedMachData,
+          selectedMachineId: resolvedSelId,
           parsedIds: updatedParsedIds,
           isMinimized: false,
           label: `JC-${jcNo}`
@@ -4352,12 +3763,22 @@ const QRScanner = () => {
       } else if (matchingCard && isSilent) {
         setScannedSessions(prev => prev.map(s => {
           if (String(s.jobCardData?.ID) === String(matchingCard.ID)) {
+            const targetMasterForRefresh =
+              workingMachineIdRef.current ||
+              s.machineData?._targetMachineMasterId ||
+              s.machineData?.F_MachineMaster;
+            const refreshMasterObj = (masterMachinesRef.current || []).find(
+              (m) => String(m.ID) === String(targetMasterForRefresh)
+            );
+            const refreshedBinding = refreshMasterObj
+              ? buildCardBindingForMasterMachine(refreshMasterObj, jobCardMachines)
+              : null;
             return {
               ...s,
               jobCardData: matchingCard,
               machineList: jobCardMachines,
-              machineData: matchingMachine || s.machineData,
-              selectedMachineId: matchingMachine ? String(matchingMachine.ID) : s.selectedMachineId,
+              machineData: refreshedBinding ? refreshedBinding.machineData : (resolvedMachData || s.machineData),
+              selectedMachineId: refreshedBinding ? refreshedBinding.selectedMachineId : (resolvedSelId || s.selectedMachineId),
               parsedIds: updatedParsedIds
             };
           }
@@ -4890,16 +4311,16 @@ const QRScanner = () => {
     // ── Start All validation ──────────────────────────────────────────────────
     const allHaveMachine  = scannedSessions.every(s => !!s.machineData);
     const firstMachineId  = scannedSessions[0]?.machineData
-      ? String(scannedSessions[0].machineData.F_MachineMaster || scannedSessions[0].machineData.ID || "")
+      ? String(scannedSessions[0].machineData._targetMachineMasterId || scannedSessions[0].machineData.F_MachineMaster || scannedSessions[0].machineData.ID || "")
       : null;
     const allSameMachine  = allHaveMachine && scannedSessions.every(s => {
-      const mid = String(s.machineData.F_MachineMaster || s.machineData.ID || "");
+      const mid = String(s.machineData._targetMachineMasterId || s.machineData.F_MachineMaster || s.machineData.ID || "");
       return mid === firstMachineId;
     });
-    const noneStarted     = scannedSessions.every(s =>
-      !s.machineData?.StartTime || String(s.machineData.StartTime).trim() === ""
+    const pendingToStart  = scannedSessions.filter(s =>
+      s.machineData && (!s.machineData.StartTime || String(s.machineData.StartTime).trim() === "")
     );
-    const canStartAll     = scannedSessions.length > 1 && allHaveMachine && allSameMachine && noneStarted;
+    const canStartAll     = pendingToStart.length > 1 && allHaveMachine && allSameMachine;
 
     // Reason why Start All button is disabled (shown as tooltip)
     let disabledReason = "";
@@ -4908,22 +4329,9 @@ const QRScanner = () => {
     } else if (!allHaveMachine) {
       disabledReason = "Select machine in all sessions first";
     } else if (!allSameMachine) {
-      disabledReason = "All sessions must have same machine selected";
-    } else if (!noneStarted) {
-      disabledReason = "One or more sessions already started";
-    }
-
-    // ── Switch All validation (Identical machines across all queued sessions & none started) ──
-    const canSwitchAll    = scannedSessions.length > 1 && allHaveMachine && allSameMachine && noneStarted;
-    let switchDisabledReason = "";
-    if (scannedSessions.length <= 1) {
-      switchDisabledReason = "Need at least 2 sessions";
-    } else if (!allHaveMachine) {
-      switchDisabledReason = "Select machine in all sessions first";
-    } else if (!allSameMachine) {
-      switchDisabledReason = "All sessions must have same machine selected";
-    } else if (!noneStarted) {
-      switchDisabledReason = "One or more sessions already started";
+      disabledReason = "All sessions must have same working machine";
+    } else if (pendingToStart.length === 0) {
+      disabledReason = "All sessions already started";
     }
 
     // ── Stop All validation ───────────────────────────────────────────────────
@@ -5033,7 +4441,7 @@ const QRScanner = () => {
                       ? " ⏸️ Paused"
                       : isStarted
                         ? " ⚡ Running"
-                        : ` — ${session.machineData?.MachineName || "Machine"} ⏳`
+                        : ` — ${session.machineData?.MachineName || "Machine"}${session.machineData?._switchPreview?.shortBadge ? ` (${session.machineData._switchPreview.shortBadge})` : " ⏳"}`
                 }
               </span>
               <button
@@ -5054,42 +4462,8 @@ const QRScanner = () => {
           );
         })}
 
-        {/* Bulk Action Buttons (Switch All, Start All & Stop All) */}
+        {/* Bulk Action Buttons (Start All, Pause All & Stop All) */}
         <div style={{ marginLeft: "auto", display: "flex", alignItems: "center", gap: "10px", flexWrap: "wrap" }}>
-          {/* Switch All button */}
-          <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", gap: "2px" }}>
-            {!canSwitchAll && switchDisabledReason && (
-              <span style={{ color: "#38bdf8", fontSize: "10px", fontWeight: 600, whiteSpace: "nowrap" }}>
-                ℹ️ {switchDisabledReason}
-              </span>
-            )}
-            <button
-              onClick={canSwitchAll ? handleOpenBulkSwapModal : undefined}
-              disabled={!canSwitchAll || bulkStartLoading || bulkStopLoading || swapSubmitLoading}
-              title={canSwitchAll ? `Switch machine for all ${scannedSessions.length} sessions` : switchDisabledReason}
-              style={{
-                background: canSwitchAll
-                  ? "linear-gradient(135deg, #0284c7, #38bdf8)"
-                  : "#1e293b",
-                color: canSwitchAll ? "#fff" : "#475569",
-                border: `1px solid ${canSwitchAll ? "transparent" : "#334155"}`,
-                borderRadius: "20px",
-                padding: "6px 16px",
-                fontSize: "12px",
-                fontWeight: 700,
-                cursor: canSwitchAll && !bulkStartLoading && !bulkStopLoading && !swapSubmitLoading ? "pointer" : "not-allowed",
-                display: "flex",
-                alignItems: "center",
-                gap: "6px",
-                whiteSpace: "nowrap",
-                boxShadow: canSwitchAll ? "0 2px 8px rgba(56,189,248,0.3)" : "none",
-                transition: "all 0.3s",
-                opacity: canSwitchAll ? 1 : 0.5
-              }}
-            >
-              <FaExchangeAlt /> Switch All ({scannedSessions.length})
-            </button>
-          </div>
 
           {/* Start All button */}
           <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", gap: "2px" }}>
@@ -5212,8 +4586,20 @@ const QRScanner = () => {
   if (jobCardData) {
     return (
       <>
+        <ToastContainer position="top-right" autoClose={3800} newestOnTop />
         <MinimizedSessionsBar />
         <div style={{ paddingBottom: scannedSessions.length > 0 ? "70px" : "0" }}>
+          <div className="container-fluid pt-2">
+            <WorkingMachineLockBar
+              masterMachines={masterMachines}
+              loading={masterMachinesLoading}
+              typeFilter={workingMachineTypeFilter}
+              onTypeFilterChange={setWorkingMachineTypeFilter}
+              workingMachineId={workingMachineId}
+              onSelectWorkingMachine={handleSelectWorkingMachine}
+              isKioskLocked={isKioskLocked}
+            />
+          </div>
           <ScannedJobCardView
             jobCard={activeSession ? activeSession.jobCardData : jobCardData}
             parsedIds={parsedIds}
@@ -5231,24 +4617,14 @@ const QRScanner = () => {
             skipMachineIds={skipMachineIds}
             onMinimize={activeSessionId ? () => handleMinimizeAndScanAnother(activeSessionId) : null}
             sessionCount={scannedSessions.length}
-            onOpenSwapModal={handleOpenSwapModal}
             onOpenLogsModal={handleOpenLogsModal}
             onOpenBypassModal={handleOpenBypassModal}
             onPauseMachine={handleOpenPauseModal}
             onResumeMachine={handleResumeMachine}
+            masterMachines={masterMachines}
+            workingMachineId={workingMachineId}
           />
         </div>
-
-        <MachineSwapModal
-          isOpen={isSwapModalOpen}
-          onClose={handleCloseSwapModal}
-          currentMachine={swapTargetMachine}
-          jobCard={jobCardData || activeSession?.jobCardData}
-          availableMachines={allAvailableMachines.length > 0 ? allAvailableMachines : (machineList && machineList.length > 0 ? machineList : (activeSession?.machineList || []))}
-          loadingMachines={swapMachinesLoading}
-          onSubmitSwap={handleSubmitMachineSwap}
-          submitLoading={swapSubmitLoading}
-        />
 
         <MachineBypassModal
           isOpen={isBypassModalOpen}
@@ -5283,8 +4659,18 @@ const QRScanner = () => {
   // ── Default: Camera Scanner View ─────────────────────────────────────────────
   return (
     <>
+      <ToastContainer position="top-right" autoClose={3800} newestOnTop />
       <MinimizedSessionsBar />
       <div className="container-fluid" style={{ fontFamily: "Poppins, sans-serif", paddingBottom: scannedSessions.length > 0 ? "70px" : "0" }}>
+      <WorkingMachineLockBar
+        masterMachines={masterMachines}
+        loading={masterMachinesLoading}
+        typeFilter={workingMachineTypeFilter}
+        onTypeFilterChange={setWorkingMachineTypeFilter}
+        workingMachineId={workingMachineId}
+        onSelectWorkingMachine={handleSelectWorkingMachine}
+        isKioskLocked={isKioskLocked}
+      />
 
       <style>{`
         @keyframes scan {
@@ -5704,18 +5090,7 @@ const QRScanner = () => {
       </div>
       </div>
 
-      <MachineSwapModal
-        isOpen={isSwapModalOpen}
-        onClose={handleCloseSwapModal}
-        currentMachine={swapTargetMachine}
-        jobCard={jobCardData || activeSession?.jobCardData}
-        availableMachines={allAvailableMachines.length > 0 ? allAvailableMachines : (machineList && machineList.length > 0 ? machineList : (activeSession?.machineList || []))}
-        loadingMachines={swapMachinesLoading}
-        onSubmitSwap={handleSubmitMachineSwap}
-        submitLoading={swapSubmitLoading}
-        isBulk={isBulkSwap}
-        sessionsList={scannedSessions}
-      />
+
 
       <MachineBypassModal
         isOpen={isBypassModalOpen}

@@ -145,22 +145,26 @@ const SideBar = () => {
                                   >
                                     {data.content && data.content.length > 0 ?
                                         <>
-                                          <Link to={data.to} className={data.hasMenu ? 'has-arrow' : ''}
-                                            onClick={() => { handleSubmenuActive(data.title)}}
+                                          <Link to={"#"} className={data.hasMenu ? 'has-arrow' : ''}
+                                            style={{ fontWeight: 600 }}
+                                            onClick={(e) => { e.preventDefault(); handleSubmenuActive(data.title); }}
                                           >
                                             {data.title}
                                           </Link>
                                           <Collapse in={state.activeSubmenu === data.title ? true :false}>
                                               <ul className={`${menuClass === "mm-collapse" ? "mm-show" : ""}`}>
-                                                {data.content && data.content.map((data,index) => {
-                                                  return(	
-                                                    <>
-                                                      <li key={index}>
-                                                        <Link className={`${path === data.to ? "mm-active" : ""}`} to={data.to} onClick={closeSidebarMobile}>{data.title}</Link>
-                                                      </li>
-                                                    </>
-                                                  )
-                                                })}
+                                                {data.content && data.content.map((subItem, subIdx) => (
+                                                  <li key={subIdx}>
+                                                    <Link
+                                                      className={`${path.toLowerCase() === (subItem.to || '').toLowerCase() ? "mm-active" : ""}`}
+                                                      to={subItem.to}
+                                                      style={{ paddingLeft: '3.2rem', fontSize: '0.86rem' }}
+                                                      onClick={closeSidebarMobile}
+                                                    >
+                                                      {subItem.title}
+                                                    </Link>
+                                                  </li>
+                                                ))}
                                               </ul>
                                           </Collapse>
                                         </>

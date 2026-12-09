@@ -1,9 +1,10 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useContext } from "react";
 import axios from "axios";
 import { useDispatch } from "react-redux";
 import { useLocation, useNavigate } from "react-router-dom";
 import { Fn_FillListData, Fn_GetReport } from "../../store/Functions";
 import { API_WEB_URLS } from "../../constants/constAPI";
+import { ThemeContext } from "../../context/ThemeContext";
 import ReactApexChart from "react-apexcharts";
 import {
   Modal,
@@ -73,6 +74,15 @@ function ContainerReport() {
   const dispatch = useDispatch();
   const location = useLocation();
   const navigate = useNavigate();
+  const { background } = useContext(ThemeContext);
+  const isDark =
+    (background?.value ||
+      (typeof document !== "undefined" ? document.body?.getAttribute("data-theme-version") : "dark") ||
+      "dark") === "dark";
+  const chartText = isDark ? "#e2e8f0" : "#0f172a";
+  const chartMuted = isDark ? "#94a3b8" : "#475569";
+  const chartGrid = isDark ? "#2f2f46" : "#e2e8f0";
+  const axisLineColor = isDark ? "#64748b" : "#475569";
 
   useEffect(() => {
     fetchData();
@@ -109,7 +119,7 @@ function ContainerReport() {
       if (!item || typeof item !== "object") return null;
 
       const statusMap = { 0: "Not Started", 1: "Running", 2: "Done" };
-      const colorMap = { 0: "#dc3545", 1: "#ffc107", 2: "#28a745" };
+      const colorMap = { 0: "#dc2626", 1: "#f59e0b", 2: "#16a34a" };
 
       const statusCode = item.ContainerStatusCode ?? 0;
       const percentage = item.Percentage ?? 0;
@@ -117,7 +127,7 @@ function ContainerReport() {
 
       return {
         name: statusMap[statusCode] || "Unknown",
-        data: [Math.round(percentage)],
+        data: [count],
         color: colorMap[statusCode] || "#6c757d",
         count: count,
       };
@@ -181,9 +191,12 @@ function ContainerReport() {
     }
 
     return {
+      theme: { mode: isDark ? "dark" : "light" },
       chart: {
         type: "bar",
         height: 350,
+        background: "transparent",
+        foreColor: chartText,
         toolbar: { show: false },
         events: {
           dataPointSelection: function (event, chartContext, config) {
@@ -216,17 +229,16 @@ function ContainerReport() {
       plotOptions: {
         bar: {
           horizontal: false,
-          columnWidth: "55%",
-          endingShape: "rounded",
-          borderRadius: 5,
+          columnWidth: "68%",
+          borderRadius: 0,
         },
       },
       dataLabels: {
         enabled: true,
         formatter: function (val, opts) {
           const series = statusDistribution[opts.seriesIndex];
-          if (!series) return `${val}%`;
-          return `${val}% (${series.count || 0})`;
+          if (!series) return `${val}`;
+          return `${series.count ?? val} Containers`;
         },
         style: {
           fontSize: "12px",
@@ -241,54 +253,65 @@ function ContainerReport() {
       },
       xaxis: {
         categories: ["Container Status Distribution"],
+        title: {
+          text: "Shipment Status",
+          style: { fontSize: "13px", fontWeight: 600, color: chartMuted },
+        },
         labels: {
           style: {
-            fontSize: "14px",
-            fontWeight: 500,
-            colors: "#787878",
+            fontSize: "13px",
+            fontWeight: 600,
+            colors: chartText,
           },
         },
-        axisBorder: { show: false },
-        axisTicks: { show: false },
+        axisBorder: { show: true, color: axisLineColor, height: 1.5 },
+        axisTicks: { show: true, color: axisLineColor, height: 6 },
       },
       yaxis: {
         title: {
-          text: "Percentage (%)",
+          text: "Containers (Qty)",
           style: {
-            fontSize: "14px",
-            fontWeight: 500,
-            colors: "#787878",
+            fontSize: "13px",
+            fontWeight: 600,
+            color: chartMuted,
           },
         },
+        axisBorder: { show: true, color: axisLineColor, width: 1.5 },
+        axisTicks: { show: true, color: axisLineColor, width: 6 },
         labels: {
           style: {
-            fontSize: "14px",
+            fontSize: "13px",
             fontWeight: 500,
-            colors: "#787878",
+            colors: chartText,
           },
           formatter: function (val) {
-            return val + "%";
+            return Math.round(val);
           },
         },
       },
-      grid: { show: false },
+      grid: { borderColor: chartGrid, strokeDashArray: 3, xaxis: { lines: { show: false } }, yaxis: { lines: { show: true } } },
       legend: {
         position: "top",
         horizontalAlign: "left",
-        fontWeight: 300,
-        fontSize: "16px",
+        fontWeight: 600,
+        fontSize: "13px",
         fontFamily: "poppins",
-        colors: ["#202020"],
-        markers: { radius: 12 },
+        labels: { colors: chartText },
+        formatter: function (seriesName, opts) {
+          const s = statusDistribution[opts.seriesIndex];
+          return s ? `${seriesName}: ${s.count ?? 0} containers` : seriesName;
+        },
+        markers: { radius: 0 },
       },
       fill: { opacity: 1 },
       colors: statusDistribution.map((item) => item.color),
       tooltip: {
+        theme: isDark ? "dark" : "light",
         y: {
           formatter: function (val, opts) {
             const series = statusDistribution[opts.seriesIndex];
-            if (!series) return `${val}%`;
-            return `${series.name}: ${val}% (${series.count || 0} containers)`;
+            if (!series) return `${val} containers`;
+            return `${series.name}: ${series.count ?? val} containers`;
           },
         },
       },
@@ -1406,11 +1429,7 @@ function ContainerReport() {
                                   {dept.key !== "Machining" && (
                                     <div className="step-progress">
                                       <span className="progress-percentage">
-                                        {percentage}%
-                                      </span>
-                                      <span>
-                                        {" "}
-                                        ({actual}/{total})
+                                        {actual} / {total} Qty
                                       </span>
                                     </div>
                                   )}
