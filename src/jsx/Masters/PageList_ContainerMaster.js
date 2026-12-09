@@ -35,7 +35,7 @@ const getAuthHeaders = () => {
 };
 
 export const PageList_ContainerMaster = () => {
-	useTranslation(); // subscribe: re-render on EN/HI toggle
+	const { i18n: _i18nLang } = useTranslation(); // re-render on EN/HI toggle
 	const [State, setState] = useState({
 		id: 0,
 		FillArray: [],
@@ -1013,7 +1013,7 @@ export const PageList_ContainerMaster = () => {
 		},
 
 	]
-	const columns = useMemo( () => COLUMNS, [canEdit, canDelete, selectedRowKeys, selectedRows] )
+	const columns = useMemo( () => COLUMNS, [canEdit, canDelete, selectedRowKeys, selectedRows, _i18nLang.language] )
 	const data = useMemo( () => gridData, [gridData] )
 	const tableInstance = useTable({
 		columns,

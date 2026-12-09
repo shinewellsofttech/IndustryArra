@@ -19,7 +19,7 @@ import { tr } from "../../i18n/phraseTranslator";
 import { useTranslation } from "react-i18next";
 
 export const PageList_RejectionStore = () => {
-	useTranslation(); // subscribe: re-render on EN/HI toggle
+	const { i18n: _i18nLang } = useTranslation(); // re-render on EN/HI toggle
 	const [State, setState] = useState({
 		id: 0,
 		FillArray: [],
@@ -120,7 +120,7 @@ export const PageList_RejectionStore = () => {
 		//   }, 
 
 	]
-	const columns = useMemo( () => COLUMNS, [] )
+	const columns = useMemo( () => COLUMNS, [_i18nLang.language] )
 	const data = useMemo( () => gridData, [gridData] )
 	const tableInstance = useTable({
 		columns,

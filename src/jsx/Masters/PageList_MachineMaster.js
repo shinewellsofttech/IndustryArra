@@ -18,7 +18,7 @@ import { tr } from "../../i18n/phraseTranslator";
 import { useTranslation } from "react-i18next";
 
 export const PageList_MachineMaster = () => {
-	useTranslation(); // subscribe: re-render on EN/HI toggle
+	const { i18n: _i18nLang } = useTranslation(); // re-render on EN/HI toggle
 	const [gridData, setGridData] = useState([]);
 	const [categoryList, setCategoryList] = useState([]);
 	const [statusFilter, setStatusFilter] = useState("ALL"); // ALL | ACTIVE | INACTIVE
@@ -184,7 +184,7 @@ export const PageList_MachineMaster = () => {
 		}, 
 	];
 
-	const columns = useMemo( () => COLUMNS, [safeCategoryList, canEdit, togglingId] );
+	const columns = useMemo( () => COLUMNS, [safeCategoryList, canEdit, togglingId, _i18nLang.language] );
 
 	const activeCount = useMemo(() => 
 		safeGridData.filter(m => m.IsActive !== false && m.IsActive !== 0 && m.IsActive !== "0").length, 
