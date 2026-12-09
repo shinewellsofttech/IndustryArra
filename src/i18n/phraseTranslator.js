@@ -4,34 +4,46 @@ import phrasesHi from "./locales/hi/phrases.json";
 import { translateDynamicLabel } from "./dynamicTranslator";
 import { translateApiMessage } from "./apiMessageTranslator";
 
+// Collapse internal whitespace/newlines (JSX text often spans multiple lines)
+const normalizeWs = (s) => String(s).replace(/\s+/g, " ").trim();
+
 const LOWER_PHRASE_MAP = new Map();
 for (const [k, v] of Object.entries(phrasesHi || {})) {
   if (k && v) {
-    LOWER_PHRASE_MAP.set(k.toLowerCase(), v);
+    LOWER_PHRASE_MAP.set(normalizeWs(k).toLowerCase(), v);
   }
 }
 
 export function tr(raw, langOverride = null) {
   if (raw === null || raw === undefined) return "";
-  const str = String(raw);
-  if (!str.trim()) return str;
+  const original = String(raw);
+  if (!original.trim()) return original;
 
   const lang = langOverride || i18n?.language || "en";
-  if (!String(lang).toLowerCase().startsWith("hi")) return str;
+  if (!String(lang).toLowerCase().startsWith("hi")) return original;
+
+  // Preserve outer whitespace exactly; translate the normalized inner text
+  const leadWs = original.match(/^\s*/)?.[0] || "";
+  const trailWs = original.match(/\s*$/)?.[0] || "";
+  const str = normalizeWs(original);
+  const wrap = (s) => leadWs + s + trailWs;
 
   // 1. Check API validation regex patterns first
   const apiTranslated = translateApiMessage(str);
-  if (apiTranslated !== str) return apiTranslated;
+  if (apiTranslated !== str) return wrap(apiTranslated);
 
   // 2. Direct full-string match
-  if (phrasesHi[str]) return phrasesHi[str];
-  const lowerFull = str.trim().toLowerCase();
+  if (phrasesHi[str]) return wrap(phrasesHi[str]);
+  const lowerFull = str.toLowerCase();
   if (LOWER_PHRASE_MAP.has(lowerFull)) {
-    const leadWs = str.match(/^\s*/)?.[0] || "";
-    const trailWs = str.match(/\s*$/)?.[0] || "";
-    return leadWs + LOWER_PHRASE_MAP.get(lowerFull) + trailWs;
+    return wrap(LOWER_PHRASE_MAP.get(lowerFull));
   }
 
+  const res = translateCore(str, langOverride);
+  return res === str ? original : wrap(res);
+}
+
+function translateCore(str, langOverride) {
   // 3. Separate leading prefix (whitespace / emojis / bullets) & trailing suffix (punctuation / whitespace)
   const leadMatch = str.match(/^([^\p{L}\p{N}(]*)/u);
   const trailMatch = str.match(/([\s:*?.!]*)$/u);

@@ -15,8 +15,10 @@ import axios from 'axios';
 import swal from 'sweetalert';
 import { FaCheckCircle, FaBan, FaPlus } from 'react-icons/fa';
 import { tr } from "../../i18n/phraseTranslator";
+import { useTranslation } from "react-i18next";
 
 export const PageList_MachineMaster = () => {
+	useTranslation(); // subscribe: re-render on EN/HI toggle
 	const [gridData, setGridData] = useState([]);
 	const [categoryList, setCategoryList] = useState([]);
 	const [statusFilter, setStatusFilter] = useState("ALL"); // ALL | ACTIVE | INACTIVE

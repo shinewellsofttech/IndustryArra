@@ -20,8 +20,10 @@ import { Fn_AddEditData, Fn_FillListData } from "../../store/Functions";
 import { OutTable, ExcelRenderer } from "react-excel-renderer";
 import * as XLSX from "xlsx";
 import { tr } from "../../i18n/phraseTranslator";
+import { useTranslation } from "react-i18next";
 
 export const PageList_CardMaster = () => {
+  useTranslation(); // subscribe: re-render on EN/HI toggle
   const [State, setState] = useState({
     id: 0,
     FillArray: [],

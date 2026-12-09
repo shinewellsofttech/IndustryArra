@@ -10,6 +10,7 @@ import {
   FaFolderOpen, FaCheckCircle, FaExclamationTriangle 
 } from "react-icons/fa";
 import { tr } from "../../i18n/phraseTranslator";
+import { useTranslation } from "react-i18next";
 
 const STAGE_KEY_OPTIONS = [
   { value: "", label: "-- Not Mapped --" },
@@ -29,6 +30,7 @@ const STAGE_KEY_OPTIONS = [
 ];
 
 export const PageList_DepartmentMaster = () => {
+  useTranslation(); // subscribe: re-render on EN/HI toggle
   const [departments, setDepartments] = useState([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);

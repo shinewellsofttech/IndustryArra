@@ -14,8 +14,10 @@ import { API_WEB_URLS } from '../../constants/constAPI';
 import { Fn_FillListData } from '../../store/Functions';
 import usePagePermissions from '../../helpers/usePagePermissions';
 import { tr } from "../../i18n/phraseTranslator";
+import { useTranslation } from "react-i18next";
 
 export const PageList_UserMaster = () => {
+	useTranslation(); // subscribe: re-render on EN/HI toggle
 	const [State, setState] = useState({
 		id: 0,
 		FillArray: [],

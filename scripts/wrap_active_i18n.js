@@ -4,7 +4,7 @@ const path = require("path");
 const parser = require("../node_modules/@babel/parser");
 const traverse = require("../node_modules/@babel/traverse").default;
 
-const SRC_ROOT = "d:\\Kuljeet\\Industry\\IndustryArra\\src";
+const SRC_ROOT = path.join(__dirname, "..", "src");
 const SRC_JSX = path.join(SRC_ROOT, "jsx");
 const UI_ATTRS = new Set(["placeholder", "title", "label", "aria-label", "alt"]);
 const phrasesHi = require("../src/i18n/locales/hi/phrases.json");

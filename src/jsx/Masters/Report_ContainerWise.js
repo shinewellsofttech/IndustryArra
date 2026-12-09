@@ -9,6 +9,7 @@ import { FaFilter, FaSync, FaSitemap, FaInfoCircle, FaMousePointer, FaSearch } f
 import ReactFlow, { MiniMap, Controls, Background, MarkerType, Handle, Position } from 'reactflow';
 import 'reactflow/dist/style.css';
 import { tr } from "../../i18n/phraseTranslator";
+import { useTranslation } from "react-i18next";
 
 // Helper to sort nodes by InspectionDate (with fallback to Id)
 const sortByHistory = (a, b, descending = false) => {
@@ -23,6 +24,7 @@ const sortByHistory = (a, b, descending = false) => {
 
 // ReactFlow Custom Node Component
 const FlowCustomNode = memo(({ data }) => {
+  useTranslation(); // subscribe: re-render on EN/HI toggle
   const { node, isHighlighted } = data;
   
   return (
@@ -96,6 +98,7 @@ const nodeTypes = {
 };
 
 export const Report_ContainerWise = () => {
+  useTranslation(); // subscribe: re-render on EN/HI toggle
   const [searchVal, setSearchVal] = useState('');
   const [gridData, setGridData] = useState([]);
   const [loading, setLoading] = useState(true);

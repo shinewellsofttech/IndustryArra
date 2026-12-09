@@ -16,8 +16,10 @@ import JSZip from 'jszip';
 import { Container } from 'reactstrap';
 import { FaExclamationTriangle } from 'react-icons/fa';
 import { tr } from "../../i18n/phraseTranslator";
+import { useTranslation } from "react-i18next";
 
 export const PageList_RejectionStore = () => {
+	useTranslation(); // subscribe: re-render on EN/HI toggle
 	const [State, setState] = useState({
 		id: 0,
 		FillArray: [],

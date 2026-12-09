@@ -20,6 +20,7 @@ import usePagePermissions from '../../helpers/usePagePermissions';
 import ProductionPlanningModal from "./ProductionPlanningModal";
 import { FaEdit, FaSave, FaExclamationTriangle, FaTrash } from 'react-icons/fa';
 import { tr } from "../../i18n/phraseTranslator";
+import { useTranslation } from "react-i18next";
 
 const getAuthHeaders = () => {
   const token =
@@ -34,6 +35,7 @@ const getAuthHeaders = () => {
 };
 
 export const PageList_ContainerMaster = () => {
+	useTranslation(); // subscribe: re-render on EN/HI toggle
 	const [State, setState] = useState({
 		id: 0,
 		FillArray: [],

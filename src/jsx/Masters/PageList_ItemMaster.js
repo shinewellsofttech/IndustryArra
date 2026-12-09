@@ -21,9 +21,12 @@ import JSZip from 'jszip';
 import usePagePermissions from '../../helpers/usePagePermissions';
 import { FaCheck, FaImage, FaDownload, FaTrash } from 'react-icons/fa';
 import { tr } from "../../i18n/phraseTranslator";
+import { useTranslation } from "react-i18next";
 
 
 export const PageList_ItemMaster = () => {
+	const { i18n: _i18nLang } = useTranslation(); // re-render on EN/HI toggle
+	const _uiLang = _i18nLang.language;
 	const [State, setState] = useState({
 		id: 0,
 		FillArray: [],
@@ -593,7 +596,7 @@ export const PageList_ItemMaster = () => {
 				return img ? (
 					<img
 						src={API_WEB_URLS.IMAGEURL + img}
-						alt={tr("Item")}
+						alt={tr("Item", _uiLang)}
 						style={{ maxWidth: '80px', height: 'auto', borderRadius: '4px', border: '1px solid #ddd', padding: '2px' }}
 						
 					/>
@@ -611,13 +614,13 @@ export const PageList_ItemMaster = () => {
 
 		  {
 			Header: () => (
-				<div>{tr("\n\t\t\t\t\tStatus\n\t\t\t\t\t")}<br />
+				<div>{tr("\n\t\t\t\t\tStatus\n\t\t\t\t\t", _uiLang)}<br />
 					<a 
 						href={`${process.env.PUBLIC_URL}/TEMPLATE_Item_Upload.xlsm`}
 						download="TEMPLATE_Item_Upload.xlsm"
 						className="badge bg-info text-decoration-none mt-1"
 						style={{ fontSize: '0.75rem', cursor: 'pointer' }}
-					>{tr("\n\t\t\t\t\t\t📥 Download Template\n\t\t\t\t\t")}</a>
+					>{tr("\n\t\t\t\t\t\t📥 Download Template\n\t\t\t\t\t", _uiLang)}</a>
 				</div>
 			),
 			id: 'uploadStatus',
@@ -637,7 +640,7 @@ export const PageList_ItemMaster = () => {
 			Cell: ({ row }) => {
 			  if (row.original.IsDataUploaded === 1) {
 				return (
-				  <Badge bg="success">{tr("\n\t\t\t\t\tUploaded\n\t\t\t\t  ")}</Badge>
+				  <Badge bg="success">{tr("\n\t\t\t\t\tUploaded\n\t\t\t\t  ", _uiLang)}</Badge>
 				);
 			  }
   
@@ -649,12 +652,12 @@ export const PageList_ItemMaster = () => {
 						variant="primary"
 						size="sm"
 						onClick={() => btnUploadOnClick(row.original.Id)}
-					  >{tr("\n\t\t\t\t\t\tUpload\n\t\t\t\t\t  ")}</Button>
+					  >{tr("\n\t\t\t\t\t\tUpload\n\t\t\t\t\t  ", _uiLang)}</Button>
 					  <Button
 						variant="success"
 						size="sm"
 						onClick={() => btnMarkAsUploaded(row.original)}
-						title={tr("Mark as Uploaded")}
+						title={tr("Mark as Uploaded", _uiLang)}
 					  >
 						<FaCheck />
 					  </Button>
@@ -700,14 +703,14 @@ export const PageList_ItemMaster = () => {
 					  variant="primary"
 					  size="sm"
 					  onClick={() => btnEditOnClick(row.original.Id)}
-					  title={tr("Edit")}
-					>{tr("\n\t\t\t\t\t  Edit\n\t\t\t\t\t")}</Button>
+					  title={tr("Edit", _uiLang)}
+					>{tr("\n\t\t\t\t\t  Edit\n\t\t\t\t\t", _uiLang)}</Button>
 				  )}
 				  <Button
 					variant="info"
 					size="sm"
 					onClick={() => btnDownloadImages(row.original)}
-					title={tr("Download Images")}
+					title={tr("Download Images", _uiLang)}
 				  >
 					<FaImage className="me-1" />
 					<FaDownload />
@@ -717,16 +720,16 @@ export const PageList_ItemMaster = () => {
 					  variant="success"
 					  size="sm"
 					  onClick={() => btnShowRowData(row.original)}
-					  title={tr("Export to Excel")}
+					  title={tr("Export to Excel", _uiLang)}
 					>
-					  <FaDownload className="me-1" />{tr(" Export\n\t\t\t\t\t")}</Button>
+					  <FaDownload className="me-1" />{tr(" Export\n\t\t\t\t\t", _uiLang)}</Button>
 				  )}
 				  {canDelete && (
 					<Button
 					  variant="danger"
 					  size="sm"
 					  onClick={() => btnDelete(row.original.Id)}
-					  title={tr("Delete")}
+					  title={tr("Delete", _uiLang)}
 					>
 					  <FaTrash />
 					</Button>
@@ -736,7 +739,7 @@ export const PageList_ItemMaster = () => {
 			},
 		  }, 
 
-	], [btnUploadOnClick, btnEditOnClick, btnDelete, btnDownloadImages, btnShowRowData, btnMarkAsUploaded, selectedIds, toggleSelectAll, toggleSelectOne, canEdit, canDelete]);
+	], [btnUploadOnClick, btnEditOnClick, btnDelete, btnDownloadImages, btnShowRowData, btnMarkAsUploaded, selectedIds, toggleSelectAll, toggleSelectOne, canEdit, canDelete, _uiLang]);
 
 	const data = useMemo( () => gridData, [gridData] )
 	const tableInstance = useTable({

@@ -4,10 +4,10 @@ const parser = require("../node_modules/@babel/parser");
 const traverse = require("../node_modules/@babel/traverse").default;
 
 const TARGETS = [
-  "d:\\Kuljeet\\Industry\\IndustryArra\\src\\jsx\\Reports\\ContainerComparisonReport.js",
-  "d:\\Kuljeet\\Industry\\IndustryArra\\src\\jsx\\Reports\\ContainerEntryReport.js",
-  "d:\\Kuljeet\\Industry\\IndustryArra\\src\\jsx\\NewReportingSystem\\ReportingShowSystem.js",
-  "d:\\Kuljeet\\Industry\\IndustryArra\\src\\jsx\\Reports\\MachineFlowMonitor.js",
+  path.join(__dirname, "..", "src", "jsx", "Reports", "ContainerComparisonReport.js"),
+  path.join(__dirname, "..", "src", "jsx", "Reports", "ContainerEntryReport.js"),
+  path.join(__dirname, "..", "src", "jsx", "NewReportingSystem", "ReportingShowSystem.js"),
+  path.join(__dirname, "..", "src", "jsx", "Reports", "MachineFlowMonitor.js"),
 ];
 
 const CHART_PROP_KEYS = new Set(["name", "text", "label", "title"]);
