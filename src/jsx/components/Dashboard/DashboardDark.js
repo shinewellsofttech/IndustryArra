@@ -12,6 +12,8 @@ import TrandingBlog from '../Lezato/Home/TrandingBlog';
 import CustomerMap from '../Lezato/Home/CustomerMap';
 import CustomersBlog from '../Lezato/Home/CustomersBlog';
 import DeliveryMaps from '../Lezato/Home/DeliveryMaps';
+import { useTranslation } from "react-i18next";
+import { tr } from "../../../i18n/phraseTranslator";
 
 const RevenuChart = loadable(() =>
 	pMinDelay(import("../Lezato/Home/RevenuChart"), 1000)
@@ -25,6 +27,7 @@ const cardBlog = [
 ];
 
 const DashboardDark = () => {
+  useTranslation();
 	const { changeBackground, background } = useContext(ThemeContext);
 	  useEffect(() => {
 		changeBackground({ value: "dark", label: "Dark" });
@@ -32,11 +35,11 @@ const DashboardDark = () => {
 	return(
 		<>
 			<div className="mb-sm-4 d-flex flex-wrap align-items-center text-head">
-				<h2 className="mb-3 me-auto">Dashboard</h2>
+				<h2 className="mb-3 me-auto">{tr("Dashboard")}</h2>
 				<div>
 					<ol className="breadcrumb">
-						<li className="breadcrumb-item"><Link to={"#"}>Dashboard</Link></li>
-						<li className="breadcrumb-item"><Link to={"#"}>Dashboard</Link></li>
+						<li className="breadcrumb-item"><Link to={"#"}>{tr("Dashboard")}</Link></li>
+						<li className="breadcrumb-item"><Link to={"#"}>{tr("Dashboard")}</Link></li>
 					</ol>
 				</div>
 			</div>	
@@ -70,12 +73,12 @@ const DashboardDark = () => {
 					<div className="card">
 						<div className="card-header border-0 flex-wrap pb-0">
 							<div className="mb-sm-0 mb-2">	
-								<h4 className="fs-20">Today’s Revenue</h4>
-								<span>Lorem ipsum dolor sit amet, consectetur</span>
+								<h4 className="fs-20">{tr("Today’s Revenue")}</h4>
+								<span>{tr("Lorem ipsum dolor sit amet, consectetur")}</span>
 							</div>	
 							<div>
 								<h2 className="font-w700 mb-0">$ 240.45</h2>	
-							<p className="mb-0 font-w700"><span className="text-success">0,5% </span>than last day</p>
+							<p className="mb-0 font-w700"><span className="text-success">0,5% </span>{tr("than last day")}</p>
 							</div>
 						</div>
 						<div className="card-body py-0">
@@ -91,8 +94,8 @@ const DashboardDark = () => {
 							<div className="card">
 								<div className="card-header border-0">
 									<div>
-										<h4 className="fs-20 mb-1">Daily Trending Menus</h4>
-										<span>Lorem ipsum dolor sit amet, consectetur</span>
+										<h4 className="fs-20 mb-1">{tr("Daily Trending Menus")}</h4>
+										<span>{tr("Lorem ipsum dolor sit amet, consectetur")}</span>
 									</div>	
 								</div>
 								<DailyTrending />								
@@ -102,8 +105,8 @@ const DashboardDark = () => {
 							<div className="card">
 								<div className="card-header border-0">
 									<div>
-										<h4 className="fs-20 mb-1">Trending Keyword</h4>
-										<span>Lorem ipsum dolor sit amet, consectetur</span>
+										<h4 className="fs-20 mb-1">{tr("Trending Keyword")}</h4>
+										<span>{tr("Lorem ipsum dolor sit amet, consectetur")}</span>
 									</div>	
 								</div>
 								<TrandingBlog />

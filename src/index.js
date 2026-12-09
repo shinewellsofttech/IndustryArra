@@ -8,6 +8,7 @@ import { store } from './store/store';
 import { injectStore } from './services/AuthSessionManager';
 import ThemeContext from "./context/ThemeContext";
 import "./services/setupAxiosInterceptors";
+import "./i18n";
 
 // Import Icons Globally to prevent empty boxes/missing icons
 import "./icons/font-awesome/css/fontawesome.min.css";
@@ -28,7 +29,12 @@ injectStore(store);
 const fontStyle = document.createElement('style');
 fontStyle.innerHTML = `
 body {
-  font-family: -apple-system, BlinkMacSystemFont, "San Francisco", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, "San Francisco", "Helvetica Neue", Helvetica, Arial, "Noto Sans Devanagari", sans-serif;
+}
+
+html[lang="hi"] body {
+  font-family: "Noto Sans Devanagari", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  line-height: 1.48;
 }
 
 `;

@@ -7,8 +7,11 @@ import {
 } from '../../store/actions/AuthActions';
 // image
 import logo from "../../images/logo-full.png";
+import { useTranslation } from "react-i18next";
+import { tr } from "../../i18n/phraseTranslator";
 
 function Register(props) {
+  useTranslation();
     const [email, setEmail] = useState('');
     let errorsObj = { email: '', password: '' };
     const [errors, setErrors] = useState(errorsObj);
@@ -48,7 +51,7 @@ function Register(props) {
                         <img src={logo} alt="" />
                       </Link>
                     </div>
-                    <h4 className="text-center mb-4 ">Sign up your account</h4>
+                    <h4 className="text-center mb-4 ">{tr("Sign up your account")}</h4>
 					{props.errorMessage && (
 						<div className=''>
 							{props.errorMessage}
@@ -62,29 +65,29 @@ function Register(props) {
                     <form onSubmit={onSignUp}>
                       <div className="form-group mb-3">
                         <label className="mb-1 ">
-                          <strong>Username</strong>
+                          <strong>{tr("Username")}</strong>
                         </label>
                         <input
                           type="text"
                           className="form-control"
-                          placeholder="username"
+                          placeholder={tr("username")}
                         />
                       </div>
                       <div className="form-group mb-3">
                         <label className="mb-1 ">
-                          <strong>Email</strong>
+                          <strong>{tr("Email")}</strong>
                         </label>
                         <input
 							value={email}
 							onChange={(e) => setEmail(e.target.value)}
 							className="form-control"
-                          placeholder="hello@example.com"
+                          placeholder={tr("hello@example.com")}
                         />
                       </div>
 					  {errors.email && <div>{errors.email}</div>}
                       <div className="form-group mb-3">
                         <label className="mb-1 ">
-                          <strong>Password</strong>
+                          <strong>{tr("Password")}</strong>
                         </label>
                         <input
 							value={password}
@@ -100,17 +103,12 @@ function Register(props) {
                         <button
                           type="submit"
                           className="btn btn-primary btn-block"
-                        >
-                          Sign me up
-                        </button>
+                        >{tr("\n                          Sign me up\n                        ")}</button>
                       </div>
                     </form>
                     <div className="new-account mt-3">
-                      <p className="">
-                        Already have an account?{" "}
-                        <Link className="text-primary" to="/login">
-                          Sign in
-                        </Link>
+                      <p className="">{tr("\n                        Already have an account?")}{" "}
+                        <Link className="text-primary" to="/login">{tr("\n                          Sign in\n                        ")}</Link>
                       </p>
                     </div>
                   </div>

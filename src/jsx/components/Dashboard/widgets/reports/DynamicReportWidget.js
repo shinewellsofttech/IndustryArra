@@ -3,8 +3,11 @@ import { Card, Table, Badge, Spinner, Button } from "react-bootstrap";
 import { useNavigate } from "react-router-dom";
 import { FaChartLine, FaExternalLinkAlt, FaSync } from "react-icons/fa";
 import { reportBuilderService } from "../../../../../services/reportBuilderService";
+import { useTranslation } from "react-i18next";
+import { tr } from "../../../../../i18n/phraseTranslator";
 
 const DynamicReportWidget = ({ widgetConfig }) => {
+  useTranslation();
   const navigate = useNavigate();
   const [reports, setReports] = useState([]);
   const [selectedReportId, setSelectedReportId] = useState(widgetConfig?.reportId || null);
@@ -103,8 +106,7 @@ const DynamicReportWidget = ({ widgetConfig }) => {
             style={{ padding: "2px 6px", fontSize: "0.75rem" }}
             onClick={() => navigate(`/CustomReport/${selectedReportId}`)}
           >
-            <FaExternalLinkAlt /> Open
-          </Button>
+            <FaExternalLinkAlt />{tr(" Open\n          ")}</Button>
         </div>
       </Card.Header>
 
@@ -114,9 +116,7 @@ const DynamicReportWidget = ({ widgetConfig }) => {
             <Spinner animation="border" size="sm" variant="primary" />
           </div>
         ) : reportData.length === 0 ? (
-          <div className="text-center py-4 text-muted" style={{ fontSize: "0.8rem" }}>
-            No records in this report.
-          </div>
+          <div className="text-center py-4 text-muted" style={{ fontSize: "0.8rem" }}>{tr("\n            No records in this report.\n          ")}</div>
         ) : (
           <Table size="sm" hover className="mb-0" style={{ fontSize: "0.75rem" }}>
             <thead>

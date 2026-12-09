@@ -2,8 +2,11 @@ import React from "react";
 import { Link , useNavigate} from "react-router-dom";
 // image
 import logo from "../../images/logo-full.png";
+import { useTranslation } from "react-i18next";
+import { tr } from "../../i18n/phraseTranslator";
 
 const LockScreen = () => {
+  useTranslation();
   const Navigate = useNavigate();
   const submitHandler = (e) => {
     e.preventDefault();
@@ -23,11 +26,11 @@ const LockScreen = () => {
                         <img src={logo} alt="" />
                       </Link>
                     </div>
-                    <h4 className="text-center mb-4 ">Account Locked</h4>
+                    <h4 className="text-center mb-4 ">{tr("Account Locked")}</h4>
                     <form onSubmit={(e) => submitHandler(e)}>
                       <div className="form-group mb-3">
                         <label className="">
-                          <strong>Password</strong>
+                          <strong>{tr("Password")}</strong>
                         </label>
                         <input
                           type="password"
@@ -39,9 +42,7 @@ const LockScreen = () => {
                         <button
                           type="submit"
                           className="btn btn-primary btn-block"
-                        >
-                          Unlock
-                        </button>
+                        >{tr("\n                          Unlock\n                        ")}</button>
                       </div>
                     </form>
                   </div>

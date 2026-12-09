@@ -22,7 +22,10 @@ import * as XLSX from "xlsx";
 import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import usePagePermissions from "../../helpers/usePagePermissions";
+import { useTranslation } from "react-i18next";
+import { tr } from "../../i18n/phraseTranslator";
 const PageList_CardMaster = () => {
+  useTranslation();
   const [State, setState] = useState({
     id: 0,
     FillArray: [],
@@ -111,14 +114,14 @@ const PageList_CardMaster = () => {
   const btnCreateJobCard = async () => {
     // If IsSample is true, skip validation for selectedIds
     if (!IsSample && selectedIds.length === 0) {
-      alert("Please select at least one row");
+      alert(tr("Please select at least one row"));
       return;
     }
 
     // Use selectedCML (F_ContainerMasterL) to uniquely identify the selected row
     const obj = State?.FillArray?.find(item => item.F_ContainerMasterL == selectedCML);
     if (!obj) {
-      toast.error("Please select a valid item before continuing.");
+      toast.error(tr("Please select a valid item before continuing."));
       return;
     }
 
@@ -156,8 +159,7 @@ const PageList_CardMaster = () => {
         "#"
       );
       toast.success(({ closeToast }) => (
-        <div>
-          Job cards created successfully.{" "}
+        <div>{tr("\n          Job cards created successfully.")}{" "}
           <button
             type="button"
             onClick={() => {
@@ -173,16 +175,14 @@ const PageList_CardMaster = () => {
               padding: 0,
               fontWeight: 600,
             }}
-          >
-            Click here to go to JobCardForm
-          </button>
+          >{tr("\n            Click here to go to JobCardForm\n          ")}</button>
         </div>
       ), {
         closeOnClick: false,
       });
     } catch (error) {
       console.error("Error while creating job cards", error);
-      toast.error("Unable to create job cards. Please try again.");
+      toast.error(tr("Unable to create job cards. Please try again."));
     } finally {
       setIsSubmitting(false);
     }
@@ -217,7 +217,7 @@ const PageList_CardMaster = () => {
       );
     } catch (error) {
       console.error("Error submitting form:", error);
-      alert("An error occurred while submitting the form. Please try again.");
+      alert(tr("An error occurred while submitting the form. Please try again."));
     }
   };
 
@@ -249,7 +249,7 @@ const PageList_CardMaster = () => {
       fetchData();
     } catch (error) {
       console.error("Error submitting amount:", error);
-      alert("Error submitting amount");
+      alert(tr("Error submitting amount"));
     }
   };
 
@@ -338,25 +338,25 @@ const PageList_CardMaster = () => {
         >
           <div style={{ textAlign: "center", color: "#fff" }}>
             <Spinner color="light" />
-            <div className="mt-2">Processing...</div>
+            <div className="mt-2">{tr("Processing...")}</div>
           </div>
         </div>
       )}
       {/* <Breadcrumbs title={breadCrumbTitle} breadcrumbItem={breadcrumbItem} /> */}
       <Row className="mb-3 align-items-center">
         <Col md="2">
-          <h4 className="page-title mb-0" style={{ fontFamily: 'Poppins' }}>Card Master</h4>
+          <h4 className="page-title mb-0" style={{ fontFamily: 'Poppins' }}>{tr("Card Master")}</h4>
         </Col>
         <Col md="2">
           <div>
-            <label className="form-label mb-1 small">Shipment</label>
+            <label className="form-label mb-1 small">{tr("Shipment")}</label>
             <select
               className="form-control form-control-sm"
               name="F_ContainerMaster"
               onChange={handleContainerMasterChange}
               value={F_ContainerMaster}
             >
-              <option value="">Select Shipment</option>
+              <option value="">{tr("Select Shipment")}</option>
               {State?.FillArray1?.length > 0 &&
                 State.FillArray1.map((option) => (
                   <option key={option.Id} value={option.Id}>
@@ -368,14 +368,14 @@ const PageList_CardMaster = () => {
         </Col>
         <Col md="2">
           <div>
-            <label className="form-label mb-1 small">Item</label>
+            <label className="form-label mb-1 small">{tr("Item")}</label>
             <Select
               isSearchable
               name="F_ItemMaster"
               options={itemOptions}
               value={selectedItem}
               onChange={handleItemMasterChange}
-              placeholder="Select Item"
+              placeholder={tr("Select Item")}
               isClearable
               styles={{
                 control: (base) => ({
@@ -408,9 +408,7 @@ const PageList_CardMaster = () => {
               variant="primary"
               size="sm"
               className="w-100"
-            >
-              Save Excel
-            </Button>
+            >{tr("\n              Save Excel\n            ")}</Button>
           )}
         </Col>
         <Col md="1">
@@ -420,9 +418,7 @@ const PageList_CardMaster = () => {
               onClick={btnAddOnClick}
               variant="success"
               size="sm"
-            >
-              Add New
-            </Button>
+            >{tr("\n              Add New\n            ")}</Button>
           )}
         </Col>
       </Row>
@@ -437,13 +433,10 @@ const PageList_CardMaster = () => {
               disabled={(!canAdd && !canEdit) || (!IsSample && selectedIds.length === 0)}
               size="sm"
               className="me-2"
-            >
-              Create Job Card
-            </Button>
+            >{tr("\n              Create Job Card\n            ")}</Button>
             {selectedIds.length > 0 && (
               <span className="badge bg-primary">
-                {selectedIds.length} selected
-              </span>
+                {selectedIds.length}{tr(" selected\n              ")}</span>
             )}
           </div>
         </Col>
@@ -456,7 +449,7 @@ const PageList_CardMaster = () => {
               disabled={!canAdd && !canEdit}
               className="me-2"
             />
-            <label className="form-label mb-0 small">Is Sample</label>
+            <label className="form-label mb-0 small">{tr("Is Sample")}</label>
           </div>
         </Col>
       </Row>
@@ -466,7 +459,7 @@ const PageList_CardMaster = () => {
           {loading ? (
             <div className="text-center my-4">
               <Spinner color="primary" />
-              <p>Loading data...</p>
+              <p>{tr("Loading data...")}</p>
             </div>
           ) : (
             <div
@@ -503,19 +496,19 @@ const PageList_CardMaster = () => {
                         disabled={(!canAdd && !canEdit) || (gridData?.length || 0) === 0}
                       />
                     </th>
-                    <th>Id</th>
-                    <th>Category</th>
-                    <th>Component</th>
-                    <th>Job Card No</th>
-                    <th>Length 1</th>
-                    <th>Width 1</th>
-                    <th>Thickness 1</th>
-                    <th>Qty 1</th>
-                    <th>Length 2</th>
-                    <th>Width 2</th>
-                    <th>Thickness 2</th>
-                    <th>Qty 2</th>
-                    <th>Actions</th>
+                    <th>{tr("Id")}</th>
+                    <th>{tr("Category")}</th>
+                    <th>{tr("Component")}</th>
+                    <th>{tr("Job Card No")}</th>
+                    <th>{tr("Length 1")}</th>
+                    <th>{tr("Width 1")}</th>
+                    <th>{tr("Thickness 1")}</th>
+                    <th>{tr("Qty 1")}</th>
+                    <th>{tr("Length 2")}</th>
+                    <th>{tr("Width 2")}</th>
+                    <th>{tr("Thickness 2")}</th>
+                    <th>{tr("Qty 2")}</th>
+                    <th>{tr("Actions")}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -548,18 +541,14 @@ const PageList_CardMaster = () => {
                               variant="warning"
                               size="sm"
                               onClick={() => btnEditOnClick(item?.Id)}
-                            >
-                              Edit
-                            </Button>
+                            >{tr("\n                              Edit\n                            ")}</Button>
                           )}
                         </td>
                       </tr>
                     ))
                   ) : (
                     <tr>
-                      <td colSpan="14" className="text-center">
-                        No data available
-                      </td>
+                      <td colSpan="14" className="text-center">{tr("\n                        No data available\n                      ")}</td>
                     </tr>
                   )}
                 </tbody>
@@ -592,14 +581,12 @@ const PageList_CardMaster = () => {
           >
             {">>"}
           </Button>{" "}
-          <span>
-            Page{" "}
+          <span>{tr("\n            Page")}{" "}
             <strong>
-              {currentPage} of {totalPages}
+              {currentPage}{tr(" of ")}{totalPages}
             </strong>{" "}
           </span>
-          <span>
-            | Go to page:{" "}
+          <span>{tr("\n            | Go to page:")}{" "}
             <input
               type="number"
               value={currentPage}
@@ -617,9 +604,7 @@ const PageList_CardMaster = () => {
         size="xl"
         centered
       >
-        <ModalHeader toggle={() => setIsModalOpen(!isModalOpen)}>
-          Collected Amount Details
-        </ModalHeader>
+        <ModalHeader toggle={() => setIsModalOpen(!isModalOpen)}>{tr("\n          Collected Amount Details\n        ")}</ModalHeader>
         <ModalBody>
           <Row>
             <Col lg="6">
@@ -637,10 +622,10 @@ const PageList_CardMaster = () => {
               >
                 <thead className="thead-dark">
                   <tr>
-                    <th>SalesPersonName</th>
-                    <th>Remarks</th>
-                    <th>Amount</th>
-                    <th>DateOfCreation</th>
+                    <th>{tr("SalesPersonName")}</th>
+                    <th>{tr("Remarks")}</th>
+                    <th>{tr("Amount")}</th>
+                    <th>{tr("DateOfCreation")}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -655,9 +640,7 @@ const PageList_CardMaster = () => {
                     ))
                   ) : (
                     <tr>
-                      <td colSpan="11" className="text-center">
-                        No data available
-                      </td>
+                      <td colSpan="11" className="text-center">{tr("\n                        No data available\n                      ")}</td>
                     </tr>
                   )}
                 </tbody>
@@ -676,14 +659,14 @@ const PageList_CardMaster = () => {
                 >
                   <thead className="thead-dark">
                     <tr>
-                      <th>Net Amount</th>
-                      <th>Total Amount</th>
-                      <th>Tax Amount</th>
-                      <th>Total Expense</th>
-                      <th>Cash Amount</th>
-                      <th>Online Amount</th>
-                      <th>Net-Expense</th>
-                      <th>Total - Expense</th>
+                      <th>{tr("Net Amount")}</th>
+                      <th>{tr("Total Amount")}</th>
+                      <th>{tr("Tax Amount")}</th>
+                      <th>{tr("Total Expense")}</th>
+                      <th>{tr("Cash Amount")}</th>
+                      <th>{tr("Online Amount")}</th>
+                      <th>{tr("Net-Expense")}</th>
+                      <th>{tr("Total - Expense")}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -717,9 +700,7 @@ const PageList_CardMaster = () => {
                     onClick={handleAmountSubmit}
                     variant="success"
                     className="mb-2"
-                  >
-                    Submit
-                  </Button>
+                  >{tr("\n                    Submit\n                  ")}</Button>
                 </Col>
               </Row>
             </Col>
@@ -727,9 +708,7 @@ const PageList_CardMaster = () => {
 
         </ModalBody>
         <ModalFooter>
-          <Button color="secondary" onClick={() => setIsModalOpen(false)}>
-            Close
-          </Button>
+          <Button color="secondary" onClick={() => setIsModalOpen(false)}>{tr("\n            Close\n          ")}</Button>
         </ModalFooter>
       </Modal>
     </Container>

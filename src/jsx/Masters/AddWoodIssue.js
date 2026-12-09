@@ -11,8 +11,11 @@ import MetalJobCard from "./MetalJobCard";
 import MDFJobCard from "./MDFJobCard";
 import WoodJobCard from "./WoodJobCard";
 import WoodIssue from "./WoodIssue";
+import { useTranslation } from "react-i18next";
+import { tr } from "../../i18n/phraseTranslator";
 
 const AddWoodIssue = () => {
+  useTranslation();
   const [State, setState] = useState({
     id: 0,
     FillArray: [],
@@ -173,10 +176,10 @@ const AddWoodIssue = () => {
 
   return (
     <div className="print-safe-page">
-      <h4 className="card-title mb-3">Wood Issue</h4>
+      <h4 className="card-title mb-3">{tr("Wood Issue")}</h4>
       <Row className="mb-3 no-print">
         <Col md={4}>
-          <label className="form-label">Select Shipment</label>
+          <label className="form-label">{tr("Select Shipment")}</label>
           <select
             className="form-control"
             name="F_ContainerMaster"
@@ -184,7 +187,7 @@ const AddWoodIssue = () => {
             value={F_ContainerMaster}
             disabled={loading}
           >
-            <option value="">Select Shipment</option>
+            <option value="">{tr("Select Shipment")}</option>
             {State.FillArray && State.FillArray.length > 0 &&
               State.FillArray.map((option) => (
                 <option key={option.Id} value={option.Id}>
@@ -194,13 +197,13 @@ const AddWoodIssue = () => {
           </select>
         </Col>
         <Col md={4}>
-          <label className="form-label">Select Item</label>
+          <label className="form-label">{tr("Select Item")}</label>
           <Select
             classNamePrefix="react-select"
             name="F_ItemMaster"
             isClearable
             isSearchable
-            placeholder="Select Item"
+            placeholder={tr("Select Item")}
             options={itemOptions}
             value={itemOptions.find((option) => option.value == selectedCML) || null}
             onChange={(selected) => handleItemChange(selected ? selected.value : "")}
@@ -214,17 +217,13 @@ const AddWoodIssue = () => {
             variant="primary"
             onClick={viewWoodIssue}
             style={{ width: '200px', fontWeight: 'bold' }}
-          >
-            View Wood Issue
-          </Button>
+          >{tr("\n            View Wood Issue\n          ")}</Button>
         ) : (
           <Button
             variant="success"
             onClick={createWoodIssue}
             style={{ width: '200px', fontWeight: 'bold' }}
-          >
-            Create Wood Issue
-          </Button>
+          >{tr("\n            Create Wood Issue\n          ")}</Button>
         )}
       </div>
       <div>

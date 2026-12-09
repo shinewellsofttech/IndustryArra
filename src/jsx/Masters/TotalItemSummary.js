@@ -16,8 +16,11 @@ import {
     FaExclamationTriangle,
     FaArrowLeft
 } from 'react-icons/fa';
+import { useTranslation } from "react-i18next";
+import { tr } from "../../i18n/phraseTranslator";
 
 function TotalItemSummary() {
+  useTranslation();
     const [state, setState] = useState({})
     const [loading, setLoading] = useState(false);
     const [showModal, setShowModal] = useState(false);
@@ -126,8 +129,8 @@ function TotalItemSummary() {
        <div className="row page-titles mx-0">
             <div className="col-sm-6 p-md-0">
                 <div className="welcome-text">
-                    <h4>Total Item Summary</h4>
-                    <p className="mb-0">Overview of items and components statistics</p>
+                    <h4>{tr("Total Item Summary")}</h4>
+                    <p className="mb-0">{tr("Overview of items and components statistics")}</p>
                 </div>
             </div>
         </div>
@@ -135,7 +138,7 @@ function TotalItemSummary() {
       {loading ? (
         <div className="text-center py-5">
           <Spinner animation="border" variant="primary" />
-          <p className="mt-2">Loading summary data...</p>
+          <p className="mt-2">{tr("Loading summary data...")}</p>
         </div>
       ) : (
         <div className="row">
@@ -148,7 +151,7 @@ function TotalItemSummary() {
                     <FaCubes />
                   </span>
                   <div className="media-body text-white">
-                    <p className="mb-1">Total Items</p>
+                    <p className="mb-1">{tr("Total Items")}</p>
                     <h3 className="text-white">{summary.TotalItems || 0}</h3>
                     <div className="progress mb-2 bg-secondary">
                       <div className="progress-bar progress-animated bg-white" style={{ width: "100%" }}></div>
@@ -168,7 +171,7 @@ function TotalItemSummary() {
                     <FaTools />
                   </span>
                   <div className="media-body text-white">
-                    <p className="mb-1">Actual Components</p>
+                    <p className="mb-1">{tr("Actual Components")}</p>
                     <h3 className="text-white">{summary.TotalActualComponents || 0}</h3>
                     <div className="progress mb-2 bg-secondary">
                       <div className="progress-bar progress-animated bg-white" style={{ width: "80%" }}></div>
@@ -188,12 +191,12 @@ function TotalItemSummary() {
                     <FaCheckCircle />
                   </span>
                   <div className="media-body text-white">
-                    <p className="mb-1">Active Components</p>
+                    <p className="mb-1">{tr("Active Components")}</p>
                     <h3 className="text-white">{summary.TotalActiveComponents || 0}</h3>
                     <div className="progress mb-2 bg-secondary">
                       <div className="progress-bar progress-animated bg-white" style={{ width: (summary.TotalActiveComponents / summary.TotalActualComponents * 100).toFixed(0) + "%" }}></div>
                     </div>
-                    <small>{((summary.TotalActiveComponents / summary.TotalActualComponents) * 100).toFixed(1)}% Active</small>
+                    <small>{((summary.TotalActiveComponents / summary.TotalActualComponents) * 100).toFixed(1)}{tr("% Active")}</small>
                   </div>
                 </div>
               </div>
@@ -209,12 +212,12 @@ function TotalItemSummary() {
                     <FaTimesCircle />
                   </span>
                   <div className="media-body text-white">
-                    <p className="mb-1">Inactive Components</p>
+                    <p className="mb-1">{tr("Inactive Components")}</p>
                     <h3 className="text-white">{summary.TotalInactiveComponents || 0}</h3>
                     <div className="progress mb-2 bg-secondary">
                       <div className="progress-bar progress-animated bg-white" style={{ width: (summary.TotalInactiveComponents / summary.TotalActualComponents * 100).toFixed(0) + "%" }}></div>
                     </div>
-                    <small>{((summary.TotalInactiveComponents / summary.TotalActualComponents) * 100).toFixed(1)}% Inactive</small>
+                    <small>{((summary.TotalInactiveComponents / summary.TotalActualComponents) * 100).toFixed(1)}{tr("% Inactive")}</small>
                   </div>
                 </div>
               </div>
@@ -225,7 +228,7 @@ function TotalItemSummary() {
           <div className="col-xl-6 col-xxl-6 col-lg-12">
             <div className="card">
                 <div className="card-header border-0 pb-0">
-                    <h4 className="card-title">Photography Status of Components</h4>
+                    <h4 className="card-title">{tr("Photography Status of Components")}</h4>
                 </div>
                 <div className="card-body">
                     <div className="row align-items-center">
@@ -235,7 +238,7 @@ function TotalItemSummary() {
                                     <FaImage className="text-success fs-24" />
                                 </div>
                                 <div className="media-body">
-                                    <p className="mb-1">Components With Photo</p>
+                                    <p className="mb-1">{tr("Components With Photo")}</p>
                                     <h4 className="mb-0">{summary.TotalComponentsWithPhoto || 0}</h4>
                                 </div>
                             </div>
@@ -244,7 +247,7 @@ function TotalItemSummary() {
                                     <FaCamera className="text-warning fs-24" />
                                 </div>
                                 <div className="media-body">
-                                    <p className="mb-1">Photo Pending Components</p>
+                                    <p className="mb-1">{tr("Photo Pending Components")}</p>
                                     <h4 className="mb-0">{summary.TotalComponentPhotoPending || summary.TotalPhotoPendingComponents || 0}</h4>
                                 </div>
                             </div>
@@ -253,7 +256,7 @@ function TotalItemSummary() {
                             <div className="display-4 font-w600 text-black mb-2">
                                 {summary.TotalActualComponents > 0 ? ((summary.TotalComponentsWithPhoto / summary.TotalActualComponents) * 100).toFixed(1) : 0}%
                             </div>
-                            <span className="fs-14">Components Coverage</span>
+                            <span className="fs-14">{tr("Components Coverage")}</span>
                         </div>
                     </div>
                 </div>
@@ -263,7 +266,7 @@ function TotalItemSummary() {
           <div className="col-xl-6 col-xxl-6 col-lg-12">
             <div className="card">
                 <div className="card-header border-0 pb-0">
-                    <h4 className="card-title">Photography Status of Items</h4>
+                    <h4 className="card-title">{tr("Photography Status of Items")}</h4>
                 </div>
                 <div className="card-body">
                     <div className="row align-items-center">
@@ -273,7 +276,7 @@ function TotalItemSummary() {
                                     <FaFileImage className="text-info fs-24" />
                                 </div>
                                 <div className="media-body">
-                                    <p className="mb-1">Items With Photo</p>
+                                    <p className="mb-1">{tr("Items With Photo")}</p>
                                     <h4 className="mb-0">{summary.ItemsWithPhoto || 0}</h4>
                                 </div>
                             </div>
@@ -282,7 +285,7 @@ function TotalItemSummary() {
                                     <FaCameraRetro className="text-danger fs-24" />
                                 </div>
                                 <div className="media-body">
-                                    <p className="mb-1">Photo Pending Items</p>
+                                    <p className="mb-1">{tr("Photo Pending Items")}</p>
                                     <h4 className="mb-0">{summary.ItemsPhotoPending || 0}</h4>
                                 </div>
                             </div>
@@ -291,7 +294,7 @@ function TotalItemSummary() {
                             <div className="display-4 font-w600 text-black mb-2">
                                 {summary.TotalItems > 0 ? ((summary.ItemsWithPhoto / summary.TotalItems) * 100).toFixed(1) : 0}%
                             </div>
-                            <span className="fs-14">Items Coverage</span>
+                            <span className="fs-14">{tr("Items Coverage")}</span>
                         </div>
                     </div>
                 </div>
@@ -302,7 +305,7 @@ function TotalItemSummary() {
           <div className="col-xl-6 col-xxl-6 col-lg-12">
             <div className="card">
                 <div className="card-header border-0 pb-0">
-                    <h4 className="card-title">Inventory Audit</h4>
+                    <h4 className="card-title">{tr("Inventory Audit")}</h4>
                 </div>
                 <div className="card-body">
                     <div className={`widget-stat card ${summary.TotalShortOrExcessComponents < 0 ? 'bg-warning' : 'bg-primary'} mb-0`}>
@@ -312,7 +315,7 @@ function TotalItemSummary() {
                                     {summary.TotalShortOrExcessComponents < 0 ? <FaExclamationTriangle /> : <FaCheckCircle />}
                                 </span>
                                 <div className="media-body text-white text-end">
-                                    <p className="mb-1">Short / Excess Components</p>
+                                    <p className="mb-1">{tr("Short / Excess Components")}</p>
                                     <h3 className="text-white">{summary.TotalShortOrExcessComponents || 0}</h3>
                                     <p className="mb-0">
                                         {summary.TotalShortOrExcessComponents < 0 
@@ -345,12 +348,12 @@ function TotalItemSummary() {
                 <div className="p-3 border-bottom sticky-top bg-white">
                     <div className="row align-items-center">
                         <div className="col-md-6">
-                            <h5 className="mb-0">Total Items ({filteredItems.length})</h5>
+                            <h5 className="mb-0">{tr("Total Items (")}{filteredItems.length})</h5>
                         </div>
                         <div className="col-md-6">
                             <FormControl
                                 type="search"
-                                placeholder="Search Items..."
+                                placeholder={tr("Search Items...")}
                                 className="form-control-sm"
                                 value={searchTerm}
                                 onChange={(e) => setSearchTerm(e.target.value)}
@@ -364,7 +367,7 @@ function TotalItemSummary() {
                 modalLoading ? (
                     <div className="text-center py-5">
                         <Spinner animation="border" variant="primary" />
-                        <p className="mt-2 text-muted">Fetching items details...</p>
+                        <p className="mt-2 text-muted">{tr("Fetching items details...")}</p>
                     </div>
                 ) : (
                     <div className="table-responsive">
@@ -372,10 +375,10 @@ function TotalItemSummary() {
                             <thead className="bg-light">
                                 <tr>
                                     <th>#</th>
-                                    <th>Item Code</th>
-                                    <th>Name</th>
-                                    <th className="text-center">Components Count</th>
-                                    <th className="text-center">Photo</th>
+                                    <th>{tr("Item Code")}</th>
+                                    <th>{tr("Name")}</th>
+                                    <th className="text-center">{tr("Components Count")}</th>
+                                    <th className="text-center">{tr("Photo")}</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -387,8 +390,7 @@ function TotalItemSummary() {
                                             <td>{item.Name}</td>
                                             <td className="text-center">
                                                 <span className="badge badge-info light badge-sm">
-                                                    {item.NoOfComponents || 0} Components
-                                                </span>
+                                                    {item.NoOfComponents || 0}{tr(" Components\n                                                ")}</span>
                                             </td>
                                             <td className="text-center">
                                                 {item.ItemPhoto ? (
@@ -401,7 +403,7 @@ function TotalItemSummary() {
                                     ))
                                 ) : (
                                     <tr>
-                                        <td colSpan="5" className="text-center py-4">No items found matching your search.</td>
+                                        <td colSpan="5" className="text-center py-4">{tr("No items found matching your search.")}</td>
                                     </tr>
                                 )}
                             </tbody>
@@ -421,12 +423,9 @@ function TotalItemSummary() {
         <Modal.Footer className="bg-light border-0">
             {viewMode === 'components' && selectedItem && (
                 <Button variant="outline-primary" className="me-auto" onClick={handleBackToItems}>
-                    <FaArrowLeft /> Back to Items
-                </Button>
+                    <FaArrowLeft />{tr(" Back to Items\n                ")}</Button>
             )}
-            <Button variant="secondary" onClick={() => { setShowModal(false); setViewMode('items'); setSelectedItem(null); setStatusFilter(null); }}>
-                Close
-            </Button>
+            <Button variant="secondary" onClick={() => { setShowModal(false); setViewMode('items'); setSelectedItem(null); setStatusFilter(null); }}>{tr("\n                Close\n            ")}</Button>
         </Modal.Footer>
       </Modal>
 

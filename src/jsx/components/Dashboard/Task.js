@@ -14,6 +14,8 @@ import card6 from './../../../images/task/img6.jpg';
 import card7 from './../../../images/task/img7.jpg';
 import card8 from './../../../images/task/img8.jpg';
 import user from './../../../images/task/user.jpg';
+import { useTranslation } from "react-i18next";
+import { tr } from "../../../i18n/phraseTranslator";
 
 const CardListBlog = [
 	{ 
@@ -51,6 +53,7 @@ const CardListBlog = [
 ];
 
 const PostPage = () => {
+  useTranslation();
 	
     const [postModal, setPostModal] = useState(false);
     const [contacts, setContacts] = useState(CardListBlog);
@@ -190,23 +193,23 @@ const PostPage = () => {
     return(
         <>
 			<div className="mb-sm-4 d-flex flex-wrap align-items-center text-head">
-				<h2 className="mb-3 me-auto">Task</h2>
+				<h2 className="mb-3 me-auto">{tr("Task")}</h2>
 				<div>
 					<ol className="breadcrumb">
-						<li className="breadcrumb-item active"><Link to={"#"}>Task</Link></li>
-						<li className="breadcrumb-item"><Link to={"#"}>Task</Link></li>
+						<li className="breadcrumb-item active"><Link to={"#"}>{tr("Task")}</Link></li>
+						<li className="breadcrumb-item"><Link to={"#"}>{tr("Task")}</Link></li>
 					</ol>
 				</div>
 			</div>
 			<div className="mb-sm-5 mb-3 d-flex flex-wrap align-items-center text-head">
-				<Link className="btn btn-primary font-w600 mb-2 me-auto" onClick={()=> setPostModal(true)}>+ New Task</Link>
+				<Link className="btn btn-primary font-w600 mb-2 me-auto" onClick={()=> setPostModal(true)}>{tr("+ New Task")}</Link>
 				 {/* <!-- Modal --> */}
 				<Modal className="modal fade"  show={postModal} onHide={setPostModal} centered>
 					<div className="" role="document">
 						<div className="">
 							<form >
 								<div className="modal-header">
-									<h4 className="modal-title fs-20">Add Task</h4>
+									<h4 className="modal-title fs-20">{tr("Add Task")}</h4>
 									<button type="button" className="btn-close" onClick={()=> setPostModal(false)} data-dismiss="modal"></button>
 								</div>
 								<div className="modal-body">
@@ -229,44 +232,44 @@ const PostPage = () => {
 												</div>
 											</div> 
 											 <div className="form-group mb-3">
-												<label className="text-black font-w500">Customer Id</label>
+												<label className="text-black font-w500">{tr("Customer Id")}</label>
 												<div className="contact-name">
 													<input type="text"  className="form-control"  autocomplete="off"
 														name="Cust_Id" required="required"
                                                         onChange={handleAddFormChange}
-														placeholder="write Id"
+														placeholder={tr("write Id")}
 													/>
 													<span className="validation-text"></span>
 												</div>
 											</div>
                                             <div className="form-group mb-3">
-												<label className="text-black font-w500">Deadline Date</label>
+												<label className="text-black font-w500">{tr("Deadline Date")}</label>
 												<div className="contact-name">
 													<input type="text"  className="form-control"  autocomplete="off"
 														name="Date_Join" required="required"
                                                         onChange={handleAddFormChange}
-														placeholder="date"
+														placeholder={tr("date")}
 													/>
 													<span className="validation-text"></span>
 												</div>
 											</div>
                                             <div className="form-group mb-3">
-												<label className="text-black font-w500">Client</label>
+												<label className="text-black font-w500">{tr("Client")}</label>
 												<div className="contact-occupation">
 													<input type="text"   autocomplete="off"
                                                         onChange={handleAddFormChange}
 														name="Cust_Name" required="required"
-														className="form-control" placeholder="name" 
+														className="form-control" placeholder={tr("name")} 
 													/>
 												</div>
 											</div>
 											<div className="form-group mb-3">
-												<label className="text-black font-w500">Location</label>
+												<label className="text-black font-w500">{tr("Location")}</label>
 												<div className="contact-occupation">
 													<input type="text"  autocomplete="off"
                                                         name="Location" required="required"
 														onChange={handleAddFormChange}
-														className="form-control" placeholder="Location" 
+														className="form-control" placeholder={tr("Location")} 
 													/>
 												</div>
 											</div> 
@@ -274,8 +277,8 @@ const PostPage = () => {
 									</div>
 								</div>
 								<div className="modal-footer">
-                                    <button type="submit" className="btn btn-primary" onClick={handleAddFormSubmit}>Add</button>  
-                                    <button type="button" onClick={()=> setPostModal(false)} className="btn btn-danger"> <i className="flaticon-delete-1"></i> Discard</button>      
+                                    <button type="submit" className="btn btn-primary" onClick={handleAddFormSubmit}>{tr("Add")}</button>  
+                                    <button type="button" onClick={()=> setPostModal(false)} className="btn btn-danger"> <i className="flaticon-delete-1"></i>{tr(" Discard")}</button>      
 								</div>
 							</form>
                             
@@ -287,7 +290,7 @@ const PostPage = () => {
 						<div className="">
 							<form >
 								<div className="modal-header">
-									<h4 className="modal-title fs-20">Edit Task</h4>
+									<h4 className="modal-title fs-20">{tr("Edit Task")}</h4>
 									<button type="button" className="btn-close" onClick={()=> setEditModal(false)} data-dismiss="modal"></button>
 								</div>
 								<div className="modal-body">
@@ -295,7 +298,7 @@ const PostPage = () => {
 									<div className="add-contact-box">
 										<div className="add-contact-content">
 											<div className="form-group mb-3">
-												<label className="text-black font-w500">Customer Id</label>
+												<label className="text-black font-w500">{tr("Customer Id")}</label>
 												<div className="contact-name">
 													<input type="text"  className="form-control"  autocomplete="off"
 														name="Cust_Id" required="required"
@@ -306,7 +309,7 @@ const PostPage = () => {
 												</div>
 											</div>
                                             <div className="form-group mb-3">
-												<label className="text-black font-w500">Deadline Date</label>
+												<label className="text-black font-w500">{tr("Deadline Date")}</label>
 												<div className="contact-name">
 													<input type="text"  className="form-control"  autocomplete="off"
 														name="Date_Join" required="required"
@@ -317,24 +320,24 @@ const PostPage = () => {
 												</div>
 											</div>
                                             <div className="form-group mb-3">
-												<label className="text-black font-w500">Client</label>
+												<label className="text-black font-w500">{tr("Client")}</label>
 												<div className="contact-occupation">
 													<input type="text"   autocomplete="off"
                                                         value={editFormData.Cust_Name}
                                                         onChange={handleEditFormChange}
 														name="Cust_Name" required="required"
-														className="form-control" placeholder="name" 
+														className="form-control" placeholder={tr("name")} 
 													/>
 												</div>
 											</div>
 											<div className="form-group mb-3">
-												<label className="text-black font-w500">Location</label>
+												<label className="text-black font-w500">{tr("Location")}</label>
 												<div className="contact-occupation">
 													<input type="text"  autocomplete="off"
                                                         name="Location" required="required"
 														value={editFormData.Location}
                                                         onChange={handleEditFormChange}
-														className="form-control" placeholder="Location" 
+														className="form-control" placeholder={tr("Location")} 
 													/>
 												</div>
 											</div> 
@@ -342,8 +345,8 @@ const PostPage = () => {
 									</div>
 								</div>
 								<div className="modal-footer">
-                                    <button type="submit" className="btn btn-primary" onClick={handleEditFormSubmit}>Save</button>  
-                                    <button type="button" onClick={()=> setEditModal(false)} className="btn btn-danger"> <i className="flaticon-delete-1"></i> Discard</button>      
+                                    <button type="submit" className="btn btn-primary" onClick={handleEditFormSubmit}>{tr("Save")}</button>  
+                                    <button type="button" onClick={()=> setEditModal(false)} className="btn btn-danger"> <i className="flaticon-delete-1"></i>{tr(" Discard")}</button>      
 								</div>
 							</form>
                             
@@ -351,7 +354,7 @@ const PostPage = () => {
 					</div>
 				</Modal>
 				<Link to={"#"} className="btn bg-white btn-rounded me-2 mb-2 text-black shadow-sm">
-					<i className="fas fa-calendar-alt me-3 scale3 text-primary"></i>Filter<i className="fas fa-chevron-down ms-3 text-primary"></i>
+					<i className="fas fa-calendar-alt me-3 scale3 text-primary"></i>{tr("Filter")}<i className="fas fa-chevron-down ms-3 text-primary"></i>
 				</Link>
 				<Link to={"#"} className="btn btn-secondary btn-rounded mb-2"><i className="fas fa-sync"></i></Link>
 			</div>          
@@ -369,8 +372,8 @@ const PostPage = () => {
                             <div className="card-header align-items-start">
                                 <div>
                                     <p className="fs-14 mb-2 text-primary">#{contact.Cust_Id}</p>
-                                    <h6 className="fs-18 font-w500 mb-3"><Link to={"#"}className="text-black user-name">Build Branding Persona for Etza</Link></h6>
-                                    <div className="text-dark fs-14 text-nowrap"><i className="fas fa-calendar-alt me-3" aria-hidden="true"></i>Created on Sep 8th, 2020</div>
+                                    <h6 className="fs-18 font-w500 mb-3"><Link to={"#"}className="text-black user-name">{tr("Build Branding Persona for Etza")}</Link></h6>
+                                    <div className="text-dark fs-14 text-nowrap"><i className="fas fa-calendar-alt me-3" aria-hidden="true"></i>{tr("Created on Sep 8th, 2020")}</div>
                                 </div>
                                 <Dropdown className="">
                                     <Dropdown.Toggle variant="" as="div" className="btn-link i-false" >	
@@ -382,27 +385,25 @@ const PostPage = () => {
                                     <Dropdown.Menu alignRight={true} className="dropdown-menu-right">
                                         <Dropdown.Item 
                                             onClick={(event) => handleEditClick(event, contact)}
-                                        >Edit
-                                        </Dropdown.Item>
+                                        >{tr("Edit\n                                        ")}</Dropdown.Item>
                                         <Dropdown.Item className="text-danger"
                                             onClick={()=>handleDeleteClick(contact.id)}
-                                        >Delete
-                                        </Dropdown.Item>		
+                                        >{tr("Delete\n                                        ")}</Dropdown.Item>		
                                     </Dropdown.Menu>	
                                 </Dropdown>
                             </div>
                             <div className="card-body p-0 pb-3">
                                 <ul className="list-group list-group-flush">
                                     <li className="list-group-item">
-                                        <span className="mb-0 title">Deadline Date</span> :
+                                        <span className="mb-0 title">{tr("Deadline Date")}</span> :
                                         <span className="text-black ms-2">{contact.Date_Join}</span>
                                     </li>
                                     <li className="list-group-item">
-                                        <span className="mb-0 title">Client Name</span> :
+                                        <span className="mb-0 title">{tr("Client Name")}</span> :
                                          <span className="text-black ms-2">{contact.Cust_Name}</span> 
                                     </li>
                                     <li className="list-group-item">
-                                        <span className="mb-0 title">Location</span> :
+                                        <span className="mb-0 title">{tr("Location")}</span> :
                                         <span className="text-black desc-text ms-2">{contact.Location}</span>
                                     </li>
                                 </ul>

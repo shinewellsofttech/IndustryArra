@@ -1,15 +1,18 @@
 import React from "react";
 import { Doughnut } from "react-chartjs-2";
 import { FaChartPie } from "react-icons/fa";
+import { useTranslation } from "react-i18next";
+import { tr } from "../../../../../i18n/phraseTranslator";
 
 const DelayDoughnutWidget = ({ counts = {}, onSliceClick, isLoading = false }) => {
+  useTranslation();
   if (isLoading) {
     return (
       <div className="dynamic-card card shadow-sm h-100">
         <div className="card-header bg-transparent border-0 pt-3 pb-0 px-4 d-flex align-items-center justify-content-between">
           <div className="d-flex align-items-center">
             <FaChartPie className="text-primary me-2" size={16} />
-            <h6 className="mb-0 fw-bold dynamic-title">Machine Fleet Allocation</h6>
+            <h6 className="mb-0 fw-bold dynamic-title">{tr("Machine Fleet Allocation")}</h6>
           </div>
           <span className="spinner-border spinner-border-sm text-primary" role="status" style={{ width: "0.85rem", height: "0.85rem" }}></span>
         </div>
@@ -80,11 +83,9 @@ const DelayDoughnutWidget = ({ counts = {}, onSliceClick, isLoading = false }) =
       <div className="card-header bg-transparent border-0 pt-3 pb-0 px-4 d-flex align-items-center justify-content-between">
         <div className="d-flex align-items-center">
           <FaChartPie className="text-primary me-2" size={16} />
-          <h6 className="mb-0 fw-bold dynamic-title">Machine Fleet Allocation</h6>
+          <h6 className="mb-0 fw-bold dynamic-title">{tr("Machine Fleet Allocation")}</h6>
         </div>
-        <span className="badge bg-secondary text-white" style={{ fontSize: "0.72rem" }}>
-          Live Distribution
-        </span>
+        <span className="badge bg-secondary text-white" style={{ fontSize: "0.72rem" }}>{tr("\n          Live Distribution\n        ")}</span>
       </div>
       <div className="card-body px-4 pb-3 pt-2">
         <div style={{ height: "240px", position: "relative" }}>
@@ -100,7 +101,7 @@ const DelayDoughnutWidget = ({ counts = {}, onSliceClick, isLoading = false }) =
             }}
           >
             <div className="fw-bold fs-4 dynamic-title">{running + paused + idle}</div>
-            <div className="dynamic-muted" style={{ fontSize: "0.7rem", textTransform: "uppercase" }}>Fleet Total</div>
+            <div className="dynamic-muted" style={{ fontSize: "0.7rem", textTransform: "uppercase" }}>{tr("Fleet Total")}</div>
           </div>
         </div>
       </div>

@@ -43,6 +43,8 @@ import {
 import { API_WEB_URLS } from "../../constants/constAPI";
 import { ThemeContext } from "../../context/ThemeContext";
 import usePagePermissions from "../../helpers/usePagePermissions";
+import { useTranslation } from "react-i18next";
+import { tr } from "../../i18n/phraseTranslator";
 
 /* ============================================================================
    Helpers
@@ -165,27 +167,26 @@ const MachineFlowNode = memo(({ data }) => {
                 </div>
                 {isBlinking && (
                     <span className="badge bg-warning text-dark mfm-blink-pill" style={{ fontSize: "0.65rem", fontWeight: 700, borderRadius: 2 }}>
-                        {incoming} READY
-                    </span>
+                        {incoming}{tr(" READY\n                    ")}</span>
                 )}
             </div>
 
             <div className="d-flex justify-content-between text-center mt-2 pt-1" style={{ borderTop: `1px dashed ${isDark ? "#33334e" : "#e2e8f0"}`, fontSize: "0.72rem" }}>
                 <div>
                     <div className="fw-bold text-info">{running}</div>
-                    <div style={{ fontSize: "0.62rem", opacity: 0.75 }}>Run</div>
+                    <div style={{ fontSize: "0.62rem", opacity: 0.75 }}>{tr("Run")}</div>
                 </div>
                 <div>
                     <div className="fw-bold text-warning">{incoming}</div>
-                    <div style={{ fontSize: "0.62rem", opacity: 0.75 }}>In</div>
+                    <div style={{ fontSize: "0.62rem", opacity: 0.75 }}>{tr("In")}</div>
                 </div>
                 <div>
                     <div className="fw-bold" style={{ color: "#f97316" }}>{paused}</div>
-                    <div style={{ fontSize: "0.62rem", opacity: 0.75 }}>Hold</div>
+                    <div style={{ fontSize: "0.62rem", opacity: 0.75 }}>{tr("Hold")}</div>
                 </div>
                 <div>
                     <div className="fw-bold text-success">{doneToday}</div>
-                    <div style={{ fontSize: "0.62rem", opacity: 0.75 }}>Done</div>
+                    <div style={{ fontSize: "0.62rem", opacity: 0.75 }}>{tr("Done")}</div>
                 </div>
             </div>
 
@@ -200,6 +201,7 @@ const nodeTypes = { machineNode: MachineFlowNode };
    Main Component
    ============================================================================ */
 const MachineFlowMonitor = () => {
+  const { i18n: _i18nLang } = useTranslation(); const _uiLang = _i18nLang.language;
     const { canView } = usePagePermissions("MachineFlowMonitor");
     const themeCtx = useContext(ThemeContext);
     const isDark =
@@ -648,13 +650,13 @@ const MachineFlowMonitor = () => {
                 },
                 xaxis: {
                     categories: top.map((m) => m.MachineName),
-                    title: { text: "Machines", style: { color: chartMuted, fontSize: "12px", fontWeight: 600 } },
+                    title: { text: tr("Machines", _uiLang), style: { color: chartMuted, fontSize: "12px", fontWeight: 600 } },
                     axisBorder: { show: true, color: axisLineColor, height: 1.5 },
                     axisTicks: { show: true, color: axisLineColor, height: 6 },
                     labels: { rotate: -30, style: { fontSize: "11px", colors: chartFore, fontWeight: 600 } }
                 },
                 yaxis: {
-                    title: { text: "Job Cards (Count)", style: { color: chartMuted, fontSize: "12px", fontWeight: 600 } },
+                    title: { text: tr("Job Cards (Count)", _uiLang), style: { color: chartMuted, fontSize: "12px", fontWeight: 600 } },
                     axisBorder: { show: true, color: axisLineColor, width: 1.5 },
                     axisTicks: { show: true, color: axisLineColor, width: 6 },
                     labels: { style: { colors: chartFore }, formatter: (v) => Math.round(toNum(v)).toString() }
@@ -663,7 +665,7 @@ const MachineFlowMonitor = () => {
                 tooltip: { theme: isDark ? "dark" : "light", shared: true, intersect: false }
             }
         };
-    }, [sortedMachineLanes, isDark, chartFore, chartMuted, chartGrid, axisLineColor]);
+    }, [sortedMachineLanes, isDark, chartFore, chartMuted, chartGrid, axisLineColor, _uiLang]);
 
     const lifecycleSummaryChart = useMemo(() => {
         const categories = ["Ready (>=2h)", "Ready (<2h)", "Running", "Paused", "Queued", "Completed"];
@@ -703,13 +705,13 @@ const MachineFlowMonitor = () => {
                 },
                 xaxis: {
                     categories,
-                    title: { text: "Job Cards (Count)", style: { color: chartMuted, fontSize: "12px", fontWeight: 600 } },
+                    title: { text: tr("Job Cards (Count)", _uiLang), style: { color: chartMuted, fontSize: "12px", fontWeight: 600 } },
                     axisBorder: { show: true, color: axisLineColor, height: 1.5 },
                     axisTicks: { show: true, color: axisLineColor, height: 6 },
                     labels: { style: { colors: chartFore }, formatter: (v) => Math.round(toNum(v)).toString() }
                 },
                 yaxis: {
-                    title: { text: "Flow State", style: { color: chartMuted, fontSize: "12px", fontWeight: 600 } },
+                    title: { text: tr("Flow State", _uiLang), style: { color: chartMuted, fontSize: "12px", fontWeight: 600 } },
                     axisBorder: { show: true, color: axisLineColor, width: 1.5 },
                     axisTicks: { show: true, color: axisLineColor, width: 6 },
                     labels: { style: { colors: chartFore, fontWeight: 600 } }
@@ -718,7 +720,7 @@ const MachineFlowMonitor = () => {
                 tooltip: { theme: isDark ? "dark" : "light" }
             }
         };
-    }, [kpis, isDark, chartFore, chartMuted, chartGrid, axisLineColor]);
+    }, [kpis, isDark, chartFore, chartMuted, chartGrid, axisLineColor, _uiLang]);
 
     /* ------------------------------------------------------------------------
        Excel Export
@@ -757,10 +759,8 @@ const MachineFlowMonitor = () => {
                 <Card className="border-0 shadow-sm text-center p-5">
                     <Card.Body>
                         <FaExclamationTriangle size={40} className="text-danger mb-3" />
-                        <h5 className="fw-bold">Access Denied</h5>
-                        <p className="text-muted mb-0">
-                            You do not have permission to view Machine Flow &amp; Blink Monitor. Please contact Administrator via Permission Matrix.
-                        </p>
+                        <h5 className="fw-bold">{tr("Access Denied")}</h5>
+                        <p className="text-muted mb-0">{tr("\n                            You do not have permission to view Machine Flow & Blink Monitor. Please contact Administrator via Permission Matrix.\n                        ")}</p>
                     </Card.Body>
                 </Card>
             </div>
@@ -818,47 +818,43 @@ const MachineFlowMonitor = () => {
                     <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
                         <div className="d-flex align-items-center gap-2 flex-wrap">
                             <FaCogs className="text-warning" />
-                            <h5 className="mb-0 fw-bold mfm-title">Machine Flow &amp; Handoff Monitor</h5>
+                            <h5 className="mb-0 fw-bold mfm-title">{tr("Machine Flow & Handoff Monitor")}</h5>
                             <span
                                 className="badge d-inline-flex align-items-center gap-1"
                                 style={{ fontSize: "0.7rem", background: isDark ? "#14532d" : "#dcfce7", color: isDark ? "#86efac" : "#15803d" }}
                             >
                                 <span className="mfm-live-dot" /> {signalRStatus}
                             </span>
-                            {serverTime && <span className="text-muted" style={{ fontSize: "0.72rem" }}>Synced {serverTime}</span>}
+                            {serverTime && <span className="text-muted" style={{ fontSize: "0.72rem" }}>{tr("Synced ")}{serverTime}</span>}
                         </div>
                         <div className="d-flex flex-wrap gap-2">
                             {hasAnyFilters && (
-                                <Button variant="outline-danger" size="sm" onClick={resetFilters}>
-                                    Reset
-                                </Button>
+                                <Button variant="outline-danger" size="sm" onClick={resetFilters}>{tr("\n                                    Reset\n                                ")}</Button>
                             )}
                             <Button
                                 variant={soundEnabled ? "warning" : "outline-secondary"}
                                 size="sm"
                                 onClick={() => setSoundEnabled((prev) => !prev)}
-                                title="Play sound alert when a new job card becomes ready for next machine"
+                                title={tr("Play sound alert when a new job card becomes ready for next machine")}
                             >
                                 {soundEnabled ? <FaVolumeUp className="me-1" /> : <FaVolumeMute className="me-1" />}
                                 {soundEnabled ? "Beep ON" : "Beep OFF"}
                             </Button>
                             <Button variant="outline-success" size="sm" onClick={exportExcel} disabled={jobCards.length === 0}>
-                                <FaFileExcel className="me-1" /> Excel
-                            </Button>
+                                <FaFileExcel className="me-1" />{tr(" Excel\n                            ")}</Button>
                             <Button variant="primary" size="sm" onClick={() => fetchBoard(false)} disabled={loading}>
-                                <FaSync className={`me-1 ${loading ? "fa-spin" : ""}`} /> Refresh
-                            </Button>
+                                <FaSync className={`me-1 ${loading ? "fa-spin" : ""}`} />{tr(" Refresh\n                            ")}</Button>
                         </div>
                     </div>
 
                     <Row className="g-2 align-items-end">
                         <Col xl={2} lg={3} sm={6}>
-                            <Form.Label className="small fw-semibold text-muted mb-1">Search</Form.Label>
+                            <Form.Label className="small fw-semibold text-muted mb-1">{tr("Search")}</Form.Label>
                             <div className="input-group input-group-sm">
                                 <span className="input-group-text"><FaSearch className="text-muted" /></span>
                                 <Form.Control
                                     type="text"
-                                    placeholder="Card, Container, M/C..."
+                                    placeholder={tr("Card, Container, M/C...")}
                                     value={searchText}
                                     onChange={(e) => setSearchText(e.target.value)}
                                     onKeyDown={(e) => { if (e.key === "Enter") fetchBoard(false); }}
@@ -866,27 +862,27 @@ const MachineFlowMonitor = () => {
                             </div>
                         </Col>
                         <Col xl={2} lg={3} sm={6}>
-                            <Form.Label className="small fw-semibold text-muted mb-1">Container</Form.Label>
+                            <Form.Label className="small fw-semibold text-muted mb-1">{tr("Container")}</Form.Label>
                             <Form.Select size="sm" value={containerId} onChange={(e) => setContainerId(e.target.value)}>
-                                <option value="">All Containers</option>
+                                <option value="">{tr("All Containers")}</option>
                                 {filterContainers.map((c) => (
                                     <option key={c.Id} value={c.Id}>{c.ContainerNumber}</option>
                                 ))}
                             </Form.Select>
                         </Col>
                         <Col xl={1} lg={2} sm={6}>
-                            <Form.Label className="small fw-semibold text-muted mb-1">Category</Form.Label>
+                            <Form.Label className="small fw-semibold text-muted mb-1">{tr("Category")}</Form.Label>
                             <Form.Select size="sm" value={categoryId} onChange={(e) => setCategoryId(e.target.value)}>
-                                <option value="">All</option>
+                                <option value="">{tr("All")}</option>
                                 {filterCategories.map((c) => (
                                     <option key={c.Id} value={c.Id}>{c.Name}</option>
                                 ))}
                             </Form.Select>
                         </Col>
                         <Col xl={2} lg={3} sm={6}>
-                            <Form.Label className="small fw-semibold text-muted mb-1">Machine</Form.Label>
+                            <Form.Label className="small fw-semibold text-muted mb-1">{tr("Machine")}</Form.Label>
                             <Form.Select size="sm" value={machineId} onChange={(e) => setMachineId(e.target.value)}>
-                                <option value="">All Machines ({machineLanes.length})</option>
+                                <option value="">{tr("All Machines (")}{machineLanes.length})</option>
                                 {sortedMachineLanes.map((m) => (
                                     <option key={m.MachineId} value={m.MachineId}>
                                         {m.MachineName} {toNum(m.IncomingReadyCount) > 0 ? `(${m.IncomingReadyCount} ready)` : ""}
@@ -895,36 +891,36 @@ const MachineFlowMonitor = () => {
                             </Form.Select>
                         </Col>
                         <Col xl={2} lg={3} sm={6}>
-                            <Form.Label className="small fw-semibold text-muted mb-1">State Filter</Form.Label>
+                            <Form.Label className="small fw-semibold text-muted mb-1">{tr("State Filter")}</Form.Label>
                             <Form.Select size="sm" value={stateFilter} onChange={(e) => setStateFilter(e.target.value)}>
-                                <option value="ACTIVE_OR_READY">Ready + Active + Queued</option>
-                                <option value="READY_TO_MOVE">Ready Pickup Only</option>
-                                <option value="RUNNING">Running Now</option>
-                                <option value="PAUSED">Paused Only</option>
-                                <option value="QUEUED">Queued Start</option>
-                                <option value="COMPLETED">All Done</option>
-                                <option value="ALL">All States</option>
+                                <option value="ACTIVE_OR_READY">{tr("Ready + Active + Queued")}</option>
+                                <option value="READY_TO_MOVE">{tr("Ready Pickup Only")}</option>
+                                <option value="RUNNING">{tr("Running Now")}</option>
+                                <option value="PAUSED">{tr("Paused Only")}</option>
+                                <option value="QUEUED">{tr("Queued Start")}</option>
+                                <option value="COMPLETED">{tr("All Done")}</option>
+                                <option value="ALL">{tr("All States")}</option>
                             </Form.Select>
                         </Col>
                         <Col xl={1} lg={2} sm={4}>
-                            <Form.Label className="small fw-semibold text-muted mb-1">Target M/C</Form.Label>
+                            <Form.Label className="small fw-semibold text-muted mb-1">{tr("Target M/C")}</Form.Label>
                             <Form.Select size="sm" value={targetAvailFilter} onChange={(e) => setTargetAvailFilter(e.target.value)}>
-                                <option value="ALL">All</option>
-                                <option value="FREE">Free Only</option>
-                                <option value="BUSY">Busy Only</option>
+                                <option value="ALL">{tr("All")}</option>
+                                <option value="FREE">{tr("Free Only")}</option>
+                                <option value="BUSY">{tr("Busy Only")}</option>
                             </Form.Select>
                         </Col>
                         <Col xl={1} lg={2} sm={4}>
-                            <Form.Label className="small fw-semibold text-muted mb-1">Sort By</Form.Label>
+                            <Form.Label className="small fw-semibold text-muted mb-1">{tr("Sort By")}</Form.Label>
                             <Form.Select size="sm" value={sortBy} onChange={(e) => setSortBy(e.target.value)}>
-                                <option value="URGENT_DESC">Most Urgent</option>
-                                <option value="FREE_FIRST">Free M/C First</option>
-                                <option value="QTY_DESC">Highest PCS</option>
-                                <option value="CARD_ASC">Card A → Z</option>
+                                <option value="URGENT_DESC">{tr("Most Urgent")}</option>
+                                <option value="FREE_FIRST">{tr("Free M/C First")}</option>
+                                <option value="QTY_DESC">{tr("Highest PCS")}</option>
+                                <option value="CARD_ASC">{tr("Card A → Z")}</option>
                             </Form.Select>
                         </Col>
                         <Col xl={1} lg={2} sm={4}>
-                            <Form.Label className="small fw-semibold text-muted mb-1">Lookback</Form.Label>
+                            <Form.Label className="small fw-semibold text-muted mb-1">{tr("Lookback")}</Form.Label>
                             <Form.Select size="sm" value={lookbackDays} onChange={(e) => setLookbackDays(e.target.value)}>
                                 <option value="7">7d</option>
                                 <option value="14">14d</option>
@@ -956,11 +952,11 @@ const MachineFlowMonitor = () => {
                 >
                     <div className="d-flex align-items-center gap-2">
                         {readyTotalCount > 0 && <span className="mfm-dot-blink" style={{ backgroundColor: "#f59e0b" }} />}
-                        <span className="small fw-bold text-warning">Ready For Next M/C</span>
+                        <span className="small fw-bold text-warning">{tr("Ready For Next M/C")}</span>
                     </div>
                     <div className="d-flex align-items-center gap-2">
                         <strong className="fs-6">{readyTotalCount}</strong>
-                        <span className="small text-muted">({blinkingMcCount} M/Cs{critCount > 0 ? ` • ${critCount} ≥2h` : ""})</span>
+                        <span className="small text-muted">({blinkingMcCount}{tr(" M/Cs")}{critCount > 0 ? ` • ${critCount} ≥2h` : ""})</span>
                     </div>
                 </div>
 
@@ -995,30 +991,27 @@ const MachineFlowMonitor = () => {
             <Nav variant="pills" activeKey={activeTab} onSelect={(k) => setActiveTab(k || "dispatch")} className="mb-2 bg-white p-2 rounded shadow-sm gap-2">
                 <Nav.Item>
                     <Nav.Link eventKey="dispatch" className="py-1 px-3 small fw-semibold">
-                        <FaBolt className="me-1" /> Handoff Dispatch ({readyCards.length} Ready / {otherCards.length} Other)
-                    </Nav.Link>
+                        <FaBolt className="me-1" />{tr(" Handoff Dispatch (")}{readyCards.length}{tr(" Ready / ")}{otherCards.length}{tr(" Other)\n                    ")}</Nav.Link>
                 </Nav.Item>
                 <Nav.Item>
                     <Nav.Link eventKey="bays" className="py-1 px-3 small fw-semibold">
-                        <FaIndustry className="me-1" /> Machine Bays ({sortedMachineLanes.length})
+                        <FaIndustry className="me-1" />{tr(" Machine Bays (")}{sortedMachineLanes.length})
                     </Nav.Link>
                 </Nav.Item>
                 <Nav.Item>
                     <Nav.Link eventKey="graph" className="py-1 px-3 small fw-semibold">
-                        <FaProjectDiagram className="me-1" /> Flow Network ({transitionEdges.length} Links)
-                    </Nav.Link>
+                        <FaProjectDiagram className="me-1" />{tr(" Flow Network (")}{transitionEdges.length}{tr(" Links)\n                    ")}</Nav.Link>
                 </Nav.Item>
                 <Nav.Item>
                     <Nav.Link eventKey="charts" className="py-1 px-3 small fw-semibold">
-                        <FaChartBar className="me-1" /> Load Charts
-                    </Nav.Link>
+                        <FaChartBar className="me-1" />{tr(" Load Charts\n                    ")}</Nav.Link>
                 </Nav.Item>
             </Nav>
 
             {loading ? (
                 <div className="text-center py-5">
                     <Spinner animation="border" variant="warning" />
-                    <div className="mt-2 small text-muted">Loading machine handoff queues...</div>
+                    <div className="mt-2 small text-muted">{tr("Loading machine handoff queues...")}</div>
                 </div>
             ) : (
                 <>
@@ -1048,7 +1041,7 @@ const MachineFlowMonitor = () => {
                                 </div>
 
                                 <div className="d-flex flex-wrap gap-1 align-items-center">
-                                    <span className="small text-muted me-1">Urgency:</span>
+                                    <span className="small text-muted me-1">{tr("Urgency:")}</span>
                                     {[
                                         { id: "ALL", label: "All" },
                                         { id: "CRITICAL", label: `Critical ≥2h (${toNum(kpis.CriticalReadyCount ?? kpis.criticalReadyCount)})` },
@@ -1074,30 +1067,28 @@ const MachineFlowMonitor = () => {
                                     <Card.Header className="py-2 d-flex justify-content-between align-items-center flex-wrap gap-2">
                                         <div className="fw-bold small d-flex align-items-center gap-2">
                                             {readyCards.length > 0 && <span className="mfm-dot-blink" style={{ backgroundColor: "#f59e0b" }} />}
-                                            <span>Ready For Next Machine — Pickup Queue ({readyCards.length})</span>
+                                            <span>{tr("Ready For Next Machine — Pickup Queue (")}{readyCards.length})</span>
                                         </div>
-                                        <span className="small text-muted">Click any row to open step-by-step Machine Route</span>
+                                        <span className="small text-muted">{tr("Click any row to open step-by-step Machine Route")}</span>
                                     </Card.Header>
                                     <Card.Body className="p-0">
                                         {readyCards.length === 0 ? (
-                                            <div className="text-center py-4 text-muted small">
-                                                No cards waiting between machines for the current filters.
-                                            </div>
+                                            <div className="text-center py-4 text-muted small">{tr("\n                                                No cards waiting between machines for the current filters.\n                                            ")}</div>
                                         ) : (
                                             <div className="table-responsive" style={{ maxHeight: dispatchScope === "READY_ONLY" ? 560 : 400, overflowY: "auto" }}>
                                                 <Table hover size="sm" className="mb-0 align-middle" style={{ fontSize: "0.82rem" }}>
                                                     <thead className="table-light" style={{ position: "sticky", top: 0, zIndex: 2 }}>
                                                         <tr>
-                                                            <th>Wait / Urgency</th>
-                                                            <th>Job Card</th>
-                                                            <th>Container &amp; Item</th>
-                                                            <th>Component</th>
-                                                            <th className="text-end">Qty</th>
-                                                            <th>Finished On</th>
-                                                            <th>Move To (Next M/C)</th>
-                                                            <th className="text-center">Target Status</th>
-                                                            <th className="text-center">Steps</th>
-                                                            <th className="text-center">Route</th>
+                                                            <th>{tr("Wait / Urgency")}</th>
+                                                            <th>{tr("Job Card")}</th>
+                                                            <th>{tr("Container & Item")}</th>
+                                                            <th>{tr("Component")}</th>
+                                                            <th className="text-end">{tr("Qty")}</th>
+                                                            <th>{tr("Finished On")}</th>
+                                                            <th>{tr("Move To (Next M/C)")}</th>
+                                                            <th className="text-center">{tr("Target Status")}</th>
+                                                            <th className="text-center">{tr("Steps")}</th>
+                                                            <th className="text-center">{tr("Route")}</th>
                                                         </tr>
                                                     </thead>
                                                     <tbody>
@@ -1128,7 +1119,7 @@ const MachineFlowMonitor = () => {
                                                                         <div className="small text-muted text-truncate" style={{ maxWidth: 190 }} title={c.ItemName}>{c.ItemName}</div>
                                                                     </td>
                                                                     <td>{c.ComponentName}</td>
-                                                                    <td className="text-end fw-bold">{toNum(c.ComponentQty).toLocaleString()} pcs</td>
+                                                                    <td className="text-end fw-bold">{toNum(c.ComponentQty).toLocaleString()}{tr(" pcs")}</td>
                                                                     <td>
                                                                         <div className="fw-semibold small">{c.FromMachineName || "-"}</div>
                                                                         <div className="text-muted" style={{ fontSize: "0.68rem" }}>{formatDateTime(c.FromCompletedAt)}</div>
@@ -1141,13 +1132,10 @@ const MachineFlowMonitor = () => {
                                                                     </td>
                                                                     <td className="text-center">
                                                                         {c.NextMachineIsBusy ? (
-                                                                            <Badge bg="danger" style={{ fontSize: "0.68rem" }}>
-                                                                                Busy ({c.NextMachineBusyByJobCard})
+                                                                            <Badge bg="danger" style={{ fontSize: "0.68rem" }}>{tr("\n                                                                                Busy (")}{c.NextMachineBusyByJobCard})
                                                                             </Badge>
                                                                         ) : (
-                                                                            <Badge bg="success" style={{ fontSize: "0.68rem" }}>
-                                                                                Free — Move Now
-                                                                            </Badge>
+                                                                            <Badge bg="success" style={{ fontSize: "0.68rem" }}>{tr("\n                                                                                Free — Move Now\n                                                                            ")}</Badge>
                                                                         )}
                                                                     </td>
                                                                     <td className="text-center fw-semibold">
@@ -1155,8 +1143,7 @@ const MachineFlowMonitor = () => {
                                                                     </td>
                                                                     <td className="text-center">
                                                                         <Button size="sm" variant="outline-primary" style={{ fontSize: "0.7rem", padding: "2px 8px" }}>
-                                                                            <FaRoute className="me-1" /> Route
-                                                                        </Button>
+                                                                            <FaRoute className="me-1" />{tr(" Route\n                                                                        ")}</Button>
                                                                     </td>
                                                                 </tr>
                                                             );
@@ -1174,27 +1161,27 @@ const MachineFlowMonitor = () => {
                                 <Card className="border-0 shadow-sm">
                                     <Card.Header className="py-2 d-flex justify-content-between align-items-center">
                                         <span className="fw-bold small">
-                                            <FaListUl className="me-1" /> Active, Paused, Queued &amp; Done Cards ({otherCards.length})
+                                            <FaListUl className="me-1" />{tr(" Active, Paused, Queued & Done Cards (")}{otherCards.length})
                                         </span>
-                                        <span className="small text-muted">Showing up to 150 rows</span>
+                                        <span className="small text-muted">{tr("Showing up to 150 rows")}</span>
                                     </Card.Header>
                                     <Card.Body className="p-0">
                                         {otherCards.length === 0 ? (
-                                            <div className="text-center py-4 text-muted small">No cards in Running, Paused, Queued, or Done states.</div>
+                                            <div className="text-center py-4 text-muted small">{tr("No cards in Running, Paused, Queued, or Done states.")}</div>
                                         ) : (
                                             <div className="table-responsive" style={{ maxHeight: dispatchScope === "OTHER_ONLY" ? 560 : 360, overflowY: "auto" }}>
                                                 <Table hover size="sm" className="mb-0 align-middle" style={{ fontSize: "0.82rem" }}>
                                                     <thead className="table-light" style={{ position: "sticky", top: 0, zIndex: 2 }}>
                                                         <tr>
-                                                            <th>State</th>
-                                                            <th>Job Card</th>
-                                                            <th>Container / Item</th>
-                                                            <th>Component</th>
-                                                            <th className="text-end">Qty</th>
-                                                            <th>Current / Last M/C</th>
-                                                            <th>Next M/C</th>
-                                                            <th style={{ minWidth: 120 }}>Ops Progress</th>
-                                                            <th className="text-center">Route</th>
+                                                            <th>{tr("State")}</th>
+                                                            <th>{tr("Job Card")}</th>
+                                                            <th>{tr("Container / Item")}</th>
+                                                            <th>{tr("Component")}</th>
+                                                            <th className="text-end">{tr("Qty")}</th>
+                                                            <th>{tr("Current / Last M/C")}</th>
+                                                            <th>{tr("Next M/C")}</th>
+                                                            <th style={{ minWidth: 120 }}>{tr("Ops Progress")}</th>
+                                                            <th className="text-center">{tr("Route")}</th>
                                                         </tr>
                                                     </thead>
                                                     <tbody>
@@ -1216,7 +1203,7 @@ const MachineFlowMonitor = () => {
                                                                         <div className="small text-muted text-truncate" style={{ maxWidth: 190 }}>{c.ItemName}</div>
                                                                     </td>
                                                                     <td>{c.ComponentName}</td>
-                                                                    <td className="text-end fw-semibold">{toNum(c.ComponentQty).toLocaleString()} pcs</td>
+                                                                    <td className="text-end fw-semibold">{toNum(c.ComponentQty).toLocaleString()}{tr(" pcs")}</td>
                                                                     <td className="small">
                                                                         {c.CurrentMachineName ? (
                                                                             <span className="fw-semibold text-info">
@@ -1225,20 +1212,19 @@ const MachineFlowMonitor = () => {
                                                                         ) : c.FromMachineName ? (
                                                                             <span>{c.FromMachineName}</span>
                                                                         ) : (
-                                                                            <span className="text-muted">Not started</span>
+                                                                            <span className="text-muted">{tr("Not started")}</span>
                                                                         )}
                                                                     </td>
                                                                     <td className="small fw-semibold">
-                                                                        {c.NextMachineName || <span className="text-success">Completed</span>}
+                                                                        {c.NextMachineName || <span className="text-success">{tr("Completed")}</span>}
                                                                     </td>
                                                                     <td>
-                                                                        <div className="small fw-semibold mb-1">{c.CompletedOps}/{c.TotalOps} ops</div>
+                                                                        <div className="small fw-semibold mb-1">{c.CompletedOps}/{c.TotalOps}{tr(" ops")}</div>
                                                                         <ProgressBar now={toNum(c.ProgressPct)} variant={c.FlowStatus === "COMPLETED" ? "success" : "info"} style={{ height: 5 }} />
                                                                     </td>
                                                                     <td className="text-center">
                                                                         <Button size="sm" variant="outline-primary" style={{ fontSize: "0.7rem", padding: "2px 8px" }}>
-                                                                            <FaRoute className="me-1" /> Route
-                                                                        </Button>
+                                                                            <FaRoute className="me-1" />{tr(" Route\n                                                                        ")}</Button>
                                                                     </td>
                                                                 </tr>
                                                             );
@@ -1262,11 +1248,11 @@ const MachineFlowMonitor = () => {
                             <Col lg={5}>
                                 <Card className="border-0 shadow-sm h-100">
                                     <Card.Header className="py-2 d-flex justify-content-between align-items-center gap-2">
-                                        <span className="fw-bold small">Machines ({sortedMachineLanes.length})</span>
+                                        <span className="fw-bold small">{tr("Machines (")}{sortedMachineLanes.length})</span>
                                         <Form.Control
                                             size="sm"
                                             type="text"
-                                            placeholder="Filter machine..."
+                                            placeholder={tr("Filter machine...")}
                                             value={baySearch}
                                             onChange={(e) => setBaySearch(e.target.value)}
                                             style={{ maxWidth: 180 }}
@@ -1277,12 +1263,12 @@ const MachineFlowMonitor = () => {
                                             <Table hover size="sm" className="mb-0 align-middle" style={{ fontSize: "0.8rem" }}>
                                                 <thead className="table-light" style={{ position: "sticky", top: 0, zIndex: 2 }}>
                                                     <tr>
-                                                        <th>Machine</th>
-                                                        <th className="text-center">In (Ready)</th>
-                                                        <th className="text-center">Out</th>
-                                                        <th className="text-center">Run</th>
-                                                        <th className="text-center">Pause</th>
-                                                        <th className="text-center">Done</th>
+                                                        <th>{tr("Machine")}</th>
+                                                        <th className="text-center">{tr("In (Ready)")}</th>
+                                                        <th className="text-center">{tr("Out")}</th>
+                                                        <th className="text-center">{tr("Run")}</th>
+                                                        <th className="text-center">{tr("Pause")}</th>
+                                                        <th className="text-center">{tr("Done")}</th>
                                                     </tr>
                                                 </thead>
                                                 <tbody>
@@ -1345,36 +1331,33 @@ const MachineFlowMonitor = () => {
                                                 {activeBayLane ? `${activeBayLane.MachineName} (${activeBayLane.MachineType})` : "Select a machine"}
                                             </span>
                                             {activeBayLane && (
-                                                <span className="ms-2 small text-muted">
-                                                    Done Today: {toNum(activeBayLane.CompletedTodayCount)} &bull; Queued: {toNum(activeBayLane.QueuedStartCount)}
+                                                <span className="ms-2 small text-muted">{tr("\n                                                    Done Today: ")}{toNum(activeBayLane.CompletedTodayCount)}{tr(" • Queued: ")}{toNum(activeBayLane.QueuedStartCount)}
                                                 </span>
                                             )}
                                         </div>
                                         {activeBayLane && (
                                             <div className="d-flex gap-1">
-                                                <Badge bg="warning" text="dark">{activeBayDetails.incomingList.length} Ready Input</Badge>
-                                                <Badge bg="success">{activeBayDetails.outgoingList.length} Finished Here</Badge>
-                                                <Badge bg="info">{activeBayDetails.runningList.length} Active</Badge>
+                                                <Badge bg="warning" text="dark">{activeBayDetails.incomingList.length}{tr(" Ready Input")}</Badge>
+                                                <Badge bg="success">{activeBayDetails.outgoingList.length}{tr(" Finished Here")}</Badge>
+                                                <Badge bg="info">{activeBayDetails.runningList.length}{tr(" Active")}</Badge>
                                             </div>
                                         )}
                                     </Card.Header>
                                     <Card.Body className="p-3" style={{ maxHeight: 560, overflowY: "auto" }}>
                                         {!activeBayLane ? (
-                                            <div className="text-center py-5 text-muted small">Click any machine on the left to view its input, output, and active queue.</div>
+                                            <div className="text-center py-5 text-muted small">{tr("Click any machine on the left to view its input, output, and active queue.")}</div>
                                         ) : (
                                             <>
                                                 {/* Section 1: Incoming Ready */}
                                                 <div className="mb-3">
                                                     <div className="d-flex justify-content-between align-items-center flex-wrap gap-1 mb-2">
                                                         <span className="fw-bold small text-warning">
-                                                            <FaBolt className="me-1" /> READY TO LOAD HERE ({activeBayDetails.incomingList.length})
+                                                            <FaBolt className="me-1" />{tr(" READY TO LOAD HERE (")}{activeBayDetails.incomingList.length})
                                                         </span>
                                                         {activeBayDetails.pickupEntries.length > 0 && (
                                                             <div className="d-flex flex-wrap gap-1">
                                                                 {bayPickupFilter && (
-                                                                    <Button size="sm" variant="link" className="p-0 me-1" style={{ fontSize: "0.72rem" }} onClick={() => setBayPickupFilter("")}>
-                                                                        Show All
-                                                                    </Button>
+                                                                    <Button size="sm" variant="link" className="p-0 me-1" style={{ fontSize: "0.72rem" }} onClick={() => setBayPickupFilter("")}>{tr("\n                                                                        Show All\n                                                                    ")}</Button>
                                                                 )}
                                                                 {activeBayDetails.pickupEntries.map(([src, cnt]) => (
                                                                     <Badge
@@ -1385,23 +1368,23 @@ const MachineFlowMonitor = () => {
                                                                         style={{ cursor: "pointer", fontSize: "0.68rem" }}
                                                                         onClick={() => setBayPickupFilter((p) => (p === src ? "" : src))}
                                                                     >
-                                                                        <FaMapMarkerAlt className="me-1 text-danger" />From {src} ({cnt})
+                                                                        <FaMapMarkerAlt className="me-1 text-danger" />{tr("From ")}{src} ({cnt})
                                                                     </Badge>
                                                                 ))}
                                                             </div>
                                                         )}
                                                     </div>
                                                     {activeBayDetails.incomingList.length === 0 ? (
-                                                        <div className="small text-muted border rounded p-2">No material waiting to load on this machine.</div>
+                                                        <div className="small text-muted border rounded p-2">{tr("No material waiting to load on this machine.")}</div>
                                                     ) : (
                                                         <Table hover size="sm" className="mb-0 align-middle border" style={{ fontSize: "0.78rem" }}>
                                                             <thead className="table-light">
                                                                 <tr>
-                                                                    <th>Job Card</th>
-                                                                    <th>Container / Component</th>
-                                                                    <th className="text-end">Qty</th>
-                                                                    <th>Currently At</th>
-                                                                    <th className="text-end">Wait</th>
+                                                                    <th>{tr("Job Card")}</th>
+                                                                    <th>{tr("Container / Component")}</th>
+                                                                    <th className="text-end">{tr("Qty")}</th>
+                                                                    <th>{tr("Currently At")}</th>
+                                                                    <th className="text-end">{tr("Wait")}</th>
                                                                 </tr>
                                                             </thead>
                                                             <tbody>
@@ -1411,7 +1394,7 @@ const MachineFlowMonitor = () => {
                                                                         <tr key={`bay-in-${jc.JobCardId}`} onClick={() => openRouteModal(jc)} style={{ cursor: "pointer" }}>
                                                                             <td className="fw-bold text-primary">{jc.JobCardNo}</td>
                                                                             <td>{jc.ContainerNumber} &bull; {jc.ComponentName}</td>
-                                                                            <td className="text-end fw-semibold">{toNum(jc.ComponentQty)} pcs</td>
+                                                                            <td className="text-end fw-semibold">{toNum(jc.ComponentQty)}{tr(" pcs")}</td>
                                                                             <td className="text-danger fw-semibold">{jc.FromMachineName || "Prev M/C"}</td>
                                                                             <td className="text-end"><Badge bg="warning" text="dark">{formatMins(jc.WaitingMinutes)}</Badge></td>
                                                                         </tr>
@@ -1424,19 +1407,19 @@ const MachineFlowMonitor = () => {
                                                 {/* Section 2: Outgoing Ready */}
                                                 <div className="mb-3">
                                                     <div className="fw-bold small text-success mb-2">
-                                                        <FaArrowRight className="me-1" /> FINISHED HERE &rarr; MOVE TO NEXT ({activeBayDetails.outgoingList.length})
+                                                        <FaArrowRight className="me-1" />{tr(" FINISHED HERE → MOVE TO NEXT (")}{activeBayDetails.outgoingList.length})
                                                     </div>
                                                     {activeBayDetails.outgoingList.length === 0 ? (
-                                                        <div className="small text-muted border rounded p-2">No finished stock waiting pickup at this machine.</div>
+                                                        <div className="small text-muted border rounded p-2">{tr("No finished stock waiting pickup at this machine.")}</div>
                                                     ) : (
                                                         <Table hover size="sm" className="mb-0 align-middle border" style={{ fontSize: "0.78rem" }}>
                                                             <thead className="table-light">
                                                                 <tr>
-                                                                    <th>Job Card</th>
-                                                                    <th>Container / Component</th>
-                                                                    <th className="text-end">Qty</th>
-                                                                    <th>Next Machine</th>
-                                                                    <th className="text-end">Wait</th>
+                                                                    <th>{tr("Job Card")}</th>
+                                                                    <th>{tr("Container / Component")}</th>
+                                                                    <th className="text-end">{tr("Qty")}</th>
+                                                                    <th>{tr("Next Machine")}</th>
+                                                                    <th className="text-end">{tr("Wait")}</th>
                                                                 </tr>
                                                             </thead>
                                                             <tbody>
@@ -1444,7 +1427,7 @@ const MachineFlowMonitor = () => {
                                                                     <tr key={`bay-out-${jc.JobCardId}`} onClick={() => openRouteModal(jc)} style={{ cursor: "pointer" }}>
                                                                         <td className="fw-bold text-primary">{jc.JobCardNo}</td>
                                                                         <td>{jc.ContainerNumber} &bull; {jc.ComponentName}</td>
-                                                                        <td className="text-end fw-semibold">{toNum(jc.ComponentQty)} pcs</td>
+                                                                        <td className="text-end fw-semibold">{toNum(jc.ComponentQty)}{tr(" pcs")}</td>
                                                                         <td className="fw-semibold">&rarr; {jc.NextMachineName || "-"}</td>
                                                                         <td className="text-end"><Badge bg="success">{formatMins(jc.WaitingMinutes)}</Badge></td>
                                                                     </tr>
@@ -1457,18 +1440,18 @@ const MachineFlowMonitor = () => {
                                                 {/* Section 3: Currently On Machine */}
                                                 <div>
                                                     <div className="fw-bold small text-info mb-2">
-                                                        <FaPlayCircle className="me-1" /> CURRENTLY ON MACHINE ({activeBayDetails.runningList.length})
+                                                        <FaPlayCircle className="me-1" />{tr(" CURRENTLY ON MACHINE (")}{activeBayDetails.runningList.length})
                                                     </div>
                                                     {activeBayDetails.runningList.length === 0 ? (
-                                                        <div className="small text-muted border rounded p-2">Machine Idle / Free</div>
+                                                        <div className="small text-muted border rounded p-2">{tr("Machine Idle / Free")}</div>
                                                     ) : (
                                                         <Table hover size="sm" className="mb-0 align-middle border" style={{ fontSize: "0.78rem" }}>
                                                             <thead className="table-light">
                                                                 <tr>
-                                                                    <th>Job Card</th>
-                                                                    <th>Container / Component</th>
-                                                                    <th>Next Machine</th>
-                                                                    <th className="text-end">Elapsed</th>
+                                                                    <th>{tr("Job Card")}</th>
+                                                                    <th>{tr("Container / Component")}</th>
+                                                                    <th>{tr("Next Machine")}</th>
+                                                                    <th className="text-end">{tr("Elapsed")}</th>
                                                                 </tr>
                                                             </thead>
                                                             <tbody>
@@ -1479,7 +1462,7 @@ const MachineFlowMonitor = () => {
                                                                         <td className="text-muted">{jc.NextMachineName || "Last Step"}</td>
                                                                         <td className="text-end">
                                                                             <Badge bg={jc.FlowStatus === "PAUSED" ? "secondary" : "info"}>
-                                                                                {jc.FlowStatus === "PAUSED" ? "Paused" : formatMins(jc.RunningElapsedMins)}
+                                                                                {jc.FlowStatus === "PAUSED" ? tr("Paused") : formatMins(jc.RunningElapsedMins)}
                                                                             </Badge>
                                                                         </td>
                                                                     </tr>
@@ -1502,14 +1485,12 @@ const MachineFlowMonitor = () => {
                     {activeTab === "graph" && (
                         <Card className="border-0 shadow-sm">
                             <Card.Header className="py-2 d-flex justify-content-between align-items-center flex-wrap gap-2">
-                                <span className="fw-bold small">
-                                    Machine-to-Machine Flow &mdash; Orange/Red Animated Links Show Waiting Material
-                                </span>
-                                <span className="small text-muted">Click a machine node to filter Dispatch</span>
+                                <span className="fw-bold small">{tr("\n                                    Machine-to-Machine Flow — Orange/Red Animated Links Show Waiting Material\n                                ")}</span>
+                                <span className="small text-muted">{tr("Click a machine node to filter Dispatch")}</span>
                             </Card.Header>
                             <Card.Body className="p-0" style={{ height: 600 }}>
                                 {flowGraph.nodes.length === 0 ? (
-                                    <div className="text-center py-5 text-muted">No active machine links for current filter.</div>
+                                    <div className="text-center py-5 text-muted">{tr("No active machine links for current filter.")}</div>
                                 ) : (
                                     <ReactFlow
                                         nodes={flowGraph.nodes}
@@ -1539,8 +1520,8 @@ const MachineFlowMonitor = () => {
                             <Col lg={7}>
                                 <Card className="border-0 shadow-sm h-100">
                                     <Card.Header className="py-2 d-flex justify-content-between align-items-center">
-                                        <span className="fw-bold small">Machine-Wise Queue (Ready / Running / Paused / Queued)</span>
-                                        <span className="small text-muted">Top 14 active machines</span>
+                                        <span className="fw-bold small">{tr("Machine-Wise Queue (Ready / Running / Paused / Queued)")}</span>
+                                        <span className="small text-muted">{tr("Top 14 active machines")}</span>
                                     </Card.Header>
                                     <Card.Body className="p-2">
                                         <ReactApexChart
@@ -1554,9 +1535,7 @@ const MachineFlowMonitor = () => {
                             </Col>
                             <Col lg={5}>
                                 <Card className="border-0 shadow-sm h-100">
-                                    <Card.Header className="py-2 fw-bold small">
-                                        Job Cards by Urgency &amp; Flow State
-                                    </Card.Header>
+                                    <Card.Header className="py-2 fw-bold small">{tr("\n                                        Job Cards by Urgency & Flow State\n                                    ")}</Card.Header>
                                     <Card.Body className="p-2">
                                         <ReactApexChart
                                             options={lifecycleSummaryChart.options}
@@ -1602,16 +1581,16 @@ const MachineFlowMonitor = () => {
                             {routeHeader && (
                                 <div className="d-flex flex-wrap gap-2 mb-3">
                                     <div className="px-3 py-1 border rounded small">
-                                        <span className="text-muted">Item:</span> <strong>{routeHeader.ItemCode} &mdash; {routeHeader.ItemName}</strong>
+                                        <span className="text-muted">{tr("Item:")}</span> <strong>{routeHeader.ItemCode} &mdash; {routeHeader.ItemName}</strong>
                                     </div>
                                     <div className="px-3 py-1 border rounded small">
-                                        <span className="text-muted">Component:</span> <strong className="text-primary">{routeHeader.ComponentName} ({toNum(routeHeader.ComponentQty)} pcs)</strong>
+                                        <span className="text-muted">{tr("Component:")}</span> <strong className="text-primary">{routeHeader.ComponentName} ({toNum(routeHeader.ComponentQty)}{tr(" pcs)")}</strong>
                                     </div>
                                     <div className="px-3 py-1 border rounded small">
-                                        <span className="text-muted">Last Stop:</span> <strong>{formatDateTime(routeHeader.LastCompletedAt)}</strong>
+                                        <span className="text-muted">{tr("Last Stop:")}</span> <strong>{formatDateTime(routeHeader.LastCompletedAt)}</strong>
                                     </div>
                                     <div className="px-3 py-1 border rounded small">
-                                        <span className="text-muted">Wait Since Stop:</span> <strong className="text-warning">{formatMins(routeHeader.WaitingMinutes)}</strong>
+                                        <span className="text-muted">{tr("Wait Since Stop:")}</span> <strong className="text-warning">{formatMins(routeHeader.WaitingMinutes)}</strong>
                                     </div>
                                 </div>
                             )}
@@ -1620,14 +1599,14 @@ const MachineFlowMonitor = () => {
                                 <Table hover size="sm" className="mb-0 align-middle" style={{ fontSize: "0.82rem" }}>
                                     <thead className="table-light">
                                         <tr>
-                                            <th>Step #</th>
-                                            <th>Machine</th>
-                                            <th>Status</th>
-                                            <th>Start Time</th>
-                                            <th>End Time</th>
-                                            <th className="text-end">Duration</th>
-                                            <th>Operator</th>
-                                            <th>Notes / Availability</th>
+                                            <th>{tr("Step #")}</th>
+                                            <th>{tr("Machine")}</th>
+                                            <th>{tr("Status")}</th>
+                                            <th>{tr("Start Time")}</th>
+                                            <th>{tr("End Time")}</th>
+                                            <th className="text-end">{tr("Duration")}</th>
+                                            <th>{tr("Operator")}</th>
+                                            <th>{tr("Notes / Availability")}</th>
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -1655,14 +1634,13 @@ const MachineFlowMonitor = () => {
                                                     <td>
                                                         {isReadyNext && (
                                                             <Badge bg="warning" text="dark" className="mfm-blink-pill">
-                                                                <FaBolt className="me-1" />READY NEXT
-                                                            </Badge>
+                                                                <FaBolt className="me-1" />{tr("READY NEXT\n                                                            ")}</Badge>
                                                         )}
-                                                        {isRunning && <Badge bg="info"><FaPlayCircle className="me-1" />RUNNING</Badge>}
-                                                        {isDone && <Badge bg="success"><FaCheckCircle className="me-1" />DONE</Badge>}
-                                                        {isPaused && <Badge bg="warning" text="dark"><FaPauseCircle className="me-1" />PAUSED</Badge>}
-                                                        {isBypassed && <Badge bg="secondary"><FaForward className="me-1" />BYPASSED</Badge>}
-                                                        {op.StepState === "PENDING" && <Badge bg="light" text="dark" className="border">PENDING</Badge>}
+                                                        {isRunning && <Badge bg="info"><FaPlayCircle className="me-1" />{tr("RUNNING")}</Badge>}
+                                                        {isDone && <Badge bg="success"><FaCheckCircle className="me-1" />{tr("DONE")}</Badge>}
+                                                        {isPaused && <Badge bg="warning" text="dark"><FaPauseCircle className="me-1" />{tr("PAUSED")}</Badge>}
+                                                        {isBypassed && <Badge bg="secondary"><FaForward className="me-1" />{tr("BYPASSED")}</Badge>}
+                                                        {op.StepState === "PENDING" && <Badge bg="light" text="dark" className="border">{tr("PENDING")}</Badge>}
                                                     </td>
                                                     <td className="small">{formatDateTime(op.StartTime)}</td>
                                                     <td className="small">{formatDateTime(op.EndTime)}</td>
@@ -1673,9 +1651,9 @@ const MachineFlowMonitor = () => {
                                                     <td className="small">
                                                         {isReadyNext ? (
                                                             op.EngagedByJobCardNo ? (
-                                                                <span className="text-danger fw-bold">Busy by {op.EngagedByJobCardNo}</span>
+                                                                <span className="text-danger fw-bold">{tr("Busy by ")}{op.EngagedByJobCardNo}</span>
                                                             ) : (
-                                                                <span className="text-success fw-bold">Free &mdash; Ready to Scan &amp; Start</span>
+                                                                <span className="text-success fw-bold">{tr("Free — Ready to Scan & Start")}</span>
                                                             )
                                                         ) : isBypassed && op.BypassReason ? (
                                                             <span className="text-warning">{op.BypassReason}</span>
@@ -1695,7 +1673,7 @@ const MachineFlowMonitor = () => {
                     )}
                 </Modal.Body>
                 <Modal.Footer className="py-2">
-                    <Button variant="secondary" size="sm" onClick={() => setRouteModalOpen(false)}>Close</Button>
+                    <Button variant="secondary" size="sm" onClick={() => setRouteModalOpen(false)}>{tr("Close")}</Button>
                 </Modal.Footer>
             </Modal>
         </div>

@@ -5,10 +5,13 @@ import { API_WEB_URLS } from "../../constants/constAPI";
 import { useDispatch } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import jsPDF from 'jspdf';
+import { useTranslation } from "react-i18next";
+import { tr } from "../../i18n/phraseTranslator";
 
 
 
 const Edit_WoodIssue = () => {
+  useTranslation();
   const [State, setState] = useState({
     id: 0,
     FillArray: [],
@@ -143,10 +146,10 @@ const Edit_WoodIssue = () => {
 
   return (
     <div>
-      <h4 className="card-title mb-3">Wood Issue</h4>
+      <h4 className="card-title mb-3">{tr("Wood Issue")}</h4>
       <Row className="mb-3">
         <Col md={4}>
-          <label className="form-label">Select Shipment</label>
+          <label className="form-label">{tr("Select Shipment")}</label>
           <select
             className="form-control"
             name="F_ContainerMaster"
@@ -154,7 +157,7 @@ const Edit_WoodIssue = () => {
             value={F_ContainerMaster}
             disabled={loading}
           >
-            <option value="">Select Shipment</option>
+            <option value="">{tr("Select Shipment")}</option>
             {State.FillArray.length > 0 &&
               State.FillArray.map((option) => (
                 <option key={option.Id} value={option.Id}>
@@ -164,14 +167,14 @@ const Edit_WoodIssue = () => {
           </select>
         </Col>
         <Col md={4}>
-          <label className="form-label">Select Item</label>
+          <label className="form-label">{tr("Select Item")}</label>
           <select
             className="form-control"
             name="F_ItemMaster"
             onChange={(e) => handleItemChange(e.target.value)}
             value={F_ItemMaster}
           >
-            <option value="">Select Item</option>
+            <option value="">{tr("Select Item")}</option>
             {State.FillArray1.length > 0 &&
               State.FillArray1.map((option) => (
                 <option key={option.Id} value={option.Id}>
@@ -186,9 +189,7 @@ const Edit_WoodIssue = () => {
               variant="primary" 
               onClick={viewWoodIssue} 
               style={{ width: '100%', fontWeight: 'bold' }}
-            >
-              View Wood Issue
-            </Button>
+            >{tr("\n              View Wood Issue\n            ")}</Button>
           ) : null}
         </Col>
       </Row>
@@ -196,19 +197,19 @@ const Edit_WoodIssue = () => {
       {woodIssueData && Object.keys(woodIssueData).length > 0 && (
         <Card className="mt-2">
           <Card.Header className="bg-primary text-white py-1">
-            <h6 className="mb-0">Wood Issue: {woodIssueData.ProductName}</h6>
+            <h6 className="mb-0">{tr("Wood Issue: ")}{woodIssueData.ProductName}</h6>
           </Card.Header>
           <Card.Body className="p-0">
             <div className="d-flex flex-wrap bg-light p-1 fs-6">
               {/* <div className="me-3 mb-1"><span className="fw-bold">ID:</span> {woodIssueData.Id}</div> */}
-              <div className="me-3 mb-1"><span className="fw-bold">Item Code:</span> {woodIssueData.ItemCode}</div>
-              <div className="me-3 mb-1"><span className="fw-bold">ShipmentNo:</span> {woodIssueData.ContainerNumber}</div>
-              <div className="me-3 mb-1"><span className="fw-bold">Date:</span> {woodIssueData.InspectionDate}</div>
-              <div className="me-3 mb-1"><span className="fw-bold">Batch:</span> {woodIssueData.BatchNo || '-'}</div>
-              <div className="me-3 mb-1"><span className="fw-bold">Qty:</span> {woodIssueData.Quantity?.toFixed(2)}</div>
-              <div className="me-3 mb-1"><span className="fw-bold">Dim:</span> {`${woodIssueData.W?.toFixed(2)}×${woodIssueData.D?.toFixed(2)}×${woodIssueData.H?.toFixed(2)}`}</div>
-              <div className="me-3 mb-1"><span className="fw-bold">Final CFT:</span> {woodIssueData.TotalFinalCFT?.toFixed(2)}</div>
-              <div className="me-3 mb-1"><span className="fw-bold">Issue CFT:</span> {woodIssueData.TotalIssueCFT?.toFixed(2)}</div>
+              <div className="me-3 mb-1"><span className="fw-bold">{tr("Item Code:")}</span> {woodIssueData.ItemCode}</div>
+              <div className="me-3 mb-1"><span className="fw-bold">{tr("ShipmentNo:")}</span> {woodIssueData.ContainerNumber}</div>
+              <div className="me-3 mb-1"><span className="fw-bold">{tr("Date:")}</span> {woodIssueData.InspectionDate}</div>
+              <div className="me-3 mb-1"><span className="fw-bold">{tr("Batch:")}</span> {woodIssueData.BatchNo || '-'}</div>
+              <div className="me-3 mb-1"><span className="fw-bold">{tr("Qty:")}</span> {woodIssueData.Quantity?.toFixed(2)}</div>
+              <div className="me-3 mb-1"><span className="fw-bold">{tr("Dim:")}</span> {`${woodIssueData.W?.toFixed(2)}×${woodIssueData.D?.toFixed(2)}×${woodIssueData.H?.toFixed(2)}`}</div>
+              <div className="me-3 mb-1"><span className="fw-bold">{tr("Final CFT:")}</span> {woodIssueData.TotalFinalCFT?.toFixed(2)}</div>
+              <div className="me-3 mb-1"><span className="fw-bold">{tr("Issue CFT:")}</span> {woodIssueData.TotalIssueCFT?.toFixed(2)}</div>
             </div>
           </Card.Body>
         </Card>
@@ -217,18 +218,18 @@ const Edit_WoodIssue = () => {
       {woodSummary && woodSummary.length > 0 && (
         <Card className="mt-2">
           <Card.Header className="bg-primary text-white py-1">
-            <h6 className="mb-0">Wood Summary Details</h6>
+            <h6 className="mb-0">{tr("Wood Summary Details")}</h6>
           </Card.Header>
           <Card.Body className="p-0">
             <Table striped bordered hover responsive size="sm" className="mb-0 text-dark">
               <thead className="bg-light text-dark">
                 <tr>
-                  <th className="text-dark">Length</th>
-                  <th className="text-dark">Thickness</th>
-                  <th className="text-dark">Available Qty</th>
-                  <th className="text-dark">Old Wood CFT</th>
-                  <th className="text-dark">Fresh CFT</th>
-                  <th className="text-dark">CFT</th>
+                  <th className="text-dark">{tr("Length")}</th>
+                  <th className="text-dark">{tr("Thickness")}</th>
+                  <th className="text-dark">{tr("Available Qty")}</th>
+                  <th className="text-dark">{tr("Old Wood CFT")}</th>
+                  <th className="text-dark">{tr("Fresh CFT")}</th>
+                  <th className="text-dark">{tr("CFT")}</th>
                 </tr>
               </thead>
               <tbody className="text-dark">

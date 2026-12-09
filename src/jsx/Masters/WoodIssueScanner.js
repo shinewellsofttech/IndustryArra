@@ -26,6 +26,8 @@ import {
   FaHistory,
   FaSave
 } from "react-icons/fa";
+import { useTranslation } from "react-i18next";
+import { tr } from "../../i18n/phraseTranslator";
 
 // Play a physical scanner sound using the Web Audio API
 const playBeepSound = () => {
@@ -57,6 +59,7 @@ const formatNumber = (value, decimals = 1) => {
 };
 
 const WoodIssueScanner = () => {
+  useTranslation();
   const location = useLocation();
   const { background } = useContext(ThemeContext);
   const isDarkMode = background?.value === "dark";
@@ -630,11 +633,8 @@ const WoodIssueScanner = () => {
       <div className="container-fluid py-5 text-center">
         <Card className="p-4 mx-auto border-0 shadow-sm" style={{ maxWidth: 500, backgroundColor: cardBg }}>
           <h4 className="text-danger mb-3">
-            <FaLock className="me-2" /> Access Denied
-          </h4>
-          <p className="text-muted mb-0">
-            You do not have permission to view the Wood Issue Scanner module. Please contact your system administrator.
-          </p>
+            <FaLock className="me-2" />{tr(" Access Denied\n          ")}</h4>
+          <p className="text-muted mb-0">{tr("\n            You do not have permission to view the Wood Issue Scanner module. Please contact your system administrator.\n          ")}</p>
         </Card>
       </div>
     );
@@ -648,11 +648,8 @@ const WoodIssueScanner = () => {
           <div className="d-flex flex-wrap align-items-center justify-content-between gap-2">
             <div>
               <h4 className="fw-bold mb-1" style={{ color: "#2563eb" }}>
-                <FaQrcode className="me-2" /> WOOD ISSUE SCANNER
-              </h4>
-              <p className="text-muted small mb-0">
-                Scan Wood Issue Sheet QR Code or JobCard Barcode to report wood issues and record extra issues.
-              </p>
+                <FaQrcode className="me-2" />{tr(" WOOD ISSUE SCANNER\n              ")}</h4>
+              <p className="text-muted small mb-0">{tr("\n                Scan Wood Issue Sheet QR Code or JobCard Barcode to report wood issues and record extra issues.\n              ")}</p>
             </div>
 
             <div className="d-flex flex-wrap gap-2">
@@ -664,12 +661,10 @@ const WoodIssueScanner = () => {
                   startCamera();
                 }}
               >
-                <FaCamera className="me-1" /> Live Camera
-              </Button>
+                <FaCamera className="me-1" />{tr(" Live Camera\n              ")}</Button>
 
               <label className={`btn btn-sm ${scanMode === "file" ? "btn-primary" : "btn-outline-primary"} mb-0`}>
-                <FaUpload className="me-1" /> Upload QR
-                <input
+                <FaUpload className="me-1" />{tr(" Upload QR\n                ")}<input
                   type="file"
                   accept="image/*"
                   hidden
@@ -690,8 +685,7 @@ const WoodIssueScanner = () => {
                   handleSearchSheets();
                 }}
               >
-                <FaSearch className="me-1" /> Manual Search
-              </Button>
+                <FaSearch className="me-1" />{tr(" Manual Search\n              ")}</Button>
 
               {sheetHeader && (
                 <Button
@@ -706,8 +700,7 @@ const WoodIssueScanner = () => {
                     startCamera();
                   }}
                 >
-                  <FaRedo className="me-1" /> Scan Another
-                </Button>
+                  <FaRedo className="me-1" />{tr(" Scan Another\n                ")}</Button>
               )}
             </div>
           </div>
@@ -736,16 +729,13 @@ const WoodIssueScanner = () => {
                     <div className="d-flex justify-content-center gap-2 mt-3">
                       {!isCameraActive ? (
                         <Button variant="success" size="sm" onClick={() => startCamera()}>
-                          <FaPlay className="me-1" /> Start Camera
-                        </Button>
+                          <FaPlay className="me-1" />{tr(" Start Camera\n                        ")}</Button>
                       ) : (
                         <>
                           <Button variant="danger" size="sm" onClick={stopCamera}>
-                            <FaStop className="me-1" /> Stop Camera
-                          </Button>
+                            <FaStop className="me-1" />{tr(" Stop Camera\n                          ")}</Button>
                           <Button variant="secondary" size="sm" onClick={handleSwitchCamera}>
-                            <FaSyncAlt className="me-1" /> Switch Camera
-                          </Button>
+                            <FaSyncAlt className="me-1" />{tr(" Switch Camera\n                          ")}</Button>
                         </>
                       )}
                     </div>
@@ -754,12 +744,12 @@ const WoodIssueScanner = () => {
 
                 {scanMode === "search" && (
                   <div>
-                    <h6 className="fw-bold mb-3 text-start">Search Recent Wood Issue Sheets:</h6>
+                    <h6 className="fw-bold mb-3 text-start">{tr("Search Recent Wood Issue Sheets:")}</h6>
                     <div className="input-group mb-3">
                       <input
                         type="text"
                         className="form-control"
-                        placeholder="Type Container No, Item Code, or JobCard initial..."
+                        placeholder={tr("Type Container No, Item Code, or JobCard initial...")}
                         value={searchQuery}
                         onChange={(e) => {
                           setSearchQuery(e.target.value);
@@ -778,11 +768,11 @@ const WoodIssueScanner = () => {
                         <Table hover responsive size="sm" className="text-start">
                           <thead>
                             <tr style={{ backgroundColor: headerBgColor }}>
-                              <th>ID</th>
-                              <th>Container</th>
-                              <th>Item Code & Name</th>
-                              <th>Job Card</th>
-                              <th>Action</th>
+                              <th>{tr("ID")}</th>
+                              <th>{tr("Container")}</th>
+                              <th>{tr("Item Code & Name")}</th>
+                              <th>{tr("Job Card")}</th>
+                              <th>{tr("Action")}</th>
                             </tr>
                           </thead>
                           <tbody>
@@ -800,17 +790,13 @@ const WoodIssueScanner = () => {
                                     variant="outline-primary"
                                     size="sm"
                                     onClick={() => loadSheetDetails(item.Id)}
-                                  >
-                                    Load Sheet
-                                  </Button>
+                                  >{tr("\n                                    Load Sheet\n                                  ")}</Button>
                                 </td>
                               </tr>
                             ))}
                             {searchResults.length === 0 && (
                               <tr>
-                                <td colSpan="5" className="text-center text-muted py-3">
-                                  No matching Wood Issue sheets found.
-                                </td>
+                                <td colSpan="5" className="text-center text-muted py-3">{tr("\n                                  No matching Wood Issue sheets found.\n                                ")}</td>
                               </tr>
                             )}
                           </tbody>
@@ -823,7 +809,7 @@ const WoodIssueScanner = () => {
                 {fetchLoading && (
                   <div className="mt-3">
                     <Spinner animation="border" variant="primary" className="me-2" />
-                    <span>Loading Wood Issue Sheet Details...</span>
+                    <span>{tr("Loading Wood Issue Sheet Details...")}</span>
                   </div>
                 )}
 
@@ -847,31 +833,28 @@ const WoodIssueScanner = () => {
               <Table bordered className="mb-0 text-center" style={{ borderCollapse: "collapse", borderColor: borderColor }}>
                 <tbody>
                   <tr>
-                    <td colSpan="4" style={{ backgroundColor: headerBgColor, padding: "8px", fontWeight: "bold", fontSize: "16px", color: textColor }}>
-                      WOOD ISSUE BILL OF MATERIAL
-                    </td>
+                    <td colSpan="4" style={{ backgroundColor: headerBgColor, padding: "8px", fontWeight: "bold", fontSize: "16px", color: textColor }}>{tr("\n                      WOOD ISSUE BILL OF MATERIAL\n                    ")}</td>
                   </tr>
                   <tr>
-                    <td style={{ width: "18%", fontWeight: "bold", backgroundColor: headerBgColor }}>PRODUCT NAME</td>
+                    <td style={{ width: "18%", fontWeight: "bold", backgroundColor: headerBgColor }}>{tr("PRODUCT NAME")}</td>
                     <td style={{ width: "32%", textAlign: "left", paddingLeft: "12px" }}>{sheetHeader.ProductName}</td>
-                    <td style={{ width: "18%", fontWeight: "bold", backgroundColor: headerBgColor }}>JOB CARD CODE</td>
+                    <td style={{ width: "18%", fontWeight: "bold", backgroundColor: headerBgColor }}>{tr("JOB CARD CODE")}</td>
                     <td style={{ width: "32%", fontWeight: "bold", color: "#2563eb" }}>{sheetHeader.JobCardInitial || sheetHeader.ALCode || "-"}</td>
                   </tr>
                   <tr>
-                    <td style={{ fontWeight: "bold", backgroundColor: headerBgColor }}>CONTAINER NO</td>
+                    <td style={{ fontWeight: "bold", backgroundColor: headerBgColor }}>{tr("CONTAINER NO")}</td>
                     <td style={{ textAlign: "left", paddingLeft: "12px", color: "#16a34a", fontWeight: "bold" }}>{sheetHeader.ContainerNumber || "-"}</td>
-                    <td style={{ fontWeight: "bold", backgroundColor: headerBgColor }}>INSPECTION DATE</td>
+                    <td style={{ fontWeight: "bold", backgroundColor: headerBgColor }}>{tr("INSPECTION DATE")}</td>
                     <td style={{ color: "#dc2626", fontWeight: "bold" }}>{sheetHeader.InspectionDate}</td>
                   </tr>
                   <tr>
-                    <td style={{ fontWeight: "bold", backgroundColor: headerBgColor }}>BATCH NO</td>
+                    <td style={{ fontWeight: "bold", backgroundColor: headerBgColor }}>{tr("BATCH NO")}</td>
                     <td style={{ textAlign: "left", paddingLeft: "12px" }}>{sheetHeader.BatchNo || "-"}</td>
-                    <td style={{ fontWeight: "bold", backgroundColor: headerBgColor }}>QUANTITY</td>
+                    <td style={{ fontWeight: "bold", backgroundColor: headerBgColor }}>{tr("QUANTITY")}</td>
                     <td style={{ color: "#dc2626", fontWeight: "bold" }}>{formatNumber(sheetHeader.Quantity, 0)}</td>
                   </tr>
                   <tr>
-                    <td style={{ fontWeight: "bold", backgroundColor: headerBgColor }} rowSpan="2">
-                      DIMENSIONS [Cm]<br />
+                    <td style={{ fontWeight: "bold", backgroundColor: headerBgColor }} rowSpan="2">{tr("\n                      DIMENSIONS [Cm]")}<br />
                       <div className="d-flex justify-content-around mt-1 small">
                         <span>W: {formatNumber(sheetHeader.W)}</span>
                         <span>D: {formatNumber(sheetHeader.D)}</span>
@@ -879,19 +862,18 @@ const WoodIssueScanner = () => {
                       </div>
                     </td>
                     <td style={{ textAlign: "left", paddingLeft: "12px" }}>
-                      <span className="text-muted small">Article Code:</span> <strong>{sheetHeader.ItemCode}</strong>
+                      <span className="text-muted small">{tr("Article Code:")}</span> <strong>{sheetHeader.ItemCode}</strong>
                     </td>
-                    <td style={{ fontWeight: "bold", color: "#6b21a8", backgroundColor: headerBgColor }}>WOOD CFT (Issue)</td>
+                    <td style={{ fontWeight: "bold", color: "#6b21a8", backgroundColor: headerBgColor }}>{tr("WOOD CFT (Issue)")}</td>
                     <td style={{ fontWeight: "bold", fontSize: "15px" }}>{formatNumber(sheetHeader.TotalIssueCFT)}</td>
                   </tr>
                   <tr>
                     <td style={{ textAlign: "left", paddingLeft: "12px" }}>
-                      <span className="text-muted small">Excess Wood Issued:</span>{" "}
+                      <span className="text-muted small">{tr("Excess Wood Issued:")}</span>{" "}
                       <Badge bg={sheetHeader.TotalExcessCFT > 0 ? "warning" : "secondary"}>
-                        {formatNumber(sheetHeader.TotalExcessCFT)} CFT
-                      </Badge>
+                        {formatNumber(sheetHeader.TotalExcessCFT)}{tr(" CFT\n                      ")}</Badge>
                     </td>
-                    <td style={{ fontWeight: "bold", color: "#6b21a8", backgroundColor: headerBgColor }}>WOOD CFT (Final)</td>
+                    <td style={{ fontWeight: "bold", color: "#6b21a8", backgroundColor: headerBgColor }}>{tr("WOOD CFT (Final)")}</td>
                     <td style={{ fontWeight: "bold", fontSize: "15px" }}>{formatNumber(sheetHeader.TotalFinalCFT)}</td>
                   </tr>
                 </tbody>
@@ -903,16 +885,16 @@ const WoodIssueScanner = () => {
               <Table bordered hover className="mb-0" style={{ borderColor: borderColor, fontSize: "12px" }}>
                 <thead>
                   <tr style={{ backgroundColor: headerBgColor, textAlign: "center" }}>
-                    <th rowSpan="2" style={{ width: "45px", verticalAlign: "middle" }}>S. No.</th>
-                    <th rowSpan="2" style={{ minWidth: "220px", verticalAlign: "middle" }}>Descriptions</th>
-                    <th colSpan="3">FINAL SIZE IN CENTIMETERS</th>
-                    <th rowSpan="2" style={{ width: "70px", verticalAlign: "middle" }}>Batch Qty.</th>
-                    <th rowSpan="2" style={{ width: "75px", verticalAlign: "middle" }}>FINAL CFT</th>
-                    <th colSpan="3">ISSUE SIZE IN INCH</th>
-                    <th rowSpan="2" style={{ width: "70px", verticalAlign: "middle" }}>Batch Qty.</th>
-                    <th rowSpan="2" style={{ width: "75px", verticalAlign: "middle" }}>Issue cft</th>
-                    <th rowSpan="2" style={{ width: "85px", verticalAlign: "middle", backgroundColor: "#e2e8f0" }}>ISSUED</th>
-                    <th rowSpan="2" style={{ width: "140px", verticalAlign: "middle", backgroundColor: "#fef3c7" }}>EXCESS ISSUE cft</th>
+                    <th rowSpan="2" style={{ width: "45px", verticalAlign: "middle" }}>{tr("S. No.")}</th>
+                    <th rowSpan="2" style={{ minWidth: "220px", verticalAlign: "middle" }}>{tr("Descriptions")}</th>
+                    <th colSpan="3">{tr("FINAL SIZE IN CENTIMETERS")}</th>
+                    <th rowSpan="2" style={{ width: "70px", verticalAlign: "middle" }}>{tr("Batch Qty.")}</th>
+                    <th rowSpan="2" style={{ width: "75px", verticalAlign: "middle" }}>{tr("FINAL CFT")}</th>
+                    <th colSpan="3">{tr("ISSUE SIZE IN INCH")}</th>
+                    <th rowSpan="2" style={{ width: "70px", verticalAlign: "middle" }}>{tr("Batch Qty.")}</th>
+                    <th rowSpan="2" style={{ width: "75px", verticalAlign: "middle" }}>{tr("Issue cft")}</th>
+                    <th rowSpan="2" style={{ width: "85px", verticalAlign: "middle", backgroundColor: "#e2e8f0" }}>{tr("ISSUED")}</th>
+                    <th rowSpan="2" style={{ width: "140px", verticalAlign: "middle", backgroundColor: "#fef3c7" }}>{tr("EXCESS ISSUE cft")}</th>
                   </tr>
                   <tr style={{ backgroundColor: headerBgColor, textAlign: "center", fontSize: "10px" }}>
                     <th style={{ width: "50px" }}>L</th>
@@ -981,9 +963,7 @@ const WoodIssueScanner = () => {
                               onClick={() => handleOpenExtraModal(comp)}
                               disabled={!canAdd}
                               title={!canAdd ? "Permission Denied: Cannot issue extra wood" : "Add Extra Wood Issue"}
-                            >
-                              + Extra
-                            </Button>
+                            >{tr("\n                              + Extra\n                            ")}</Button>
                             {comp.ExtraLogCount > 0 && (
                               <Badge
                                 bg="info"
@@ -1004,9 +984,7 @@ const WoodIssueScanner = () => {
                   {/* JOINTING Heading Row */}
                   {jComponents.length > 0 && (
                     <tr style={{ backgroundColor: headerBgColor, fontWeight: "bold" }}>
-                      <td colSpan="14" className="text-center py-2" style={{ letterSpacing: "1px" }}>
-                        JOINTING
-                      </td>
+                      <td colSpan="14" className="text-center py-2" style={{ letterSpacing: "1px" }}>{tr("\n                        JOINTING\n                      ")}</td>
                     </tr>
                   )}
 
@@ -1067,9 +1045,7 @@ const WoodIssueScanner = () => {
                               onClick={() => handleOpenExtraModal(comp)}
                               disabled={!canAdd}
                               title={!canAdd ? "Permission Denied: Cannot issue extra wood" : "Add Extra Wood Issue"}
-                            >
-                              + Extra
-                            </Button>
+                            >{tr("\n                              + Extra\n                            ")}</Button>
                             {comp.ExtraLogCount > 0 && (
                               <Badge
                                 bg="info"
@@ -1090,7 +1066,7 @@ const WoodIssueScanner = () => {
                   {/* Grand Totals Row */}
                   <tr style={{ backgroundColor: headerBgColor, fontWeight: "bold", borderTop: `2px solid ${borderColor}` }}>
                     <td></td>
-                    <td className="text-uppercase">TOTAL cft</td>
+                    <td className="text-uppercase">{tr("TOTAL cft")}</td>
                     <td colSpan="4"></td>
                     <td className="text-center">{formatNumber(totalFinalCft)}</td>
                     <td colSpan="4"></td>
@@ -1108,17 +1084,15 @@ const WoodIssueScanner = () => {
             <div style={{ borderTop: `2px solid ${borderColor}`, padding: "16px", backgroundColor: cardBg }}>
               <Row>
                 <Col md={7} lg={6}>
-                  <h6 className="fw-bold text-center mb-2" style={{ letterSpacing: "1px" }}>
-                    WOOD ISSUE SUMMARY
-                  </h6>
+                  <h6 className="fw-bold text-center mb-2" style={{ letterSpacing: "1px" }}>{tr("\n                    WOOD ISSUE SUMMARY\n                  ")}</h6>
                   <Table bordered size="sm" className="mb-0 text-center" style={{ borderColor: borderColor }}>
                     <thead>
                       <tr style={{ backgroundColor: headerBgColor, fontSize: "11px" }}>
-                        <th style={{ width: "70px" }}>L (in)</th>
-                        <th style={{ width: "70px" }}>Thk (in)</th>
-                        <th>Actual Issue</th>
-                        <th style={{ backgroundColor: "#fef3c7" }}>Excess Issue</th>
-                        <th style={{ backgroundColor: "#e2e8f0" }}>TOTAL Cft</th>
+                        <th style={{ width: "70px" }}>{tr("L (in)")}</th>
+                        <th style={{ width: "70px" }}>{tr("Thk (in)")}</th>
+                        <th>{tr("Actual Issue")}</th>
+                        <th style={{ backgroundColor: "#fef3c7" }}>{tr("Excess Issue")}</th>
+                        <th style={{ backgroundColor: "#e2e8f0" }}>{tr("TOTAL Cft")}</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -1134,7 +1108,7 @@ const WoodIssueScanner = () => {
                         </tr>
                       ))}
                       <tr style={{ backgroundColor: headerBgColor, fontWeight: "bold" }}>
-                        <td colSpan="2">TOTAL</td>
+                        <td colSpan="2">{tr("TOTAL")}</td>
                         <td>{formatNumber(summaryActualTotal)}</td>
                         <td style={{ color: "#b45309" }}>{formatNumber(summaryExcessTotal)}</td>
                         <td style={{ color: "#2563eb", fontSize: "13px" }}>{formatNumber(summaryGrandTotal)}</td>
@@ -1145,20 +1119,19 @@ const WoodIssueScanner = () => {
 
                 <Col md={5} lg={6} className="d-flex flex-column justify-content-between pt-3 pt-md-0">
                   <div className="p-3 rounded border" style={{ backgroundColor: headerBgColor, borderColor: borderColor }}>
-                    <h6 className="fw-bold mb-2">Wood Issue Quick Actions & Stats</h6>
+                    <h6 className="fw-bold mb-2">{tr("Wood Issue Quick Actions & Stats")}</h6>
                     <div className="small mb-2">
-                      <strong>Total Components:</strong> {sheetComponents.length}
+                      <strong>{tr("Total Components:")}</strong> {sheetComponents.length}
                     </div>
                     <div className="small mb-2">
-                      <strong>Components Issued:</strong>{" "}
+                      <strong>{tr("Components Issued:")}</strong>{" "}
                       <Badge bg="success">
                         {sheetComponents.filter(c => c.IsIssued).length} / {sheetComponents.length}
                       </Badge>
                     </div>
                     <div className="small mb-3">
-                      <strong>Overall Wood Ratio:</strong>{" "}
-                      {totalFinalCft > 0 ? ((totalActualIssueCft + totalExcessCft) / totalFinalCft).toFixed(2) : "0"} x Final
-                    </div>
+                      <strong>{tr("Overall Wood Ratio:")}</strong>{" "}
+                      {totalFinalCft > 0 ? ((totalActualIssueCft + totalExcessCft) / totalFinalCft).toFixed(2) : "0"}{tr(" x Final\n                    ")}</div>
 
                     <div className="d-flex gap-2">
                       <Button
@@ -1166,15 +1139,13 @@ const WoodIssueScanner = () => {
                         size="sm"
                         onClick={() => window.print()}
                       >
-                        <FaPrint className="me-1" /> Print BOM
-                      </Button>
+                        <FaPrint className="me-1" />{tr(" Print BOM\n                      ")}</Button>
                       <Button
                         variant="outline-secondary"
                         size="sm"
                         onClick={() => loadSheetDetails(sheetHeader.Id)}
                       >
-                        <FaSyncAlt className="me-1" /> Refresh Data
-                      </Button>
+                        <FaSyncAlt className="me-1" />{tr(" Refresh Data\n                      ")}</Button>
                     </div>
                   </div>
                 </Col>
@@ -1188,8 +1159,7 @@ const WoodIssueScanner = () => {
       <Modal show={showExtraModal} onHide={() => setShowExtraModal(false)} size="lg" centered>
         <Modal.Header closeButton style={{ backgroundColor: headerBgColor }}>
           <Modal.Title className="h6 fw-bold">
-            <FaPlusCircle className="text-warning me-2" />
-            Issue Extra Wood - {selectedCompForExtra?.Description}
+            <FaPlusCircle className="text-warning me-2" />{tr("\n            Issue Extra Wood - ")}{selectedCompForExtra?.Description}
           </Modal.Title>
         </Modal.Header>
         <Modal.Body>
@@ -1197,10 +1167,10 @@ const WoodIssueScanner = () => {
             <>
               {/* Component Info Strip */}
               <div className="p-2 mb-3 rounded border d-flex flex-wrap justify-content-between small" style={{ backgroundColor: headerBgColor }}>
-                <div><strong>Standard Final:</strong> {selectedCompForExtra.L1} × {selectedCompForExtra.W1} × {selectedCompForExtra.T1} cm</div>
-                <div><strong>Standard Issue:</strong> {selectedCompForExtra.L2} × {selectedCompForExtra.W2} × {selectedCompForExtra.T2} in</div>
-                <div><strong>Batch Qty:</strong> {selectedCompForExtra.BatchQty} pcs</div>
-                <div><strong>Current Excess:</strong> <Badge bg="warning">{formatNumber(selectedCompForExtra.ExcessIssueCFT)} CFT</Badge></div>
+                <div><strong>{tr("Standard Final:")}</strong> {selectedCompForExtra.L1} × {selectedCompForExtra.W1} × {selectedCompForExtra.T1}{tr(" cm")}</div>
+                <div><strong>{tr("Standard Issue:")}</strong> {selectedCompForExtra.L2} × {selectedCompForExtra.W2} × {selectedCompForExtra.T2}{tr(" in")}</div>
+                <div><strong>{tr("Batch Qty:")}</strong> {selectedCompForExtra.BatchQty}{tr(" pcs")}</div>
+                <div><strong>{tr("Current Excess:")}</strong> <Badge bg="warning">{formatNumber(selectedCompForExtra.ExcessIssueCFT)}{tr(" CFT")}</Badge></div>
               </div>
 
               {/* Form Input */}
@@ -1208,7 +1178,7 @@ const WoodIssueScanner = () => {
                 <Row className="g-2 mb-3">
                   <Col md={3}>
                     <Form.Group>
-                      <Form.Label className="small fw-bold">Log Length (in)</Form.Label>
+                      <Form.Label className="small fw-bold">{tr("Log Length (in)")}</Form.Label>
                       <Form.Control
                         type="number"
                         step="0.5"
@@ -1220,7 +1190,7 @@ const WoodIssueScanner = () => {
                   </Col>
                   <Col md={3}>
                     <Form.Group>
-                      <Form.Label className="small fw-bold">Log Width (in)</Form.Label>
+                      <Form.Label className="small fw-bold">{tr("Log Width (in)")}</Form.Label>
                       <Form.Control
                         type="number"
                         step="0.5"
@@ -1232,7 +1202,7 @@ const WoodIssueScanner = () => {
                   </Col>
                   <Col md={3}>
                     <Form.Group>
-                      <Form.Label className="small fw-bold">Log Thk (in)</Form.Label>
+                      <Form.Label className="small fw-bold">{tr("Log Thk (in)")}</Form.Label>
                       <Form.Control
                         type="number"
                         step="0.1"
@@ -1244,7 +1214,7 @@ const WoodIssueScanner = () => {
                   </Col>
                   <Col md={3}>
                     <Form.Group>
-                      <Form.Label className="small fw-bold">Extra Qty (Pcs)</Form.Label>
+                      <Form.Label className="small fw-bold">{tr("Extra Qty (Pcs)")}</Form.Label>
                       <Form.Control
                         type="number"
                         step="1"
@@ -1260,7 +1230,7 @@ const WoodIssueScanner = () => {
                 <Row className="g-2 mb-3">
                   <Col md={4}>
                     <Form.Group>
-                      <Form.Label className="small fw-bold">Calculated Extra CFT</Form.Label>
+                      <Form.Label className="small fw-bold">{tr("Calculated Extra CFT")}</Form.Label>
                       <Form.Control
                         type="number"
                         step="0.01"
@@ -1268,36 +1238,34 @@ const WoodIssueScanner = () => {
                         value={extraForm.extraCFT}
                         onChange={(e) => setExtraForm({ ...extraForm, extraCFT: Number(e.target.value) })}
                       />
-                      <Form.Text className="text-muted" style={{ fontSize: "10px" }}>
-                        Formula: (L × W × T × Qty) / 1728
-                      </Form.Text>
+                      <Form.Text className="text-muted" style={{ fontSize: "10px" }}>{tr("\n                        Formula: (L × W × T × Qty) / 1728\n                      ")}</Form.Text>
                     </Form.Group>
                   </Col>
                   <Col md={4}>
                     <Form.Group>
-                      <Form.Label className="small fw-bold">Reason for Extra Wood</Form.Label>
+                      <Form.Label className="small fw-bold">{tr("Reason for Extra Wood")}</Form.Label>
                       <Form.Select
                         size="sm"
                         value={extraForm.reason}
                         onChange={(e) => setExtraForm({ ...extraForm, reason: e.target.value })}
                       >
-                        <option value="Knot in wood">Knot in wood</option>
-                        <option value="Crack / Split">Crack / Split</option>
-                        <option value="Cutting / Operator Error">Cutting / Operator Error</option>
-                        <option value="Thickness Variation">Thickness Variation</option>
-                        <option value="Quality Rejection">Quality Rejection</option>
-                        <option value="Scrap / Wastage">Scrap / Wastage</option>
-                        <option value="Other">Other Reason...</option>
+                        <option value="Knot in wood">{tr("Knot in wood")}</option>
+                        <option value="Crack / Split">{tr("Crack / Split")}</option>
+                        <option value="Cutting / Operator Error">{tr("Cutting / Operator Error")}</option>
+                        <option value="Thickness Variation">{tr("Thickness Variation")}</option>
+                        <option value="Quality Rejection">{tr("Quality Rejection")}</option>
+                        <option value="Scrap / Wastage">{tr("Scrap / Wastage")}</option>
+                        <option value="Other">{tr("Other Reason...")}</option>
                       </Form.Select>
                     </Form.Group>
                   </Col>
                   <Col md={4}>
                     <Form.Group>
-                      <Form.Label className="small fw-bold">Remarks / Notes</Form.Label>
+                      <Form.Label className="small fw-bold">{tr("Remarks / Notes")}</Form.Label>
                       <Form.Control
                         type="text"
                         size="sm"
-                        placeholder="Additional details..."
+                        placeholder={tr("Additional details...")}
                         value={extraForm.customReason}
                         onChange={(e) => setExtraForm({ ...extraForm, customReason: e.target.value })}
                       />
@@ -1309,7 +1277,7 @@ const WoodIssueScanner = () => {
               {/* History of Previous Extra Issues for This Component */}
               <div className="mt-4">
                 <h6 className="fw-bold small mb-2">
-                  <FaHistory className="me-1" /> Previous Extra Issues History ({extraLogs.length})
+                  <FaHistory className="me-1" />{tr(" Previous Extra Issues History (")}{extraLogs.length})
                 </h6>
                 {logsLoading ? (
                   <div className="text-center py-2"><Spinner animation="border" size="sm" /></div>
@@ -1319,12 +1287,12 @@ const WoodIssueScanner = () => {
                       <thead>
                         <tr style={{ backgroundColor: headerBgColor }}>
                           <th>#</th>
-                          <th>Date & Time</th>
-                          <th>Size (L×W×T)</th>
-                          <th>Qty</th>
-                          <th>Extra CFT</th>
-                          <th>Reason</th>
-                          <th>By</th>
+                          <th>{tr("Date & Time")}</th>
+                          <th>{tr("Size (L×W×T)")}</th>
+                          <th>{tr("Qty")}</th>
+                          <th>{tr("Extra CFT")}</th>
+                          <th>{tr("Reason")}</th>
+                          <th>{tr("By")}</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -1332,8 +1300,8 @@ const WoodIssueScanner = () => {
                           <tr key={log.Id || i}>
                             <td>{extraLogs.length - i}</td>
                             <td>{log.CreatedDateFormatted}</td>
-                            <td>{log.IssueLength} × {log.IssueWidth || 0} × {log.IssueThk} in</td>
-                            <td>{log.ExtraQty} pcs</td>
+                            <td>{log.IssueLength} × {log.IssueWidth || 0} × {log.IssueThk}{tr(" in")}</td>
+                            <td>{log.ExtraQty}{tr(" pcs")}</td>
                             <td className="fw-bold text-warning">{formatNumber(log.ExtraCFT)}</td>
                             <td className="text-start">{log.Reason || "-"}</td>
                             <td>{log.CreatedByName}</td>
@@ -1343,18 +1311,14 @@ const WoodIssueScanner = () => {
                     </Table>
                   </div>
                 ) : (
-                  <div className="text-muted small text-center py-2 border rounded">
-                    No previous extra issues recorded for this component yet.
-                  </div>
+                  <div className="text-muted small text-center py-2 border rounded">{tr("\n                    No previous extra issues recorded for this component yet.\n                  ")}</div>
                 )}
               </div>
             </>
           )}
         </Modal.Body>
         <Modal.Footer>
-          <Button variant="secondary" size="sm" onClick={() => setShowExtraModal(false)}>
-            Close
-          </Button>
+          <Button variant="secondary" size="sm" onClick={() => setShowExtraModal(false)}>{tr("\n            Close\n          ")}</Button>
           <Button
             variant="warning"
             size="sm"
@@ -1362,9 +1326,7 @@ const WoodIssueScanner = () => {
             disabled={savingExtra}
             onClick={handleSaveExtraIssue}
           >
-            {savingExtra ? <Spinner animation="border" size="sm" className="me-1" /> : <FaSave className="me-1" />}
-            Save Extra Issue
-          </Button>
+            {savingExtra ? <Spinner animation="border" size="sm" className="me-1" /> : <FaSave className="me-1" />}{tr("\n            Save Extra Issue\n          ")}</Button>
         </Modal.Footer>
       </Modal>
     </div>

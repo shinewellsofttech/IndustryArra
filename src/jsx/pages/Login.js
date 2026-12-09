@@ -8,9 +8,12 @@ import {
 // image
 import logo2 from "../../images/logo.png";
 import login from "../../images/login-bg-1.jpg";
+import { useTranslation } from "react-i18next";
+import { tr } from "../../i18n/phraseTranslator";
 
 
 function Login(props) {
+  useTranslation();
 	const [email, setEmail] = useState('');
     let errorsObj = { email: '', password: '' };
     const [errors, setErrors] = useState(errorsObj);
@@ -57,9 +60,9 @@ function Login(props) {
 						<li><Link to={"#"}><i className="fab fa-linkedin-in"></i></Link></li>
 					</ul> */}
 					<div className="mt-5">
-						<Link to={"#"} className="text-white mr-4">Privacy Policy</Link>
-						<Link to={"#"} className="text-white mr-4">Contact</Link>
-						<Link to={"#"} className="text-white">© 2025 Shinewell</Link>
+						<Link to={"#"} className="text-white mr-4">{tr("Privacy Policy")}</Link>
+						<Link to={"#"} className="text-white mr-4">{tr("Contact")}</Link>
+						<Link to={"#"} className="text-white">{tr("© 2025 Shinewell")}</Link>
 					</div>
 				</div>
 			</div>
@@ -74,9 +77,9 @@ function Login(props) {
 							{ /*  <Link to="/">
 								<img src={logo} alt="" />
                             </Link> */}
-							  <h2 className="text-primary">Welcome to AARA</h2>
+							  <h2 className="text-primary">{tr("Welcome to AARA")}</h2>
 							</div>
-							<h4 className=" mb-4 ">Sign in by entering information below</h4>
+							<h4 className=" mb-4 ">{tr("Sign in by entering information below")}</h4>
                             {props.errorMessage && (
                                 <div className='text-danger'>
                                     {props.errorMessage}
@@ -90,7 +93,7 @@ function Login(props) {
 							<form onSubmit={onLogin}>
                                 <div className="form-group mb-3">
 									<label className="mb-2 ">
-									  <strong>Email</strong>
+									  <strong>{tr("Email")}</strong>
 									</label>
 									<input type="text" className="form-control"
 									  value={email}
@@ -100,7 +103,7 @@ function Login(props) {
 								  {errors.email && <div className="text-danger fs-12">{errors.email}</div>}
 								</div>
 								<div className="form-group mb-3">
-									<label className="mb-2 "><strong>Password</strong></label>
+									<label className="mb-2 "><strong>{tr("Password")}</strong></label>
 									<input
 									  type="password"
 									  className="form-control"
@@ -122,9 +125,7 @@ function Login(props) {
 									<label
 									  className="form-check-label"
 									  htmlFor="basic_checkbox_1"
-									>
-									  Remember my preference
-									</label>
+									>{tr("\n\t\t\t\t\t\t\t\t\t  Remember my preference\n\t\t\t\t\t\t\t\t\t")}</label>
 								  </div>
 								</div>
 								{/* <div className="form-group">
@@ -137,9 +138,7 @@ function Login(props) {
 								<button
 								  type="submit"
 								  className="btn btn-primary btn-block"
-								>
-								  Sign In
-								</button>
+								>{tr("\n\t\t\t\t\t\t\t\t  Sign In\n\t\t\t\t\t\t\t\t")}</button>
 							  </div>
 							</form>
 							

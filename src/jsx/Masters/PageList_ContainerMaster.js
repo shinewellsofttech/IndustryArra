@@ -19,6 +19,7 @@ import "react-toastify/dist/ReactToastify.css";
 import usePagePermissions from '../../helpers/usePagePermissions';
 import ProductionPlanningModal from "./ProductionPlanningModal";
 import { FaEdit, FaSave, FaExclamationTriangle, FaTrash } from 'react-icons/fa';
+import { tr } from "../../i18n/phraseTranslator";
 
 const getAuthHeaders = () => {
   const token =
@@ -179,15 +180,15 @@ export const PageList_ContainerMaster = () => {
 	const handleSaveEditShipment = async (e) => {
 		if (e) e.preventDefault();
 		if (!editRowData.ContainerNumber || !editRowData.ContainerNumber.trim()) {
-			alert("Shipment / Container Number is required.");
+			alert(tr("Shipment / Container Number is required."));
 			return;
 		}
 		if (!editRowData.ItemCode || !editRowData.ItemCode.trim()) {
-			alert("Item Code is required.");
+			alert(tr("Item Code is required."));
 			return;
 		}
 		if (!editRowData.Quantity || parseFloat(editRowData.Quantity) <= 0) {
-			alert("Please enter a valid Quantity greater than 0.");
+			alert(tr("Please enter a valid Quantity greater than 0."));
 			return;
 		}
 
@@ -217,7 +218,7 @@ export const PageList_ContainerMaster = () => {
 			);
 
 			if (res?.data?.Success || res?.data?.success || res?.status === 200) {
-				toast.success("✅ Shipment updated successfully!", {
+				toast.success(tr("✅ Shipment updated successfully!"), {
 					position: "top-right",
 					autoClose: 3000,
 				});
@@ -266,7 +267,7 @@ export const PageList_ContainerMaster = () => {
 			);
 
 			if (res?.data?.Success || res?.data?.success || res?.status === 200) {
-				toast.success("✅ Shipment deleted successfully!", {
+				toast.success(tr("✅ Shipment deleted successfully!"), {
 					position: "top-right",
 					autoClose: 3000,
 				});
@@ -377,7 +378,7 @@ export const PageList_ContainerMaster = () => {
 
 	  const handleSubmit = async () => {
 		if (!isQuantityExact()) {
-			alert("Please correct the quantity first. Total quantity must exactly match the original quantity.");
+			alert(tr("Please correct the quantity first. Total quantity must exactly match the original quantity."));
 			return;
 		}
 
@@ -390,7 +391,7 @@ export const PageList_ContainerMaster = () => {
 
 		// Check if we have any valid rows after filtering
 		if (filteredBreakUpArray.length === 0) {
-			alert("No valid rows found. Please ensure at least one row has both quantity greater than 0 and a container number.");
+			alert(tr("No valid rows found. Please ensure at least one row has both quantity greater than 0 and a container number."));
 			return;
 		}
 
@@ -419,7 +420,7 @@ export const PageList_ContainerMaster = () => {
 		if (res && res.id > 0) {
 			await Fn_FillListData(dispatch, setGridData, "gridData", API_URL + "/Id/0");
 			await Fn_FillListData(dispatch, setState, "FillArray", API_URL_BREAK + "/Id/0");
-			toast.success("Break-up saved successfully!", {
+			toast.success(tr("Break-up saved successfully!"), {
 				position: "top-right",
 				autoClose: 3000,
 				hideProgressBar: false,
@@ -617,7 +618,7 @@ export const PageList_ContainerMaster = () => {
 			 event.preventDefault();
 			 
 			 if (!excelData || excelData.length === 0) {
-			   alert("Please upload and process an Excel file first.");
+			   alert(tr("Please upload and process an Excel file first."));
 			   return;
 			 }
 
@@ -664,15 +665,15 @@ export const PageList_ContainerMaster = () => {
 			   );
 			   console.log(res.id);
 			   if(res.id > 0){
-				alert("Data saved successfully");
+				alert(tr("Data saved successfully"));
 				window.location.reload();
 			   }else{
-				alert("Data not saved");
+				alert(tr("Data not saved"));
 			   }
 			//    window.location.reload();
 			 } catch (error) {
 			   console.error("Error submitting form:", error);
-			   alert("An error occurred while submitting the form. Please try again.");
+			   alert(tr("An error occurred while submitting the form. Please try again."));
 			 } finally {
 			   setIsSaving(false);
 			 }
@@ -708,7 +709,7 @@ export const PageList_ContainerMaster = () => {
 							checked={isChecked}
 							onChange={() => handleToggleRowSelect(row.original)}
 							style={{ width: '16px', height: '16px', cursor: 'pointer', verticalAlign: 'middle' }}
-							title="Select item for target planning"
+							title={tr("Select item for target planning")}
 						/>
 					</div>
 				);
@@ -735,7 +736,7 @@ export const PageList_ContainerMaster = () => {
 
 					if (inspectionDateValue) {
 						await Fn_FillListData(dispatch, setState, "no", API_URL_UpdateInspectionDate + "/"+inspectionDateValue+"/"+rowData.F_ContainerMasterL);
-						toast.success("Updated", {
+						toast.success(tr("Updated"), {
 							position: "top-right",
 							autoClose: 3000,
 							hideProgressBar: false,
@@ -839,7 +840,7 @@ export const PageList_ContainerMaster = () => {
 
 						
 						await Fn_FillListData(dispatch, setState, "no", API_URL_UpdateQuantity + "/"+quantityValue+"/"+rowData.F_ContainerMasterL);
-						toast.success("Updated", {
+						toast.success(tr("Updated"), {
 							position: "top-right",
 							autoClose: 3000,
 							hideProgressBar: false,
@@ -883,7 +884,7 @@ export const PageList_ContainerMaster = () => {
 
 						
 						await Fn_FillListData(dispatch, setState, "no", API_URL_UpdateJobCardInitial + "/"+jobCardInitialValue+"/"+rowData.F_ContainerMasterL);
-						toast.success("Updated", {
+						toast.success(tr("Updated"), {
 							position: "top-right",
 							autoClose: 3000,
 							hideProgressBar: false,
@@ -916,13 +917,9 @@ export const PageList_ContainerMaster = () => {
 			Cell: ({ row }) => {
 				const isMergedOrBroken = row.original.IsMergedOrBroken === 1 || !!(row.original.ParentIds && String(row.original.ParentIds).trim() !== "");
 				return isMergedOrBroken ? (
-					<span className="badge badge-sm" style={{ backgroundColor: "#64748b", color: "#fff", padding: "4px 8px", borderRadius: "4px", fontSize: "11px", fontWeight: 600 }}>
-						🔗 Merged/Broken
-					</span>
+					<span className="badge badge-sm" style={{ backgroundColor: "#64748b", color: "#fff", padding: "4px 8px", borderRadius: "4px", fontSize: "11px", fontWeight: 600 }}>{tr("\n\t\t\t\t\t\t🔗 Merged/Broken\n\t\t\t\t\t")}</span>
 				) : (
-					<span className="badge badge-sm" style={{ backgroundColor: "#10b981", color: "#fff", padding: "4px 8px", borderRadius: "4px", fontSize: "11px", fontWeight: 600 }}>
-						Single
-					</span>
+					<span className="badge badge-sm" style={{ backgroundColor: "#10b981", color: "#fff", padding: "4px 8px", borderRadius: "4px", fontSize: "11px", fontWeight: 600 }}>{tr("\n\t\t\t\t\t\tSingle\n\t\t\t\t\t")}</span>
 				);
 			}
 		},
@@ -948,9 +945,7 @@ export const PageList_ContainerMaster = () => {
 						}}
 						style={{ fontWeight: 600, padding: "3px 8px", fontSize: "11px", whiteSpace: "nowrap" }}
 						title={selectedRows.length > 0 ? `Open Target Planning for ${selectedRows.length} selected item(s)` : "Open Target Planning for this shipment line"}
-					>
-						🎯 Target Plan
-					</Button>
+					>{tr("\n\t\t\t\t\t\t🎯 Target Plan\n\t\t\t\t\t")}</Button>
 				);
 			},
 		},
@@ -963,9 +958,7 @@ export const PageList_ContainerMaster = () => {
 				size="sm"
 				onClick={() => btnBreakOnClick(row.original)}
 				disabled={canEdit === false}
-			  >
-				Break
-			  </Button>
+			  >{tr("\n\t\t\t\tBreak\n\t\t\t  ")}</Button>
 			),
 		},
 
@@ -975,7 +968,7 @@ export const PageList_ContainerMaster = () => {
 				const isMergedOrBroken = row.original.IsMergedOrBroken === 1 || !!(row.original.ParentIds && String(row.original.ParentIds).trim() !== "");
 				if (isMergedOrBroken) {
 					return (
-						<span title="Cannot edit: shipment has been merged or broken" className="text-muted font-weight-bold" style={{ fontSize: "12px" }}>
+						<span title={tr("Cannot edit: shipment has been merged or broken")} className="text-muted font-weight-bold" style={{ fontSize: "12px" }}>
 							—
 						</span>
 					);
@@ -987,10 +980,8 @@ export const PageList_ContainerMaster = () => {
 						onClick={() => btnEditOnClick(row.original)}
 						disabled={canEdit === false}
 						style={{ fontWeight: 600, padding: "4px 10px" }}
-						title="Edit Shipment"
-					>
-						Edit
-					</Button>
+						title={tr("Edit Shipment")}
+					>{tr("\n\t\t\t\t\t\tEdit\n\t\t\t\t\t")}</Button>
 				);
 			},
 		},
@@ -1001,7 +992,7 @@ export const PageList_ContainerMaster = () => {
 				const isMergedOrBroken = row.original.IsMergedOrBroken === 1 || !!(row.original.ParentIds && String(row.original.ParentIds).trim() !== "");
 				if (isMergedOrBroken) {
 					return (
-						<span title="Cannot delete: shipment has been merged or broken" className="text-muted font-weight-bold" style={{ fontSize: "12px" }}>
+						<span title={tr("Cannot delete: shipment has been merged or broken")} className="text-muted font-weight-bold" style={{ fontSize: "12px" }}>
 							—
 						</span>
 					);
@@ -1013,10 +1004,8 @@ export const PageList_ContainerMaster = () => {
 						onClick={() => btnDeleteOnClick(row.original)}
 						disabled={canDelete === false}
 						style={{ fontWeight: 600, padding: "4px 10px" }}
-						title="Delete Shipment"
-					>
-						Delete
-					</Button>
+						title={tr("Delete Shipment")}
+					>{tr("\n\t\t\t\t\t\tDelete\n\t\t\t\t\t")}</Button>
 				);
 			},
 		},
@@ -1198,10 +1187,10 @@ export const PageList_ContainerMaster = () => {
 				>
 					<div className="text-center text-white">
 						<Spinner animation="border" role="status" style={{ width: '3rem', height: '3rem' }}>
-							<span className="visually-hidden">Loading...</span>
+							<span className="visually-hidden">{tr("Loading...")}</span>
 						</Spinner>
 						<div className="mt-3">
-							<h5 style={{fontFamily: 'Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif', fontWeight: '600'}}>Saving data, please wait...</h5>
+							<h5 style={{fontFamily: 'Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif', fontWeight: '600'}}>{tr("Saving data, please wait...")}</h5>
 						</div>
 					</div>
 				</div>
@@ -1210,7 +1199,7 @@ export const PageList_ContainerMaster = () => {
 		
 		<Row className="mb-3 align-items-center">
 			<Col md="2">
-				<h4 className="page-title mb-0" style={{fontFamily:'Poppins'}}>ContainerMaster</h4>
+				<h4 className="page-title mb-0" style={{fontFamily:'Poppins'}}>{tr("ContainerMaster")}</h4>
 			</Col>
 			<Col md="2">
 				<GlobalFilter filter={globalFilter} setFilter={setGlobalFilter} />
@@ -1218,16 +1207,12 @@ export const PageList_ContainerMaster = () => {
 
 			<Col md="4">
 				<div>
-					<label htmlFor="fileInput" className="form-label mb-1 small">
-						Upload Excel of Container (shipment)
-						<a 
+					<label htmlFor="fileInput" className="form-label mb-1 small">{tr("\n\t\t\t\t\t\tUpload Excel of Container (shipment)\n\t\t\t\t\t\t")}<a 
 							href={`${process.env.PUBLIC_URL}/Container_Sheet.xlsx`}
 							download="Container_Sheet.xlsx"
 							className="badge bg-info text-decoration-none ms-2"
 							style={{ fontSize: '0.7rem', cursor: 'pointer' }}
-						>
-							📥 Template
-						</a>
+						>{tr("\n\t\t\t\t\t\t\t📥 Template\n\t\t\t\t\t\t")}</a>
 					</label>
 					<div className="d-flex align-items-center">
 						<FormControl
@@ -1265,11 +1250,9 @@ export const PageList_ContainerMaster = () => {
 									role="status"
 									aria-hidden="true"
 									className="me-2"
-								/>
-								Saving...
-							</>
+								/>{tr("\n\t\t\t\t\t\t\t\tSaving...\n\t\t\t\t\t\t\t")}</>
 						) : (
-							'Save'
+							tr("Save")
 						)}
 					</Button>
 				</Col>
@@ -1281,15 +1264,13 @@ export const PageList_ContainerMaster = () => {
 						variant="success"
 						size="sm"
 						style={{marginTop: '20px'}}
-					>
-						Add New
-					</Button>
+					>{tr("\n\t\t\t\t\t\tAdd New\n\t\t\t\t\t")}</Button>
 				)}
 			</Col>
 			</Row>
 		<div className="card">
 			<div className="card-header d-flex justify-content-between align-items-center">
-				<h4 className="card-title mb-0">Shipment Master</h4>
+				<h4 className="card-title mb-0">{tr("Shipment Master")}</h4>
             </div>
 			<div className="card-body">
 				<div className="table-responsive">
@@ -1323,14 +1304,12 @@ export const PageList_ContainerMaster = () => {
 							</tbody>
 						</table>
 						<div className="d-flex justify-content-between pagination-text">
-							<span>
-								Page{' '}
+							<span>{tr("\n\t\t\t\t\t\t\t\tPage")}{' '}
 								<strong>
-									{pageIndex + 1} of {pageOptions.length}
+									{pageIndex + 1}{tr(" of ")}{pageOptions.length}
 								</strong>{''}
 							</span>
-							<span className="table-index">
-							Go to page : {' '}
+							<span className="table-index">{tr("\n\t\t\t\t\t\t\tGo to page : ")}{' '}
 							<input type="number" 
 								className="ml-2 form-control-sm"
 								defaultValue={pageIndex + 1} 
@@ -1345,12 +1324,8 @@ export const PageList_ContainerMaster = () => {
 							<div className="filter-pagination  mt-3">
 							<button className=" previous-button" onClick={() => gotoPage(0)} disabled={!canPreviousPage}>{'<<'}</button>
 							
-							<button className="previous-button" onClick={() => previousPage()} disabled={!canPreviousPage}>
-								Previous
-							</button>
-							<button className="next-button" onClick={() => nextPage()} disabled={!canNextPage}>
-								Next
-							</button>
+							<button className="previous-button" onClick={() => previousPage()} disabled={!canPreviousPage}>{tr("\n\t\t\t\t\t\t\t\tPrevious\n\t\t\t\t\t\t\t")}</button>
+							<button className="next-button" onClick={() => nextPage()} disabled={!canNextPage}>{tr("\n\t\t\t\t\t\t\t\tNext\n\t\t\t\t\t\t\t")}</button>
 							<button className=" next-button" onClick={() => gotoPage(pageCount - 1)} disabled={!canNextPage}>{'>>'}</button>
 							</div>
 						</div>
@@ -1360,7 +1335,7 @@ export const PageList_ContainerMaster = () => {
 			{showModal && (
 				<Modal show={showModal} onHide={handleCloseModal} size="fullscreen" className="custom-modal">
 					<Modal.Header closeButton>
-						<Modal.Title>Shipment Break Details</Modal.Title>
+						<Modal.Title>{tr("Shipment Break Details")}</Modal.Title>
 					</Modal.Header>
 					<Modal.Body>
 						{/* Header line with key details */}
@@ -1373,21 +1348,18 @@ export const PageList_ContainerMaster = () => {
 						{/* Quantity validation message */}
 						<div className="mb-3">
 							<div className="d-flex justify-content-between align-items-center">
-								<h6 className="section-title">Break Up Details</h6>
+								<h6 className="section-title">{tr("Break Up Details")}</h6>
 								<div>
-									<span className={`badge quantity-badge ${isQuantityValid() ? 'bg-success' : 'bg-danger'}`}>
-										Total: {getTotalQuantity()} / {selRow.Quantity}
+									<span className={`badge quantity-badge ${isQuantityValid() ? 'bg-success' : 'bg-danger'}`}>{tr("\n\t\t\t\t\t\t\t\t\t\tTotal: ")}{getTotalQuantity()} / {selRow.Quantity}
 									</span>
 								</div>
 							</div>
 							{!isQuantityValid() && (
-								<div className="alert alert-danger mt-2 alert-custom">
-									Total quantity ({getTotalQuantity()}) cannot exceed original quantity ({selRow.Quantity})
+								<div className="alert alert-danger mt-2 alert-custom">{tr("\n\t\t\t\t\t\t\t\t\tTotal quantity (")}{getTotalQuantity()}{tr(") cannot exceed original quantity (")}{selRow.Quantity})
 								</div>
 							)}
 							{isQuantityValid() && !isQuantityExact() && (
-								<div className="alert alert-warning mt-2 alert-custom">
-									Total quantity ({getTotalQuantity()}) must exactly match original quantity ({selRow.Quantity})
+								<div className="alert alert-warning mt-2 alert-custom">{tr("\n\t\t\t\t\t\t\t\t\tTotal quantity (")}{getTotalQuantity()}{tr(") must exactly match original quantity (")}{selRow.Quantity})
 								</div>
 							)}
 						</div>
@@ -1397,15 +1369,15 @@ export const PageList_ContainerMaster = () => {
 							<table className="table table-bordered custom-table">
 								<thead className="table-light">
 									<tr>
-										<th>ShipmentNo</th>
-										<th>Item Name</th>
-										<th>Contract No</th>
-										<th>Item Code</th>
-										<th>Quantity</th>
-										<th>IsTikamoon</th>
+										<th>{tr("ShipmentNo")}</th>
+										<th>{tr("Item Name")}</th>
+										<th>{tr("Contract No")}</th>
+										<th>{tr("Item Code")}</th>
+										<th>{tr("Quantity")}</th>
+										<th>{tr("IsTikamoon")}</th>
 										{/* <th>Inspection Date</th> */}
 										{/* <th>Job Card Initial</th> */}
-										<th width="120">Actions</th>
+										<th width="120">{tr("Actions")}</th>
 									</tr>
 								</thead>
 								<tbody>
@@ -1494,7 +1466,7 @@ export const PageList_ContainerMaster = () => {
 														size="sm"
 														onClick={addBreakUpRow}
 														disabled={!canEdit}
-														title="Add New Row"
+														title={tr("Add New Row")}
 													>
 														+
 													</Button>
@@ -1503,7 +1475,7 @@ export const PageList_ContainerMaster = () => {
 														size="sm"
 														onClick={() => removeBreakUpRow(index)}
 														disabled={!canEdit || breakUpArray.length === 1}
-														title="Delete Row"
+														title={tr("Delete Row")}
 													>
 														🗑️
 													</Button>
@@ -1518,13 +1490,9 @@ export const PageList_ContainerMaster = () => {
 						
 					</Modal.Body>
 					<Modal.Footer>
-					<Button variant="secondary" onClick={handleCloseModal} size="sm">
-						Close
-					</Button>
+					<Button variant="secondary" onClick={handleCloseModal} size="sm">{tr("\n\t\t\t\t\t\tClose\n\t\t\t\t\t")}</Button>
 					{isQuantityExact() && (
-						<Button variant="primary" onClick={handleSubmit} size="sm" disabled={!canEdit}>
-							OK
-						</Button>
+						<Button variant="primary" onClick={handleSubmit} size="sm" disabled={!canEdit}>{tr("\n\t\t\t\t\t\t\tOK\n\t\t\t\t\t\t")}</Button>
 						)}
 					</Modal.Footer>
 				</Modal>
@@ -1535,15 +1503,13 @@ export const PageList_ContainerMaster = () => {
 				<Modal show={showEditModal} onHide={handleCloseEditModal} size="lg" className="custom-modal" centered>
 					<Modal.Header closeButton style={{ background: "linear-gradient(135deg, #1e293b 0%, #0f172a 100%)", color: "#fff" }}>
 						<Modal.Title style={{ color: "#fff", display: "flex", alignItems: "center", gap: "8px" }}>
-							<FaEdit style={{ color: "#f59e0b" }} /> Edit Shipment Line
-						</Modal.Title>
+							<FaEdit style={{ color: "#f59e0b" }} />{tr(" Edit Shipment Line\n\t\t\t\t\t\t")}</Modal.Title>
 					</Modal.Header>
 					<Modal.Body style={{ padding: "20px" }}>
 						<form onSubmit={handleSaveEditShipment}>
 							<Row className="g-3">
 								<Col md={6} className="mb-3">
-									<label className="form-label font-weight-bold" style={{ fontSize: "13px" }}>
-										Shipment / Container No <span className="text-danger">*</span>
+									<label className="form-label font-weight-bold" style={{ fontSize: "13px" }}>{tr("\n\t\t\t\t\t\t\t\t\t\tShipment / Container No ")}<span className="text-danger">*</span>
 									</label>
 									<FormControl
 										type="text"
@@ -1556,21 +1522,18 @@ export const PageList_ContainerMaster = () => {
 								</Col>
 
 								<Col md={6} className="mb-3">
-									<label className="form-label font-weight-bold" style={{ fontSize: "13px" }}>
-										Contract No
-									</label>
+									<label className="form-label font-weight-bold" style={{ fontSize: "13px" }}>{tr("\n\t\t\t\t\t\t\t\t\t\tContract No\n\t\t\t\t\t\t\t\t\t")}</label>
 									<FormControl
 										type="text"
 										value={editRowData.ContractNo}
 										onChange={(e) => setEditRowData({ ...editRowData, ContractNo: e.target.value })}
-										placeholder="e.g. LF8469656"
+										placeholder={tr("e.g. LF8469656")}
 										disabled={isUpdating}
 									/>
 								</Col>
 
 								<Col md={6} className="mb-3">
-									<label className="form-label font-weight-bold" style={{ fontSize: "13px" }}>
-										Item Code <span className="text-danger">*</span>
+									<label className="form-label font-weight-bold" style={{ fontSize: "13px" }}>{tr("\n\t\t\t\t\t\t\t\t\t\tItem Code ")}<span className="text-danger">*</span>
 									</label>
 									<FormControl
 										type="text"
@@ -1583,21 +1546,18 @@ export const PageList_ContainerMaster = () => {
 								</Col>
 
 								<Col md={6} className="mb-3">
-									<label className="form-label font-weight-bold" style={{ fontSize: "13px" }}>
-										Item Description / Name
-									</label>
+									<label className="form-label font-weight-bold" style={{ fontSize: "13px" }}>{tr("\n\t\t\t\t\t\t\t\t\t\tItem Description / Name\n\t\t\t\t\t\t\t\t\t")}</label>
 									<FormControl
 										type="text"
 										value={editRowData.ItemName}
 										onChange={(e) => setEditRowData({ ...editRowData, ItemName: e.target.value })}
-										placeholder="e.g. C&C CALISTO STORAGE COFFEE TABLE"
+										placeholder={tr("e.g. C&C CALISTO STORAGE COFFEE TABLE")}
 										disabled={isUpdating}
 									/>
 								</Col>
 
 								<Col md={4} className="mb-3">
-									<label className="form-label font-weight-bold" style={{ fontSize: "13px" }}>
-										Quantity <span className="text-danger">*</span>
+									<label className="form-label font-weight-bold" style={{ fontSize: "13px" }}>{tr("\n\t\t\t\t\t\t\t\t\t\tQuantity ")}<span className="text-danger">*</span>
 									</label>
 									<FormControl
 										type="number"
@@ -1611,9 +1571,7 @@ export const PageList_ContainerMaster = () => {
 								</Col>
 
 								<Col md={4} className="mb-3">
-									<label className="form-label font-weight-bold" style={{ fontSize: "13px" }}>
-										Inspection Date
-									</label>
+									<label className="form-label font-weight-bold" style={{ fontSize: "13px" }}>{tr("\n\t\t\t\t\t\t\t\t\t\tInspection Date\n\t\t\t\t\t\t\t\t\t")}</label>
 									<FormControl
 										type="date"
 										value={editRowData.InspectionDate}
@@ -1623,9 +1581,7 @@ export const PageList_ContainerMaster = () => {
 								</Col>
 
 								<Col md={4} className="mb-3">
-									<label className="form-label font-weight-bold" style={{ fontSize: "13px" }}>
-										Job Card Code / Initial
-									</label>
+									<label className="form-label font-weight-bold" style={{ fontSize: "13px" }}>{tr("\n\t\t\t\t\t\t\t\t\t\tJob Card Code / Initial\n\t\t\t\t\t\t\t\t\t")}</label>
 									<FormControl
 										type="text"
 										value={editRowData.JobCardInitial}
@@ -1646,28 +1602,21 @@ export const PageList_ContainerMaster = () => {
 											disabled={isUpdating}
 											style={{ width: "18px", height: "18px", cursor: "pointer" }}
 										/>
-										<label className="form-check-label font-weight-bold" htmlFor="editIsTikamoonCheck" style={{ cursor: "pointer", fontSize: "13px" }}>
-											Is Tikamoon Shipment
-										</label>
+										<label className="form-check-label font-weight-bold" htmlFor="editIsTikamoonCheck" style={{ cursor: "pointer", fontSize: "13px" }}>{tr("\n\t\t\t\t\t\t\t\t\t\t\tIs Tikamoon Shipment\n\t\t\t\t\t\t\t\t\t\t")}</label>
 									</div>
 								</Col>
 							</Row>
 						</form>
 					</Modal.Body>
 					<Modal.Footer>
-						<Button variant="secondary" onClick={handleCloseEditModal} disabled={isUpdating} size="sm">
-							Cancel
-						</Button>
+						<Button variant="secondary" onClick={handleCloseEditModal} disabled={isUpdating} size="sm">{tr("\n\t\t\t\t\t\t\tCancel\n\t\t\t\t\t\t")}</Button>
 						<Button variant="primary" onClick={handleSaveEditShipment} disabled={isUpdating} size="sm" style={{ backgroundColor: "#0284c7", borderColor: "#0284c7" }}>
 							{isUpdating ? (
 								<>
-									<span className="spinner-border spinner-border-sm mr-1" role="status" aria-hidden="true"></span>
-									Saving...
-								</>
+									<span className="spinner-border spinner-border-sm mr-1" role="status" aria-hidden="true"></span>{tr("\n\t\t\t\t\t\t\t\t\tSaving...\n\t\t\t\t\t\t\t\t")}</>
 							) : (
 								<>
-									<FaSave className="me-1" /> Save Changes
-								</>
+									<FaSave className="me-1" />{tr(" Save Changes\n\t\t\t\t\t\t\t\t")}</>
 							)}
 						</Button>
 					</Modal.Footer>
@@ -1679,40 +1628,30 @@ export const PageList_ContainerMaster = () => {
 				<Modal show={showDeleteModal} onHide={handleCloseDeleteModal} size="md" centered className="custom-modal">
 					<Modal.Header closeButton style={{ background: "linear-gradient(135deg, #b91c1c 0%, #7f1d1d 100%)", color: "#fff" }}>
 						<Modal.Title style={{ color: "#fff", display: "flex", alignItems: "center", gap: "8px", fontSize: "16px" }}>
-							<FaExclamationTriangle style={{ color: "#fef08a" }} /> Confirm Shipment Deletion
-						</Modal.Title>
+							<FaExclamationTriangle style={{ color: "#fef08a" }} />{tr(" Confirm Shipment Deletion\n\t\t\t\t\t\t")}</Modal.Title>
 					</Modal.Header>
 					<Modal.Body style={{ padding: "20px" }}>
-						<p style={{ fontSize: "14px", marginBottom: "12px" }}>
-							Are you sure you want to delete this shipment line?
-						</p>
+						<p style={{ fontSize: "14px", marginBottom: "12px" }}>{tr("\n\t\t\t\t\t\t\tAre you sure you want to delete this shipment line?\n\t\t\t\t\t\t")}</p>
 						{deleteRowData && (
 							<div className="shipment-preview-box" style={{ borderRadius: "8px", padding: "12px 16px", fontSize: "13px" }}>
-								<div><strong>Shipment No:</strong> {deleteRowData.ContainerNumber}</div>
-								<div><strong>Contract No:</strong> {deleteRowData.ContractNo || "N/A"}</div>
-								<div><strong>Item:</strong> {deleteRowData.ItemCode} - {deleteRowData.ItemName}</div>
-								<div><strong>Quantity:</strong> {deleteRowData.Quantity}</div>
-								<div><strong>Inspection Date:</strong> {deleteRowData.InspectionDate ? new Date(deleteRowData.InspectionDate).toLocaleDateString('en-GB') : "N/A"}</div>
+								<div><strong>{tr("Shipment No:")}</strong> {deleteRowData.ContainerNumber}</div>
+								<div><strong>{tr("Contract No:")}</strong> {deleteRowData.ContractNo || "N/A"}</div>
+								<div><strong>{tr("Item:")}</strong> {deleteRowData.ItemCode} - {deleteRowData.ItemName}</div>
+								<div><strong>{tr("Quantity:")}</strong> {deleteRowData.Quantity}</div>
+								<div><strong>{tr("Inspection Date:")}</strong> {deleteRowData.InspectionDate ? new Date(deleteRowData.InspectionDate).toLocaleDateString('en-GB') : "N/A"}</div>
 							</div>
 						)}
-						<p className="text-danger mt-3 mb-0" style={{ fontSize: "12px", fontWeight: 600 }}>
-							⚠️ This action will mark the shipment inactive and remove it from active processing.
-						</p>
+						<p className="text-danger mt-3 mb-0" style={{ fontSize: "12px", fontWeight: 600 }}>{tr("\n\t\t\t\t\t\t\t⚠️ This action will mark the shipment inactive and remove it from active processing.\n\t\t\t\t\t\t")}</p>
 					</Modal.Body>
 					<Modal.Footer>
-						<Button variant="secondary" onClick={handleCloseDeleteModal} disabled={isDeleting} size="sm">
-							Cancel
-						</Button>
+						<Button variant="secondary" onClick={handleCloseDeleteModal} disabled={isDeleting} size="sm">{tr("\n\t\t\t\t\t\t\tCancel\n\t\t\t\t\t\t")}</Button>
 						<Button variant="danger" onClick={handleConfirmDeleteShipment} disabled={isDeleting} size="sm">
 							{isDeleting ? (
 								<>
-									<span className="spinner-border spinner-border-sm mr-1" role="status" aria-hidden="true"></span>
-									Deleting...
-								</>
+									<span className="spinner-border spinner-border-sm mr-1" role="status" aria-hidden="true"></span>{tr("\n\t\t\t\t\t\t\t\t\tDeleting...\n\t\t\t\t\t\t\t\t")}</>
 							) : (
 								<>
-									<FaTrash className="me-1" /> Delete Shipment
-								</>
+									<FaTrash className="me-1" />{tr(" Delete Shipment\n\t\t\t\t\t\t\t\t")}</>
 							)}
 						</Button>
 					</Modal.Footer>

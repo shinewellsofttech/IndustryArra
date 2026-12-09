@@ -8,6 +8,8 @@ import { useDispatch } from "react-redux";
 import { API_WEB_URLS } from "../../constants/constAPI";
 import { getAllUniqueMenuItems } from "../layouts/nav/Menu";
 import swal from "sweetalert";
+import { useTranslation } from "react-i18next";
+import { tr } from "../../i18n/phraseTranslator";
 
 
 
@@ -17,6 +19,7 @@ const ValidationSchema = Yup.object().shape({
 });
 
 const AddEdit_ModuleMaster = () => {
+  useTranslation();
   const [state, setState] = useState({
     id: 0,
     formData: {
@@ -86,7 +89,7 @@ const AddEdit_ModuleMaster = () => {
       navigate("/ModuleMaster");
     } catch (error) {
       console.error("Error syncing menu items:", error);
-      alert("An error occurred during sync. Please check console.");
+      alert(tr("An error occurred during sync. Please check console."));
     }
   };
 
@@ -120,7 +123,7 @@ const AddEdit_ModuleMaster = () => {
       });
     } catch (error) {
       console.error("Error submitting form:", error);
-      alert("An error occurred while submitting the form. Please try again.");
+      alert(tr("An error occurred while submitting the form. Please try again."));
     }
   };
 
@@ -141,9 +144,7 @@ const AddEdit_ModuleMaster = () => {
                 type="button"
                 className="btn btn-info btn-sm"
                 onClick={handleSyncFromMenu}
-              >
-                Sync all pages from Menu
-              </button>
+              >{tr("\n                Sync all pages from Menu\n              ")}</button>
             </div>
             <div className="card-body">
               <div className="basic-form">
@@ -169,7 +170,7 @@ const AddEdit_ModuleMaster = () => {
                   }) => (
                     <form onSubmit={handleSubmit}>
                       <div className="form-group mb-3">
-                        <label className="text-label">Name *</label>
+                        <label className="text-label">{tr("Name *")}</label>
                         <input
                           type="text"
                           className="form-control"
@@ -183,7 +184,7 @@ const AddEdit_ModuleMaster = () => {
                         )}
                       </div>
                       <div className="form-group mb-3">
-                        <label className="text-label">Path *</label>
+                        <label className="text-label">{tr("Path *")}</label>
                         <input
                           type="text"
                           className="form-control"
@@ -208,9 +209,7 @@ const AddEdit_ModuleMaster = () => {
                             onBlur={handleBlur}
                             checked={values.IsActive}
                           />
-                          <label className="form-check-label" htmlFor="IsActive">
-                            Is Active
-                          </label>
+                          <label className="form-check-label" htmlFor="IsActive">{tr("\n                            Is Active\n                          ")}</label>
                         </div>
                       </div>
 
@@ -218,12 +217,8 @@ const AddEdit_ModuleMaster = () => {
                         type="submit"
                         className="btn me-2 btn-primary"
                         disabled={isSubmitting}
-                      >
-                        Submit
-                      </button>
-                      <button type="button" className="btn btn-danger light" onClick={() => navigate("/ModuleMaster")}>
-                        Cancel
-                      </button>
+                      >{tr("\n                        Submit\n                      ")}</button>
+                      <button type="button" className="btn btn-danger light" onClick={() => navigate("/ModuleMaster")}>{tr("\n                        Cancel\n                      ")}</button>
                     </form>
                   )}
                 </Formik>

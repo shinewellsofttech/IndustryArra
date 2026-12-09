@@ -9,8 +9,11 @@ import html2canvas from 'html2canvas';
 import MetalJobCard from "./MetalJobCard";
 import MDFJobCard from "./MDFJobCard";
 import WoodJobCard from "./WoodJobCard";
+import { useTranslation } from "react-i18next";
+import { tr } from "../../i18n/phraseTranslator";
 
 const ManualReportEntry = () => {
+  useTranslation();
   const [State, setState] = useState({
     id: 0,
     FillArray: [],
@@ -97,7 +100,7 @@ const ManualReportEntry = () => {
     e.preventDefault();
     
     if (!F_ContainerMaster || !F_ItemMaster || !State.formData.department || !State.formData.status) {
-      alert("Please fill in all required fields");
+      alert(tr("Please fill in all required fields"));
       return;
     }
 
@@ -131,7 +134,7 @@ const ManualReportEntry = () => {
       // Example:
       // const response = await Fn_GetReport(dispatch, API_URL_SAVE, submitData);
       
-      alert("Report submitted successfully!");
+      alert(tr("Report submitted successfully!"));
       
       // Reset form
       setContainerMaster("");
@@ -145,7 +148,7 @@ const ManualReportEntry = () => {
       }));
     } catch (error) {
       console.error("Error submitting job card:", error);
-      alert("Error submitting job card. Please try again.");
+      alert(tr("Error submitting job card. Please try again."));
     } finally {
       setLoading(false);
     }
@@ -153,11 +156,11 @@ const ManualReportEntry = () => {
 
   return (
    <div>
-    <h4 className="card-title mb-3" style={{fontFamily:'Poppins'}}>Report Entry</h4>
+    <h4 className="card-title mb-3" style={{fontFamily:'Poppins'}}>{tr("Report Entry")}</h4>
     <form onSubmit={handleSubmit}>
       <Row className="mb-3">
         <Col md={4}>
-          <label className="form-label">Select Shipment</label>
+          <label className="form-label">{tr("Select Shipment")}</label>
           <select
             className="form-control"
             name="F_ContainerMaster"
@@ -165,7 +168,7 @@ const ManualReportEntry = () => {
             value={F_ContainerMaster}
             disabled={loading}
           >
-            <option value="">Select Shipment</option>
+            <option value="">{tr("Select Shipment")}</option>
             {State.FillArray.length > 0 &&
               State.FillArray.map((option) => (
                 <option key={option.Id} value={option.Id}>
@@ -175,14 +178,14 @@ const ManualReportEntry = () => {
           </select>
         </Col>
         <Col md={4}>
-          <label className="form-label">Select Item</label>
+          <label className="form-label">{tr("Select Item")}</label>
           <select
             className="form-control"
             name="F_ItemMaster"
             onChange={(e) => handleItemChange(e.target.value)}
             value={F_ItemMaster}
           >
-            <option value="">Select Item</option>
+            <option value="">{tr("Select Item")}</option>
             {State.FillArray1.length > 0 &&
               State.FillArray1.map((option) => (
                 <option key={option.Id} value={option.Id}>
@@ -192,14 +195,14 @@ const ManualReportEntry = () => {
           </select>
         </Col>
         <Col md={4}>
-          <label className="form-label">Select Department</label>
+          <label className="form-label">{tr("Select Department")}</label>
           <select
             className="form-control"
             name="F_Department"
             onChange={(e) => setState(prevState => ({ ...prevState, formData: { ...prevState.formData, department: e.target.value } }))}
             value={State.formData.department || ""}
           >
-            <option value="">Select Department</option>
+            <option value="">{tr("Select Department")}</option>
             {State.FillArray3.length > 0 &&
               State.FillArray3.map((option) => (
                 <option key={option.Id} value={option.Name}>
@@ -209,14 +212,14 @@ const ManualReportEntry = () => {
           </select>
         </Col>
         <Col md={4}>
-          <label className="form-label">Select Status</label>
+          <label className="form-label">{tr("Select Status")}</label>
           <select
             className="form-control"
             name="F_Status"
             onChange={(e) => setState(prevState => ({ ...prevState, formData: { ...prevState.formData, status: e.target.value } }))}
             value={State.formData.status || ""}
           >
-            <option value="">Select Status</option>
+            <option value="">{tr("Select Status")}</option>
             {State.FillArray4.length > 0 &&
               State.FillArray4.map((option) => (
                 <option key={option.Id} value={option.Id}>
@@ -234,7 +237,7 @@ const ManualReportEntry = () => {
             disabled={loading}
             className="float-end"
           >
-            {loading ? "Submitting..." : "Submit"}
+            {loading ? "Submitting..." : tr("Submit")}
           </Button>
         </Col>
       </Row>

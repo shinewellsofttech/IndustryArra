@@ -4,6 +4,8 @@ import axios from "axios";
 import XLSX from "xlsx";
 import { FaPrint, FaFileExcel, FaSync, FaInfoCircle, FaSearch, FaCogs, FaCheckCircle, FaExclamationTriangle, FaTimesCircle, FaBan, FaIndustry } from "react-icons/fa";
 import { API_WEB_URLS } from "../../constants/constAPI";
+import { useTranslation } from "react-i18next";
+import { tr } from "../../i18n/phraseTranslator";
 
 // Helper to format float hours into neat string (e.g. 4.0 -> "4", 7.5 -> "7.5", 0.5 -> "0.5")
 const formatHours = (val) => {
@@ -83,6 +85,7 @@ const getCategoryStyle = (dailyHours, isActive) => {
 };
 
 const MachineRunningStatusReport = () => {
+  useTranslation();
     // Current date default (or 2026-10-09 if user wants to match image directly)
     const [reportDate, setReportDate] = useState(() => {
         // Check if there is data in October 2026 as per user's sheet
@@ -377,11 +380,9 @@ const MachineRunningStatusReport = () => {
                 <div>
                     <h4 className="mb-0 fw-bold text-dark d-flex align-items-center gap-2">
                         <FaIndustry className="text-primary" />
-                        <span>Machine Running Status</span>
+                        <span>{tr("Machine Running Status")}</span>
                     </h4>
-                    <span className="text-muted small">
-                        Real-time running hours, shift targets, MTD utilization & machine health
-                    </span>
+                    <span className="text-muted small">{tr("\n                        Real-time running hours, shift targets, MTD utilization & machine health\n                    ")}</span>
                 </div>
 
                 <div className="d-flex align-items-center gap-2 flex-wrap">
@@ -392,8 +393,7 @@ const MachineRunningStatusReport = () => {
                         onClick={fetchReport}
                         disabled={loading}
                     >
-                        <FaSync className={loading ? "fa-spin" : ""} /> Refresh
-                    </Button>
+                        <FaSync className={loading ? "fa-spin" : ""} />{tr(" Refresh\n                    ")}</Button>
                     <Button
                         variant="outline-success"
                         size="sm"
@@ -401,8 +401,7 @@ const MachineRunningStatusReport = () => {
                         onClick={handleExportExcel}
                         disabled={filteredMachines.length === 0}
                     >
-                        <FaFileExcel /> Export Excel
-                    </Button>
+                        <FaFileExcel />{tr(" Export Excel\n                    ")}</Button>
                     <Button
                         variant="dark"
                         size="sm"
@@ -410,8 +409,7 @@ const MachineRunningStatusReport = () => {
                         onClick={handlePrint}
                         disabled={filteredMachines.length === 0}
                     >
-                        <FaPrint /> Print Report
-                    </Button>
+                        <FaPrint />{tr(" Print Report\n                    ")}</Button>
                 </div>
             </div>
 
@@ -422,9 +420,7 @@ const MachineRunningStatusReport = () => {
                         {/* Date Picker */}
                         <Col lg={2} md={4} sm={6}>
                             <Form.Group className="mb-0">
-                                <Form.Label className="fw-bold mb-1 text-dark" style={{ fontSize: "0.8rem" }}>
-                                    📅 Report Date
-                                </Form.Label>
+                                <Form.Label className="fw-bold mb-1 text-dark" style={{ fontSize: "0.8rem" }}>{tr("\n                                    📅 Report Date\n                                ")}</Form.Label>
                                 <Form.Control
                                     type="date"
                                     value={reportDate}
@@ -438,16 +434,14 @@ const MachineRunningStatusReport = () => {
                         {/* Shift Selector */}
                         <Col lg={2} md={4} sm={6}>
                             <Form.Group className="mb-0">
-                                <Form.Label className="fw-bold mb-1 text-dark" style={{ fontSize: "0.8rem" }}>
-                                    ⏰ Shift Filter
-                                </Form.Label>
+                                <Form.Label className="fw-bold mb-1 text-dark" style={{ fontSize: "0.8rem" }}>{tr("\n                                    ⏰ Shift Filter\n                                ")}</Form.Label>
                                 <Form.Select
                                     size="sm"
                                     value={selectedShiftId}
                                     onChange={(e) => setSelectedShiftId(e.target.value)}
                                     className="form-select-sm"
                                 >
-                                    <option value="0">All Active Shifts</option>
+                                    <option value="0">{tr("All Active Shifts")}</option>
                                     {shiftsList.map(s => (
                                         <option key={s.Id} value={s.Id}>
                                             {s.Name} ({s.StartTime}-{s.EndTime})
@@ -460,16 +454,14 @@ const MachineRunningStatusReport = () => {
                         {/* Machine Type Filter */}
                         <Col lg={2} md={4} sm={6}>
                             <Form.Group className="mb-0">
-                                <Form.Label className="fw-bold mb-1 text-dark" style={{ fontSize: "0.8rem" }}>
-                                    🏭 Machine Type
-                                </Form.Label>
+                                <Form.Label className="fw-bold mb-1 text-dark" style={{ fontSize: "0.8rem" }}>{tr("\n                                    🏭 Machine Type\n                                ")}</Form.Label>
                                 <Form.Select
                                     size="sm"
                                     value={machineTypeId}
                                     onChange={(e) => setMachineTypeId(e.target.value)}
                                     className="form-select-sm"
                                 >
-                                    <option value="0">All Types (Wood & Metal)</option>
+                                    <option value="0">{tr("All Types (Wood & Metal)")}</option>
                                     {machineCategories.map(cat => (
                                         <option key={cat.Id} value={cat.Id}>
                                             {cat.CategoryName || cat.Name} ({cat.CategoryType || "Cat"})
@@ -482,18 +474,16 @@ const MachineRunningStatusReport = () => {
                         {/* Status Filter (Active / Band) */}
                         <Col lg={2} md={4} sm={6}>
                             <Form.Group className="mb-0">
-                                <Form.Label className="fw-bold mb-1 text-dark" style={{ fontSize: "0.8rem" }}>
-                                    ⚡ Machine Status
-                                </Form.Label>
+                                <Form.Label className="fw-bold mb-1 text-dark" style={{ fontSize: "0.8rem" }}>{tr("\n                                    ⚡ Machine Status\n                                ")}</Form.Label>
                                 <Form.Select
                                     size="sm"
                                     value={statusFilter}
                                     onChange={(e) => setStatusFilter(e.target.value)}
                                     className="form-select-sm"
                                 >
-                                    <option value="all">All Machines</option>
-                                    <option value="active">Active Only</option>
-                                    <option value="inactive">Band / Inactive Only</option>
+                                    <option value="all">{tr("All Machines")}</option>
+                                    <option value="active">{tr("Active Only")}</option>
+                                    <option value="inactive">{tr("Band / Inactive Only")}</option>
                                 </Form.Select>
                             </Form.Group>
                         </Col>
@@ -501,20 +491,18 @@ const MachineRunningStatusReport = () => {
                         {/* Performance Category Filter */}
                         <Col lg={2} md={4} sm={6}>
                             <Form.Group className="mb-0">
-                                <Form.Label className="fw-bold mb-1 text-dark" style={{ fontSize: "0.8rem" }}>
-                                    🎯 Performance
-                                </Form.Label>
+                                <Form.Label className="fw-bold mb-1 text-dark" style={{ fontSize: "0.8rem" }}>{tr("\n                                    🎯 Performance\n                                ")}</Form.Label>
                                 <Form.Select
                                     size="sm"
                                     value={performanceFilter}
                                     onChange={(e) => setPerformanceFilter(e.target.value)}
                                     className="form-select-sm"
                                 >
-                                    <option value="all">All Performance</option>
-                                    <option value="OPTIMAL">🟢 Optimal (&gt; 5hr)</option>
-                                    <option value="NORMAL">🟡 Normal (3hr - 5hr)</option>
-                                    <option value="LOW">🔵 Low (1hr - 3hr)</option>
-                                    <option value="CRITICAL">🔴 Critical (&lt; 1hr)</option>
+                                    <option value="all">{tr("All Performance")}</option>
+                                    <option value="OPTIMAL">{tr("🟢 Optimal (> 5hr)")}</option>
+                                    <option value="NORMAL">{tr("🟡 Normal (3hr - 5hr)")}</option>
+                                    <option value="LOW">{tr("🔵 Low (1hr - 3hr)")}</option>
+                                    <option value="CRITICAL">{tr("🔴 Critical (< 1hr)")}</option>
                                 </Form.Select>
                             </Form.Group>
                         </Col>
@@ -522,9 +510,7 @@ const MachineRunningStatusReport = () => {
                         {/* Working Days Multiplier */}
                         <Col lg={2} md={4} sm={6}>
                             <Form.Group className="mb-0">
-                                <Form.Label className="fw-bold mb-1 text-dark" style={{ fontSize: "0.8rem" }}>
-                                    🗓️ Working Days
-                                </Form.Label>
+                                <Form.Label className="fw-bold mb-1 text-dark" style={{ fontSize: "0.8rem" }}>{tr("\n                                    🗓️ Working Days\n                                ")}</Form.Label>
                                 <Form.Control
                                     type="number"
                                     min="1"
@@ -547,7 +533,7 @@ const MachineRunningStatusReport = () => {
                                 </span>
                                 <Form.Control
                                     type="text"
-                                    placeholder="Search by Machine # or Name..."
+                                    placeholder={tr("Search by Machine # or Name...")}
                                     value={searchQuery}
                                     onChange={(e) => setSearchQuery(e.target.value)}
                                     className="border-start-0"
@@ -566,23 +552,21 @@ const MachineRunningStatusReport = () => {
 
                         <Col lg={3} md={6} sm={12}>
                             <div className="d-flex gap-1 align-items-center">
-                                <span className="text-muted small fw-bold">Date:</span>
+                                <span className="text-muted small fw-bold">{tr("Date:")}</span>
                                 <Button
                                     variant={reportDate === formatDateToISO(new Date()) ? "primary" : "outline-secondary"}
                                     size="sm"
                                     className="py-1 px-2 text-nowrap"
                                     style={{ fontSize: "0.75rem" }}
                                     onClick={() => setReportDate(formatDateToISO(new Date()))}
-                                >
-                                    Today
-                                </Button>
+                                >{tr("\n                                    Today\n                                ")}</Button>
                                 <Button
                                     variant={reportDate === "2026-10-09" ? "primary" : "outline-secondary"}
                                     size="sm"
                                     className="py-1 px-2 text-nowrap"
                                     style={{ fontSize: "0.75rem" }}
                                     onClick={() => setReportDate("2026-10-09")}
-                                    title="Date matching sample photo"
+                                    title={tr("Date matching sample photo")}
                                 >
                                     09-10-2026
                                 </Button>
@@ -593,7 +577,7 @@ const MachineRunningStatusReport = () => {
                             <Form.Check
                                 type="switch"
                                 id="show-mtd-switch"
-                                label={<span className="fw-bold text-dark" style={{ fontSize: "0.8rem" }}>Show Actual MTD Hours</span>}
+                                label={<span className="fw-bold text-dark" style={{ fontSize: "0.8rem" }}>{tr("Show Actual MTD Hours")}</span>}
                                 checked={showMtd}
                                 onChange={(e) => setShowMtd(e.target.checked)}
                             />
@@ -614,9 +598,7 @@ const MachineRunningStatusReport = () => {
                                         setSearchQuery("");
                                         setWorkingDays(26);
                                     }}
-                                >
-                                    ✕ Clear Filters
-                                </Button>
+                                >{tr("\n                                    ✕ Clear Filters\n                                ")}</Button>
                             )}
                         </Col>
                     </Row>
@@ -627,50 +609,48 @@ const MachineRunningStatusReport = () => {
             <Row className="no-print mb-3 g-2">
                 <Col xl={2} md={4} sm={6}>
                     <Card className="border-0 shadow-sm text-center py-2 bg-light">
-                        <div className="text-muted text-uppercase fw-bold" style={{ fontSize: "0.72rem" }}>Total Machines</div>
+                        <div className="text-muted text-uppercase fw-bold" style={{ fontSize: "0.72rem" }}>{tr("Total Machines")}</div>
                         <h4 className="mb-0 fw-bold text-dark" style={{ fontSize: "1.35rem" }}>{kpiStats.totalMachines}</h4>
                         <div className="text-muted" style={{ fontSize: "0.7rem" }}>
-                            {kpiStats.activeMachines} Active | {kpiStats.inactiveMachines} Band
-                        </div>
+                            {kpiStats.activeMachines}{tr(" Active | ")}{kpiStats.inactiveMachines}{tr(" Band\n                        ")}</div>
                     </Card>
                 </Col>
                 <Col xl={2} md={4} sm={6}>
                     <Card className="border-0 shadow-sm text-center py-2" style={{ backgroundColor: "#d4edda", color: "#155724" }}>
-                        <div className="text-uppercase fw-bold" style={{ fontSize: "0.72rem" }}>Optimal (&gt; 5hr)</div>
+                        <div className="text-uppercase fw-bold" style={{ fontSize: "0.72rem" }}>{tr("Optimal (> 5hr)")}</div>
                         <h4 className="mb-0 fw-bold" style={{ fontSize: "1.35rem" }}>{kpiStats.optimalCount}</h4>
-                        <div style={{ fontSize: "0.7rem" }}>Green Status</div>
+                        <div style={{ fontSize: "0.7rem" }}>{tr("Green Status")}</div>
                     </Card>
                 </Col>
                 <Col xl={2} md={4} sm={6}>
                     <Card className="border-0 shadow-sm text-center py-2" style={{ backgroundColor: "#fff3cd", color: "#856404" }}>
-                        <div className="text-uppercase fw-bold" style={{ fontSize: "0.72rem" }}>Normal (3hr - 5hr)</div>
+                        <div className="text-uppercase fw-bold" style={{ fontSize: "0.72rem" }}>{tr("Normal (3hr - 5hr)")}</div>
                         <h4 className="mb-0 fw-bold" style={{ fontSize: "1.35rem" }}>{kpiStats.normalCount}</h4>
-                        <div style={{ fontSize: "0.7rem" }}>Yellow Status</div>
+                        <div style={{ fontSize: "0.7rem" }}>{tr("Yellow Status")}</div>
                     </Card>
                 </Col>
                 <Col xl={2} md={4} sm={6}>
                     <Card className="border-0 shadow-sm text-center py-2" style={{ backgroundColor: "#d1ecf1", color: "#0c5460" }}>
-                        <div className="text-uppercase fw-bold" style={{ fontSize: "0.72rem" }}>Low (1hr - 3hr)</div>
+                        <div className="text-uppercase fw-bold" style={{ fontSize: "0.72rem" }}>{tr("Low (1hr - 3hr)")}</div>
                         <h4 className="mb-0 fw-bold" style={{ fontSize: "1.35rem" }}>{kpiStats.lowCount}</h4>
-                        <div style={{ fontSize: "0.7rem" }}>Blue Status</div>
+                        <div style={{ fontSize: "0.7rem" }}>{tr("Blue Status")}</div>
                     </Card>
                 </Col>
                 <Col xl={2} md={4} sm={6}>
                     <Card className="border-0 shadow-sm text-center py-2" style={{ backgroundColor: "#f8d7da", color: "#721c24" }}>
-                        <div className="text-uppercase fw-bold" style={{ fontSize: "0.72rem" }}>Critical (&lt; 1hr)</div>
+                        <div className="text-uppercase fw-bold" style={{ fontSize: "0.72rem" }}>{tr("Critical (< 1hr)")}</div>
                         <h4 className="mb-0 fw-bold" style={{ fontSize: "1.35rem" }}>{kpiStats.criticalCount}</h4>
-                        <div style={{ fontSize: "0.7rem" }}>Red Status</div>
+                        <div style={{ fontSize: "0.7rem" }}>{tr("Red Status")}</div>
                     </Card>
                 </Col>
                 <Col xl={2} md={4} sm={6}>
                     <Card className="border-0 shadow-sm text-center py-2 bg-dark text-white">
-                        <div className="text-uppercase fw-bold text-muted" style={{ fontSize: "0.72rem" }}>Daily Running / Util.</div>
+                        <div className="text-uppercase fw-bold text-muted" style={{ fontSize: "0.72rem" }}>{tr("Daily Running / Util.")}</div>
                         <h4 className="mb-0 fw-bold text-warning" style={{ fontSize: "1.35rem" }}>
-                            {formatHours(kpiStats.totalDailyHours)} <span style={{ fontSize: "0.8rem" }}>hrs</span>
+                            {formatHours(kpiStats.totalDailyHours)} <span style={{ fontSize: "0.8rem" }}>{tr("hrs")}</span>
                         </h4>
                         <div className="text-warning-50 fw-bold" style={{ fontSize: "0.7rem" }}>
-                            {kpiStats.overallUtilizationPercent}% ({kpiStats.shiftTargetDailyHours}h Target)
-                        </div>
+                            {kpiStats.overallUtilizationPercent}% ({kpiStats.shiftTargetDailyHours}{tr("h Target)\n                        ")}</div>
                     </Card>
                 </Col>
             </Row>
@@ -680,45 +660,37 @@ const MachineRunningStatusReport = () => {
                 {isPlantOffShift ? (
                     <div className="alert alert-secondary border-0 shadow-sm d-flex align-items-center justify-content-between py-1 px-3 mb-0" style={{ backgroundColor: "#e2e8f0", fontSize: "0.8rem" }}>
                         <div className="d-flex align-items-center gap-2">
-                            <span className="badge bg-dark py-1 px-2" style={{ fontSize: "0.72rem" }}>🏭 PLANT OFF-SHIFT</span>
-                            <span className="fw-bold text-dark">
-                                Factory is currently in Off-Shift / Non-Working Hours.
-                            </span>
-                            <span className="text-muted small">
-                                (Machines normally remain stopped outside scheduled shifts).
-                            </span>
+                            <span className="badge bg-dark py-1 px-2" style={{ fontSize: "0.72rem" }}>{tr("🏭 PLANT OFF-SHIFT")}</span>
+                            <span className="fw-bold text-dark">{tr("\n                                Factory is currently in Off-Shift / Non-Working Hours.\n                            ")}</span>
+                            <span className="text-muted small">{tr("\n                                (Machines normally remain stopped outside scheduled shifts).\n                            ")}</span>
                         </div>
-                        {serverTime && <span className="badge bg-secondary" style={{ fontSize: "0.72rem" }}>Server Time: {serverTime}</span>}
+                        {serverTime && <span className="badge bg-secondary" style={{ fontSize: "0.72rem" }}>{tr("Server Time: ")}{serverTime}</span>}
                     </div>
                 ) : currentShiftInfo ? (
                     <div className="alert alert-success border-0 shadow-sm d-flex align-items-center justify-content-between py-1 px-3 mb-0" style={{ fontSize: "0.8rem" }}>
                         <div className="d-flex align-items-center gap-2">
-                            <span className="badge bg-success py-1 px-2" style={{ fontSize: "0.72rem" }}>⚡ ACTIVE RUNNING SHIFT</span>
+                            <span className="badge bg-success py-1 px-2" style={{ fontSize: "0.72rem" }}>{tr("⚡ ACTIVE RUNNING SHIFT")}</span>
                             <span className="fw-bold text-success">
                                 {currentShiftInfo.Name} ({currentShiftInfo.StartTime} - {currentShiftInfo.EndTime})
                             </span>
-                            <span className="text-muted small">
-                                • Net Working Capacity: {currentShiftInfo.NetWorkingHours} hrs/day • Target: {kpiStats.shiftTargetDailyHours} hrs
-                            </span>
+                            <span className="text-muted small">{tr("\n                                • Net Working Capacity: ")}{currentShiftInfo.NetWorkingHours}{tr(" hrs/day • Target: ")}{kpiStats.shiftTargetDailyHours}{tr(" hrs\n                            ")}</span>
                         </div>
-                        {serverTime && <span className="badge bg-dark" style={{ fontSize: "0.72rem" }}>Server Time: {serverTime}</span>}
+                        {serverTime && <span className="badge bg-dark" style={{ fontSize: "0.72rem" }}>{tr("Server Time: ")}{serverTime}</span>}
                     </div>
                 ) : null}
             </div>
 
             {/* Print Header (Visible ONLY on Paper Print, Hidden on screen) */}
             <div className="d-none d-print-block mb-3 p-3 bg-light rounded border text-center">
-                <h3 className="fw-bold mb-1 text-dark text-uppercase">
-                    MACHINE RUNNING STATUS REPORT
-                </h3>
+                <h3 className="fw-bold mb-1 text-dark text-uppercase">{tr("\n                    MACHINE RUNNING STATUS REPORT\n                ")}</h3>
                 <div className="d-flex justify-content-center gap-3 text-muted fw-bold" style={{ fontSize: "0.85rem" }}>
-                    <span>DATE: {formatDateDisplay(reportDate)}</span>
+                    <span>{tr("DATE: ")}{formatDateDisplay(reportDate)}</span>
                     <span>•</span>
-                    <span>MACHINES DISPLAYED: {filteredMachines.length}</span>
+                    <span>{tr("MACHINES DISPLAYED: ")}{filteredMachines.length}</span>
                     <span>•</span>
-                    <span>MONTHLY BASIS: {workingDays} WORKING DAYS</span>
+                    <span>{tr("MONTHLY BASIS: ")}{workingDays}{tr(" WORKING DAYS")}</span>
                     <span>•</span>
-                    <span>TOTAL DAILY RUNNING: {formatHours(kpiStats.totalDailyHours)} HRS</span>
+                    <span>{tr("TOTAL DAILY RUNNING: ")}{formatHours(kpiStats.totalDailyHours)}{tr(" HRS")}</span>
                 </div>
             </div>
 
@@ -729,84 +701,57 @@ const MachineRunningStatusReport = () => {
                         <div className="d-flex align-items-center gap-2 flex-wrap">
                             <h6 className="mb-0 text-dark fw-bold d-flex align-items-center gap-2">
                                 <FaCogs className="text-primary" />
-                                <span>Machine Running Status Breakdown</span>
-                                <Badge bg="secondary" className="ms-1">{filteredMachines.length} Machines</Badge>
+                                <span>{tr("Machine Running Status Breakdown")}</span>
+                                <Badge bg="secondary" className="ms-1">{filteredMachines.length}{tr(" Machines")}</Badge>
                             </h6>
                             <span className="badge bg-light text-dark border py-1 px-2" style={{ fontSize: "0.75rem" }}>
                                 📅 {formatDateDisplay(reportDate)}
                             </span>
                             <span className="badge bg-light text-dark border py-1 px-2" style={{ fontSize: "0.75rem" }}>
-                                ⏱️ {workingDays} Working Days
-                            </span>
+                                ⏱️ {workingDays}{tr(" Working Days\n                            ")}</span>
                         </div>
 
                         {/* Inline Compact Rule Legend Strip */}
                         <div className="d-flex align-items-center gap-1 flex-wrap" style={{ fontSize: "0.72rem" }}>
-                            <span className="fw-bold text-muted text-uppercase me-1">Rule:</span>
-                            <span className="badge" style={{ backgroundColor: "#d4edda", color: "#155724", border: "1px solid #c3e6cb", fontSize: "0.72rem" }}>
-                                &gt; 5h Green
-                            </span>
-                            <span className="badge" style={{ backgroundColor: "#fff3cd", color: "#856404", border: "1px solid #ffeeba", fontSize: "0.72rem" }}>
-                                3h - 5h Yellow
-                            </span>
-                            <span className="badge" style={{ backgroundColor: "#d1ecf1", color: "#0c5460", border: "1px solid #bee5eb", fontSize: "0.72rem" }}>
-                                1h - 3h Blue
-                            </span>
-                            <span className="badge" style={{ backgroundColor: "#f8d7da", color: "#721c24", border: "1px solid #f5c6cb", fontSize: "0.72rem" }}>
-                                &lt; 1h Red
-                            </span>
-                            <span className="badge" style={{ backgroundColor: "#f8d7da", color: "#721c24", border: "1px solid #dc3545", fontSize: "0.72rem" }}>
-                                Pink = Band
-                            </span>
+                            <span className="fw-bold text-muted text-uppercase me-1">{tr("Rule:")}</span>
+                            <span className="badge" style={{ backgroundColor: "#d4edda", color: "#155724", border: "1px solid #c3e6cb", fontSize: "0.72rem" }}>{tr("\n                                > 5h Green\n                            ")}</span>
+                            <span className="badge" style={{ backgroundColor: "#fff3cd", color: "#856404", border: "1px solid #ffeeba", fontSize: "0.72rem" }}>{tr("\n                                3h - 5h Yellow\n                            ")}</span>
+                            <span className="badge" style={{ backgroundColor: "#d1ecf1", color: "#0c5460", border: "1px solid #bee5eb", fontSize: "0.72rem" }}>{tr("\n                                1h - 3h Blue\n                            ")}</span>
+                            <span className="badge" style={{ backgroundColor: "#f8d7da", color: "#721c24", border: "1px solid #f5c6cb", fontSize: "0.72rem" }}>{tr("\n                                < 1h Red\n                            ")}</span>
+                            <span className="badge" style={{ backgroundColor: "#f8d7da", color: "#721c24", border: "1px solid #dc3545", fontSize: "0.72rem" }}>{tr("\n                                Pink = Band\n                            ")}</span>
                         </div>
                     </Card.Header>
                     <Card.Body className="p-0">
                         {loading ? (
                             <div className="text-center py-5">
                                 <Spinner animation="border" variant="primary" />
-                                <p className="mt-2 text-muted fw-bold">Calculating running hours from job card intervals...</p>
+                                <p className="mt-2 text-muted fw-bold">{tr("Calculating running hours from job card intervals...")}</p>
                             </div>
                         ) : filteredMachines.length === 0 ? (
                             <div className="text-center py-5">
                                 <FaInfoCircle size={36} className="text-muted mb-2" />
-                                <h5 className="text-dark fw-bold">No Machines Found</h5>
-                                <p className="text-muted">No machine data matches the selected date and filters.</p>
+                                <h5 className="text-dark fw-bold">{tr("No Machines Found")}</h5>
+                                <p className="text-muted">{tr("No machine data matches the selected date and filters.")}</p>
                             </div>
                         ) : (
                             <div className="table-responsive">
                                 <Table bordered hover size="sm" className="align-middle mb-0 text-center" style={{ borderCollapse: "collapse", fontSize: "0.82rem" }}>
                                     <thead>
                                         <tr style={{ backgroundColor: "#f8f9fa", borderBottom: "2px solid #333" }}>
-                                            <th rowSpan={2} style={{ width: "110px", verticalAlign: "middle", fontWeight: "700", fontSize: "0.8rem", padding: "6px 4px" }}>
-                                                MACHINE<br />NUMBER
-                                            </th>
-                                            <th rowSpan={2} style={{ textAlign: "left", verticalAlign: "middle", fontWeight: "700", fontSize: "0.8rem", padding: "6px 8px" }}>
-                                                MACHINE NAME
-                                            </th>
-                                            <th rowSpan={2} style={{ width: "100px", verticalAlign: "middle", fontWeight: "700", fontSize: "0.8rem", padding: "6px 4px" }}>
-                                                TYPE
-                                            </th>
-                                            <th colSpan={showMtd ? 3 : 2} style={{ verticalAlign: "middle", fontWeight: "700", fontSize: "0.8rem", backgroundColor: "#eaecef", padding: "6px 4px" }}>
-                                                MACHINE RUNNING TIME
-                                            </th>
-                                            <th rowSpan={2} style={{ width: "80px", verticalAlign: "middle", fontWeight: "700", fontSize: "0.8rem", padding: "6px 4px" }} className="no-print">
-                                                JOBS
-                                            </th>
-                                            <th rowSpan={2} style={{ width: "95px", verticalAlign: "middle", fontWeight: "700", fontSize: "0.8rem", padding: "6px 4px" }} className="no-print">
-                                                DETAILS
-                                            </th>
+                                            <th rowSpan={2} style={{ width: "110px", verticalAlign: "middle", fontWeight: "700", fontSize: "0.8rem", padding: "6px 4px" }}>{tr("\n                                                MACHINE")}<br />{tr("NUMBER\n                                            ")}</th>
+                                            <th rowSpan={2} style={{ textAlign: "left", verticalAlign: "middle", fontWeight: "700", fontSize: "0.8rem", padding: "6px 8px" }}>{tr("\n                                                MACHINE NAME\n                                            ")}</th>
+                                            <th rowSpan={2} style={{ width: "100px", verticalAlign: "middle", fontWeight: "700", fontSize: "0.8rem", padding: "6px 4px" }}>{tr("\n                                                TYPE\n                                            ")}</th>
+                                            <th colSpan={showMtd ? 3 : 2} style={{ verticalAlign: "middle", fontWeight: "700", fontSize: "0.8rem", backgroundColor: "#eaecef", padding: "6px 4px" }}>{tr("\n                                                MACHINE RUNNING TIME\n                                            ")}</th>
+                                            <th rowSpan={2} style={{ width: "80px", verticalAlign: "middle", fontWeight: "700", fontSize: "0.8rem", padding: "6px 4px" }} className="no-print">{tr("\n                                                JOBS\n                                            ")}</th>
+                                            <th rowSpan={2} style={{ width: "95px", verticalAlign: "middle", fontWeight: "700", fontSize: "0.8rem", padding: "6px 4px" }} className="no-print">{tr("\n                                                DETAILS\n                                            ")}</th>
                                         </tr>
                                         <tr style={{ backgroundColor: "#f8f9fa" }}>
                                             <th style={{ width: "120px", fontWeight: "700", fontSize: "0.78rem", backgroundColor: "#e2e6ea", padding: "4px" }}>
                                                 {formatDateDisplay(reportDate)}
                                             </th>
-                                            <th style={{ width: "120px", fontWeight: "700", fontSize: "0.78rem", backgroundColor: "#e2e6ea", padding: "4px" }}>
-                                                MONTHLY
-                                            </th>
+                                            <th style={{ width: "120px", fontWeight: "700", fontSize: "0.78rem", backgroundColor: "#e2e6ea", padding: "4px" }}>{tr("\n                                                MONTHLY\n                                            ")}</th>
                                             {showMtd && (
-                                                <th style={{ width: "120px", fontWeight: "700", fontSize: "0.78rem", backgroundColor: "#dbe2ef", padding: "4px" }}>
-                                                    ACTUAL MTD
-                                                </th>
+                                                <th style={{ width: "120px", fontWeight: "700", fontSize: "0.78rem", backgroundColor: "#dbe2ef", padding: "4px" }}>{tr("\n                                                    ACTUAL MTD\n                                                ")}</th>
                                             )}
                                         </tr>
                                     </thead>
@@ -828,9 +773,7 @@ const MachineRunningStatusReport = () => {
                                                     >
                                                         {m.MachineNumber || m.machineNumber || "-"}
                                                         {isBand && (
-                                                            <div className="badge bg-danger text-white mt-0.5 d-block" style={{ fontSize: "0.62rem", padding: "2px 4px" }}>
-                                                                BAND
-                                                            </div>
+                                                            <div className="badge bg-danger text-white mt-0.5 d-block" style={{ fontSize: "0.62rem", padding: "2px 4px" }}>{tr("\n                                                                BAND\n                                                            ")}</div>
                                                         )}
                                                     </td>
 
@@ -839,7 +782,7 @@ const MachineRunningStatusReport = () => {
                                                         <span
                                                             className="text-dark cursor-pointer fw-bold"
                                                             onClick={() => handleOpenDetails(m)}
-                                                            title="Click to view Job Cards & details"
+                                                            title={tr("Click to view Job Cards & details")}
                                                         >
                                                             {m.MachineName || m.machineName}
                                                         </span>
@@ -849,16 +792,16 @@ const MachineRunningStatusReport = () => {
                                                             </span>
                                                         )}
                                                         {machStatus === "RUNNING" && (
-                                                            <span className="badge bg-success ms-1.5" style={{ fontSize: "0.65rem", padding: "2px 5px" }}>RUNNING</span>
+                                                            <span className="badge bg-success ms-1.5" style={{ fontSize: "0.65rem", padding: "2px 5px" }}>{tr("RUNNING")}</span>
                                                         )}
                                                         {machStatus === "PAUSED" && (
-                                                            <span className="badge bg-warning text-dark ms-1.5" style={{ fontSize: "0.65rem", padding: "2px 5px" }}>PAUSED</span>
+                                                            <span className="badge bg-warning text-dark ms-1.5" style={{ fontSize: "0.65rem", padding: "2px 5px" }}>{tr("PAUSED")}</span>
                                                         )}
                                                         {machStatus === "OFF_SHIFT" && (
-                                                            <span className="badge bg-secondary ms-1.5" style={{ fontSize: "0.65rem", padding: "2px 5px" }} title="Planned Off-Shift">OFF-SHIFT</span>
+                                                            <span className="badge bg-secondary ms-1.5" style={{ fontSize: "0.65rem", padding: "2px 5px" }} title={tr("Planned Off-Shift")}>{tr("OFF-SHIFT")}</span>
                                                         )}
                                                         {machStatus === "IDLE" && (
-                                                            <span className="badge bg-light text-muted border ms-1.5" style={{ fontSize: "0.65rem", padding: "2px 5px" }}>IDLE</span>
+                                                            <span className="badge bg-light text-muted border ms-1.5" style={{ fontSize: "0.65rem", padding: "2px 5px" }}>{tr("IDLE")}</span>
                                                         )}
                                                     </td>
 
@@ -880,7 +823,7 @@ const MachineRunningStatusReport = () => {
                                                             {formatHours(dailyHrs)}
                                                         </div>
                                                         <div style={{ fontSize: "0.68rem", opacity: 0.85 }}>
-                                                            {shiftUtilPct}% of {shiftTargetH}h
+                                                            {shiftUtilPct}{tr("% of ")}{shiftTargetH}h
                                                         </div>
                                                     </td>
 
@@ -911,9 +854,7 @@ const MachineRunningStatusReport = () => {
                                                             className="py-0.5 px-2 fw-bold"
                                                             style={{ fontSize: "0.72rem" }}
                                                             onClick={() => handleOpenDetails(m)}
-                                                        >
-                                                            View Logs
-                                                        </Button>
+                                                        >{tr("\n                                                            View Logs\n                                                        ")}</Button>
                                                     </td>
                                                 </tr>
                                             );
@@ -921,9 +862,7 @@ const MachineRunningStatusReport = () => {
                                     </tbody>
                                     <tfoot>
                                         <tr style={{ backgroundColor: "#e9ecef", borderTop: "2px solid #333", fontWeight: "700", fontSize: "0.85rem" }}>
-                                            <td colSpan={3} className="text-end pe-3">
-                                                TOTAL RUNNING HOURS:
-                                            </td>
+                                            <td colSpan={3} className="text-end pe-3">{tr("\n                                                TOTAL RUNNING HOURS:\n                                            ")}</td>
                                             <td style={{ fontSize: "0.95rem", fontWeight: "800", color: "#155724" }}>
                                                 {formatHours(kpiStats.totalDailyHours)}
                                             </td>
@@ -956,7 +895,7 @@ const MachineRunningStatusReport = () => {
                 <Modal.Header closeButton className="bg-light">
                     <Modal.Title className="fw-bold text-dark d-flex align-items-center gap-2">
                         <FaCogs className="text-primary" />
-                        <span>Machine Running Log Details</span>
+                        <span>{tr("Machine Running Log Details")}</span>
                         {selectedMachine && (
                             <Badge bg="dark" className="ms-2">
                                 #{selectedMachine.MachineNumber} - {selectedMachine.MachineName}
@@ -969,28 +908,28 @@ const MachineRunningStatusReport = () => {
                         <div className="bg-light p-3 rounded mb-3 border">
                             <Row className="g-2 text-center text-md-start">
                                 <Col md={3} sm={6}>
-                                    <div className="text-muted" style={{ fontSize: "0.8rem" }}>Machine Name</div>
+                                    <div className="text-muted" style={{ fontSize: "0.8rem" }}>{tr("Machine Name")}</div>
                                     <div className="fw-bold text-dark">{selectedMachine.MachineName}</div>
                                 </Col>
                                 <Col md={2} sm={6}>
-                                    <div className="text-muted" style={{ fontSize: "0.8rem" }}>Category</div>
+                                    <div className="text-muted" style={{ fontSize: "0.8rem" }}>{tr("Category")}</div>
                                     <div className="fw-bold text-dark">{selectedMachine.CategoryName}</div>
                                 </Col>
                                 <Col md={2} sm={6}>
-                                    <div className="text-muted" style={{ fontSize: "0.8rem" }}>Date</div>
+                                    <div className="text-muted" style={{ fontSize: "0.8rem" }}>{tr("Date")}</div>
                                     <div className="fw-bold text-dark">{formatDateDisplay(reportDate)}</div>
                                 </Col>
                                 <Col md={2} sm={6}>
-                                    <div className="text-muted" style={{ fontSize: "0.8rem" }}>Operational Hours</div>
-                                    <div className="fw-bold text-success fs-5">{formatHours(selectedMachine.DailyHours)} hrs</div>
+                                    <div className="text-muted" style={{ fontSize: "0.8rem" }}>{tr("Operational Hours")}</div>
+                                    <div className="fw-bold text-success fs-5">{formatHours(selectedMachine.DailyHours)}{tr(" hrs")}</div>
                                 </Col>
                                 <Col md={3} sm={6}>
-                                    <div className="text-muted" style={{ fontSize: "0.8rem" }}>Status</div>
+                                    <div className="text-muted" style={{ fontSize: "0.8rem" }}>{tr("Status")}</div>
                                     <div>
                                         {selectedMachine.IsActive ? (
-                                            <Badge bg="success"><FaCheckCircle /> Active</Badge>
+                                            <Badge bg="success"><FaCheckCircle />{tr(" Active")}</Badge>
                                         ) : (
-                                            <Badge bg="danger"><FaBan /> Inactive / Band</Badge>
+                                            <Badge bg="danger"><FaBan />{tr(" Inactive / Band")}</Badge>
                                         )}
                                     </div>
                                 </Col>
@@ -1001,13 +940,13 @@ const MachineRunningStatusReport = () => {
                     {detailsLoading ? (
                         <div className="text-center py-5">
                             <Spinner animation="border" variant="primary" />
-                            <p className="mt-2 text-muted fw-bold">Loading step records and intervals...</p>
+                            <p className="mt-2 text-muted fw-bold">{tr("Loading step records and intervals...")}</p>
                         </div>
                     ) : drilldownDetails.length === 0 ? (
                         <div className="text-center py-4">
                             <FaInfoCircle size={32} className="text-muted mb-2" />
-                            <h6 className="fw-bold text-dark">No Job Cards Recorded</h6>
-                            <p className="text-muted mb-0">No job card execution was active on this machine for {formatDateDisplay(reportDate)}.</p>
+                            <h6 className="fw-bold text-dark">{tr("No Job Cards Recorded")}</h6>
+                            <p className="text-muted mb-0">{tr("No job card execution was active on this machine for ")}{formatDateDisplay(reportDate)}.</p>
                         </div>
                     ) : (
                         <div className="table-responsive">
@@ -1015,17 +954,17 @@ const MachineRunningStatusReport = () => {
                                 <thead className="table-dark">
                                     <tr>
                                         <th>#</th>
-                                        <th>Job Card No</th>
-                                        <th>Shipment</th>
-                                        <th>Process Name</th>
-                                        <th>Product / Component</th>
-                                        <th>Qty</th>
-                                        <th>Operator</th>
-                                        <th>Start Time</th>
-                                        <th>End Time</th>
-                                        <th>Pause (Min)</th>
-                                        <th>Step Duration (Hr)</th>
-                                        <th>Status</th>
+                                        <th>{tr("Job Card No")}</th>
+                                        <th>{tr("Shipment")}</th>
+                                        <th>{tr("Process Name")}</th>
+                                        <th>{tr("Product / Component")}</th>
+                                        <th>{tr("Qty")}</th>
+                                        <th>{tr("Operator")}</th>
+                                        <th>{tr("Start Time")}</th>
+                                        <th>{tr("End Time")}</th>
+                                        <th>{tr("Pause (Min)")}</th>
+                                        <th>{tr("Step Duration (Hr)")}</th>
+                                        <th>{tr("Status")}</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -1056,16 +995,16 @@ const MachineRunningStatusReport = () => {
                                                 <td className="fw-bold">{det.Quantity || det.Qty || 0}</td>
                                                 <td>{det.OperatorName || "-"}</td>
                                                 <td style={{ fontSize: "0.85rem" }}>{formatTime(det.StartTime)}</td>
-                                                <td style={{ fontSize: "0.85rem" }}>{isRunning ? <Badge bg="warning" text="dark">In Progress</Badge> : formatTime(det.EndTime)}</td>
+                                                <td style={{ fontSize: "0.85rem" }}>{isRunning ? <Badge bg="warning" text="dark">{tr("In Progress")}</Badge> : formatTime(det.EndTime)}</td>
                                                 <td className="text-muted">{pause}</td>
                                                 <td className="fw-bold text-success">{formatHours(dur)}</td>
                                                 <td>
                                                     {det.IsPaused ? (
-                                                        <Badge bg="danger">Paused</Badge>
+                                                        <Badge bg="danger">{tr("Paused")}</Badge>
                                                     ) : isRunning ? (
-                                                        <Badge bg="warning" text="dark">Running</Badge>
+                                                        <Badge bg="warning" text="dark">{tr("Running")}</Badge>
                                                     ) : (
-                                                        <Badge bg="success">Completed</Badge>
+                                                        <Badge bg="success">{tr("Completed")}</Badge>
                                                     )}
                                                 </td>
                                             </tr>
@@ -1077,9 +1016,7 @@ const MachineRunningStatusReport = () => {
                     )}
                 </Modal.Body>
                 <Modal.Footer>
-                    <Button variant="secondary" size="sm" onClick={() => setModalOpen(false)}>
-                        Close
-                    </Button>
+                    <Button variant="secondary" size="sm" onClick={() => setModalOpen(false)}>{tr("\n                        Close\n                    ")}</Button>
                 </Modal.Footer>
             </Modal>
         </div>

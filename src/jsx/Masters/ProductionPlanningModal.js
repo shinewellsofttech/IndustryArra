@@ -8,6 +8,7 @@ import * as XLSX from 'xlsx';
 import axios from 'axios';
 import { toast } from 'react-toastify';
 import { API_WEB_URLS } from '../../constants/constAPI';
+import { tr } from "../../i18n/phraseTranslator";
 
 // Local Date parser & formatter to avoid UTC offset issues & robustly handle all date formats
 const parseLocalDate = (dateInput) => {
@@ -945,7 +946,7 @@ export const ProductionPlanningModal = ({
     const handleReset = () => {
         if (window.confirm('Reset all changes back to originally loaded plan?')) {
             setPlanItems(JSON.parse(JSON.stringify(originalItems)));
-            toast.info('Changes reset.');
+            toast.info(tr("Changes reset."));
         }
     };
 
@@ -1176,7 +1177,7 @@ export const ProductionPlanningModal = ({
 
                 const aoa = XLSX.utils.sheet_to_json(ws, { header: 1, raw: false });
                 if (!aoa || aoa.length < 2) {
-                    toast.error('Invalid Excel file format: Must have headers and data rows.');
+                    toast.error(tr("Invalid Excel file format: Must have headers and data rows."));
                     return;
                 }
 
@@ -1515,7 +1516,7 @@ export const ProductionPlanningModal = ({
             }
 
             if (payloadData.length === 0) {
-                toast.error('❌ Cannot save: No valid shipment lines found with ContainerMasterL ID.');
+                toast.error(tr("❌ Cannot save: No valid shipment lines found with ContainerMasterL ID."));
                 return;
             }
 
@@ -1632,22 +1633,16 @@ export const ProductionPlanningModal = ({
                     <div className="d-flex align-items-center gap-2">
                         <span style={{ fontSize: '1.1rem', color: '#38bdf8' }}>📋</span>
                         <div>
-                            <Modal.Title style={{ color: '#f8fafc', fontSize: '1.05rem', fontWeight: 600, letterSpacing: '0.3px', margin: 0 }}>
-                                Production Planning Target Management
-                            </Modal.Title>
-                            <span style={{ fontSize: '11px', color: '#94a3b8' }}>
-                                Desktop Grid Data Entry | Selected Shipments: <strong style={{ color: '#e2e8f0' }}>{stats.shipmentsCount}</strong> ({stats.total} total items)
-                            </span>
+                            <Modal.Title style={{ color: '#f8fafc', fontSize: '1.05rem', fontWeight: 600, letterSpacing: '0.3px', margin: 0 }}>{tr("\n                                Production Planning Target Management\n                            ")}</Modal.Title>
+                            <span style={{ fontSize: '11px', color: '#94a3b8' }}>{tr("\n                                Desktop Grid Data Entry | Selected Shipments: ")}<strong style={{ color: '#e2e8f0' }}>{stats.shipmentsCount}</strong> ({stats.total}{tr(" total items)\n                            ")}</span>
                         </div>
                     </div>
 
                     {/* Desktop Counter Badges */}
                     <div className="d-none d-md-flex align-items-center gap-2" style={{ fontSize: '11px' }}>
-                        <span style={{ padding: '3px 8px', background: '#334155', color: '#e2e8f0', borderRadius: '3px', border: '1px solid #475569' }}>
-                            Total: <strong>{stats.total}</strong>
+                        <span style={{ padding: '3px 8px', background: '#334155', color: '#e2e8f0', borderRadius: '3px', border: '1px solid #475569' }}>{tr("\n                            Total: ")}<strong>{stats.total}</strong>
                         </span>
-                        <span style={{ padding: '3px 8px', background: '#064e3b', color: '#6ee7b7', borderRadius: '3px', border: '1px solid #047857' }}>
-                            Planned: <strong>{stats.planned}</strong>
+                        <span style={{ padding: '3px 8px', background: '#064e3b', color: '#6ee7b7', borderRadius: '3px', border: '1px solid #047857' }}>{tr("\n                            Planned: ")}<strong>{stats.planned}</strong>
                         </span>
                         {stats.problemCount > 0 ? (
                             <span 
@@ -1660,14 +1655,11 @@ export const ProductionPlanningModal = ({
                                     border: '1px solid #dc2626',
                                     cursor: 'pointer'
                                 }}
-                                title="Click to filter and view problem rows"
-                            >
-                                ⚠️ Issues: <strong>{stats.problemCount}</strong>
+                                title={tr("Click to filter and view problem rows")}
+                            >{tr("\n                                ⚠️ Issues: ")}<strong>{stats.problemCount}</strong>
                             </span>
                         ) : (
-                            <span style={{ padding: '3px 8px', background: '#064e3b', color: '#6ee7b7', borderRadius: '3px', border: '1px solid #047857' }}>
-                                ✓ 0 Issues
-                            </span>
+                            <span style={{ padding: '3px 8px', background: '#064e3b', color: '#6ee7b7', borderRadius: '3px', border: '1px solid #047857' }}>{tr("\n                                ✓ 0 Issues\n                            ")}</span>
                         )}
                     </div>
                 </div>
@@ -1677,7 +1669,7 @@ export const ProductionPlanningModal = ({
                 {loading ? (
                     <div className="text-center py-5">
                         <Spinner animation="border" variant="secondary" style={{ width: '2.5rem', height: '2.5rem' }} />
-                        <div className="mt-2 text-muted" style={{ fontSize: '13px' }}>Loading production planning grid...</div>
+                        <div className="mt-2 text-muted" style={{ fontSize: '13px' }}>{tr("Loading production planning grid...")}</div>
                     </div>
                 ) : (
                     <>
@@ -1689,7 +1681,7 @@ export const ProductionPlanningModal = ({
                                         <Form.Control 
                                             type="text" 
                                             size="sm" 
-                                            placeholder="Search Shipment, Contract, Item..."
+                                            placeholder={tr("Search Shipment, Contract, Item...")}
                                             value={searchTerm}
                                             onChange={e => setSearchTerm(e.target.value)}
                                             style={{ fontSize: '12px', height: '28px', paddingLeft: '26px' }}
@@ -1705,9 +1697,9 @@ export const ProductionPlanningModal = ({
                                             value={selectedShipmentFilter}
                                             onChange={e => setSelectedShipmentFilter(e.target.value)}
                                             style={{ fontSize: '12px', height: '28px' }}
-                                            title="Filter by Shipment"
+                                            title={tr("Filter by Shipment")}
                                         >
-                                            <option value="ALL">All Shipments ({uniqueShipments.length})</option>
+                                            <option value="ALL">{tr("All Shipments (")}{uniqueShipments.length})</option>
                                             {uniqueShipments.map(s => (
                                                 <option key={s} value={s}>{s}</option>
                                             ))}
@@ -1734,10 +1726,9 @@ export const ProductionPlanningModal = ({
                                         onClick={handleCopyRow1ToAll}
                                         disabled={planItems.length === 0}
                                         style={{ fontSize: '11px', padding: '3px 8px', height: '28px' }}
-                                        title="Copy Row 1 department lead times to all rows"
+                                        title={tr("Copy Row 1 department lead times to all rows")}
                                     >
-                                        <FaMagic className="me-1 text-primary" /> Copy Row 1 to All
-                                    </button>
+                                        <FaMagic className="me-1 text-primary" />{tr(" Copy Row 1 to All\n                                    ")}</button>
 
                                     <button 
                                         type="button"
@@ -1745,18 +1736,16 @@ export const ProductionPlanningModal = ({
                                         onClick={handleDownloadTemplate}
                                         disabled={planItems.length === 0}
                                         style={{ fontSize: '11px', padding: '3px 8px', height: '28px' }}
-                                        title="Download Excel template with all selected rows"
+                                        title={tr("Download Excel template with all selected rows")}
                                     >
-                                        <FaDownload className="me-1 text-info" /> Download Excel
-                                    </button>
+                                        <FaDownload className="me-1 text-info" />{tr(" Download Excel\n                                    ")}</button>
 
                                     <label 
                                         className="btn btn-sm btn-outline-secondary mb-0 cursor-pointer" 
                                         style={{ fontSize: '11px', padding: '3px 8px', height: '28px', display: 'inline-flex', alignItems: 'center' }}
-                                        title="Upload filled Excel file to update table data"
+                                        title={tr("Upload filled Excel file to update table data")}
                                     >
-                                        <FaUpload className="me-1 text-success" /> Upload Excel
-                                        <input 
+                                        <FaUpload className="me-1 text-success" />{tr(" Upload Excel\n                                        ")}<input 
                                             type="file" 
                                             accept=".xlsx, .xlsm" 
                                             style={{ display: 'none' }} 
@@ -1769,10 +1758,9 @@ export const ProductionPlanningModal = ({
                                         className="btn btn-sm btn-outline-secondary"
                                         onClick={handleReset}
                                         style={{ fontSize: '11px', padding: '3px 8px', height: '28px' }}
-                                        title="Reset unsaved changes"
+                                        title={tr("Reset unsaved changes")}
                                     >
-                                        <FaUndo className="me-1" /> Reset
-                                    </button>
+                                        <FaUndo className="me-1" />{tr(" Reset\n                                    ")}</button>
 
                                     <button 
                                         type="button"
@@ -1780,16 +1768,14 @@ export const ProductionPlanningModal = ({
                                         onClick={handleSavePlan}
                                         disabled={saving || planItems.length === 0}
                                         style={{ fontSize: '11px', padding: '3px 12px', height: '28px', fontWeight: 600 }}
-                                        title="Save Plan (Ctrl + S)"
+                                        title={tr("Save Plan (Ctrl + S)")}
                                     >
                                         {saving ? (
                                             <>
-                                                <Spinner as="span" animation="border" size="sm" role="status" className="me-1" />
-                                                Saving...
-                                            </>
+                                                <Spinner as="span" animation="border" size="sm" role="status" className="me-1" />{tr("\n                                                Saving...\n                                            ")}</>
                                         ) : (
                                             <>
-                                                <FaSave className="me-1" /> Save Plan ({planItems.length})
+                                                <FaSave className="me-1" />{tr(" Save Plan (")}{planItems.length})
                                             </>
                                         )}
                                     </button>
@@ -1830,83 +1816,81 @@ export const ProductionPlanningModal = ({
                                     {/* Level 1 Header */}
                                     <tr style={{ backgroundColor: '#e2e8f0', color: '#1e293b' }}>
                                         <th rowSpan="2" style={{ padding: '4px 6px', border: '1px solid #cbd5e1', textAlign: 'center', width: '35px', minWidth: '35px' }}>#</th>
-                                        <th rowSpan="2" style={{ padding: '4px 6px', border: '1px solid #cbd5e1', textAlign: 'left', width: '130px', minWidth: '130px' }}>Shipment</th>
-                                        <th rowSpan="2" style={{ padding: '4px 6px', border: '1px solid #cbd5e1', textAlign: 'left', width: '100px', minWidth: '100px' }}>Contract</th>
-                                        <th rowSpan="2" style={{ padding: '4px 6px', border: '1px solid #cbd5e1', textAlign: 'left', width: '90px', minWidth: '90px' }}>Item Code</th>
-                                        <th rowSpan="2" style={{ padding: '4px 6px', border: '1px solid #cbd5e1', textAlign: 'left', minWidth: '220px' }}>Description</th>
-                                        <th rowSpan="2" style={{ padding: '4px 6px', border: '1px solid #cbd5e1', textAlign: 'center', width: '50px', minWidth: '50px' }}>Qty</th>
-                                        <th rowSpan="2" style={{ padding: '4px 6px', border: '1px solid #cbd5e1', textAlign: 'center', width: '115px', minWidth: '115px' }}>Insp Date</th>
+                                        <th rowSpan="2" style={{ padding: '4px 6px', border: '1px solid #cbd5e1', textAlign: 'left', width: '130px', minWidth: '130px' }}>{tr("Shipment")}</th>
+                                        <th rowSpan="2" style={{ padding: '4px 6px', border: '1px solid #cbd5e1', textAlign: 'left', width: '100px', minWidth: '100px' }}>{tr("Contract")}</th>
+                                        <th rowSpan="2" style={{ padding: '4px 6px', border: '1px solid #cbd5e1', textAlign: 'left', width: '90px', minWidth: '90px' }}>{tr("Item Code")}</th>
+                                        <th rowSpan="2" style={{ padding: '4px 6px', border: '1px solid #cbd5e1', textAlign: 'left', minWidth: '220px' }}>{tr("Description")}</th>
+                                        <th rowSpan="2" style={{ padding: '4px 6px', border: '1px solid #cbd5e1', textAlign: 'center', width: '50px', minWidth: '50px' }}>{tr("Qty")}</th>
+                                        <th rowSpan="2" style={{ padding: '4px 6px', border: '1px solid #cbd5e1', textAlign: 'center', width: '115px', minWidth: '115px' }}>{tr("Insp Date")}</th>
                                         
                                         {/* Department Days Group (ColSpan 14) */}
-                                        <th colSpan="14" style={{ padding: '4px 6px', border: '1px solid #cbd5e1', textAlign: 'center', backgroundColor: '#e2e8f0', whiteSpace: 'nowrap' }}>
-                                            Department Lead Times (Days)
-                                        </th>
+                                        <th colSpan="14" style={{ padding: '4px 6px', border: '1px solid #cbd5e1', textAlign: 'center', backgroundColor: '#e2e8f0', whiteSpace: 'nowrap' }}>{tr("\n                                            Department Lead Times (Days)\n                                        ")}</th>
                                         
-                                        <th rowSpan="2" style={{ padding: '4px 6px', border: '1px solid #cbd5e1', textAlign: 'center', width: '55px', minWidth: '55px', backgroundColor: '#f1f5f9' }}>Total</th>
+                                        <th rowSpan="2" style={{ padding: '4px 6px', border: '1px solid #cbd5e1', textAlign: 'center', width: '55px', minWidth: '55px', backgroundColor: '#f1f5f9' }}>{tr("Total")}</th>
 
                                         {/* 13 Department Stage Dates (IN & OUT - ColSpan 26) */}
-                                        <th colSpan="2" style={{ padding: '4px 6px', border: '1px solid #cbd5e1', textAlign: 'center', backgroundColor: '#e2e8f0' }}>Wood Issue</th>
-                                        <th colSpan="2" style={{ padding: '4px 6px', border: '1px solid #cbd5e1', textAlign: 'center', backgroundColor: '#e2e8f0' }}>Pre Cutting</th>
-                                        <th colSpan="2" style={{ padding: '4px 6px', border: '1px solid #cbd5e1', textAlign: 'center', backgroundColor: '#e2e8f0' }}>Machining</th>
-                                        <th colSpan="2" style={{ padding: '4px 6px', border: '1px solid #cbd5e1', textAlign: 'center', backgroundColor: '#e2e8f0' }}>Comp Store</th>
-                                        <th colSpan="2" style={{ padding: '4px 6px', border: '1px solid #cbd5e1', textAlign: 'center', backgroundColor: '#e2e8f0' }}>Assembly</th>
-                                        <th colSpan="2" style={{ padding: '4px 6px', border: '1px solid #cbd5e1', textAlign: 'center', backgroundColor: '#e2e8f0' }}>Metal</th>
-                                        <th colSpan="2" style={{ padding: '4px 6px', border: '1px solid #cbd5e1', textAlign: 'center', backgroundColor: '#e2e8f0' }}>Upholstery</th>
-                                        <th colSpan="2" style={{ padding: '4px 6px', border: '1px solid #cbd5e1', textAlign: 'center', backgroundColor: '#e2e8f0' }}>Sanding</th>
-                                        <th colSpan="2" style={{ padding: '4px 6px', border: '1px solid #cbd5e1', textAlign: 'center', backgroundColor: '#e2e8f0' }}>Polish</th>
-                                        <th colSpan="2" style={{ padding: '4px 6px', border: '1px solid #cbd5e1', textAlign: 'center', backgroundColor: '#e2e8f0' }}>Fitting</th>
-                                        <th colSpan="2" style={{ padding: '4px 6px', border: '1px solid #cbd5e1', textAlign: 'center', backgroundColor: '#e2e8f0' }}>QC</th>
-                                        <th colSpan="2" style={{ padding: '4px 6px', border: '1px solid #cbd5e1', textAlign: 'center', backgroundColor: '#e2e8f0' }}>Final QC</th>
-                                        <th colSpan="2" style={{ padding: '4px 6px', border: '1px solid #cbd5e1', textAlign: 'center', backgroundColor: '#e2e8f0' }}>Packing</th>
+                                        <th colSpan="2" style={{ padding: '4px 6px', border: '1px solid #cbd5e1', textAlign: 'center', backgroundColor: '#e2e8f0' }}>{tr("Wood Issue")}</th>
+                                        <th colSpan="2" style={{ padding: '4px 6px', border: '1px solid #cbd5e1', textAlign: 'center', backgroundColor: '#e2e8f0' }}>{tr("Pre Cutting")}</th>
+                                        <th colSpan="2" style={{ padding: '4px 6px', border: '1px solid #cbd5e1', textAlign: 'center', backgroundColor: '#e2e8f0' }}>{tr("Machining")}</th>
+                                        <th colSpan="2" style={{ padding: '4px 6px', border: '1px solid #cbd5e1', textAlign: 'center', backgroundColor: '#e2e8f0' }}>{tr("Comp Store")}</th>
+                                        <th colSpan="2" style={{ padding: '4px 6px', border: '1px solid #cbd5e1', textAlign: 'center', backgroundColor: '#e2e8f0' }}>{tr("Assembly")}</th>
+                                        <th colSpan="2" style={{ padding: '4px 6px', border: '1px solid #cbd5e1', textAlign: 'center', backgroundColor: '#e2e8f0' }}>{tr("Metal")}</th>
+                                        <th colSpan="2" style={{ padding: '4px 6px', border: '1px solid #cbd5e1', textAlign: 'center', backgroundColor: '#e2e8f0' }}>{tr("Upholstery")}</th>
+                                        <th colSpan="2" style={{ padding: '4px 6px', border: '1px solid #cbd5e1', textAlign: 'center', backgroundColor: '#e2e8f0' }}>{tr("Sanding")}</th>
+                                        <th colSpan="2" style={{ padding: '4px 6px', border: '1px solid #cbd5e1', textAlign: 'center', backgroundColor: '#e2e8f0' }}>{tr("Polish")}</th>
+                                        <th colSpan="2" style={{ padding: '4px 6px', border: '1px solid #cbd5e1', textAlign: 'center', backgroundColor: '#e2e8f0' }}>{tr("Fitting")}</th>
+                                        <th colSpan="2" style={{ padding: '4px 6px', border: '1px solid #cbd5e1', textAlign: 'center', backgroundColor: '#e2e8f0' }}>{tr("QC")}</th>
+                                        <th colSpan="2" style={{ padding: '4px 6px', border: '1px solid #cbd5e1', textAlign: 'center', backgroundColor: '#e2e8f0' }}>{tr("Final QC")}</th>
+                                        <th colSpan="2" style={{ padding: '4px 6px', border: '1px solid #cbd5e1', textAlign: 'center', backgroundColor: '#e2e8f0' }}>{tr("Packing")}</th>
 
-                                        <th rowSpan="2" style={{ padding: '4px 6px', border: '1px solid #cbd5e1', textAlign: 'center', width: '60px', minWidth: '60px', backgroundColor: '#f1f5f9' }}>Buffer</th>
-                                        <th rowSpan="2" style={{ padding: '4px 6px', border: '1px solid #cbd5e1', textAlign: 'center', width: '85px', minWidth: '85px', backgroundColor: '#f1f5f9' }}>Status</th>
+                                        <th rowSpan="2" style={{ padding: '4px 6px', border: '1px solid #cbd5e1', textAlign: 'center', width: '60px', minWidth: '60px', backgroundColor: '#f1f5f9' }}>{tr("Buffer")}</th>
+                                        <th rowSpan="2" style={{ padding: '4px 6px', border: '1px solid #cbd5e1', textAlign: 'center', width: '85px', minWidth: '85px', backgroundColor: '#f1f5f9' }}>{tr("Status")}</th>
                                     </tr>
 
                                     {/* Level 2 Subheaders */}
                                     <tr style={{ backgroundColor: '#f1f5f9', color: '#475569', fontSize: '10px' }}>
-                                        <th style={{ padding: '3px 4px', border: '1px solid #cbd5e1', textAlign: 'center', width: '54px', minWidth: '54px' }}>Wood</th>
-                                        <th style={{ padding: '3px 4px', border: '1px solid #cbd5e1', textAlign: 'center', width: '54px', minWidth: '54px' }}>PreCut</th>
-                                        <th style={{ padding: '3px 4px', border: '1px solid #cbd5e1', textAlign: 'center', width: '54px', minWidth: '54px' }} title="Outsource Days (Included in Total Days, dates unaffected)">OutSrc</th>
-                                        <th style={{ padding: '3px 4px', border: '1px solid #cbd5e1', textAlign: 'center', width: '54px', minWidth: '54px' }}>Mach</th>
-                                        <th style={{ padding: '3px 4px', border: '1px solid #cbd5e1', textAlign: 'center', width: '72px', minWidth: '72px' }}>CompStore</th>
-                                        <th style={{ padding: '3px 4px', border: '1px solid #cbd5e1', textAlign: 'center', width: '54px', minWidth: '54px' }}>Assem</th>
-                                        <th style={{ padding: '3px 4px', border: '1px solid #cbd5e1', textAlign: 'center', width: '54px', minWidth: '54px' }}>Metal</th>
-                                        <th style={{ padding: '3px 4px', border: '1px solid #cbd5e1', textAlign: 'center', width: '74px', minWidth: '74px' }}>Upholstery</th>
-                                        <th style={{ padding: '3px 4px', border: '1px solid #cbd5e1', textAlign: 'center', width: '54px', minWidth: '54px' }}>Sand</th>
-                                        <th style={{ padding: '3px 4px', border: '1px solid #cbd5e1', textAlign: 'center', width: '54px', minWidth: '54px' }}>Polish</th>
-                                        <th style={{ padding: '3px 4px', border: '1px solid #cbd5e1', textAlign: 'center', width: '54px', minWidth: '54px' }}>Fit</th>
-                                        <th style={{ padding: '3px 4px', border: '1px solid #cbd5e1', textAlign: 'center', width: '54px', minWidth: '54px' }}>QC</th>
-                                        <th style={{ padding: '3px 4px', border: '1px solid #cbd5e1', textAlign: 'center', width: '64px', minWidth: '64px' }}>FinalQC</th>
-                                        <th style={{ padding: '3px 4px', border: '1px solid #cbd5e1', textAlign: 'center', width: '54px', minWidth: '54px' }}>Pack</th>
+                                        <th style={{ padding: '3px 4px', border: '1px solid #cbd5e1', textAlign: 'center', width: '54px', minWidth: '54px' }}>{tr("Wood")}</th>
+                                        <th style={{ padding: '3px 4px', border: '1px solid #cbd5e1', textAlign: 'center', width: '54px', minWidth: '54px' }}>{tr("PreCut")}</th>
+                                        <th style={{ padding: '3px 4px', border: '1px solid #cbd5e1', textAlign: 'center', width: '54px', minWidth: '54px' }} title={tr("Outsource Days (Included in Total Days, dates unaffected)")}>{tr("OutSrc")}</th>
+                                        <th style={{ padding: '3px 4px', border: '1px solid #cbd5e1', textAlign: 'center', width: '54px', minWidth: '54px' }}>{tr("Mach")}</th>
+                                        <th style={{ padding: '3px 4px', border: '1px solid #cbd5e1', textAlign: 'center', width: '72px', minWidth: '72px' }}>{tr("CompStore")}</th>
+                                        <th style={{ padding: '3px 4px', border: '1px solid #cbd5e1', textAlign: 'center', width: '54px', minWidth: '54px' }}>{tr("Assem")}</th>
+                                        <th style={{ padding: '3px 4px', border: '1px solid #cbd5e1', textAlign: 'center', width: '54px', minWidth: '54px' }}>{tr("Metal")}</th>
+                                        <th style={{ padding: '3px 4px', border: '1px solid #cbd5e1', textAlign: 'center', width: '74px', minWidth: '74px' }}>{tr("Upholstery")}</th>
+                                        <th style={{ padding: '3px 4px', border: '1px solid #cbd5e1', textAlign: 'center', width: '54px', minWidth: '54px' }}>{tr("Sand")}</th>
+                                        <th style={{ padding: '3px 4px', border: '1px solid #cbd5e1', textAlign: 'center', width: '54px', minWidth: '54px' }}>{tr("Polish")}</th>
+                                        <th style={{ padding: '3px 4px', border: '1px solid #cbd5e1', textAlign: 'center', width: '54px', minWidth: '54px' }}>{tr("Fit")}</th>
+                                        <th style={{ padding: '3px 4px', border: '1px solid #cbd5e1', textAlign: 'center', width: '54px', minWidth: '54px' }}>{tr("QC")}</th>
+                                        <th style={{ padding: '3px 4px', border: '1px solid #cbd5e1', textAlign: 'center', width: '64px', minWidth: '64px' }}>{tr("FinalQC")}</th>
+                                        <th style={{ padding: '3px 4px', border: '1px solid #cbd5e1', textAlign: 'center', width: '54px', minWidth: '54px' }}>{tr("Pack")}</th>
 
                                         {/* 13 Stages IN / OUT Headers (26 cols) */}
-                                        <th style={{ padding: '3px 4px', border: '1px solid #cbd5e1', textAlign: 'center', width: '115px', minWidth: '115px' }}>IN</th>
-                                        <th style={{ padding: '3px 4px', border: '1px solid #cbd5e1', textAlign: 'center', width: '115px', minWidth: '115px' }}>OUT</th>
-                                        <th style={{ padding: '3px 4px', border: '1px solid #cbd5e1', textAlign: 'center', width: '115px', minWidth: '115px' }}>IN</th>
-                                        <th style={{ padding: '3px 4px', border: '1px solid #cbd5e1', textAlign: 'center', width: '115px', minWidth: '115px' }}>OUT</th>
-                                        <th style={{ padding: '3px 4px', border: '1px solid #cbd5e1', textAlign: 'center', width: '115px', minWidth: '115px' }}>IN</th>
-                                        <th style={{ padding: '3px 4px', border: '1px solid #cbd5e1', textAlign: 'center', width: '115px', minWidth: '115px' }}>OUT</th>
-                                        <th style={{ padding: '3px 4px', border: '1px solid #cbd5e1', textAlign: 'center', width: '115px', minWidth: '115px' }}>IN</th>
-                                        <th style={{ padding: '3px 4px', border: '1px solid #cbd5e1', textAlign: 'center', width: '115px', minWidth: '115px' }}>OUT</th>
-                                        <th style={{ padding: '3px 4px', border: '1px solid #cbd5e1', textAlign: 'center', width: '115px', minWidth: '115px' }}>IN</th>
-                                        <th style={{ padding: '3px 4px', border: '1px solid #cbd5e1', textAlign: 'center', width: '115px', minWidth: '115px' }}>OUT</th>
-                                        <th style={{ padding: '3px 4px', border: '1px solid #cbd5e1', textAlign: 'center', width: '115px', minWidth: '115px' }}>IN</th>
-                                        <th style={{ padding: '3px 4px', border: '1px solid #cbd5e1', textAlign: 'center', width: '115px', minWidth: '115px' }}>OUT</th>
-                                        <th style={{ padding: '3px 4px', border: '1px solid #cbd5e1', textAlign: 'center', width: '115px', minWidth: '115px' }}>IN</th>
-                                        <th style={{ padding: '3px 4px', border: '1px solid #cbd5e1', textAlign: 'center', width: '115px', minWidth: '115px' }}>OUT</th>
-                                        <th style={{ padding: '3px 4px', border: '1px solid #cbd5e1', textAlign: 'center', width: '115px', minWidth: '115px' }}>IN</th>
-                                        <th style={{ padding: '3px 4px', border: '1px solid #cbd5e1', textAlign: 'center', width: '115px', minWidth: '115px' }}>OUT</th>
-                                        <th style={{ padding: '3px 4px', border: '1px solid #cbd5e1', textAlign: 'center', width: '115px', minWidth: '115px' }}>IN</th>
-                                        <th style={{ padding: '3px 4px', border: '1px solid #cbd5e1', textAlign: 'center', width: '115px', minWidth: '115px' }}>OUT</th>
-                                        <th style={{ padding: '3px 4px', border: '1px solid #cbd5e1', textAlign: 'center', width: '115px', minWidth: '115px' }}>IN</th>
-                                        <th style={{ padding: '3px 4px', border: '1px solid #cbd5e1', textAlign: 'center', width: '115px', minWidth: '115px' }}>OUT</th>
-                                        <th style={{ padding: '3px 4px', border: '1px solid #cbd5e1', textAlign: 'center', width: '115px', minWidth: '115px' }}>IN</th>
-                                        <th style={{ padding: '3px 4px', border: '1px solid #cbd5e1', textAlign: 'center', width: '115px', minWidth: '115px' }}>OUT</th>
-                                        <th style={{ padding: '3px 4px', border: '1px solid #cbd5e1', textAlign: 'center', width: '115px', minWidth: '115px' }}>IN</th>
-                                        <th style={{ padding: '3px 4px', border: '1px solid #cbd5e1', textAlign: 'center', width: '115px', minWidth: '115px' }}>OUT</th>
-                                        <th style={{ padding: '3px 4px', border: '1px solid #cbd5e1', textAlign: 'center', width: '115px', minWidth: '115px' }}>IN</th>
-                                        <th style={{ padding: '3px 4px', border: '1px solid #cbd5e1', textAlign: 'center', width: '115px', minWidth: '115px' }}>OUT</th>
+                                        <th style={{ padding: '3px 4px', border: '1px solid #cbd5e1', textAlign: 'center', width: '115px', minWidth: '115px' }}>{tr("IN")}</th>
+                                        <th style={{ padding: '3px 4px', border: '1px solid #cbd5e1', textAlign: 'center', width: '115px', minWidth: '115px' }}>{tr("OUT")}</th>
+                                        <th style={{ padding: '3px 4px', border: '1px solid #cbd5e1', textAlign: 'center', width: '115px', minWidth: '115px' }}>{tr("IN")}</th>
+                                        <th style={{ padding: '3px 4px', border: '1px solid #cbd5e1', textAlign: 'center', width: '115px', minWidth: '115px' }}>{tr("OUT")}</th>
+                                        <th style={{ padding: '3px 4px', border: '1px solid #cbd5e1', textAlign: 'center', width: '115px', minWidth: '115px' }}>{tr("IN")}</th>
+                                        <th style={{ padding: '3px 4px', border: '1px solid #cbd5e1', textAlign: 'center', width: '115px', minWidth: '115px' }}>{tr("OUT")}</th>
+                                        <th style={{ padding: '3px 4px', border: '1px solid #cbd5e1', textAlign: 'center', width: '115px', minWidth: '115px' }}>{tr("IN")}</th>
+                                        <th style={{ padding: '3px 4px', border: '1px solid #cbd5e1', textAlign: 'center', width: '115px', minWidth: '115px' }}>{tr("OUT")}</th>
+                                        <th style={{ padding: '3px 4px', border: '1px solid #cbd5e1', textAlign: 'center', width: '115px', minWidth: '115px' }}>{tr("IN")}</th>
+                                        <th style={{ padding: '3px 4px', border: '1px solid #cbd5e1', textAlign: 'center', width: '115px', minWidth: '115px' }}>{tr("OUT")}</th>
+                                        <th style={{ padding: '3px 4px', border: '1px solid #cbd5e1', textAlign: 'center', width: '115px', minWidth: '115px' }}>{tr("IN")}</th>
+                                        <th style={{ padding: '3px 4px', border: '1px solid #cbd5e1', textAlign: 'center', width: '115px', minWidth: '115px' }}>{tr("OUT")}</th>
+                                        <th style={{ padding: '3px 4px', border: '1px solid #cbd5e1', textAlign: 'center', width: '115px', minWidth: '115px' }}>{tr("IN")}</th>
+                                        <th style={{ padding: '3px 4px', border: '1px solid #cbd5e1', textAlign: 'center', width: '115px', minWidth: '115px' }}>{tr("OUT")}</th>
+                                        <th style={{ padding: '3px 4px', border: '1px solid #cbd5e1', textAlign: 'center', width: '115px', minWidth: '115px' }}>{tr("IN")}</th>
+                                        <th style={{ padding: '3px 4px', border: '1px solid #cbd5e1', textAlign: 'center', width: '115px', minWidth: '115px' }}>{tr("OUT")}</th>
+                                        <th style={{ padding: '3px 4px', border: '1px solid #cbd5e1', textAlign: 'center', width: '115px', minWidth: '115px' }}>{tr("IN")}</th>
+                                        <th style={{ padding: '3px 4px', border: '1px solid #cbd5e1', textAlign: 'center', width: '115px', minWidth: '115px' }}>{tr("OUT")}</th>
+                                        <th style={{ padding: '3px 4px', border: '1px solid #cbd5e1', textAlign: 'center', width: '115px', minWidth: '115px' }}>{tr("IN")}</th>
+                                        <th style={{ padding: '3px 4px', border: '1px solid #cbd5e1', textAlign: 'center', width: '115px', minWidth: '115px' }}>{tr("OUT")}</th>
+                                        <th style={{ padding: '3px 4px', border: '1px solid #cbd5e1', textAlign: 'center', width: '115px', minWidth: '115px' }}>{tr("IN")}</th>
+                                        <th style={{ padding: '3px 4px', border: '1px solid #cbd5e1', textAlign: 'center', width: '115px', minWidth: '115px' }}>{tr("OUT")}</th>
+                                        <th style={{ padding: '3px 4px', border: '1px solid #cbd5e1', textAlign: 'center', width: '115px', minWidth: '115px' }}>{tr("IN")}</th>
+                                        <th style={{ padding: '3px 4px', border: '1px solid #cbd5e1', textAlign: 'center', width: '115px', minWidth: '115px' }}>{tr("OUT")}</th>
+                                        <th style={{ padding: '3px 4px', border: '1px solid #cbd5e1', textAlign: 'center', width: '115px', minWidth: '115px' }}>{tr("IN")}</th>
+                                        <th style={{ padding: '3px 4px', border: '1px solid #cbd5e1', textAlign: 'center', width: '115px', minWidth: '115px' }}>{tr("OUT")}</th>
                                     </tr>
                                 </thead>
 
@@ -2112,9 +2096,7 @@ export const ProductionPlanningModal = ({
                                                                 ⚠️ {isOverdue ? `Late (+${item.OverdueDays || 1}d)` : 'Issue'}
                                                             </span>
                                                         ) : item.TotalLeadDays > 0 ? (
-                                                            <span style={{ color: '#15803d', fontWeight: 600, fontSize: '10px' }}>
-                                                                OK
-                                                            </span>
+                                                            <span style={{ color: '#15803d', fontWeight: 600, fontSize: '10px' }}>{tr("\n                                                                OK\n                                                            ")}</span>
                                                         ) : (
                                                             <span style={{ color: '#94a3b8', fontSize: '10px' }}>
                                                                 -
@@ -2135,7 +2117,7 @@ export const ProductionPlanningModal = ({
             <Modal.Footer style={{ background: '#f8fafc', padding: '6px 16px', borderTop: '1px solid #e2e8f0' }}>
                 <div className="d-flex align-items-center justify-content-between w-100 flex-wrap gap-2">
                     <span style={{ fontSize: '11px', color: '#475569' }}>
-                        ⌨️ <strong>Navigation:</strong> <kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> Move cells | <kbd>Enter</kbd> Down | <kbd>Tab</kbd> Right | <kbd>Ctrl+D</kbd> Fill Down | <kbd>Ctrl+S</kbd> Save Plan | <em>*Sundays are automatically skipped. Final QC Date is scheduled on or before Target Inspection Date (Final QC ≤ Inspection).</em>
+                        ⌨️ <strong>{tr("Navigation:")}</strong> <kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd>{tr(" Move cells | ")}<kbd>{tr("Enter")}</kbd>{tr(" Down | ")}<kbd>{tr("Tab")}</kbd>{tr(" Right | ")}<kbd>{tr("Ctrl+D")}</kbd>{tr(" Fill Down | ")}<kbd>{tr("Ctrl+S")}</kbd>{tr(" Save Plan | ")}<em>{tr("*Sundays are automatically skipped. Final QC Date is scheduled on or before Target Inspection Date (Final QC ≤ Inspection).")}</em>
                     </span>
                     <div className="d-flex gap-2">
                         <Button 
@@ -2143,9 +2125,7 @@ export const ProductionPlanningModal = ({
                             size="sm" 
                             onClick={onHide}
                             style={{ fontSize: '12px', padding: '4px 14px' }}
-                        >
-                            Close
-                        </Button>
+                        >{tr("\n                            Close\n                        ")}</Button>
                         <Button 
                             variant="primary" 
                             size="sm" 
@@ -2155,12 +2135,10 @@ export const ProductionPlanningModal = ({
                         >
                             {saving ? (
                                 <>
-                                    <Spinner as="span" animation="border" size="sm" role="status" className="me-1" />
-                                    Saving...
-                                </>
+                                    <Spinner as="span" animation="border" size="sm" role="status" className="me-1" />{tr("\n                                    Saving...\n                                ")}</>
                             ) : (
                                 <>
-                                    <FaSave className="me-1" /> Save Plan ({planItems.length})
+                                    <FaSave className="me-1" />{tr(" Save Plan (")}{planItems.length})
                                 </>
                             )}
                         </Button>

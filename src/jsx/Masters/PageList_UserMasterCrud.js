@@ -6,8 +6,11 @@ import { API_WEB_URLS } from "../../constants/constAPI";
 import { HubConnectionBuilder } from "@microsoft/signalr";
 import usePagePermissions from "../../helpers/usePagePermissions";
 import { FaEye, FaEyeSlash } from "react-icons/fa";
+import { useTranslation } from "react-i18next";
+import { tr } from "../../i18n/phraseTranslator";
 
 const PageList_UserMasterCrud = () => {
+  useTranslation();
   const [state, setState] = useState({ FillArray: [], isProgress: true });
   const [visiblePasswords, setVisiblePasswords] = useState({});
   const dispatch = useDispatch();
@@ -88,8 +91,8 @@ const PageList_UserMasterCrud = () => {
       <div className="col-lg-12">
         <div className="card">
           <div className="card-header d-flex justify-content-between align-items-center">
-            <h4 className="card-title">User Master</h4>
-            {canAdd && <button className="btn btn-primary" onClick={handleAdd}>Add User</button>}
+            <h4 className="card-title">{tr("User Master")}</h4>
+            {canAdd && <button className="btn btn-primary" onClick={handleAdd}>{tr("Add User")}</button>}
           </div>
           <div className="card-body">
             <div className="table-responsive">
@@ -97,16 +100,16 @@ const PageList_UserMasterCrud = () => {
                 <thead>
                   <tr>
                     <th>#</th>
-                    <th>Name</th>
-                    <th>User Name</th>
-                    <th>Password</th>
-                    <th>Mobile No</th>
-                    <th>Email</th>
-                    <th>Role ID</th>
-                    <th>Is Active</th>
-                    <th>Status</th>
-                    <th>Login Details</th>
-                    <th>Action</th>
+                    <th>{tr("Name")}</th>
+                    <th>{tr("User Name")}</th>
+                    <th>{tr("Password")}</th>
+                    <th>{tr("Mobile No")}</th>
+                    <th>{tr("Email")}</th>
+                    <th>{tr("Role ID")}</th>
+                    <th>{tr("Is Active")}</th>
+                    <th>{tr("Status")}</th>
+                    <th>{tr("Login Details")}</th>
+                    <th>{tr("Action")}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -145,12 +148,12 @@ const PageList_UserMasterCrud = () => {
                         <td>{row.MobileNo}</td>
                         <td>{row.Email}</td>
                         <td>{row.F_UserRole}</td>
-                        <td>{row.IsActive ? "Yes" : "No"}</td>
+                        <td>{row.IsActive ? tr("Yes") : tr("No")}</td>
                         <td>
                           {(row.IsOnline || row.isOnline) ? (
-                            <span className="badge badge-success light">Online</span>
+                            <span className="badge badge-success light">{tr("Online")}</span>
                           ) : (
-                            <span className="badge badge-danger light">Offline</span>
+                            <span className="badge badge-danger light">{tr("Offline")}</span>
                           )}
                         </td>
                         <td>
@@ -159,35 +162,33 @@ const PageList_UserMasterCrud = () => {
                               {(row.ActiveSessions || row.activeSessions).map((session, sIdx) => (
                                 <div key={sIdx} className="p-1 border rounded bg-light d-flex justify-content-between align-items-center" style={{ fontSize: '11px', lineHeight: '1.2' }}>
                                   <div>
-                                    <strong>Device:</strong> {session.DeviceName || session.deviceName || "Unknown"}<br />
-                                    <strong>IP:</strong> {session.IpAddress || session.ipAddress || "Unknown"}<br />
-                                    <strong>MAC:</strong> {session.MacId || session.macId || "Unknown"}
+                                    <strong>{tr("Device:")}</strong> {session.DeviceName || session.deviceName || "Unknown"}<br />
+                                    <strong>{tr("IP:")}</strong> {session.IpAddress || session.ipAddress || "Unknown"}<br />
+                                    <strong>{tr("MAC:")}</strong> {session.MacId || session.macId || "Unknown"}
                                   </div>
                                   {(session.ConnectionId || session.connectionId) && canEdit && (
                                     <button 
                                       className="btn btn-xs btn-danger p-1 ms-2" 
                                       style={{ fontSize: '9px', padding: '2px 5px', minWidth: '50px' }}
                                       onClick={() => handleForceLogout(session.ConnectionId || session.connectionId)}
-                                      title="Force Logout Device"
-                                    >
-                                      Logout
-                                    </button>
+                                      title={tr("Force Logout Device")}
+                                    >{tr("\n                                      Logout\n                                    ")}</button>
                                   )}
                                 </div>
                               ))}
                             </div>
                           ) : (
-                            <span className="text-muted" style={{ fontSize: '11px' }}>No active sessions</span>
+                            <span className="text-muted" style={{ fontSize: '11px' }}>{tr("No active sessions")}</span>
                           )}
                         </td>
                         <td>
-                          {canEdit && <button className="btn btn-sm btn-secondary me-2" onClick={() => handleEdit(row.Id || row.UserId)}>Edit</button>}
+                          {canEdit && <button className="btn btn-sm btn-secondary me-2" onClick={() => handleEdit(row.Id || row.UserId)}>{tr("Edit")}</button>}
                         </td>
                       </tr>
                     ))
                   ) : (
                     <tr>
-                      <td colSpan={10} className="text-center">No records found</td>
+                      <td colSpan={10} className="text-center">{tr("No records found")}</td>
                     </tr>
                   )}
                 </tbody>

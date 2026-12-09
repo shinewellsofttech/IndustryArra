@@ -1,0 +1,11 @@
+{
+  "reportingEntryTitle": "Department Production Reporting Entry",
+  "reportingShowTitle": "Department Production Analytics & Progress",
+  "wipAvailable": "Available from Previous Dept",
+  "startedQty": "Started Qty",
+  "endedQty": "Completed Qty",
+  "balanceQty": "Balance Qty",
+  "departmentSequence": "Department Sequence",
+  "startOperation": "Start Operation",
+  "endOperation": "End Operation"
+}

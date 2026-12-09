@@ -7,8 +7,11 @@ import { Fn_AddEditData, Fn_DisplayData,Fn_FillListData } from "../../store/Func
 import readXlsxFile from "read-excel-file";
 import {OutTable, ExcelRenderer} from 'react-excel-renderer';
 import * as XLSX from "xlsx";
+import { useTranslation } from "react-i18next";
+import { tr } from "../../i18n/phraseTranslator";
 
 const AddEdit_MachineComponentMap = () => {
+  useTranslation();
   const [state, setState] = useState({
     id: 0,
     excelData: null,
@@ -58,7 +61,7 @@ const AddEdit_MachineComponentMap = () => {
       );
     } catch (error) {
       console.error("Error submitting form:", error);
-      alert("An error occurred while submitting the form. Please try again.");
+      alert(tr("An error occurred while submitting the form. Please try again."));
     }
   };
 
@@ -144,7 +147,7 @@ const AddEdit_MachineComponentMap = () => {
             .filter(item => item !== null); // Remove any invalid items
   
           if (validatedData.length === 0) {
-            alert("No valid data found after validation!");
+            alert(tr("No valid data found after validation!"));
             return;
           }
   
@@ -155,7 +158,7 @@ const AddEdit_MachineComponentMap = () => {
           setState((prevState) => ({ ...prevState, Data: validatedData }));
           setUploadedRowCount(validatedData?.length || 0);
         } else {
-          alert("The Excel file must have at least 4 sheets!");
+          alert(tr("The Excel file must have at least 4 sheets!"));
         }
       };
   
@@ -180,14 +183,14 @@ const AddEdit_MachineComponentMap = () => {
         <div className="col-lg-12">
           <div className="card">
             <div className="card-header">
-              <h4 className="card-title">Machine Component Map</h4>
+              <h4 className="card-title">{tr("Machine Component Map")}</h4>
             </div>
             <div className="card-body">
               <div className="basic-form">
                 <form onSubmit={handleSubmit}>
 
                 <div className="form-group">
-                            <label className="text-label">Item *</label>
+                            <label className="text-label">{tr("Item *")}</label>
                             <select
                               className="form-control"
                               name="F_ItemMaster"
@@ -195,7 +198,7 @@ const AddEdit_MachineComponentMap = () => {
                               // onBlur={handleBlur}
                               value={F_ItemMaster}
                             >
-                              <option value="">Select Item</option>
+                              <option value="">{tr("Select Item")}</option>
                               {state.FillArray.length>0 && state.FillArray.map((option) => (
                                 <option key={option.Id} value={option.Id}>
                                   {option.Name}
@@ -204,7 +207,7 @@ const AddEdit_MachineComponentMap = () => {
                             </select>
                           </div>
                   <div className="form-group mb-3">
-                    <label className="text-label">Upload Excel File</label>
+                    <label className="text-label">{tr("Upload Excel File")}</label>
                     <div className="d-flex flex-column">
                       <div className="d-flex align-items-center">
                         <input
@@ -222,18 +225,14 @@ const AddEdit_MachineComponentMap = () => {
                     </div>
                   </div>
 
-                  <button type="submit" className="btn btn-primary me-2">
-                    Submit
-                  </button>
-                  <button type="button" className="btn btn-danger light">
-                    Cancel
-                  </button>
+                  <button type="submit" className="btn btn-primary me-2">{tr("\n                    Submit\n                  ")}</button>
+                  <button type="button" className="btn btn-danger light">{tr("\n                    Cancel\n                  ")}</button>
                 </form>
 
                 {/* Display Uploaded Excel Data */}
                 {state.excelData && (
                   <div className="mt-4">
-                    <h5>Uploaded Excel Data:</h5>
+                    <h5>{tr("Uploaded Excel Data:")}</h5>
                     <div
                       style={{
                         maxHeight: "400px",

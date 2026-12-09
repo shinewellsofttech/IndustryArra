@@ -20,6 +20,7 @@ import "react-toastify/dist/ReactToastify.css";
 import JSZip from 'jszip';
 import usePagePermissions from '../../helpers/usePagePermissions';
 import { FaCheck, FaImage, FaDownload, FaTrash } from 'react-icons/fa';
+import { tr } from "../../i18n/phraseTranslator";
 
 
 export const PageList_ItemMaster = () => {
@@ -101,10 +102,10 @@ export const PageList_ItemMaster = () => {
 	const res = await Fn_FillListData(dispatch, setState, "nothing", API_URL_DELETE + "/Id/" + id);
 	console.log("Delete Response:", res);
 	if(res && res.length > 0 && res[0].Id > 0 && res[0].Id == id){
-		toast.success("Item deleted successfully");
+		toast.success(tr("Item deleted successfully"));
 		Fn_FillListData(dispatch, setGridData, "gridData", API_URL + "/Id/0");
 	}else{
-		toast.error("Data is used can not delete it");
+		toast.error(tr("Data is used can not delete it"));
 	}
 }, [dispatch, API_URL_DELETE, API_URL]);
 
@@ -115,7 +116,7 @@ export const PageList_ItemMaster = () => {
 			console.log("Download Images Response:", res);
 			
 			if (!res || res.length === 0) {
-				toast.warning("No images found for this item");
+				toast.warning(tr("No images found for this item"));
 				return;
 			}
 
@@ -163,7 +164,7 @@ export const PageList_ItemMaster = () => {
 			toast.success(`Downloaded ${res.length} image(s) as ${rowData.ItemCode || 'Images'}.zip`);
 		} catch (error) {
 			console.error("Error downloading images:", error);
-			toast.error("Failed to download images");
+			toast.error(tr("Failed to download images"));
 		}
 		}, [dispatch, API_URL_Photos]);
 
@@ -200,7 +201,7 @@ export const PageList_ItemMaster = () => {
 			XLSX.writeFile(wb, filename);
 			toast.success(`Excel file downloaded: ${filename}`);
 		} else {
-			toast.error("Failed to fetch item data for export");
+			toast.error(tr("Failed to fetch item data for export"));
 		}
 	}, [dispatch, API_URL_ItemData]);
 
@@ -210,10 +211,10 @@ export const PageList_ItemMaster = () => {
 		const res = await		Fn_FillListData(dispatch, setState, "nothing", API_URL_UPDATE + "/Id/" + rowData.Id);
 		console.log("Update Response:", res);
 		if(res && res.length > 0 && res[0].Id > 0 ){
-			toast.success("Item marked as uploaded successfully");
+			toast.success(tr("Item marked as uploaded successfully"));
 			Fn_FillListData(dispatch, setGridData, "gridData", API_URL + "/Id/0");
 		}else{
-			toast.error("Failed to mark item as uploaded");
+			toast.error(tr("Failed to mark item as uploaded"));
 		}
 		// Function to update upload status without actual upload
 		// You can add API call here later to update IsDataUploaded status
@@ -422,7 +423,7 @@ export const PageList_ItemMaster = () => {
 
 				} else {
 				  setItemUploadError("The Excel file must have at least 4 sheets!");
-				  alert("The Excel file must have at least 4 sheets!");
+				  alert(tr("The Excel file must have at least 4 sheets!"));
 				}
 			  } catch (error) {
 				 console.error("Error processing Excel file:", error);
@@ -592,7 +593,7 @@ export const PageList_ItemMaster = () => {
 				return img ? (
 					<img
 						src={API_WEB_URLS.IMAGEURL + img}
-						alt="Item"
+						alt={tr("Item")}
 						style={{ maxWidth: '80px', height: 'auto', borderRadius: '4px', border: '1px solid #ddd', padding: '2px' }}
 						
 					/>
@@ -610,17 +611,13 @@ export const PageList_ItemMaster = () => {
 
 		  {
 			Header: () => (
-				<div>
-					Status
-					<br />
+				<div>{tr("\n\t\t\t\t\tStatus\n\t\t\t\t\t")}<br />
 					<a 
 						href={`${process.env.PUBLIC_URL}/TEMPLATE_Item_Upload.xlsm`}
 						download="TEMPLATE_Item_Upload.xlsm"
 						className="badge bg-info text-decoration-none mt-1"
 						style={{ fontSize: '0.75rem', cursor: 'pointer' }}
-					>
-						📥 Download Template
-					</a>
+					>{tr("\n\t\t\t\t\t\t📥 Download Template\n\t\t\t\t\t")}</a>
 				</div>
 			),
 			id: 'uploadStatus',
@@ -640,9 +637,7 @@ export const PageList_ItemMaster = () => {
 			Cell: ({ row }) => {
 			  if (row.original.IsDataUploaded === 1) {
 				return (
-				  <Badge bg="success">
-					Uploaded
-				  </Badge>
+				  <Badge bg="success">{tr("\n\t\t\t\t\tUploaded\n\t\t\t\t  ")}</Badge>
 				);
 			  }
   
@@ -654,14 +649,12 @@ export const PageList_ItemMaster = () => {
 						variant="primary"
 						size="sm"
 						onClick={() => btnUploadOnClick(row.original.Id)}
-					  >
-						Upload
-					  </Button>
+					  >{tr("\n\t\t\t\t\t\tUpload\n\t\t\t\t\t  ")}</Button>
 					  <Button
 						variant="success"
 						size="sm"
 						onClick={() => btnMarkAsUploaded(row.original)}
-						title="Mark as Uploaded"
+						title={tr("Mark as Uploaded")}
 					  >
 						<FaCheck />
 					  </Button>
@@ -707,16 +700,14 @@ export const PageList_ItemMaster = () => {
 					  variant="primary"
 					  size="sm"
 					  onClick={() => btnEditOnClick(row.original.Id)}
-					  title="Edit"
-					>
-					  Edit
-					</Button>
+					  title={tr("Edit")}
+					>{tr("\n\t\t\t\t\t  Edit\n\t\t\t\t\t")}</Button>
 				  )}
 				  <Button
 					variant="info"
 					size="sm"
 					onClick={() => btnDownloadImages(row.original)}
-					title="Download Images"
+					title={tr("Download Images")}
 				  >
 					<FaImage className="me-1" />
 					<FaDownload />
@@ -726,17 +717,16 @@ export const PageList_ItemMaster = () => {
 					  variant="success"
 					  size="sm"
 					  onClick={() => btnShowRowData(row.original)}
-					  title="Export to Excel"
+					  title={tr("Export to Excel")}
 					>
-					  <FaDownload className="me-1" /> Export
-					</Button>
+					  <FaDownload className="me-1" />{tr(" Export\n\t\t\t\t\t")}</Button>
 				  )}
 				  {canDelete && (
 					<Button
 					  variant="danger"
 					  size="sm"
 					  onClick={() => btnDelete(row.original.Id)}
-					  title="Delete"
+					  title={tr("Delete")}
 					>
 					  <FaTrash />
 					</Button>
@@ -841,7 +831,7 @@ export const PageList_ItemMaster = () => {
 			  setUploadedRowCount(productData.length);
 			  setIsUploading(false);
 			} else {
-			  alert("The Excel file must have at least 1 sheet!");
+			  alert(tr("The Excel file must have at least 1 sheet!"));
 			}
 		  };
 	  
@@ -909,7 +899,7 @@ export const PageList_ItemMaster = () => {
 			
 			<Row className="mb-3 align-items-center">
 				<Col md="2">
-					<h4 className="page-title mb-0" style={{fontFamily:'Poppins'}}>ItemMaster</h4>
+					<h4 className="page-title mb-0" style={{fontFamily:'Poppins'}}>{tr("ItemMaster")}</h4>
 				</Col>
 				<Col md="2">
 					<div>
@@ -923,16 +913,12 @@ export const PageList_ItemMaster = () => {
 				</Col>
 				<Col md="3">
 					<div>
-						<label htmlFor="fileInput" className="form-label mb-1 small">
-							Upload Excel
-							<a 
+						<label htmlFor="fileInput" className="form-label mb-1 small">{tr("\n\t\t\t\t\t\t\tUpload Excel\n\t\t\t\t\t\t\t")}<a 
 								href={`${process.env.PUBLIC_URL}/ITEM_LIST.xlsx`}
 								download="ITEM_LIST.xlsx"
 								className="badge bg-info text-decoration-none ms-2"
 								style={{ fontSize: '0.7rem', cursor: 'pointer' }}
-							>
-								📥 Template
-							</a>
+							>{tr("\n\t\t\t\t\t\t\t\t📥 Template\n\t\t\t\t\t\t\t")}</a>
 						</label>
 						<FormControl
 							type="file"
@@ -943,7 +929,7 @@ export const PageList_ItemMaster = () => {
 						/>
 						{isUploading && (
 							<div className="spinner-border spinner-border-sm text-primary mt-1" role="status">
-								<span className="visually-hidden">Loading...</span>
+								<span className="visually-hidden">{tr("Loading...")}</span>
 							</div>
 						)}
 						{uploadedData && uploadedData.length > 0 && !isUploading && (
@@ -964,11 +950,9 @@ export const PageList_ItemMaster = () => {
 						>
 							{isSaving ? (
 								<>
-									<span className="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>
-									Saving...
-								</>
+									<span className="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>{tr("\n\t\t\t\t\t\t\t\t\tSaving...\n\t\t\t\t\t\t\t\t")}</>
 							) : (
-								'Save'
+								tr("Save")
 							)}
 						</Button>
 					)}
@@ -980,9 +964,7 @@ export const PageList_ItemMaster = () => {
 							onClick={btnAddOnClick}
 							variant="success"
 							size="sm"
-						>
-							Add New
-						</Button>
+						>{tr("\n\t\t\t\t\t\t\tAdd New\n\t\t\t\t\t\t")}</Button>
 					)}
 				</Col>
 			</Row>
@@ -993,8 +975,7 @@ export const PageList_ItemMaster = () => {
 							variant="danger"
 							size="sm"
 							onClick={() => handleBulkDelete(selectedIds)}
-						>
-							Delete Selected ({selectedIds.length})
+						>{tr("\n\t\t\t\t\t\t\tDelete Selected (")}{selectedIds.length})
 						</Button>
 					</Col>
 				</Row>
@@ -1005,20 +986,18 @@ export const PageList_ItemMaster = () => {
 				<Row className="mb-3">
 					<Col>
 						<div className="border p-3 rounded bg-light">
-							<h5>Upload Status for Item ID: {itemIdForUpload}</h5>
+							<h5>{tr("Upload Status for Item ID: ")}{itemIdForUpload}</h5>
 							{isItemUploading && (
 								<div className="d-flex align-items-center">
 									<Spinner animation="border" size="sm" className="me-2" />
-									<span>Processing uploaded file...</span>
+									<span>{tr("Processing uploaded file...")}</span>
 								</div>
 							)}
 							{!isItemUploading && (componentRowCount > 0 || machineRowCount > 0) && (
 								<div>
-									<span className="badge bg-success me-2">
-										Components Processed: {componentRowCount}
+									<span className="badge bg-success me-2">{tr("\n\t\t\t\t\t\t\t\t\t\tComponents Processed: ")}{componentRowCount}
 									</span>
-									<span className="badge bg-info me-2">
-										Machine Series Processed: {machineRowCount}
+									<span className="badge bg-info me-2">{tr("\n\t\t\t\t\t\t\t\t\t\tMachine Series Processed: ")}{machineRowCount}
 									</span>
 									<Button
 										variant="success"
@@ -1029,9 +1008,7 @@ export const PageList_ItemMaster = () => {
 									>
 										{isSavingItemDetails ? (
 											<>
-												<Spinner as="span" animation="border" size="sm" role="status" aria-hidden="true" className="me-1"/>
-												Saving...
-											</>
+												<Spinner as="span" animation="border" size="sm" role="status" aria-hidden="true" className="me-1"/>{tr("\n\t\t\t\t\t\t\t\t\t\t\t\tSaving...\n\t\t\t\t\t\t\t\t\t\t\t")}</>
 										) : (
 											'Save Item Details'
 										)}
@@ -1039,12 +1016,11 @@ export const PageList_ItemMaster = () => {
 								</div>
 							)}
 							 {!isItemUploading && itemUploadError && (
-								<div className="alert alert-danger mt-2 p-2 small">
-									Error: {itemUploadError}
+								<div className="alert alert-danger mt-2 p-2 small">{tr("\n\t\t\t\t\t\t\t\t\tError: ")}{itemUploadError}
 								</div>
 							)}
 							{!isItemUploading && componentRowCount === 0 && machineRowCount === 0 && !itemUploadError && (
-								 <p className="text-muted mb-0">File processed. No component or machine data found matching criteria, or upload cancelled/failed.</p>
+								 <p className="text-muted mb-0">{tr("File processed. No component or machine data found matching criteria, or upload cancelled/failed.")}</p>
 							)}
 						</div>
 					</Col>
@@ -1055,7 +1031,7 @@ export const PageList_ItemMaster = () => {
 			<div className="card">
 				
 				<div className="card-header">
-					<h4 className="card-title">Table Filtering</h4>
+					<h4 className="card-title">{tr("Table Filtering")}</h4>
                 </div>
 				<div className="card-body">
 					<div className="table-responsive">
@@ -1088,14 +1064,12 @@ export const PageList_ItemMaster = () => {
 							</tbody>
 						</table>
 						<div className="d-flex justify-content-between">
-							<span>
-								Page{' '}
+							<span>{tr("\n\t\t\t\t\t\t\t\tPage")}{' '}
 								<strong>
-									{pageIndex + 1} of {pageOptions.length}
+									{pageIndex + 1}{tr(" of ")}{pageOptions.length}
 								</strong>{''}
 							</span>
-							<span className="table-index">
-								Go to page : {' '}
+							<span className="table-index">{tr("\n\t\t\t\t\t\t\t\tGo to page : ")}{' '}
 								<input type="number" 
 									className="ml-2"
 									defaultValue={pageIndex + 1} 
@@ -1110,12 +1084,8 @@ export const PageList_ItemMaster = () => {
 							<div className="filter-pagination  mt-3">
 								<button className=" previous-button" onClick={() => gotoPage(0)} disabled={!canPreviousPage}>{'<<'}</button>
 								
-								<button className="previous-button" onClick={() => previousPage()} disabled={!canPreviousPage}>
-									Previous
-								</button>
-								<button className="next-button" onClick={() => nextPage()} disabled={!canNextPage}>
-									Next
-								</button>
+								<button className="previous-button" onClick={() => previousPage()} disabled={!canPreviousPage}>{tr("\n\t\t\t\t\t\t\t\t\tPrevious\n\t\t\t\t\t\t\t\t")}</button>
+								<button className="next-button" onClick={() => nextPage()} disabled={!canNextPage}>{tr("\n\t\t\t\t\t\t\t\t\tNext\n\t\t\t\t\t\t\t\t")}</button>
 								<button className=" next-button" onClick={() => gotoPage(pageCount - 1)} disabled={!canNextPage}>{'>>'}</button>
 							</div>
 						</div>

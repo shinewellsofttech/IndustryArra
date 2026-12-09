@@ -4,8 +4,11 @@ import { FaPauseCircle, FaPlay, FaClock, FaExclamationCircle } from "react-icons
 import axios from "axios";
 import { API_WEB_URLS } from "../../../../../constants/constAPI";
 import { useDispatch } from "react-redux";
+import { useTranslation } from "react-i18next";
+import { tr } from "../../../../../i18n/phraseTranslator";
 
 const PausedMachinesTableWidget = ({ pausedMachines = [], onRefresh, formatDateTime, isLoading = false }) => {
+  useTranslation();
   const dispatch = useDispatch();
   const [selectedMachineToResume, setSelectedMachineToResume] = useState(null);
   const [resumeLoading, setResumeLoading] = useState(false);
@@ -71,7 +74,7 @@ const PausedMachinesTableWidget = ({ pausedMachines = [], onRefresh, formatDateT
         <div className="card-header bg-transparent border-0 pt-3 pb-2 px-4 d-flex align-items-center justify-content-between">
           <div className="d-flex align-items-center">
             <FaPauseCircle className="text-danger me-2" size={18} />
-            <h6 className="mb-0 fw-bold dynamic-title">Machines On Hold / Paused</h6>
+            <h6 className="mb-0 fw-bold dynamic-title">{tr("Machines On Hold / Paused")}</h6>
           </div>
           <span className="spinner-border spinner-border-sm text-danger" role="status" style={{ width: "0.85rem", height: "0.85rem" }}></span>
         </div>
@@ -89,30 +92,29 @@ const PausedMachinesTableWidget = ({ pausedMachines = [], onRefresh, formatDateT
       <div className="card-header bg-transparent border-0 pt-3 pb-2 px-4 d-flex align-items-center justify-content-between">
         <div className="d-flex align-items-center">
           <FaPauseCircle className="text-danger me-2" size={18} />
-          <h6 className="mb-0 fw-bold dynamic-title">Machines On Hold / Paused</h6>
+          <h6 className="mb-0 fw-bold dynamic-title">{tr("Machines On Hold / Paused")}</h6>
         </div>
         <span className="badge bg-danger text-white rounded-pill px-3 py-1" style={{ fontSize: "0.75rem" }}>
-          {pausedMachines.length} Paused
-        </span>
+          {pausedMachines.length}{tr(" Paused\n        ")}</span>
       </div>
 
       <div className="card-body px-4 pt-1 pb-3">
         {pausedMachines.length === 0 ? (
           <div className="text-center py-4 dynamic-muted" style={{ fontSize: "0.88rem" }}>
             <FaClock size={28} className="text-success mb-2 d-block mx-auto" />
-            <span className="fw-semibold dynamic-title">No machines are currently on hold.</span>
-            <div className="small dynamic-muted">All active machines are running smoothly!</div>
+            <span className="fw-semibold dynamic-title">{tr("No machines are currently on hold.")}</span>
+            <div className="small dynamic-muted">{tr("All active machines are running smoothly!")}</div>
           </div>
         ) : (
           <div className="table-responsive" style={{ maxHeight: "280px", overflowY: "auto" }}>
             <Table hover className="align-middle mb-0 dynamic-table" style={{ fontSize: "0.82rem" }}>
               <thead style={{ position: "sticky", top: 0, zIndex: 1 }}>
                 <tr>
-                  <th>Machine</th>
-                  <th>Job Card</th>
-                  <th>Pause Reason</th>
-                  <th>Paused At</th>
-                  <th className="text-end">Action</th>
+                  <th>{tr("Machine")}</th>
+                  <th>{tr("Job Card")}</th>
+                  <th>{tr("Pause Reason")}</th>
+                  <th>{tr("Paused At")}</th>
+                  <th className="text-end">{tr("Action")}</th>
                 </tr>
               </thead>
               <tbody>
@@ -148,12 +150,9 @@ const PausedMachinesTableWidget = ({ pausedMachines = [], onRefresh, formatDateT
                           style={{ fontSize: "0.75rem", borderRadius: "16px" }}
                           onClick={() => setSelectedMachineToResume(m)}
                         >
-                          <FaPlay size={9} /> Resume
-                        </Button>
+                          <FaPlay size={9} />{tr(" Resume\n                        ")}</Button>
                       ) : (
-                        <span className="badge bg-light text-secondary border px-2 py-1" style={{ fontSize: "0.72rem" }}>
-                          On Hold
-                        </span>
+                        <span className="badge bg-light text-secondary border px-2 py-1" style={{ fontSize: "0.72rem" }}>{tr("\n                          On Hold\n                        ")}</span>
                       )}
                     </td>
                   </tr>
@@ -169,28 +168,21 @@ const PausedMachinesTableWidget = ({ pausedMachines = [], onRefresh, formatDateT
         <Modal show={true} onHide={() => setSelectedMachineToResume(null)} centered contentClassName="dynamic-modal-content">
           <Modal.Header closeButton className="dynamic-modal-header">
             <Modal.Title className="h6 fw-bold dynamic-title">
-              <FaPlay className="text-success me-2" /> Resume Machine Operation
-            </Modal.Title>
+              <FaPlay className="text-success me-2" />{tr(" Resume Machine Operation\n            ")}</Modal.Title>
           </Modal.Header>
           <Modal.Body>
-            <p className="mb-2 dynamic-body">
-              Are you sure you want to resume machine:
-            </p>
+            <p className="mb-2 dynamic-body">{tr("\n              Are you sure you want to resume machine:\n            ")}</p>
             <div className="p-3 dynamic-subcard rounded-3 mb-3">
               <div className="fw-bold dynamic-title">{selectedMachineToResume.MachineName}</div>
-              <div className="small dynamic-muted">Job Card: {selectedMachineToResume.JobCardNo || selectedMachineToResume.JobCardMasterId}</div>
+              <div className="small dynamic-muted">{tr("Job Card: ")}{selectedMachineToResume.JobCardNo || selectedMachineToResume.JobCardMasterId}</div>
               <div className="small text-danger mt-1">
-                <strong>Pause Reason:</strong> {selectedMachineToResume.Reason || selectedMachineToResume.CurrentPauseReason || "Break / Duty Off"}
+                <strong>{tr("Pause Reason:")}</strong> {selectedMachineToResume.Reason || selectedMachineToResume.CurrentPauseReason || "Break / Duty Off"}
               </div>
             </div>
-            <p className="small dynamic-muted mb-0">
-              This will record the resumption time and mark the machine status as running.
-            </p>
+            <p className="small dynamic-muted mb-0">{tr("\n              This will record the resumption time and mark the machine status as running.\n            ")}</p>
           </Modal.Body>
           <Modal.Footer className="dynamic-modal-footer">
-            <Button variant="secondary" size="sm" onClick={() => setSelectedMachineToResume(null)} disabled={resumeLoading}>
-              Cancel
-            </Button>
+            <Button variant="secondary" size="sm" onClick={() => setSelectedMachineToResume(null)} disabled={resumeLoading}>{tr("\n              Cancel\n            ")}</Button>
             <Button variant="success" size="sm" onClick={handleResumeConfirm} disabled={resumeLoading}>
               {resumeLoading ? <Spinner size="sm" animation="border" /> : "Confirm Resume"}
             </Button>

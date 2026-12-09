@@ -8,6 +8,8 @@ import Select from "react-select";
 import { API_WEB_URLS } from '../../constants/constAPI';
 import { Fn_AddEditData, Fn_DisplayData, Fn_FillListData } from '../../store/Functions';
 import { FaRulerCombined, FaBox } from 'react-icons/fa';
+import { useTranslation } from "react-i18next";
+import { tr } from "../../i18n/phraseTranslator";
 
 const NameSchema = Yup.object().shape({
   Name: Yup.string().required("Name is required"),
@@ -15,6 +17,7 @@ const NameSchema = Yup.object().shape({
 });
 
 const AddEdit_ComponentMaster = () => {
+  useTranslation();
   const [images, setImages] = useState([]);
   const [state, setState] = useState({
     id: 0,
@@ -143,7 +146,7 @@ const AddEdit_ComponentMaster = () => {
       navigate('/ComponentMaster')
     } catch (error) {
       console.error("Error submitting form:", error);
-      alert("An error occurred while submitting the form. Please try again.");
+      alert(tr("An error occurred while submitting the form. Please try again."));
     }
   };
 
@@ -201,7 +204,7 @@ const AddEdit_ComponentMaster = () => {
                       <div className="row mb-3">
                         <div className="col-md-4">
                           <div className="form-group">
-                            <label className="text-label">Item Master *</label>
+                            <label className="text-label">{tr("Item Master *")}</label>
                             <Select
                               isSearchable
                               name="F_ItemMaster"
@@ -211,7 +214,7 @@ const AddEdit_ComponentMaster = () => {
                                 setFieldValue("F_ItemMaster", selectedOption ? selectedOption.value : "");
                               }}
                               onBlur={handleBlur}
-                              placeholder="Select Item Master"
+                              placeholder={tr("Select Item Master")}
                               styles={{
                                 control: (base) => ({
                                   ...base,
@@ -232,7 +235,7 @@ const AddEdit_ComponentMaster = () => {
                         </div>
                         <div className="col-md-4">
                           <div className="form-group">
-                            <label className="text-label">Category *</label>
+                            <label className="text-label">{tr("Category *")}</label>
                             <select
                               className="form-control"
                               name="F_CategoryMaster"
@@ -240,7 +243,7 @@ const AddEdit_ComponentMaster = () => {
                               onBlur={handleBlur}
                               value={values.F_CategoryMaster || ""}
                             >
-                              <option value="">Select Category</option>
+                              <option value="">{tr("Select Category")}</option>
                               {state.FillArray2 && state.FillArray2.length > 0 &&
                                 state.FillArray2.map((option) => (
                                   <option key={option.Id} value={option.Id}>
@@ -255,7 +258,7 @@ const AddEdit_ComponentMaster = () => {
                         </div>
                         <div className="col-md-4">
                           <div className="form-group">
-                            <label className="text-label">Name *</label>
+                            <label className="text-label">{tr("Name *")}</label>
                             <input
                               type="text"
                               className="form-control"
@@ -275,21 +278,20 @@ const AddEdit_ComponentMaster = () => {
                       <div className="card mb-3 border" style={{ borderColor: '#b0c4de' }}>
                         <div className="card-header py-2 bg-light d-flex justify-content-between align-items-center">
                           <span className="fw-bold text-primary">
-                            <FaRulerCombined className="me-1" /> Final Finished Size (Centimeters - cm)
-                          </span>
-                          <span className="badge bg-primary">Finished / Drawing Size (cm)</span>
+                            <FaRulerCombined className="me-1" />{tr(" Final Finished Size (Centimeters - cm)\n                          ")}</span>
+                          <span className="badge bg-primary">{tr("Finished / Drawing Size (cm)")}</span>
                         </div>
                         <div className="card-body py-2">
                           <div className="row">
                             <div className="col-md-3">
                               <div className="form-group mb-2">
-                                <label className="text-label fw-bold">L1 - Length (cm)</label>
+                                <label className="text-label fw-bold">{tr("L1 - Length (cm)")}</label>
                                 <input
                                   type="number"
                                   step="0.01"
                                   className="form-control"
                                   name="L1"
-                                  placeholder="e.g. 57.5 cm"
+                                  placeholder={tr("e.g. 57.5 cm")}
                                   onChange={handleChange}
                                   onBlur={handleBlur}
                                   value={values.L1 || ""}
@@ -298,13 +300,13 @@ const AddEdit_ComponentMaster = () => {
                             </div>
                             <div className="col-md-3">
                               <div className="form-group mb-2">
-                                <label className="text-label fw-bold">W1 - Width (cm)</label>
+                                <label className="text-label fw-bold">{tr("W1 - Width (cm)")}</label>
                                 <input
                                   type="number"
                                   step="0.01"
                                   className="form-control"
                                   name="W1"
-                                  placeholder="e.g. 44.0 cm"
+                                  placeholder={tr("e.g. 44.0 cm")}
                                   onChange={handleChange}
                                   onBlur={handleBlur}
                                   value={values.W1 || ""}
@@ -313,13 +315,13 @@ const AddEdit_ComponentMaster = () => {
                             </div>
                             <div className="col-md-3">
                               <div className="form-group mb-2">
-                                <label className="text-label fw-bold">T1 - Thickness (cm)</label>
+                                <label className="text-label fw-bold">{tr("T1 - Thickness (cm)")}</label>
                                 <input
                                   type="number"
                                   step="0.01"
                                   className="form-control"
                                   name="T1"
-                                  placeholder="e.g. 2.1 cm"
+                                  placeholder={tr("e.g. 2.1 cm")}
                                   onChange={handleChange}
                                   onBlur={handleBlur}
                                   value={values.T1 || ""}
@@ -328,13 +330,13 @@ const AddEdit_ComponentMaster = () => {
                             </div>
                             <div className="col-md-3">
                               <div className="form-group mb-2">
-                                <label className="text-label fw-bold">Qty1 - Quantity (pcs)</label>
+                                <label className="text-label fw-bold">{tr("Qty1 - Quantity (pcs)")}</label>
                                 <input
                                   type="number"
                                   step="0.01"
                                   className="form-control"
                                   name="Qty1"
-                                  placeholder="e.g. 2 pcs"
+                                  placeholder={tr("e.g. 2 pcs")}
                                   onChange={handleChange}
                                   onBlur={handleBlur}
                                   value={values.Qty1 || ""}
@@ -342,9 +344,7 @@ const AddEdit_ComponentMaster = () => {
                               </div>
                             </div>
                           </div>
-                          <small className="text-muted d-block">
-                            * Final finished component dimensions in <strong>Centimeters (cm)</strong> used on drawings & final assembly.
-                          </small>
+                          <small className="text-muted d-block">{tr("\n                            * Final finished component dimensions in ")}<strong>{tr("Centimeters (cm)")}</strong>{tr(" used on drawings & final assembly.\n                          ")}</small>
                         </div>
                       </div>
 
@@ -352,21 +352,20 @@ const AddEdit_ComponentMaster = () => {
                       <div className="card mb-3 border" style={{ borderColor: '#b0c4de' }}>
                         <div className="card-header py-2 bg-light d-flex justify-content-between align-items-center">
                           <span className="fw-bold text-success">
-                            <FaBox className="me-1" /> Wood Issue Size (Inches - inch)
-                          </span>
-                          <span className="badge bg-success">Raw Issue Size (inch)</span>
+                            <FaBox className="me-1" />{tr(" Wood Issue Size (Inches - inch)\n                          ")}</span>
+                          <span className="badge bg-success">{tr("Raw Issue Size (inch)")}</span>
                         </div>
                         <div className="card-body py-2">
                           <div className="row">
                             <div className="col-md-3">
                               <div className="form-group mb-2">
-                                <label className="text-label fw-bold">L2 - Issue Length (inch)</label>
+                                <label className="text-label fw-bold">{tr("L2 - Issue Length (inch)")}</label>
                                 <input
                                   type="number"
                                   step="0.01"
                                   className="form-control"
                                   name="L2"
-                                  placeholder="e.g. 24.0 inch"
+                                  placeholder={tr("e.g. 24.0 inch")}
                                   onChange={handleChange}
                                   onBlur={handleBlur}
                                   value={values.L2 || ""}
@@ -375,13 +374,13 @@ const AddEdit_ComponentMaster = () => {
                             </div>
                             <div className="col-md-3">
                               <div className="form-group mb-2">
-                                <label className="text-label fw-bold">W2 - Issue Width (inch)</label>
+                                <label className="text-label fw-bold">{tr("W2 - Issue Width (inch)")}</label>
                                 <input
                                   type="number"
                                   step="0.01"
                                   className="form-control"
                                   name="W2"
-                                  placeholder="e.g. 18.0 inch"
+                                  placeholder={tr("e.g. 18.0 inch")}
                                   onChange={handleChange}
                                   onBlur={handleBlur}
                                   value={values.W2 || ""}
@@ -390,13 +389,13 @@ const AddEdit_ComponentMaster = () => {
                             </div>
                             <div className="col-md-3">
                               <div className="form-group mb-2">
-                                <label className="text-label fw-bold">T2 - Issue Thickness (inch)</label>
+                                <label className="text-label fw-bold">{tr("T2 - Issue Thickness (inch)")}</label>
                                 <input
                                   type="number"
                                   step="0.01"
                                   className="form-control"
                                   name="T2"
-                                  placeholder="e.g. 1.5 inch"
+                                  placeholder={tr("e.g. 1.5 inch")}
                                   onChange={handleChange}
                                   onBlur={handleBlur}
                                   value={values.T2 || ""}
@@ -421,22 +420,20 @@ const AddEdit_ComponentMaster = () => {
                               </div>
                             </div>
                           </div>
-                          <small className="text-muted d-block">
-                            * Raw Wood Cut dimensions in <strong>Inches (inch)</strong> used for Lumber CFT calculation: (L &times; W &times; T) / 1728.
-                          </small>
+                          <small className="text-muted d-block">{tr("\n                            * Raw Wood Cut dimensions in ")}<strong>{tr("Inches (inch)")}</strong>{tr(" used for Lumber CFT calculation: (L × W × T) / 1728.\n                          ")}</small>
                         </div>
                       </div>
 
                       {/* Set 3: Compact numeric fields - Set 3 (Optional) */}
                       <div className="card mb-3 border">
                         <div className="card-header py-1 bg-light">
-                          <span className="text-muted small fw-bold">Additional / Alternate Size (Optional)</span>
+                          <span className="text-muted small fw-bold">{tr("Additional / Alternate Size (Optional)")}</span>
                         </div>
                         <div className="card-body py-2">
                           <div className="row">
                             <div className="col-md-3">
                               <div className="form-group mb-1">
-                                <label className="text-label">L3 (Alternate Length)</label>
+                                <label className="text-label">{tr("L3 (Alternate Length)")}</label>
                                 <input
                                   type="number"
                                   step="0.01"
@@ -450,7 +447,7 @@ const AddEdit_ComponentMaster = () => {
                             </div>
                             <div className="col-md-3">
                               <div className="form-group mb-1">
-                                <label className="text-label">W3 (Alternate Width)</label>
+                                <label className="text-label">{tr("W3 (Alternate Width)")}</label>
                                 <input
                                   type="number"
                                   step="0.01"
@@ -464,7 +461,7 @@ const AddEdit_ComponentMaster = () => {
                             </div>
                             <div className="col-md-3">
                               <div className="form-group mb-1">
-                                <label className="text-label">T3 (Alternate Thickness)</label>
+                                <label className="text-label">{tr("T3 (Alternate Thickness)")}</label>
                                 <input
                                   type="number"
                                   step="0.01"
@@ -478,7 +475,7 @@ const AddEdit_ComponentMaster = () => {
                             </div>
                             <div className="col-md-3">
                               <div className="form-group mb-1">
-                                <label className="text-label">Qty3 (Alternate Qty)</label>
+                                <label className="text-label">{tr("Qty3 (Alternate Qty)")}</label>
                                 <input
                                   type="number"
                                   step="0.01"
@@ -497,7 +494,7 @@ const AddEdit_ComponentMaster = () => {
                       {/* Existing Images Display */}
                       {state.FillArrayPhoto && state.FillArrayPhoto.length > 0 && (
                         <div className="form-group mb-3">
-                          <label className="text-label">Existing Images</label>
+                          <label className="text-label">{tr("Existing Images")}</label>
                           <div className="d-flex flex-wrap gap-3 mt-2">
                             {state.FillArrayPhoto.map((photo, index) => (
                               <div key={photo.Id || index} className="text-center" style={{ width: "150px" }}>
@@ -535,7 +532,7 @@ const AddEdit_ComponentMaster = () => {
 
                       {/* Multi Image Upload */}
                       <div className="form-group mb-3">
-                        <label className="text-label">Upload New Images (Max 5)</label>
+                        <label className="text-label">{tr("Upload New Images (Max 5)")}</label>
                         <input
                           type="file"
                           className="form-control"
@@ -544,7 +541,7 @@ const AddEdit_ComponentMaster = () => {
                           onChange={(e) => {
                             const files = Array.from(e.target.files);
                             if (files.length > 5) {
-                              alert("Maximum 5 images allowed");
+                              alert(tr("Maximum 5 images allowed"));
                               e.target.value = "";
                               return;
                             }
@@ -554,8 +551,7 @@ const AddEdit_ComponentMaster = () => {
                         {images.length > 0 && (
                           <div className="mt-2">
                             <small className="text-muted">
-                              {images.length} image(s) selected
-                            </small>
+                              {images.length}{tr(" image(s) selected\n                            ")}</small>
                             <div className="d-flex flex-wrap gap-2 mt-2">
                               {images.map((image, index) => (
                                 <div key={index} className="position-relative" style={{ width: "100px", height: "100px" }}>
@@ -593,7 +589,7 @@ const AddEdit_ComponentMaster = () => {
                             onChange={(e) => setFieldValue("IsActive", e.target.checked)}
                             checked={values.IsActive || false}
                           />
-                          <label className="form-check-label">Is Active</label>
+                          <label className="form-check-label">{tr("Is Active")}</label>
                         </div>
                       </div>
 
@@ -601,16 +597,12 @@ const AddEdit_ComponentMaster = () => {
                         type="submit"
                         className="btn me-2 btn-primary"
                         disabled={isSubmitting}
-                      >
-                        Submit
-                      </button>
+                      >{tr("\n                        Submit\n                      ")}</button>
                       <button 
                         type="button" 
                         className="btn btn-danger light"
                         onClick={() => navigate('/ComponentMaster')}
-                      >
-                        Cancel
-                      </button>
+                      >{tr("\n                        Cancel\n                      ")}</button>
                     </form>
                     );
                   }}

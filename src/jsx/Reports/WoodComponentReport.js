@@ -10,6 +10,8 @@ import { Fn_FillListData, Fn_GetReport } from '../../store/Functions';
 import { API_WEB_URLS } from '../../constants/constAPI';
 import { useDispatch } from 'react-redux';
 import { FaFileExcel, FaFilePdf } from 'react-icons/fa';
+import { useTranslation } from "react-i18next";
+import { tr } from "../../i18n/phraseTranslator";
 
 // Helper function to format numbers - remove .00 if no decimal value
 const formatNumber = (value, decimals = 2) => {
@@ -22,6 +24,7 @@ const formatNumber = (value, decimals = 2) => {
 };
 
 function WoodComponentReport() {
+  useTranslation();
     const dispatch = useDispatch();
     const [State, setState] = useState({
         id: 0,
@@ -449,17 +452,17 @@ function WoodComponentReport() {
                         <Card.Header>
                             <Row className="align-items-center mb-2">
                                 <Col md={3}>
-                                    <h4 className="card-title mb-0" style={{ fontFamily: 'Arial, sans-serif', fontWeight: '600', fontSize: '1.5rem' }}>SHIPMENT WOOD REQUIREMENT SUMMARY</h4>
+                                    <h4 className="card-title mb-0" style={{ fontFamily: 'Arial, sans-serif', fontWeight: '600', fontSize: '1.5rem' }}>{tr("SHIPMENT WOOD REQUIREMENT SUMMARY")}</h4>
                                 </Col>
                                 <Col md={3}>
                                     <Form.Select 
                                         value={selectedContainer} 
                                         onChange={handleContainerChange}
-                                        placeholder="Select Shipment"
+                                        placeholder={tr("Select Shipment")}
                                         size="sm"
                                         style={{ color: '#000000', fontFamily: 'Arial, sans-serif' }}
                                     >
-                                        <option value="" style={{ color: '#000000' }}>Select Shipment</option>
+                                        <option value="" style={{ color: '#000000' }}>{tr("Select Shipment")}</option>
                                         {State.ContainerData.map((container) => (
                                             <option key={container.Id} value={container.Id} style={{ color: '#000000' }}>
                                                 {container.Name}
@@ -469,18 +472,14 @@ function WoodComponentReport() {
                                 </Col>
                                 <Col md={6} className="text-end">
                                     <Button variant="success" size="sm" className="me-2" onClick={exportToExcel}>
-                                        <FaFileExcel className="me-1" /> Excel
-                                    </Button>
+                                        <FaFileExcel className="me-1" />{tr(" Excel\n                                    ")}</Button>
                                     <Button variant="danger" size="sm" onClick={exportToPDF}>
-                                        <FaFilePdf className="me-1" /> PDF
-                                    </Button>
+                                        <FaFilePdf className="me-1" />{tr(" PDF\n                                    ")}</Button>
                                 </Col>
                             </Row>
                             <Row className="align-items-center mt-2">
                                 <Col md={3}>
-                                    <Form.Label className="mb-0 me-2" style={{ fontWeight: '500', fontSize: '0.95rem' }}>
-                                        Common Buffer for All Rows:
-                                    </Form.Label>
+                                    <Form.Label className="mb-0 me-2" style={{ fontWeight: '500', fontSize: '0.95rem' }}>{tr("\n                                        Common Buffer for All Rows:\n                                    ")}</Form.Label>
                                 </Col>
                                 <Col md={2}>
                                     <div className="d-flex align-items-center">
@@ -489,7 +488,7 @@ function WoodComponentReport() {
                                             value={commonBuffer}
                                             onChange={(e) => handleCommonBufferChange(e.target.value)}
                                             onFocus={(e) => e.target.select()}
-                                            placeholder="Enter %"
+                                            placeholder={tr("Enter %")}
                                             size="sm"
                                             style={{ width: '100px' }}
                                             min="0"
@@ -507,9 +506,9 @@ function WoodComponentReport() {
                             {loading ? (
                                 <div className="text-center py-4">
                                     <Spinner animation="border" role="status">
-                                        <span className="visually-hidden">Loading...</span>
+                                        <span className="visually-hidden">{tr("Loading...")}</span>
                                     </Spinner>
-                                    <p className="mt-2">Loading wood component data...</p>
+                                    <p className="mt-2">{tr("Loading wood component data...")}</p>
                                 </div>
                             ) : (
                                 <div className="table-responsive" id="wood-report-table">
@@ -555,10 +554,10 @@ function WoodComponentReport() {
                                         {editableData.length > 0 && (
                                             <tfoot className="table-info">
                                                 <tr>
-                                                    <th colSpan="2" className="text-end">Total:</th>
-                                                    <th>{totals.totalActuallyRequired} Cft</th>
+                                                    <th colSpan="2" className="text-end">{tr("Total:")}</th>
+                                                    <th>{totals.totalActuallyRequired}{tr(" Cft")}</th>
                                                     <th></th>
-                                                    <th>{totals.totalWithBuffer} Cft</th>
+                                                    <th>{totals.totalWithBuffer}{tr(" Cft")}</th>
                                                 </tr>
                                             </tfoot>
                                         )}
@@ -570,14 +569,12 @@ function WoodComponentReport() {
                             {editableData.length > 0 && (
                                 <div className="d-flex justify-content-between align-items-center mt-3">
                                     <div>
-                                        <span className="me-2">
-                                            Page{' '}
+                                        <span className="me-2">{tr("\n                                            Page")}{' '}
                                             <strong>
-                                                {pageIndex + 1} of {pageOptions.length}
+                                                {pageIndex + 1}{tr(" of ")}{pageOptions.length}
                                             </strong>{' '}
                                         </span>
-                                        <span className="me-2">
-                                            | Go to page:{' '}
+                                        <span className="me-2">{tr("\n                                            | Go to page:")}{' '}
                                             <FormControl
                                                 type="number"
                                                 defaultValue={pageIndex + 1}

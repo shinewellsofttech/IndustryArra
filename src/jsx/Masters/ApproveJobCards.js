@@ -9,8 +9,11 @@ import html2canvas from 'html2canvas';
 import MetalJobCard from "./MetalJobCard";
 import MDFJobCard from "./MDFJobCard";
 import WoodJobCard from "./WoodJobCard";
+import { useTranslation } from "react-i18next";
+import { tr } from "../../i18n/phraseTranslator";
 
 const ApproveJobCards = () => {
+  useTranslation();
   const [State, setState] = useState({
     id: 0,
     FillArray: [],
@@ -216,7 +219,7 @@ const obj = State.FillArray1.find(x=>x.Id == value);
   const handleCreateALSlip = async () => {
     try {
       if (selectedIds.length === 0) {
-        alert('Please select at least one job card');
+        alert(tr("Please select at least one job card"));
         return;
       }
 
@@ -246,7 +249,7 @@ const obj = State.FillArray1.find(x=>x.Id == value);
         // Clear selections after successful creation
         setSelectedIds([]);
         // Show success message
-        alert('AL Slip created successfully');
+        alert(tr("AL Slip created successfully"));
         // Refresh the job card list
         let vformData = new FormData();
         vformData.append("F_ContainerMaster", F_ContainerMaster);
@@ -265,7 +268,7 @@ const obj = State.FillArray1.find(x=>x.Id == value);
       }
     } catch (error) {
       console.error('Error creating AL Slip:', error);
-      alert('Error creating AL Slip. Please try again.');
+      alert(tr("Error creating AL Slip. Please try again."));
     }
   };
 
@@ -306,7 +309,7 @@ const obj = State.FillArray1.find(x=>x.Id == value);
       }
     } catch (error) {
       console.error('Error updating job card status:', error);
-      alert('Error updating job card status. Please try again.');
+      alert(tr("Error updating job card status. Please try again."));
     }
   };
   
@@ -315,7 +318,7 @@ const obj = State.FillArray1.find(x=>x.Id == value);
   const handleBulkStatusChange = async (newStatus) => {
     try {
       if (selectedIds.length === 0) {
-        alert('Please select at least one job card');
+        alert(tr("Please select at least one job card"));
         return;
       }
 
@@ -340,7 +343,7 @@ const obj = State.FillArray1.find(x=>x.Id == value);
         // Clear selections after successful update
         setSelectedIds([]);
         // Show success message
-        alert('Job cards updated successfully');
+        alert(tr("Job cards updated successfully"));
         // Refresh the job card list
         let vformData = new FormData();
         vformData.append("F_ContainerMaster", F_ContainerMaster);
@@ -358,7 +361,7 @@ const obj = State.FillArray1.find(x=>x.Id == value);
       }
     } catch (error) {
       console.error('Error updating job card status:', error);
-      alert('Error updating job card status. Please try again.');
+      alert(tr("Error updating job card status. Please try again."));
     }
   };
 
@@ -397,11 +400,11 @@ const obj = State.FillArray1.find(x=>x.Id == value);
     <div>
       <Row className="mb-3 align-items-center">
         <Col md={2}>
-          <h4 className="page-title mb-0" style={{fontFamily:'Poppins'}}>Approve Job Cards</h4>
+          <h4 className="page-title mb-0" style={{fontFamily:'Poppins'}}>{tr("Approve Job Cards")}</h4>
         </Col>
         <Col md={3}>
           <div>
-            <label className="form-label mb-1 small">Shipment</label>
+            <label className="form-label mb-1 small">{tr("Shipment")}</label>
             <select
               className="form-control form-control-sm"
               name="F_ContainerMaster"
@@ -409,7 +412,7 @@ const obj = State.FillArray1.find(x=>x.Id == value);
               value={F_ContainerMaster}
               disabled={loading}
             >
-              <option value="">Select Shipment</option>
+              <option value="">{tr("Select Shipment")}</option>
               {State.FillArray.length > 0 &&
                 State.FillArray.map((option) => (
                   <option key={option.Id} value={option.Id}>
@@ -421,14 +424,14 @@ const obj = State.FillArray1.find(x=>x.Id == value);
         </Col>
         <Col md={3}>
           <div>
-            <label className="form-label mb-1 small">Item</label>
+            <label className="form-label mb-1 small">{tr("Item")}</label>
             <select
               className="form-control form-control-sm"
               name="F_ItemMaster"
               onChange={(e) => handleItemChange(e.target.value)}
               value={F_ItemMaster}
             >
-              <option value="">Select Item</option>
+              <option value="">{tr("Select Item")}</option>
               {State.FillArray1.length > 0 &&
                 State.FillArray1.map((option) => (
                   <option key={option.Id} value={option.Id}>
@@ -440,14 +443,14 @@ const obj = State.FillArray1.find(x=>x.Id == value);
         </Col>
         <Col md={3}>
           <div>
-            <label className="form-label mb-1 small">Category</label>
+            <label className="form-label mb-1 small">{tr("Category")}</label>
             <select
               className="form-control form-control-sm"
               name="F_CategoryMaster"
               onChange={(e) => handleCategoryChange(e.target.value)}
               value={F_CategoryMaster}
             >
-              <option value="">Select Category</option>
+              <option value="">{tr("Select Category")}</option>
               {State.FillArray2.length > 0 &&
                 State.FillArray2.map((option) => (
                   <option key={option.Id} value={option.Id}>
@@ -494,19 +497,19 @@ const obj = State.FillArray1.find(x=>x.Id == value);
                       checked={selectedIds.length === jobCardArray.filter(item => item.IsApproved == 0).length && jobCardArray.filter(item => item.IsApproved == 0).length > 0}
                     />
                   </th> */}
-                  <th style={tableStyles.tableHeader}>Job Card No</th>
-                  <th style={tableStyles.tableHeader}>Rejected at Machine</th>
-                  <th style={tableStyles.tableHeader}>Inspection Date</th>
-                  <th style={tableStyles.tableHeader}>ShipmentNo</th>
-                  <th style={tableStyles.tableHeader}>Item Name</th>
-                  <th style={tableStyles.tableHeader}>Product Code</th>
-                  <th style={tableStyles.tableHeader}>Batch Code</th>
-                  <th style={tableStyles.tableHeader}>Component Name</th>
-                  <th style={tableStyles.tableHeader}>Order Qty</th>
-                  <th style={tableStyles.tableHeader}>Quantity</th>
-                  <th style={tableStyles.tableHeader}>Rejected Qty</th>
-                  <th style={tableStyles.tableHeader}>Status</th>
-                  <th style={tableStyles.tableHeader}>Actions</th>
+                  <th style={tableStyles.tableHeader}>{tr("Job Card No")}</th>
+                  <th style={tableStyles.tableHeader}>{tr("Rejected at Machine")}</th>
+                  <th style={tableStyles.tableHeader}>{tr("Inspection Date")}</th>
+                  <th style={tableStyles.tableHeader}>{tr("ShipmentNo")}</th>
+                  <th style={tableStyles.tableHeader}>{tr("Item Name")}</th>
+                  <th style={tableStyles.tableHeader}>{tr("Product Code")}</th>
+                  <th style={tableStyles.tableHeader}>{tr("Batch Code")}</th>
+                  <th style={tableStyles.tableHeader}>{tr("Component Name")}</th>
+                  <th style={tableStyles.tableHeader}>{tr("Order Qty")}</th>
+                  <th style={tableStyles.tableHeader}>{tr("Quantity")}</th>
+                  <th style={tableStyles.tableHeader}>{tr("Rejected Qty")}</th>
+                  <th style={tableStyles.tableHeader}>{tr("Status")}</th>
+                  <th style={tableStyles.tableHeader}>{tr("Actions")}</th>
                 </tr>
               </thead>
               <tbody>
@@ -533,7 +536,7 @@ const obj = State.FillArray1.find(x=>x.Id == value);
                     <td style={tableStyles.tableCell}>{item.Quantity}</td>
                     <td style={tableStyles.tableCell}>{item.RejectedQty}</td>
                     <td style={tableStyles.tableCell}>
-                      {item.IsApproved === 0 ? 'Pending' : item.IsApproved === 1 ? 'Approved' : 'Rejected'}
+                      {item.IsApproved === 0 ? tr("Pending") : item.IsApproved === 1 ? 'Approved' : 'Rejected'}
                     </td>
                     {/* <td style={tableStyles.tableCell}>
                       <button
@@ -602,11 +605,8 @@ const obj = State.FillArray1.find(x=>x.Id == value);
         <button 
           style={tableStyles.selectedCountButton}
           onClick={handleCreateALSlip}
-        >
-          Create AL Slip
-          <span style={tableStyles.selectedCountBadge}>
-            {selectedIds.length} {selectedIds.length === 1 ? 'Job Card' : 'Job Cards'} Selected
-          </span>
+        >{tr("\n          Create AL Slip\n          ")}<span style={tableStyles.selectedCountBadge}>
+            {selectedIds.length} {selectedIds.length === 1 ? tr("Job Card") : tr("Job Cards")}{tr(" Selected\n          ")}</span>
         </button>
       )}
     </div>

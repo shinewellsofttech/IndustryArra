@@ -7,6 +7,8 @@ import { Fn_AddEditData, Fn_DisplayData, Fn_FillListData, Fn_GetReport } from ".
 import { useDispatch } from "react-redux";
 import { API_WEB_URLS } from "../../constants/constAPI";
 import { Col, Row } from "react-bootstrap";
+import { useTranslation } from "react-i18next";
+import { tr } from "../../i18n/phraseTranslator";
 
 const NameSchema = Yup.object().shape({
   DepartmentFrom: Yup.string().required("Department From is required"),
@@ -22,6 +24,7 @@ const NameSchema = Yup.object().shape({
 });
 
 const AddEdit_Transfer = () => {
+  useTranslation();
   const [state, setState] = useState({
     id: 0,
     formData: {
@@ -159,7 +162,7 @@ useEffect(()=>{
       );
     } catch (error) {
       console.error("Error submitting form:", error);
-      alert("An error occurred while submitting the form. Please try again.");
+      alert(tr("An error occurred while submitting the form. Please try again."));
     }
   };
 
@@ -198,7 +201,7 @@ useEffect(()=>{
                     <form onSubmit={handleSubmit}>
                            <Row className="mb-3">
                         <Col lg="2">
-                          <label className="text-label" style={{ fontFamily: 'Segoe UI, Tahoma, Geneva, Verdana, sans-serif' }}>Shipment *</label>
+                          <label className="text-label" style={{ fontFamily: 'Segoe UI, Tahoma, Geneva, Verdana, sans-serif' }}>{tr("Shipment *")}</label>
                         </Col>
                         <Col lg="4">
                           <select
@@ -211,7 +214,7 @@ useEffect(()=>{
                             value={values.Container}
                             style={{ fontFamily: 'Segoe UI, Tahoma, Geneva, Verdana, sans-serif' }}
                           >
-                            <option value="">Select Shipment</option>
+                            <option value="">{tr("Select Shipment")}</option>
                             {state.FillArray2 && state.FillArray2.map((container) => (
                               <option key={container.Id} value={container.Id}>
                                 {container.Name}
@@ -221,7 +224,7 @@ useEffect(()=>{
                           {errors.Container && <div className="text-danger" style={{ fontFamily: 'Segoe UI, Tahoma, Geneva, Verdana, sans-serif' }}>{errors.Container}</div>}
                         </Col>
                         <Col lg="2">
-                          <label className="text-label" style={{ fontFamily: 'Segoe UI, Tahoma, Geneva, Verdana, sans-serif' }}>Item *</label>
+                          <label className="text-label" style={{ fontFamily: 'Segoe UI, Tahoma, Geneva, Verdana, sans-serif' }}>{tr("Item *")}</label>
                         </Col>
                         <Col lg="4">
                           <select
@@ -232,7 +235,7 @@ useEffect(()=>{
                             value={values.ItemsByContainer}
                             style={{ fontFamily: 'Segoe UI, Tahoma, Geneva, Verdana, sans-serif' }}
                           >
-                            <option value="">Select Item</option>
+                            <option value="">{tr("Select Item")}</option>
                             {state.FillArray3 && state.FillArray3.map((item) => (
                               <option key={item.Id} value={item.Id}>
                                 {item.Name}
@@ -244,7 +247,7 @@ useEffect(()=>{
                       </Row>
                       <Row>
                         <Col lg="2">
-                          <label className="text-label" style={{ fontFamily: 'Segoe UI, Tahoma, Geneva, Verdana, sans-serif' }}>Department From *</label>
+                          <label className="text-label" style={{ fontFamily: 'Segoe UI, Tahoma, Geneva, Verdana, sans-serif' }}>{tr("Department From *")}</label>
                         </Col>
                         <Col lg="4">
                           <select
@@ -255,7 +258,7 @@ useEffect(()=>{
                             value={values.DepartmentFrom}
                             style={{ fontFamily: 'Segoe UI, Tahoma, Geneva, Verdana, sans-serif' }}
                           >
-                            <option value="">Select Department From</option>
+                            <option value="">{tr("Select Department From")}</option>
                             {sortedDepartments.map((dept) => (
                               <option key={dept.Id} value={dept.Id}>
                                 {dept.Name}
@@ -265,7 +268,7 @@ useEffect(()=>{
                           {errors.DepartmentFrom && <div className="text-danger" style={{ fontFamily: 'Segoe UI, Tahoma, Geneva, Verdana, sans-serif' }}>{errors.DepartmentFrom}</div>}
                         </Col>
                         <Col lg="2">
-                          <label className="text-label" style={{ fontFamily: 'Segoe UI, Tahoma, Geneva, Verdana, sans-serif' }}>Department To *</label>
+                          <label className="text-label" style={{ fontFamily: 'Segoe UI, Tahoma, Geneva, Verdana, sans-serif' }}>{tr("Department To *")}</label>
                         </Col>
                         <Col lg="4">
                           <select
@@ -276,7 +279,7 @@ useEffect(()=>{
                             value={values.DepartmentTo}
                             style={{ fontFamily: 'Segoe UI, Tahoma, Geneva, Verdana, sans-serif' }}
                           >
-                            <option value="">Select Department To</option>
+                            <option value="">{tr("Select Department To")}</option>
                             {departmentToList.map((dept) => (
                               <option key={dept.Id} value={dept.Id}>
                                 {dept.Name}
@@ -291,7 +294,7 @@ useEffect(()=>{
 
                       <Row className="mt-3">
                         <Col lg="2">
-                          <label className="text-label" style={{ fontFamily: 'Times New Roman' }}>Quantity *</label>
+                          <label className="text-label" style={{ fontFamily: 'Times New Roman' }}>{tr("Quantity *")}</label>
                         </Col>
                         <Col lg="4">
                           <input
@@ -303,28 +306,25 @@ useEffect(()=>{
                             onChange={(e) => handleChange(e, setFieldValue, setFieldTouched)}
                             onBlur={handleBlur}
                             value={values.Quantity}
-                            placeholder="Enter quantity"
+                            placeholder={tr("Enter quantity")}
                             style={{ fontFamily: 'Times New Roman' }}
                           />
                           <div className="mt-2">
                             <div className="d-flex justify-content-between">
-                              <span className="badge badge-primary" style={{ fontFamily: 'Times New Roman', fontSize: '12px', padding: '5px 10px' }}>
-                                Total Quantity: <strong>{TotalQuantity}</strong>
+                              <span className="badge badge-primary" style={{ fontFamily: 'Times New Roman', fontSize: '12px', padding: '5px 10px' }}>{tr("\n                                Total Quantity: ")}<strong>{TotalQuantity}</strong>
                               </span>
-                              <span className="badge badge-info" style={{ fontFamily: 'Times New Roman', fontSize: '12px', padding: '5px 10px' }}>
-                                Transferred Quantity: <strong>{TransferdQuantity}</strong>
+                              <span className="badge badge-info" style={{ fontFamily: 'Times New Roman', fontSize: '12px', padding: '5px 10px' }}>{tr("\n                                Transferred Quantity: ")}<strong>{TransferdQuantity}</strong>
                               </span>
                             </div>
                             <div className="mt-1">
-                              <span className="badge badge-warning" style={{ fontFamily: 'Times New Roman', fontSize: '12px', padding: '5px 10px' }}>
-                                Available Quantity: <strong>{TotalQuantity - TransferdQuantity}</strong>
+                              <span className="badge badge-warning" style={{ fontFamily: 'Times New Roman', fontSize: '12px', padding: '5px 10px' }}>{tr("\n                                Available Quantity: ")}<strong>{TotalQuantity - TransferdQuantity}</strong>
                               </span>
                             </div>
                           </div>
                           {errors.Quantity && <div className="text-danger" style={{ fontFamily: 'Times New Roman' }}>{errors.Quantity}</div>}
                         </Col>
                         <Col lg="2">
-                          <label className="text-label" style={{ fontFamily: 'Times New Roman' }}>Start Date *</label>
+                          <label className="text-label" style={{ fontFamily: 'Times New Roman' }}>{tr("Start Date *")}</label>
                         </Col>
                         <Col lg="4">
                           <input
@@ -342,7 +342,7 @@ useEffect(()=>{
 
                       <Row className="mt-3">
                         <Col lg="2">
-                          <label className="text-label" style={{ fontFamily: 'Times New Roman' }}>End Date *</label>
+                          <label className="text-label" style={{ fontFamily: 'Times New Roman' }}>{tr("End Date *")}</label>
                         </Col>
                         <Col lg="4">
                           <input
@@ -358,12 +358,8 @@ useEffect(()=>{
                         </Col>
                       </Row>
 
-                      <button type="submit" className="btn me-2 btn-primary" disabled={isSubmitting} style={{ fontFamily: 'Segoe UI, Tahoma, Geneva, Verdana, sans-serif' }}>
-                        Submit
-                      </button>
-                      <button type="button" className="btn btn-danger light" style={{ fontFamily: 'Segoe UI, Tahoma, Geneva, Verdana, sans-serif' }}>
-                        Cancel
-                      </button>
+                      <button type="submit" className="btn me-2 btn-primary" disabled={isSubmitting} style={{ fontFamily: 'Segoe UI, Tahoma, Geneva, Verdana, sans-serif' }}>{tr("\n                        Submit\n                      ")}</button>
+                      <button type="button" className="btn btn-danger light" style={{ fontFamily: 'Segoe UI, Tahoma, Geneva, Verdana, sans-serif' }}>{tr("\n                        Cancel\n                      ")}</button>
                     </form>
                   );
                 }}

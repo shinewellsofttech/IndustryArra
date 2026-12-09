@@ -6,6 +6,7 @@ import {Collapse} from 'react-bootstrap';
 import { Link } from "react-router-dom";
 import {useScrollPosition} from "@n8tb1t/use-scroll-position";
 import { ThemeContext } from "../../../context/ThemeContext";
+import { useTranslation } from "react-i18next";
 import { MenuList } from './Menu';
 import { openSidebar, scheduleSidebarClose, closeSidebarMobile } from "./sidebarHover";
 
@@ -32,6 +33,7 @@ const SideBar = () => {
 		sidebarLayout,
   } = useContext(ThemeContext);
   
+  const { t } = useTranslation("menu");
   const [state, setState] = useReducer(reducer, initialState);
 
  	const [hideOnScroll, setHideOnScroll] = useState(true)
@@ -93,19 +95,21 @@ const SideBar = () => {
           <ul className="metismenu" id="menu">              
               {MenuList().map((data, index)=>{
                 let menuClass = data.classsChange;
+                const itemKey = data.id || data.titleKey || data.title;
+                const displayTitle = data.titleKey ? t(data.titleKey, data.title) : data.title;
                   if(menuClass === "menu-title"){
                     return(
-                        <li className={menuClass}  key={index} >{data.title}</li>
+                        <li className={menuClass}  key={index} >{displayTitle}</li>
                     )
                   }else{
                     return(				
-                      <li className={` ${ state.active === data.title ? 'mm-active' : ''}`}
+                      <li className={` ${ state.active === itemKey ? 'mm-active' : ''}`}
                         key={index} 
                       >                        
                         {data.content && data.content.length > 0 ?
                             <Link to={"#"} 
                               className="has-arrow"
-                              onClick={() => {handleMenuActive(data.title)}}
+                              onClick={() => {handleMenuActive(itemKey)}}
                             >								
 								                {data.iconStyle}{" "}
                                 <span 
@@ -117,7 +121,7 @@ const SideBar = () => {
                                     letterSpacing: '0.5px'
                                   } : {}}
                                 >
-                                  {data.title}
+                                  {displayTitle}
                                 </span>
                             </Link>
                         :
@@ -132,28 +136,30 @@ const SideBar = () => {
                                   letterSpacing: '0.5px'
                                 } : {}}
                               >
-                                {data.title}
+                                {displayTitle}
                               </span>
                           </Link>
                         }
-                        <Collapse in={state.active === data.title ? true :false}>
+                        <Collapse in={state.active === itemKey ? true :false}>
                           <ul className={`${menuClass === "mm-collapse" ? "mm-show" : ""}`}>
-                            {data.content && data.content.map((data,index) => {									
+                            {data.content && data.content.map((child, childIdx) => {
+                              const childKey = child.id || child.titleKey || child.title;
+                              const childLabel = child.titleKey ? t(child.titleKey, child.title) : child.title;
                               return(	
-                                  <li key={index}
-                                    className={`${ state.activeSubmenu === data.title ? "mm-active" : ""}`}                                    
+                                  <li key={childIdx}
+                                    className={`${ state.activeSubmenu === childKey ? "mm-active" : ""}`}                                    
                                   >
-                                    {data.content && data.content.length > 0 ?
+                                    {child.content && child.content.length > 0 ?
                                         <>
-                                          <Link to={"#"} className={data.hasMenu ? 'has-arrow' : ''}
+                                          <Link to={"#"} className={child.hasMenu ? 'has-arrow' : ''}
                                             style={{ fontWeight: 600 }}
-                                            onClick={(e) => { e.preventDefault(); handleSubmenuActive(data.title); }}
+                                            onClick={(e) => { e.preventDefault(); handleSubmenuActive(childKey); }}
                                           >
-                                            {data.title}
+                                            {childLabel}
                                           </Link>
-                                          <Collapse in={state.activeSubmenu === data.title ? true :false}>
+                                          <Collapse in={state.activeSubmenu === childKey ? true :false}>
                                               <ul className={`${menuClass === "mm-collapse" ? "mm-show" : ""}`}>
-                                                {data.content && data.content.map((subItem, subIdx) => (
+                                                {child.content && child.content.map((subItem, subIdx) => (
                                                   <li key={subIdx}>
                                                     <Link
                                                       className={`${path.toLowerCase() === (subItem.to || '').toLowerCase() ? "mm-active" : ""}`}
@@ -161,7 +167,7 @@ const SideBar = () => {
                                                       style={{ paddingLeft: '3.2rem', fontSize: '0.86rem' }}
                                                       onClick={closeSidebarMobile}
                                                     >
-                                                      {subItem.title}
+                                                      {subItem.titleKey ? t(subItem.titleKey, subItem.title) : subItem.title}
                                                     </Link>
                                                   </li>
                                                 ))}
@@ -170,11 +176,11 @@ const SideBar = () => {
                                         </>
                                       :
                                       <Link 
-                                        to={data.to} 
+                                        to={child.to} 
                                         onClick={closeSidebarMobile}
-                                        className={`${path.toLowerCase() === (data.to || '').toLowerCase() ? "mm-active" : ""}`}
+                                        className={`${path.toLowerCase() === (child.to || '').toLowerCase() ? "mm-active" : ""}`}
                                       >
-                                        {data.title}
+                                        {childLabel}
                                       </Link>
                                     }
                                     

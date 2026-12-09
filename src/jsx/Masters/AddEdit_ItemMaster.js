@@ -7,6 +7,8 @@ import { Fn_AddEditData, Fn_DisplayData } from "../../store/Functions";
 import { useDispatch } from "react-redux";
 import { API_WEB_URLS } from "../../constants/constAPI";
 import { Col, Row } from "react-bootstrap";
+import { useTranslation } from "react-i18next";
+import { tr } from "../../i18n/phraseTranslator";
 
 const NameSchema = Yup.object().shape({
   Name: Yup.string().required("Name is required"),
@@ -19,6 +21,7 @@ const NameSchema = Yup.object().shape({
 });
 
 const AddEdit_ItemMaster = () => {
+  useTranslation();
   const [state, setState] = useState({
     id: 0,
     formData: {
@@ -81,7 +84,7 @@ const AddEdit_ItemMaster = () => {
       );
     } catch (error) {
       console.error("Error submitting form:", error);
-      alert("An error occurred while submitting the form. Please try again.");
+      alert(tr("An error occurred while submitting the form. Please try again."));
     }
   };
 
@@ -110,7 +113,7 @@ const AddEdit_ItemMaster = () => {
                     <form onSubmit={handleSubmit}>
                       <Row>
                         <Col lg="2">
-                          <label className="text-label" style={{ fontFamily: 'Times New Roman' }}>Name *</label>
+                          <label className="text-label" style={{ fontFamily: 'Times New Roman' }}>{tr("Name *")}</label>
                         </Col>
                         <Col lg="4">
                           <input
@@ -125,7 +128,7 @@ const AddEdit_ItemMaster = () => {
                           {errors.Name && <div className="text-danger" style={{ fontFamily: 'Times New Roman' }}>{errors.Name}</div>}
                         </Col>
                         <Col lg="2">
-                          <label className="text-label" style={{ fontFamily: 'Times New Roman' }}>Item Code</label>
+                          <label className="text-label" style={{ fontFamily: 'Times New Roman' }}>{tr("Item Code")}</label>
                         </Col>
                         <Col lg="4">
                           <input
@@ -135,7 +138,7 @@ const AddEdit_ItemMaster = () => {
                             onChange={handleChange}
                             onBlur={handleBlur}
                             value={values.ItemCode}
-                            placeholder="Enter item code (optional)"
+                            placeholder={tr("Enter item code (optional)")}
                             style={{ fontFamily: 'Times New Roman' }}
                           />
                           {errors.ItemCode && <div className="text-danger" style={{ fontFamily: 'Times New Roman' }}>{errors.ItemCode}</div>}
@@ -144,7 +147,7 @@ const AddEdit_ItemMaster = () => {
 
                       <Row className="mt-3">
                         <Col lg="2">
-                          <label className="text-label" style={{ fontFamily: 'Times New Roman' }}>Item Photo</label>
+                          <label className="text-label" style={{ fontFamily: 'Times New Roman' }}>{tr("Item Photo")}</label>
                         </Col>
                         <Col lg="4">
                           <input
@@ -157,7 +160,7 @@ const AddEdit_ItemMaster = () => {
                           {errors.ItemPhoto && <div className="text-danger" style={{ fontFamily: 'Times New Roman' }}>{errors.ItemPhoto}</div>}
                         </Col>
                         <Col lg="2">
-                          <label className="text-label" style={{ fontFamily: 'Times New Roman' }}>No Of Components</label>
+                          <label className="text-label" style={{ fontFamily: 'Times New Roman' }}>{tr("No Of Components")}</label>
                         </Col>
                         <Col lg="4">
                           <input
@@ -167,7 +170,7 @@ const AddEdit_ItemMaster = () => {
                             onChange={handleChange}
                             onBlur={handleBlur}
                             value={values.NoOfComponents}
-                            placeholder="Enter number of components"
+                            placeholder={tr("Enter number of components")}
                             style={{ fontFamily: 'Times New Roman' }}
                           />
                           {errors.NoOfComponents && <div className="text-danger" style={{ fontFamily: 'Times New Roman' }}>{errors.NoOfComponents}</div>}
@@ -177,24 +180,20 @@ const AddEdit_ItemMaster = () => {
                       {values.ItemPhoto && (
                         <Row className="mt-3">
                           <Col lg="2">
-                            <label className="text-label" style={{ fontFamily: 'Times New Roman' }}>Uploaded Photo</label>
+                            <label className="text-label" style={{ fontFamily: 'Times New Roman' }}>{tr("Uploaded Photo")}</label>
                           </Col>
                           <Col lg="4">
                             <img
                               src={`${API_WEB_URLS.IMAGEURL}/${values.ItemPhoto}`}
-                              alt="Item Photo"
+                              alt={tr("Item Photo")}
                               style={{ maxWidth: '100%', height: 'auto', border: '1px solid #ddd', borderRadius: '4px', padding: '5px' }}
                             />
                           </Col>
                         </Row>
                       )}
 
-                      <button type="submit" className="btn me-2 btn-primary" disabled={isSubmitting} style={{ fontFamily: 'Times New Roman' }}>
-                        Submit
-                      </button>
-                      <button type="button" className="btn btn-danger light" style={{ fontFamily: 'Times New Roman' }} onClick={() => navigate('/ItemMaster')}>
-                        Cancel
-                      </button>
+                      <button type="submit" className="btn me-2 btn-primary" disabled={isSubmitting} style={{ fontFamily: 'Times New Roman' }}>{tr("\n                        Submit\n                      ")}</button>
+                      <button type="button" className="btn btn-danger light" style={{ fontFamily: 'Times New Roman' }} onClick={() => navigate('/ItemMaster')}>{tr("\n                        Cancel\n                      ")}</button>
                     </form>
                   )}
                 </Formik>

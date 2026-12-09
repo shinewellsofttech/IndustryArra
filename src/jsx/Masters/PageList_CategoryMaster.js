@@ -4,8 +4,11 @@ import { useNavigate } from "react-router-dom";
 import { Fn_FillListData } from "../../store/Functions";
 import { API_WEB_URLS } from "../../constants/constAPI";
 import usePagePermissions from "../../helpers/usePagePermissions";
+import { useTranslation } from "react-i18next";
+import { tr } from "../../i18n/phraseTranslator";
 
 const PageList_CategoryMaster = () => {
+  useTranslation();
   const [state, setState] = useState({ FillArray: [], isProgress: true });
   const dispatch = useDispatch();
   const navigate = useNavigate();
@@ -34,8 +37,8 @@ const PageList_CategoryMaster = () => {
       <div className="col-lg-12">
         <div className="card">
           <div className="card-header d-flex justify-content-between align-items-center">
-            <h4 className="card-title">Category Master</h4>
-            {canAdd && <button className="btn btn-primary" onClick={handleAdd}>Add Category</button>}
+            <h4 className="card-title">{tr("Category Master")}</h4>
+            {canAdd && <button className="btn btn-primary" onClick={handleAdd}>{tr("Add Category")}</button>}
           </div>
           <div className="card-body">
             <div className="table-responsive">
@@ -43,8 +46,8 @@ const PageList_CategoryMaster = () => {
                 <thead>
                   <tr>
                     <th>#</th>
-                    <th>Name</th>
-                    <th>Action</th>
+                    <th>{tr("Name")}</th>
+                    <th>{tr("Action")}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -54,13 +57,13 @@ const PageList_CategoryMaster = () => {
                         <td>{idx + 1}</td>
                         <td>{row.Name}</td>
                         <td>
-                          {canEdit && <button className="btn btn-sm btn-secondary me-2" onClick={() => handleEdit(row.Id)}>Edit</button>}
+                          {canEdit && <button className="btn btn-sm btn-secondary me-2" onClick={() => handleEdit(row.Id)}>{tr("Edit")}</button>}
                         </td>
                       </tr>
                     ))
                   ) : (
                     <tr>
-                      <td colSpan={3} className="text-center">No records found</td>
+                      <td colSpan={3} className="text-center">{tr("No records found")}</td>
                     </tr>
                   )}
                 </tbody>

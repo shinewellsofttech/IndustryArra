@@ -37,6 +37,8 @@ import { API_WEB_URLS } from "../../constants/constAPI";
 import { ThemeContext } from "../../context/ThemeContext";
 import usePagePermissions from "../../helpers/usePagePermissions";
 import { getDynamicOneMonthWindow, shiftMonthsLocalISO, extractDateKey } from "../../helpers/dateRangeUtils";
+import { useTranslation } from "react-i18next";
+import { tr } from "../../i18n/phraseTranslator";
 
 /* ============================================================================
    Shared Formatting & Status Helpers
@@ -112,27 +114,24 @@ const getHealthBadge = (status) => {
 
 const getVariancePill = (days, prefix = "") => {
     if (days === null || days === undefined) {
-        return <span className="text-muted small">No Plan</span>;
+        return <span className="text-muted small">{tr("No Plan")}</span>;
     }
     const d = Math.round(Number(days));
     if (d > 0) {
         return (
             <span className="badge bg-danger-subtle text-danger border border-danger-subtle" style={{ fontSize: "0.72rem", background: "#fee2e2", color: "#b91c1c" }}>
-                {prefix}+{d}d Late
-            </span>
+                {prefix}+{d}{tr("d Late\n            ")}</span>
         );
     }
     if (d < 0) {
         return (
             <span className="badge" style={{ fontSize: "0.72rem", background: "#dcfce7", color: "#15803d" }}>
-                {prefix}{Math.abs(d)}d Early
-            </span>
+                {prefix}{Math.abs(d)}{tr("d Early\n            ")}</span>
         );
     }
     return (
         <span className="badge" style={{ fontSize: "0.72rem", background: "#e0f2fe", color: "#0369a1" }}>
-            {prefix}On Time
-        </span>
+            {prefix}{tr("On Time\n        ")}</span>
     );
 };
 
@@ -151,6 +150,7 @@ const getAuth = () => {
    Main Component
    ============================================================================ */
 const ContainerComparisonReport = () => {
+  const { i18n: _i18nLang } = useTranslation(); const _uiLang = _i18nLang.language;
     const { canView } = usePagePermissions("ContainerComparisonReport");
     const themeCtx = useContext(ThemeContext);
     const isDark =
@@ -566,7 +566,7 @@ const ContainerComparisonReport = () => {
                 },
                 xaxis: {
                     categories: cats,
-                    title: { text: "Production Stages (1 → 13)", style: { color: chartMuted, fontSize: "12px", fontWeight: 600 } },
+                    title: { text: tr("Production Stages (1 → 13)", _uiLang), style: { color: chartMuted, fontSize: "12px", fontWeight: 600 } },
                     axisBorder: { show: true, color: axisLineColor, height: 1.5 },
                     axisTicks: { show: true, color: axisLineColor, height: 6 },
                     labels: { rotate: -35, style: { fontSize: "11px", colors: chartFore } }
@@ -574,7 +574,7 @@ const ContainerComparisonReport = () => {
                 yaxis: [
                     {
                         seriesName: "Completed Qty",
-                        title: { text: "Stage Quantity (Units)", style: { color: chartMuted, fontSize: "12px", fontWeight: 600 } },
+                        title: { text: tr("Stage Quantity (Units)", _uiLang), style: { color: chartMuted, fontSize: "12px", fontWeight: 600 } },
                         axisBorder: { show: true, color: axisLineColor, width: 1.5 },
                         axisTicks: { show: true, color: axisLineColor, width: 6 },
                         labels: { style: { colors: chartFore }, formatter: (v) => Math.round(toNum(v)).toLocaleString() },
@@ -590,7 +590,7 @@ const ContainerComparisonReport = () => {
                     {
                         opposite: true,
                         seriesName: "Delayed Containers",
-                        title: { text: "Delayed Containers (Count)", style: { color: chartMuted, fontSize: "12px", fontWeight: 600 } },
+                        title: { text: tr("Delayed Containers (Count)", _uiLang), style: { color: chartMuted, fontSize: "12px", fontWeight: 600 } },
                         axisBorder: { show: true, color: "#ef4444", width: 1.5 },
                         axisTicks: { show: true, color: "#ef4444", width: 6 },
                         labels: { style: { colors: "#ef4444", fontWeight: 600 }, formatter: (v) => Math.round(toNum(v)) },
@@ -613,7 +613,7 @@ const ContainerComparisonReport = () => {
                 legend: { position: "top", labels: { colors: chartFore } }
             }
         };
-    }, [stageAnalytics, isDark, chartFore, chartMuted, chartGrid, axisLineColor]);
+    }, [stageAnalytics, isDark, chartFore, chartMuted, chartGrid, axisLineColor, _uiLang]);
 
     const healthDonutChart = useMemo(() => {
         const order = ["DELAYED", "AT_RISK", "ON_TRACK", "COMPLETED", "COMPLETED_DELAYED", "NOT_STARTED", "NO_PLAN"];
@@ -666,7 +666,7 @@ const ContainerComparisonReport = () => {
                                 value: { show: true, color: isDark ? "#ffffff" : "#0f172a" },
                                 total: {
                                     show: true,
-                                    label: "Containers",
+                                    label: tr("Containers", _uiLang),
                                     color: chartFore,
                                     formatter: () => String(containers.length)
                                 }
@@ -676,7 +676,7 @@ const ContainerComparisonReport = () => {
                 }
             }
         };
-    }, [containers, isDark, chartFore]);
+    }, [containers, isDark, chartFore, _uiLang]);
 
     const containerRankingChart = useMemo(() => {
         const top = chartLimit > 0 ? visibleContainers.slice(0, chartLimit) : visibleContainers.slice(0, 40);
@@ -737,13 +737,13 @@ const ContainerComparisonReport = () => {
                 },
                 xaxis: {
                     categories: top.map((c) => `${c.ContainerNumber} (${toNum(c.TotalPlannedQty).toLocaleString()} pcs)`),
-                    title: { text: "Quantity (Units)", style: { color: chartMuted, fontSize: "12px", fontWeight: 600 } },
+                    title: { text: tr("Quantity (Units)", _uiLang), style: { color: chartMuted, fontSize: "12px", fontWeight: 600 } },
                     axisBorder: { show: true, color: axisLineColor, height: 1.5 },
                     axisTicks: { show: true, color: axisLineColor, height: 6 },
                     labels: { style: { colors: chartFore }, formatter: (v) => Math.round(toNum(v)).toLocaleString() }
                 },
                 yaxis: {
-                    title: { text: "Containers (Order PCS)", style: { color: chartMuted, fontSize: "12px", fontWeight: 600 } },
+                    title: { text: tr("Containers (Order PCS)", _uiLang), style: { color: chartMuted, fontSize: "12px", fontWeight: 600 } },
                     axisBorder: { show: true, color: axisLineColor, width: 1.5 },
                     axisTicks: { show: true, color: axisLineColor, width: 6 },
                     labels: { style: { colors: chartFore, fontWeight: 600 }, maxWidth: 165 }
@@ -762,7 +762,7 @@ const ContainerComparisonReport = () => {
                 }
             }
         };
-    }, [visibleContainers, chartLimit, isDark, chartFore, chartMuted, chartGrid, axisLineColor]);
+    }, [visibleContainers, chartLimit, isDark, chartFore, chartMuted, chartGrid, axisLineColor, _uiLang]);
 
     /* ------------------------------------------------------------------------
        Level 2 Container Modal Gantt & Variance Charts
@@ -852,13 +852,13 @@ const ContainerComparisonReport = () => {
                 },
                 xaxis: {
                     type: "datetime",
-                    title: { text: "Timeline Date", style: { color: chartMuted, fontSize: "12px", fontWeight: 600 } },
+                    title: { text: tr("Timeline Date", _uiLang), style: { color: chartMuted, fontSize: "12px", fontWeight: 600 } },
                     axisBorder: { show: true, color: axisLineColor, height: 1.5 },
                     axisTicks: { show: true, color: axisLineColor, height: 6 },
                     labels: { style: { colors: chartFore } }
                 },
                 yaxis: {
-                    title: { text: "Production Stages (1 → 13)", style: { color: chartMuted, fontSize: "12px", fontWeight: 600 } },
+                    title: { text: tr("Production Stages (1 → 13)", _uiLang), style: { color: chartMuted, fontSize: "12px", fontWeight: 600 } },
                     axisBorder: { show: true, color: axisLineColor, width: 1.5 },
                     axisTicks: { show: true, color: axisLineColor, width: 6 },
                     labels: { style: { colors: chartFore } }
@@ -877,7 +877,7 @@ const ContainerComparisonReport = () => {
                 }
             }
         };
-    }, [containerStages, isDark, chartFore, chartMuted, chartGrid, axisLineColor]);
+    }, [containerStages, isDark, chartFore, chartMuted, chartGrid, axisLineColor, _uiLang]);
 
     const containerDaysBarChart = useMemo(() => {
         const cats = containerStages.map((s) => `${s.DepartmentSequence}. ${s.DepartmentName}`);
@@ -917,14 +917,14 @@ const ContainerComparisonReport = () => {
                 },
                 xaxis: {
                     categories: cats,
-                    title: { text: "Production Stages (1 → 13)", style: { color: chartMuted, fontSize: "12px", fontWeight: 600 } },
+                    title: { text: tr("Production Stages (1 → 13)", _uiLang), style: { color: chartMuted, fontSize: "12px", fontWeight: 600 } },
                     axisBorder: { show: true, color: axisLineColor, height: 1.5 },
                     axisTicks: { show: true, color: axisLineColor, height: 6 },
                     labels: { rotate: -35, style: { fontSize: "11px", colors: chartFore } }
                 },
                 yaxis: [
                     {
-                        title: { text: "Duration (Days)", style: { color: chartMuted, fontSize: "12px", fontWeight: 600 } },
+                        title: { text: tr("Duration (Days)", _uiLang), style: { color: chartMuted, fontSize: "12px", fontWeight: 600 } },
                         axisBorder: { show: true, color: axisLineColor, width: 1.5 },
                         axisTicks: { show: true, color: axisLineColor, width: 6 },
                         labels: { style: { colors: chartFore } },
@@ -932,7 +932,7 @@ const ContainerComparisonReport = () => {
                     },
                     {
                         opposite: true,
-                        title: { text: "Completed Qty (Units)", style: { color: chartMuted, fontSize: "12px", fontWeight: 600 } },
+                        title: { text: tr("Completed Qty (Units)", _uiLang), style: { color: chartMuted, fontSize: "12px", fontWeight: 600 } },
                         axisBorder: { show: true, color: "#16a34a", width: 1.5 },
                         axisTicks: { show: true, color: "#16a34a", width: 6 },
                         labels: { style: { colors: chartFore }, formatter: (v) => Math.round(toNum(v)).toLocaleString() },
@@ -957,7 +957,7 @@ const ContainerComparisonReport = () => {
                 }
             }
         };
-    }, [containerStages, isDark, chartFore, chartMuted, chartGrid, axisLineColor]);
+    }, [containerStages, isDark, chartFore, chartMuted, chartGrid, axisLineColor, _uiLang]);
 
     /* ------------------------------------------------------------------------
        Level 3 Stage Modal Item Chart
@@ -1012,13 +1012,13 @@ const ContainerComparisonReport = () => {
                 },
                 xaxis: {
                     categories: stageItemBreakdown.map((r) => `${r.ItemCode || r.ContainerLId} — ${(r.ItemName || "").slice(0, 22)}`),
-                    title: { text: "Quantity (Units)", style: { color: chartMuted, fontSize: "12px", fontWeight: 600 } },
+                    title: { text: tr("Quantity (Units)", _uiLang), style: { color: chartMuted, fontSize: "12px", fontWeight: 600 } },
                     axisBorder: { show: true, color: axisLineColor, height: 1.5 },
                     axisTicks: { show: true, color: axisLineColor, height: 6 },
                     labels: { style: { colors: chartFore }, formatter: (v) => Math.round(toNum(v)).toLocaleString() }
                 },
                 yaxis: {
-                    title: { text: "Items", style: { color: chartMuted, fontSize: "12px", fontWeight: 600 } },
+                    title: { text: tr("Items", _uiLang), style: { color: chartMuted, fontSize: "12px", fontWeight: 600 } },
                     axisBorder: { show: true, color: axisLineColor, width: 1.5 },
                     axisTicks: { show: true, color: axisLineColor, width: 6 },
                     labels: { style: { colors: chartFore } }
@@ -1037,7 +1037,7 @@ const ContainerComparisonReport = () => {
                 }
             }
         };
-    }, [stageItemBreakdown, isDark, chartFore, chartMuted, chartGrid, axisLineColor]);
+    }, [stageItemBreakdown, isDark, chartFore, chartMuted, chartGrid, axisLineColor, _uiLang]);
 
     /* ------------------------------------------------------------------------
        Level 4 Floor Logs Filtered List
@@ -1128,10 +1128,8 @@ const ContainerComparisonReport = () => {
                 <Card className="border-0 shadow-sm text-center p-5">
                     <Card.Body>
                         <FaExclamationTriangle size={40} className="text-danger mb-3" />
-                        <h5 className="fw-bold">Access Denied</h5>
-                        <p className="text-muted mb-0">
-                            You do not have permission to view Container Comparison Report. Please contact Administrator via Permission Matrix.
-                        </p>
+                        <h5 className="fw-bold">{tr("Access Denied")}</h5>
+                        <p className="text-muted mb-0">{tr("\n                            You do not have permission to view Container Comparison Report. Please contact Administrator via Permission Matrix.\n                        ")}</p>
                     </Card.Body>
                 </Card>
             </div>
@@ -1172,32 +1170,29 @@ const ContainerComparisonReport = () => {
                     <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
                         <div className="d-flex align-items-center gap-2 flex-wrap">
                             <FaChartBar className="text-primary" />
-                            <h5 className="mb-0 fw-bold ccr-title">Container Comparison (13-Stage Plan vs Actual)</h5>
-                            {generatedAt && <span className="badge bg-light text-secondary border" style={{ fontSize: "0.7rem" }}>Synced {generatedAt}</span>}
+                            <h5 className="mb-0 fw-bold ccr-title">{tr("Container Comparison (13-Stage Plan vs Actual)")}</h5>
+                            {generatedAt && <span className="badge bg-light text-secondary border" style={{ fontSize: "0.7rem" }}>{tr("Synced ")}{generatedAt}</span>}
                         </div>
                         <div className="d-flex flex-wrap gap-2">
                             {hasActiveClientFilters && (
-                                <Button variant="outline-secondary" size="sm" onClick={resetAllFilters}>
-                                    Reset Filters
-                                </Button>
+                                <Button variant="outline-secondary" size="sm" onClick={resetAllFilters}>{tr("\n                                    Reset Filters\n                                ")}</Button>
                             )}
                             <Button variant="outline-success" size="sm" onClick={exportSummaryExcel} disabled={visibleContainers.length === 0}>
-                                <FaFileExcel className="me-1" /> Excel ({visibleContainers.length})
+                                <FaFileExcel className="me-1" />{tr(" Excel (")}{visibleContainers.length})
                             </Button>
                             <Button variant="primary" size="sm" onClick={() => fetchSummary(searchText)} disabled={loading}>
-                                <FaSync className={`me-1 ${loading ? "fa-spin" : ""}`} /> Refresh
-                            </Button>
+                                <FaSync className={`me-1 ${loading ? "fa-spin" : ""}`} />{tr(" Refresh\n                            ")}</Button>
                         </div>
                     </div>
 
                     <Row className="g-2 align-items-end">
                         <Col xl={2} md={4} sm={6}>
-                            <Form.Label className="small fw-semibold mb-1">Search</Form.Label>
+                            <Form.Label className="small fw-semibold mb-1">{tr("Search")}</Form.Label>
                             <div className="input-group input-group-sm">
                                 <span className="input-group-text bg-white"><FaSearch className="text-muted" /></span>
                                 <Form.Control
                                     type="text"
-                                    placeholder="Container / Item / Contract"
+                                    placeholder={tr("Container / Item / Contract")}
                                     value={searchText}
                                     onChange={(e) => setSearchText(e.target.value)}
                                     onKeyDown={(e) => { if (e.key === "Enter") applySearchNow(); }}
@@ -1205,138 +1200,131 @@ const ContainerComparisonReport = () => {
                             </div>
                         </Col>
                         <Col xl={2} md={4} sm={6}>
-                            <Form.Label className="small fw-semibold mb-1">Scope</Form.Label>
+                            <Form.Label className="small fw-semibold mb-1">{tr("Scope")}</Form.Label>
                             <Form.Select size="sm" value={filterMode} onChange={(e) => setFilterMode(e.target.value)}>
-                                <option value="PLANNED_OR_ACTIVE">Planned or Active</option>
-                                <option value="PLANNED">Target Plan Only</option>
-                                <option value="DELAYED">Delayed Only</option>
-                                <option value="RUNNING">Running</option>
-                                <option value="COMPLETED">All 13 Done</option>
-                                <option value="ALL">All Containers</option>
+                                <option value="PLANNED_OR_ACTIVE">{tr("Planned or Active")}</option>
+                                <option value="PLANNED">{tr("Target Plan Only")}</option>
+                                <option value="DELAYED">{tr("Delayed Only")}</option>
+                                <option value="RUNNING">{tr("Running")}</option>
+                                <option value="COMPLETED">{tr("All 13 Done")}</option>
+                                <option value="ALL">{tr("All Containers")}</option>
                             </Form.Select>
                         </Col>
                         <Col xl={2} md={4} sm={6}>
-                            <Form.Label className="small fw-semibold mb-1">Health Status</Form.Label>
+                            <Form.Label className="small fw-semibold mb-1">{tr("Health Status")}</Form.Label>
                             <Form.Select size="sm" value={healthSliceFilter} onChange={(e) => setHealthSliceFilter(e.target.value)}>
-                                <option value="">All Health</option>
-                                <option value="ON_TRACK">On Track</option>
-                                <option value="DELAYED">Delayed</option>
-                                <option value="COMPLETED">Completed</option>
-                                <option value="NOT_STARTED">Not Started</option>
+                                <option value="">{tr("All Health")}</option>
+                                <option value="ON_TRACK">{tr("On Track")}</option>
+                                <option value="DELAYED">{tr("Delayed")}</option>
+                                <option value="COMPLETED">{tr("Completed")}</option>
+                                <option value="NOT_STARTED">{tr("Not Started")}</option>
                             </Form.Select>
                         </Col>
                         <Col xl={2} md={4} sm={6}>
-                            <Form.Label className="small fw-semibold mb-1">Stage / Bottleneck</Form.Label>
+                            <Form.Label className="small fw-semibold mb-1">{tr("Stage / Bottleneck")}</Form.Label>
                             <Form.Select size="sm" value={stageBottleneckFilter} onChange={(e) => setStageBottleneckFilter(e.target.value)}>
-                                <option value="">All 13 Stages</option>
+                                <option value="">{tr("All 13 Stages")}</option>
                                 {stageAnalytics.map((s) => (
                                     <option key={s.DepartmentId || s.DepartmentName} value={s.DepartmentName}>
-                                        {s.DepartmentSequence}. {s.DepartmentName} ({toNum(s.TotalBacklogUnits).toLocaleString()} left)
-                                    </option>
+                                        {s.DepartmentSequence}. {s.DepartmentName} ({toNum(s.TotalBacklogUnits).toLocaleString()}{tr(" left)\n                                    ")}</option>
                                 ))}
                             </Form.Select>
                         </Col>
                         <Col xl={2} md={4} sm={6}>
-                            <Form.Label className="small fw-semibold mb-1">Plan / Backlog</Form.Label>
+                            <Form.Label className="small fw-semibold mb-1">{tr("Plan / Backlog")}</Form.Label>
                             <Form.Select size="sm" value={`${planFilter}|${backlogFilter}`} onChange={(e) => {
                                 const [p, b] = e.target.value.split("|");
                                 setPlanFilter(p);
                                 setBacklogFilter(b);
                             }}>
-                                <option value="ALL|ALL">All Plan &amp; Backlog</option>
-                                <option value="PLANNED|ALL">Planned Only</option>
-                                <option value="UNPLANNED|ALL">Unplanned Only</option>
-                                <option value="ALL|HAS_BACKLOG">Has Pending Backlog</option>
-                                <option value="ALL|NO_BACKLOG">Zero Backlog (Done)</option>
-                                <option value="ALL|DEADLINE_EXCEEDED">Insp. Deadline Exceeded</option>
+                                <option value="ALL|ALL">{tr("All Plan & Backlog")}</option>
+                                <option value="PLANNED|ALL">{tr("Planned Only")}</option>
+                                <option value="UNPLANNED|ALL">{tr("Unplanned Only")}</option>
+                                <option value="ALL|HAS_BACKLOG">{tr("Has Pending Backlog")}</option>
+                                <option value="ALL|NO_BACKLOG">{tr("Zero Backlog (Done)")}</option>
+                                <option value="ALL|DEADLINE_EXCEEDED">{tr("Insp. Deadline Exceeded")}</option>
                             </Form.Select>
                         </Col>
                         <Col xl={2} md={4} sm={6}>
-                            <Form.Label className="small fw-semibold mb-1">Order Size (PCS)</Form.Label>
+                            <Form.Label className="small fw-semibold mb-1">{tr("Order Size (PCS)")}</Form.Label>
                             <Form.Select size="sm" value={qtySizeFilter} onChange={(e) => setQtySizeFilter(e.target.value)}>
-                                <option value="ALL">All Sizes</option>
-                                <option value="SMALL">&lt; 100 pcs</option>
-                                <option value="MEDIUM">100 – 500 pcs</option>
-                                <option value="LARGE">&gt; 500 pcs</option>
+                                <option value="ALL">{tr("All Sizes")}</option>
+                                <option value="SMALL">{tr("< 100 pcs")}</option>
+                                <option value="MEDIUM">{tr("100 – 500 pcs")}</option>
+                                <option value="LARGE">{tr("> 500 pcs")}</option>
                             </Form.Select>
                         </Col>
                         <Col xl={2} md={3} sm={6}>
                             <div className="d-flex justify-content-between align-items-center mb-1">
-                                <Form.Label className="small fw-semibold mb-0">Insp. From</Form.Label>
+                                <Form.Label className="small fw-semibold mb-0">{tr("Insp. From")}</Form.Label>
                                 <div className="d-flex gap-1">
                                     <button
                                         type="button"
                                         className={`btn btn-sm py-0 px-1 ${inspGapLocked ? "btn-primary" : "btn-outline-secondary"}`}
                                         style={{ fontSize: "10px", lineHeight: 1.3 }}
                                         onClick={() => setInspGapLocked((v) => !v)}
-                                        title="Auto-keep 1-month dynamic gap between Insp. From and Insp. To"
-                                    >
-                                        1M Lock
-                                    </button>
+                                        title={tr("Auto-keep 1-month dynamic gap between Insp. From and Insp. To")}
+                                    >{tr("\n                                        1M Lock\n                                    ")}</button>
                                     <button
                                         type="button"
                                         className={`btn btn-sm py-0 px-1 ${inspPreset === "ALL" ? "btn-dark" : "btn-outline-secondary"}`}
                                         style={{ fontSize: "10px", lineHeight: 1.3 }}
                                         onClick={() => applyInspPreset("ALL")}
-                                        title="Clear Inspection Date filter"
-                                    >
-                                        All Dates
-                                    </button>
+                                        title={tr("Clear Inspection Date filter")}
+                                    >{tr("\n                                        All Dates\n                                    ")}</button>
                                 </div>
                             </div>
                             <Form.Control size="sm" type="date" value={inspFromDate} onChange={(e) => handleInspFromChange(e.target.value)} />
                         </Col>
                         <Col xl={2} md={3} sm={6}>
                             <div className="d-flex justify-content-between align-items-center mb-1">
-                                <Form.Label className="small fw-semibold mb-0">Insp. To (+1M)</Form.Label>
+                                <Form.Label className="small fw-semibold mb-0">{tr("Insp. To (+1M)")}</Form.Label>
                                 <select
                                     className="form-select form-select-sm py-0"
                                     style={{ width: "auto", fontSize: "10px", height: "18px" }}
                                     value={inspPreset}
                                     onChange={(e) => applyInspPreset(e.target.value)}
                                 >
-                                    <option value="NEXT_1M">Next 1M</option>
-                                    <option value="LAST_1M">Last 1M</option>
+                                    <option value="NEXT_1M">{tr("Next 1M")}</option>
+                                    <option value="LAST_1M">{tr("Last 1M")}</option>
                                     <option value="ROLLING_1M">±15D (1M)</option>
-                                    <option value="ALL">All Dates</option>
-                                    {inspPreset === "CUSTOM" && <option value="CUSTOM">Custom 1M</option>}
+                                    <option value="ALL">{tr("All Dates")}</option>
+                                    {inspPreset === "CUSTOM" && <option value="CUSTOM">{tr("Custom 1M")}</option>}
                                 </select>
                             </div>
                             <Form.Control size="sm" type="date" value={inspToDate} onChange={(e) => handleInspToChange(e.target.value)} />
                         </Col>
                         <Col xl={2} md={3} sm={6}>
-                            <Form.Label className="small fw-semibold mb-1">Plan From</Form.Label>
+                            <Form.Label className="small fw-semibold mb-1">{tr("Plan From")}</Form.Label>
                             <Form.Control size="sm" type="date" value={fromDate} onChange={(e) => setFromDate(e.target.value)} />
                         </Col>
                         <Col xl={2} md={3} sm={6}>
-                            <Form.Label className="small fw-semibold mb-1">Plan To</Form.Label>
+                            <Form.Label className="small fw-semibold mb-1">{tr("Plan To")}</Form.Label>
                             <Form.Control size="sm" type="date" value={toDate} onChange={(e) => setToDate(e.target.value)} />
                         </Col>
                         <Col xl={2} md={3} sm={6}>
-                            <Form.Label className="small fw-semibold mb-1">Sort By</Form.Label>
+                            <Form.Label className="small fw-semibold mb-1">{tr("Sort By")}</Form.Label>
                             <Form.Select size="sm" value={sortMode} onChange={(e) => setSortMode(e.target.value)}>
-                                <option value="DEFAULT">Default Order</option>
-                                <option value="BACKLOG_DESC">Pending Qty (High → Low)</option>
-                                <option value="DONE_DESC">Done Qty (High → Low)</option>
-                                <option value="ORDER_DESC">Order PCS (High → Low)</option>
-                                <option value="DELAY_DESC">Delay Days (High → Low)</option>
-                                <option value="INSP_ASC">Inspection Date (Earliest)</option>
-                                <option value="NAME_ASC">Container # (A → Z)</option>
+                                <option value="DEFAULT">{tr("Default Order")}</option>
+                                <option value="BACKLOG_DESC">{tr("Pending Qty (High → Low)")}</option>
+                                <option value="DONE_DESC">{tr("Done Qty (High → Low)")}</option>
+                                <option value="ORDER_DESC">{tr("Order PCS (High → Low)")}</option>
+                                <option value="DELAY_DESC">{tr("Delay Days (High → Low)")}</option>
+                                <option value="INSP_ASC">{tr("Inspection Date (Earliest)")}</option>
+                                <option value="NAME_ASC">{tr("Container # (A → Z)")}</option>
                             </Form.Select>
                         </Col>
                         <Col xl={2} md={3} sm={6}>
-                            <Form.Label className="small fw-semibold mb-1">Chart Containers</Form.Label>
+                            <Form.Label className="small fw-semibold mb-1">{tr("Chart Containers")}</Form.Label>
                             <Form.Select size="sm" value={chartLimit} onChange={(e) => setChartLimit(Number(e.target.value))}>
-                                <option value={12}>Top 12</option>
-                                <option value={20}>Top 20</option>
-                                <option value={30}>Top 30</option>
-                                <option value={0}>All (up to 40)</option>
+                                <option value={12}>{tr("Top 12")}</option>
+                                <option value={20}>{tr("Top 20")}</option>
+                                <option value={30}>{tr("Top 30")}</option>
+                                <option value={0}>{tr("All (up to 40)")}</option>
                             </Form.Select>
                         </Col>
                         <Col xl={2} md={3} sm={6}>
-                            <Button variant="dark" size="sm" className="w-100" onClick={applySearchNow} disabled={loading}>
-                                Apply Server Filter
-                            </Button>
+                            <Button variant="dark" size="sm" className="w-100" onClick={applySearchNow} disabled={loading}>{tr("\n                                Apply Server Filter\n                            ")}</Button>
                         </Col>
                     </Row>
                 </Card.Body>
@@ -1354,50 +1342,49 @@ const ContainerComparisonReport = () => {
                     className="flex-fill px-3 py-2 border rounded shadow-sm bg-white d-flex justify-content-between align-items-center"
                     style={{ borderLeft: "4px solid #3b82f6", minWidth: 165 }}
                 >
-                    <span className="small fw-semibold text-muted">Tracked / Showing</span>
+                    <span className="small fw-semibold text-muted">{tr("Tracked / Showing")}</span>
                     <span className="fw-bold text-dark">
                         {visibleContainers.length}
-                        <span className="text-muted fw-normal small"> / {toNum(kpis.TotalContainers ?? kpis.totalContainers)} ({toNum(kpis.PlannedContainers ?? kpis.plannedContainers)} planned)</span>
+                        <span className="text-muted fw-normal small"> / {toNum(kpis.TotalContainers ?? kpis.totalContainers)} ({toNum(kpis.PlannedContainers ?? kpis.plannedContainers)}{tr(" planned)")}</span>
                     </span>
                 </div>
                 <div
                     className="flex-fill px-3 py-2 border rounded shadow-sm bg-white d-flex justify-content-between align-items-center"
                     style={{ borderLeft: "4px solid #0ea5e9", minWidth: 210 }}
                 >
-                    <span className="small fw-semibold text-muted">Stage Units</span>
+                    <span className="small fw-semibold text-muted">{tr("Stage Units")}</span>
                     <span className="fw-bold text-info">
                         {toNum(kpis.TotalCompletedUnits ?? kpis.totalCompletedUnits).toLocaleString()}
-                        <span className="text-muted fw-normal small"> / {toNum(kpis.TotalTargetUnits ?? kpis.totalTargetUnits).toLocaleString()} &bull; Packed {toNum(kpis.TotalPackedQty ?? kpis.totalPackedQty).toLocaleString()}</span>
+                        <span className="text-muted fw-normal small"> / {toNum(kpis.TotalTargetUnits ?? kpis.totalTargetUnits).toLocaleString()}{tr(" • Packed ")}{toNum(kpis.TotalPackedQty ?? kpis.totalPackedQty).toLocaleString()}</span>
                     </span>
                 </div>
                 <div
                     className="px-3 py-2 border rounded shadow-sm bg-white d-flex align-items-center gap-2"
                     style={{ borderLeft: "4px solid #ef4444", cursor: "pointer" }}
                     onClick={() => setFilterMode((prev) => (prev === "DELAYED" ? "PLANNED_OR_ACTIVE" : "DELAYED"))}
-                    title="Click to toggle Delayed Only scope"
+                    title={tr("Click to toggle Delayed Only scope")}
                 >
-                    <span className="small fw-semibold text-muted">Delayed</span>
+                    <span className="small fw-semibold text-muted">{tr("Delayed")}</span>
                     <span className="fw-bold text-danger fs-6">{toNum(kpis.DelayedContainers ?? kpis.delayedContainers)}</span>
                 </div>
                 <div
                     className="px-3 py-2 border rounded shadow-sm bg-white d-flex align-items-center gap-2"
                     style={{ borderLeft: "4px solid #16a34a", cursor: "pointer" }}
                     onClick={() => setHealthSliceFilter((prev) => (prev === "ON_TRACK" ? "" : "ON_TRACK"))}
-                    title="Click to filter On Track"
+                    title={tr("Click to filter On Track")}
                 >
-                    <span className="small fw-semibold text-muted">On Track / Done</span>
+                    <span className="small fw-semibold text-muted">{tr("On Track / Done")}</span>
                     <span className="fw-bold text-success fs-6">
-                        {toNum(kpis.OnTrackContainers ?? kpis.onTrackContainers)} <span className="small text-muted fw-normal">({toNum(kpis.CompletedContainers ?? kpis.completedContainers)} done)</span>
+                        {toNum(kpis.OnTrackContainers ?? kpis.onTrackContainers)} <span className="small text-muted fw-normal">({toNum(kpis.CompletedContainers ?? kpis.completedContainers)}{tr(" done)")}</span>
                     </span>
                 </div>
                 <div
                     className="flex-fill px-3 py-2 border rounded shadow-sm bg-white d-flex justify-content-between align-items-center"
                     style={{ borderLeft: "4px solid #f59e0b", minWidth: 200 }}
                 >
-                    <span className="small fw-semibold text-muted">Pending Backlog</span>
+                    <span className="small fw-semibold text-muted">{tr("Pending Backlog")}</span>
                     <span className="fw-bold text-warning">
-                        {toNum(kpis.TotalBacklogQty ?? kpis.totalBacklogQty).toLocaleString()} pcs
-                        <span className="text-muted fw-normal small"> (Order {toNum(kpis.TotalPlannedQty ?? kpis.totalPlannedQty).toLocaleString()})</span>
+                        {toNum(kpis.TotalBacklogQty ?? kpis.totalBacklogQty).toLocaleString()}{tr(" pcs\n                        ")}<span className="text-muted fw-normal small">{tr(" (Order ")}{toNum(kpis.TotalPlannedQty ?? kpis.totalPlannedQty).toLocaleString()})</span>
                     </span>
                 </div>
             </div>
@@ -1408,11 +1395,11 @@ const ContainerComparisonReport = () => {
                     <Card className="border-0 shadow-sm h-100">
                         <Card.Header className="bg-white border-bottom py-2 d-flex justify-content-between align-items-center flex-wrap gap-1">
                             <div>
-                                <span className="fw-bold small text-dark">13-Stage Done vs. Pending Qty &amp; Delays</span>
+                                <span className="fw-bold small text-dark">{tr("13-Stage Done vs. Pending Qty & Delays")}</span>
                                 <div className="text-muted" style={{ fontSize: "0.7rem" }}>
-                                    <span style={{ color: "#16a34a", fontWeight: 700 }}>Green = Done</span> &bull;{" "}
-                                    <span style={{ color: "#d97706", fontWeight: 700 }}>Amber = Pending</span> &bull;{" "}
-                                    <span style={{ color: "#dc2626", fontWeight: 700 }}>Red Line = Delayed Containers</span>
+                                    <span style={{ color: "#16a34a", fontWeight: 700 }}>{tr("Green = Done")}</span> &bull;{" "}
+                                    <span style={{ color: "#d97706", fontWeight: 700 }}>{tr("Amber = Pending")}</span> &bull;{" "}
+                                    <span style={{ color: "#dc2626", fontWeight: 700 }}>{tr("Red Line = Delayed Containers")}</span>
                                 </div>
                             </div>
                             {stageBottleneckFilter && (
@@ -1435,13 +1422,12 @@ const ContainerComparisonReport = () => {
                                     {stageBottleneckChart.topBottleneck && (
                                         <div className="mt-1 px-2 py-1 rounded small d-flex flex-wrap justify-content-between align-items-center bg-light border">
                                             <span>
-                                                <strong className="text-danger">Top Bottleneck:</strong>{" "}
+                                                <strong className="text-danger">{tr("Top Bottleneck:")}</strong>{" "}
                                                 <strong>{stageBottleneckChart.topBottleneck.DepartmentName}</strong>
                                             </span>
                                             <span>
-                                                <strong>{toNum(stageBottleneckChart.topBottleneck.TotalBacklogUnits).toLocaleString()}</strong> pending &bull;{" "}
-                                                <strong className="text-danger">{toNum(stageBottleneckChart.topBottleneck.DelayedContainersCount)}</strong> delayed
-                                            </span>
+                                                <strong>{toNum(stageBottleneckChart.topBottleneck.TotalBacklogUnits).toLocaleString()}</strong>{tr(" pending •")}{" "}
+                                                <strong className="text-danger">{toNum(stageBottleneckChart.topBottleneck.DelayedContainersCount)}</strong>{tr(" delayed\n                                            ")}</span>
                                         </div>
                                     )}
                                 </>
@@ -1453,7 +1439,7 @@ const ContainerComparisonReport = () => {
                 <Col lg={3}>
                     <Card className="border-0 shadow-sm h-100">
                         <Card.Header className="bg-white border-bottom py-2 d-flex justify-content-between align-items-center">
-                            <span className="fw-bold small text-dark">Schedule Health Split</span>
+                            <span className="fw-bold small text-dark">{tr("Schedule Health Split")}</span>
                             {healthSliceFilter && (
                                 <Badge bg="dark" style={{ cursor: "pointer" }} onClick={() => setHealthSliceFilter("")}>
                                     {HEALTH_META[healthSliceFilter]?.label || healthSliceFilter} &times;
@@ -1489,15 +1475,14 @@ const ContainerComparisonReport = () => {
                                                         <strong>{meta.label}</strong>
                                                     </span>
                                                     <span>
-                                                        <strong>{healthDonutChart.counts[k]}</strong> ({toNum(healthDonutChart.pcsMap[k]).toLocaleString()} pcs)
-                                                    </span>
+                                                        <strong>{healthDonutChart.counts[k]}</strong> ({toNum(healthDonutChart.pcsMap[k]).toLocaleString()}{tr(" pcs)\n                                                    ")}</span>
                                                 </div>
                                             );
                                         })}
                                     </div>
                                 </>
                             ) : (
-                                <span className="text-muted small text-center py-5">No data</span>
+                                <span className="text-muted small text-center py-5">{tr("No data")}</span>
                             )}
                         </Card.Body>
                     </Card>
@@ -1507,13 +1492,12 @@ const ContainerComparisonReport = () => {
                     <Card className="border-0 shadow-sm h-100">
                         <Card.Header className="bg-white border-bottom py-2 d-flex justify-content-between align-items-center flex-wrap gap-1">
                             <div>
-                                <span className="fw-bold small text-dark">Container Done vs. Pending Qty</span>
+                                <span className="fw-bold small text-dark">{tr("Container Done vs. Pending Qty")}</span>
                                 <div className="text-muted" style={{ fontSize: "0.7rem" }}>
-                                    <span style={{ color: "#16a34a", fontWeight: 700 }}>Green = Done</span> &bull;{" "}
-                                    <span style={{ color: "#d97706", fontWeight: 700 }}>Amber = Pending</span> &bull; Right = Done/Target
-                                </div>
+                                    <span style={{ color: "#16a34a", fontWeight: 700 }}>{tr("Green = Done")}</span> &bull;{" "}
+                                    <span style={{ color: "#d97706", fontWeight: 700 }}>{tr("Amber = Pending")}</span>{tr(" • Right = Done/Target\n                                ")}</div>
                             </div>
-                            <span className="small text-muted">Showing {Math.min(chartLimit > 0 ? chartLimit : 40, visibleContainers.length)} of {visibleContainers.length}</span>
+                            <span className="small text-muted">{tr("Showing ")}{Math.min(chartLimit > 0 ? chartLimit : 40, visibleContainers.length)}{tr(" of ")}{visibleContainers.length}</span>
                         </Card.Header>
                         <Card.Body className="p-2">
                             {loading ? (
@@ -1526,7 +1510,7 @@ const ContainerComparisonReport = () => {
                                     height={containerRankingChart.height}
                                 />
                             ) : (
-                                <div className="text-center py-5 text-muted small">No matching containers</div>
+                                <div className="text-center py-5 text-muted small">{tr("No matching containers")}</div>
                             )}
                         </Card.Body>
                     </Card>
@@ -1537,24 +1521,19 @@ const ContainerComparisonReport = () => {
             <Card className="border-0 shadow-sm">
                 <Card.Header className="bg-white border-bottom py-2 d-flex justify-content-between align-items-center flex-wrap gap-2">
                     <div className="fw-bold text-dark d-flex align-items-center gap-2">
-                        <FaProjectDiagram className="text-primary" />
-                        Containers Plan vs. Actual Matrix ({visibleContainers.length})
+                        <FaProjectDiagram className="text-primary" />{tr("\n                        Containers Plan vs. Actual Matrix (")}{visibleContainers.length})
                     </div>
-                    <span className="small text-muted">Click any row for 13-stage breakdown</span>
+                    <span className="small text-muted">{tr("Click any row for 13-stage breakdown")}</span>
                 </Card.Header>
                 <Card.Body className="p-0">
                     {loading ? (
                         <div className="text-center py-5">
                             <Spinner animation="border" variant="primary" />
-                            <div className="mt-2 text-muted small">Comparing Target Plans vs Floor Entries across 13 stages...</div>
+                            <div className="mt-2 text-muted small">{tr("Comparing Target Plans vs Floor Entries across 13 stages...")}</div>
                         </div>
                     ) : visibleContainers.length === 0 ? (
-                        <div className="text-center py-5 text-muted">
-                            No containers match the current filters.
-                            {(inspFromDate || inspToDate) && (
-                                <Button variant="link" size="sm" className="ms-2 p-0" onClick={() => applyInspPreset("ALL")}>
-                                    Show All Dates
-                                </Button>
+                        <div className="text-center py-5 text-muted">{tr("\n                            No containers match the current filters.\n                            ")}{(inspFromDate || inspToDate) && (
+                                <Button variant="link" size="sm" className="ms-2 p-0" onClick={() => applyInspPreset("ALL")}>{tr("\n                                    Show All Dates\n                                ")}</Button>
                             )}
                         </div>
                     ) : (
@@ -1562,17 +1541,17 @@ const ContainerComparisonReport = () => {
                             <Table hover className="mb-0 align-middle" style={{ fontSize: "0.84rem" }}>
                                 <thead className="table-light">
                                     <tr>
-                                        <th>Container #</th>
-                                        <th className="text-center">Items / Order Qty</th>
-                                        <th>Inspection Date</th>
-                                        <th>Planned Window</th>
-                                        <th>Actual Activity</th>
-                                        <th className="text-center">Schedule Status</th>
-                                        <th className="text-center">Stages Done (13)</th>
-                                        <th>Current / Bottleneck</th>
-                                        <th style={{ minWidth: 175 }}>Stage Units (Done / Target)</th>
-                                        <th className="text-center">Health</th>
-                                        <th className="text-center">Drill-Down</th>
+                                        <th>{tr("Container #")}</th>
+                                        <th className="text-center">{tr("Items / Order Qty")}</th>
+                                        <th>{tr("Inspection Date")}</th>
+                                        <th>{tr("Planned Window")}</th>
+                                        <th>{tr("Actual Activity")}</th>
+                                        <th className="text-center">{tr("Schedule Status")}</th>
+                                        <th className="text-center">{tr("Stages Done (13)")}</th>
+                                        <th>{tr("Current / Bottleneck")}</th>
+                                        <th style={{ minWidth: 175 }}>{tr("Stage Units (Done / Target)")}</th>
+                                        <th className="text-center">{tr("Health")}</th>
+                                        <th className="text-center">{tr("Drill-Down")}</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -1588,41 +1567,40 @@ const ContainerComparisonReport = () => {
                                                 </div>
                                                 <div className="d-flex gap-1 flex-wrap mt-1">
                                                     {c.HasProductionPlan ? (
-                                                        <span className="badge bg-light text-primary border" style={{ fontSize: "0.68rem" }}>Planned</span>
+                                                        <span className="badge bg-light text-primary border" style={{ fontSize: "0.68rem" }}>{tr("Planned")}</span>
                                                     ) : (
-                                                        <span className="badge bg-light text-secondary border" style={{ fontSize: "0.68rem" }}>Unplanned</span>
+                                                        <span className="badge bg-light text-secondary border" style={{ fontSize: "0.68rem" }}>{tr("Unplanned")}</span>
                                                     )}
                                                     {toNum(c.OutSourceDaysInfo) > 0 && (
-                                                        <span className="badge bg-light text-muted border" style={{ fontSize: "0.68rem" }} title="Informational only in Target Plan; no floor entry">
-                                                            OutSrc Info: {c.OutSourceDaysInfo}d
+                                                        <span className="badge bg-light text-muted border" style={{ fontSize: "0.68rem" }} title={tr("Informational only in Target Plan; no floor entry")}>{tr("\n                                                            OutSrc Info: ")}{c.OutSourceDaysInfo}d
                                                         </span>
                                                     )}
                                                 </div>
                                             </td>
                                             <td className="text-center">
-                                                <div className="fw-semibold">{c.ItemCount} items</div>
-                                                <div className="text-muted small">{toNum(c.TotalPlannedQty)} pcs</div>
+                                                <div className="fw-semibold">{c.ItemCount}{tr(" items")}</div>
+                                                <div className="text-muted small">{toNum(c.TotalPlannedQty)}{tr(" pcs")}</div>
                                             </td>
                                             <td className="small">{formatDate(c.InspectionDate)}</td>
                                             <td className="small">
                                                 {c.PlanStartDate ? (
                                                     <span>{formatDate(c.PlanStartDate)} <FaArrowRight className="mx-1 text-muted" size={10} /> {formatDate(c.PlanEndDate)}</span>
                                                 ) : (
-                                                    <span className="text-muted">Not Planned</span>
+                                                    <span className="text-muted">{tr("Not Planned")}</span>
                                                 )}
                                             </td>
                                             <td className="small">
                                                 {c.ActualStartDate ? (
                                                     <span>{formatDate(c.ActualStartDate)} <FaArrowRight className="mx-1 text-muted" size={10} /> {formatDate(c.ActualEndDate)}</span>
                                                 ) : (
-                                                    <span className="text-muted">No Activity Yet</span>
+                                                    <span className="text-muted">{tr("No Activity Yet")}</span>
                                                 )}
                                             </td>
                                             <td className="text-center">{getVariancePill(c.ScheduleVarianceDays)}</td>
                                             <td className="text-center">
                                                 <span className="fw-bold">{c.CompletedStagesCount}</span> / {c.TotalStagesCount}
                                                 {toNum(c.DelayedStagesCount) > 0 && (
-                                                    <div className="text-danger" style={{ fontSize: "0.71rem" }}>{c.DelayedStagesCount} delayed</div>
+                                                    <div className="text-danger" style={{ fontSize: "0.71rem" }}>{c.DelayedStagesCount}{tr(" delayed")}</div>
                                                 )}
                                             </td>
                                             <td>
@@ -1641,7 +1619,7 @@ const ContainerComparisonReport = () => {
                                             <td>
                                                 <div className="d-flex justify-content-between small fw-semibold mb-1">
                                                     <span>{toNum(c.TotalCompletedUnits).toLocaleString()} / {toNum(c.TotalTargetUnits).toLocaleString()}</span>
-                                                    <span className="text-muted">{toNum(c.TotalPendingUnits ?? c.TotalBacklogQty).toLocaleString()} left</span>
+                                                    <span className="text-muted">{toNum(c.TotalPendingUnits ?? c.TotalBacklogQty).toLocaleString()}{tr(" left")}</span>
                                                 </div>
                                                 <ProgressBar
                                                     now={toNum(c.TotalTargetUnits) > 0 ? (toNum(c.TotalCompletedUnits) * 100) / toNum(c.TotalTargetUnits) : 0}
@@ -1652,8 +1630,7 @@ const ContainerComparisonReport = () => {
                                             <td className="text-center">{getHealthBadge(c.HealthStatus)}</td>
                                             <td className="text-center" onClick={(e) => { e.stopPropagation(); openContainerModal(c); }}>
                                                 <Button variant="outline-primary" size="sm" style={{ fontSize: "0.75rem" }}>
-                                                    <FaEye className="me-1" /> Open Flow
-                                                </Button>
+                                                    <FaEye className="me-1" />{tr(" Open Flow\n                                                ")}</Button>
                                             </td>
                                         </tr>
                                     ))}
@@ -1679,28 +1656,24 @@ const ContainerComparisonReport = () => {
                 <Modal.Header closeButton className="bg-dark text-white py-2 px-3">
                     <div className="w-100 d-flex justify-content-between align-items-center flex-wrap gap-2 pe-2">
                         <div>
-                            <div className="small text-info fw-semibold">
-                                Level 2 &bull; Container Start-to-End Lifecycle
-                            </div>
+                            <div className="small text-info fw-semibold">{tr("\n                                Level 2 • Container Start-to-End Lifecycle\n                            ")}</div>
                             <h5 className="mb-0 fw-bold text-white d-flex align-items-center gap-2">
-                                <span>Container {selectedContainer?.ContainerNumber || containerHeader?.ContainerNumber}</span>
+                                <span>{tr("Container ")}{selectedContainer?.ContainerNumber || containerHeader?.ContainerNumber}</span>
                                 {containerHeader && (
                                     <Badge bg="info" text="dark" className="fs-6">
-                                        {toNum(containerHeader.TotalCompletedUnits).toLocaleString()} / {toNum(containerHeader.TotalTargetUnits).toLocaleString()} Units Done
-                                    </Badge>
+                                        {toNum(containerHeader.TotalCompletedUnits).toLocaleString()} / {toNum(containerHeader.TotalTargetUnits).toLocaleString()}{tr(" Units Done\n                                    ")}</Badge>
                                 )}
                                 {toNum(containerHeader?.OutSourceDaysInfo) > 0 && (
-                                    <Badge bg="secondary" title="Informational only in Target Plan; zero floor reporting">
-                                        Outsource Plan Info: {containerHeader.OutSourceDaysInfo}d
+                                    <Badge bg="secondary" title={tr("Informational only in Target Plan; zero floor reporting")}>{tr("\n                                        Outsource Plan Info: ")}{containerHeader.OutSourceDaysInfo}d
                                     </Badge>
                                 )}
                             </h5>
                         </div>
                         {containerHeader && (
                             <div className="d-flex flex-wrap gap-3 small text-light">
-                                <span><FaCalendarAlt className="me-1" />Insp: <strong>{formatDate(containerHeader.InspectionDate)}</strong></span>
-                                <span>Plan: <strong>{formatDate(containerHeader.PlanStartDate)} &rarr; {formatDate(containerHeader.PlanEndDate)}</strong></span>
-                                <span>Actual: <strong>{formatDate(containerHeader.ActualStartDate)} &rarr; {formatDate(containerHeader.ActualEndDate)}</strong></span>
+                                <span><FaCalendarAlt className="me-1" />{tr("Insp: ")}<strong>{formatDate(containerHeader.InspectionDate)}</strong></span>
+                                <span>{tr("Plan: ")}<strong>{formatDate(containerHeader.PlanStartDate)} &rarr; {formatDate(containerHeader.PlanEndDate)}</strong></span>
+                                <span>{tr("Actual: ")}<strong>{formatDate(containerHeader.ActualStartDate)} &rarr; {formatDate(containerHeader.ActualEndDate)}</strong></span>
                             </div>
                         )}
                     </div>
@@ -1710,7 +1683,7 @@ const ContainerComparisonReport = () => {
                     {containerLoading ? (
                         <div className="text-center py-5">
                             <Spinner animation="border" variant="primary" />
-                            <div className="mt-2 text-muted small">Loading 13-stage timeline &amp; item breakdown...</div>
+                            <div className="mt-2 text-muted small">{tr("Loading 13-stage timeline & item breakdown...")}</div>
                         </div>
                     ) : (
                         <>
@@ -1718,19 +1691,19 @@ const ContainerComparisonReport = () => {
                             {containerHeader && (
                                 <div className="d-flex flex-wrap gap-2 mb-3">
                                     <div className="px-3 py-1 border rounded bg-white d-flex align-items-center gap-2 small">
-                                        <span className="text-muted">Order:</span>
-                                        <strong>{containerHeader.ItemCount} items / {toNum(containerHeader.TotalQty)} pcs</strong>
+                                        <span className="text-muted">{tr("Order:")}</span>
+                                        <strong>{containerHeader.ItemCount}{tr(" items / ")}{toNum(containerHeader.TotalQty)}{tr(" pcs")}</strong>
                                         {containerHeader.ContractNos && <span className="text-muted">({containerHeader.ContractNos})</span>}
                                     </div>
                                     <div className="px-3 py-1 border rounded bg-white d-flex align-items-center gap-2 small">
-                                        <span className="text-muted">Stages:</span>
+                                        <span className="text-muted">{tr("Stages:")}</span>
                                         <strong className="text-success">{containerHeader.CompletedStagesCount} / {containerHeader.TotalStagesCount}</strong>
                                         {toNum(containerHeader.DelayedStagesCount) > 0 && (
-                                            <span className="text-danger fw-bold">({containerHeader.DelayedStagesCount} delayed)</span>
+                                            <span className="text-danger fw-bold">({containerHeader.DelayedStagesCount}{tr(" delayed)")}</span>
                                         )}
                                     </div>
                                     <div className="px-3 py-1 border rounded bg-white d-flex align-items-center gap-2 small">
-                                        <span className="text-muted">Variance:</span>
+                                        <span className="text-muted">{tr("Variance:")}</span>
                                         {getVariancePill(containerHeader.ScheduleVarianceDays)}
                                         <span className="text-muted">{containerHeader.IsDeadlineExceeded ? "Exceeds Insp." : "Within Insp."}</span>
                                     </div>
@@ -1741,22 +1714,19 @@ const ContainerComparisonReport = () => {
                             <Nav variant="pills" activeKey={containerActiveTab} onSelect={(k) => setContainerActiveTab(k || "pipeline")} className="mb-2 bg-white p-2 rounded shadow-sm gap-2">
                                 <Nav.Item>
                                     <Nav.Link eventKey="pipeline" className="py-1 px-3 small fw-semibold">
-                                        <FaProjectDiagram className="me-1" /> 13-Stage Pipeline
-                                    </Nav.Link>
+                                        <FaProjectDiagram className="me-1" />{tr(" 13-Stage Pipeline\n                                    ")}</Nav.Link>
                                 </Nav.Item>
                                 <Nav.Item>
                                     <Nav.Link eventKey="charts" className="py-1 px-3 small fw-semibold">
-                                        <FaChartBar className="me-1" /> Gantt &amp; Variance
-                                    </Nav.Link>
+                                        <FaChartBar className="me-1" />{tr(" Gantt & Variance\n                                    ")}</Nav.Link>
                                 </Nav.Item>
                                 <Nav.Item>
                                     <Nav.Link eventKey="table" className="py-1 px-3 small fw-semibold">
-                                        <FaListUl className="me-1" /> Comparison Table
-                                    </Nav.Link>
+                                        <FaListUl className="me-1" />{tr(" Comparison Table\n                                    ")}</Nav.Link>
                                 </Nav.Item>
                                 <Nav.Item>
                                     <Nav.Link eventKey="items" className="py-1 px-3 small fw-semibold">
-                                        <FaBoxes className="me-1" /> Items ({containerItems.length})
+                                        <FaBoxes className="me-1" />{tr(" Items (")}{containerItems.length})
                                     </Nav.Link>
                                 </Nav.Item>
                             </Nav>
@@ -1788,13 +1758,13 @@ const ContainerComparisonReport = () => {
                                             <thead className="table-light">
                                                 <tr>
                                                     <th># / Stage</th>
-                                                    <th>Plan Window</th>
-                                                    <th>Actual Window</th>
-                                                    <th className="text-end">Done / Target</th>
-                                                    <th className="text-end">Pending</th>
-                                                    <th style={{ minWidth: 110 }}>Progress</th>
-                                                    <th className="text-center">Variance</th>
-                                                    <th className="text-center">Status</th>
+                                                    <th>{tr("Plan Window")}</th>
+                                                    <th>{tr("Actual Window")}</th>
+                                                    <th className="text-end">{tr("Done / Target")}</th>
+                                                    <th className="text-end">{tr("Pending")}</th>
+                                                    <th style={{ minWidth: 110 }}>{tr("Progress")}</th>
+                                                    <th className="text-center">{tr("Variance")}</th>
+                                                    <th className="text-center">{tr("Status")}</th>
                                                 </tr>
                                             </thead>
                                             <tbody>
@@ -1814,8 +1784,8 @@ const ContainerComparisonReport = () => {
                                                                     <div className="d-flex align-items-center gap-1 fw-bold">
                                                                         <span className="badge bg-dark">#{st.DepartmentSequence}</span>
                                                                         <span>{st.DepartmentName}</span>
-                                                                        {st.IsParallel && <span className="badge" style={{ fontSize: "0.62rem", background: "#fdf2f8", color: "#be185d" }}>Parallel</span>}
-                                                                        {st.IsMachineTracking && <span className="badge bg-light text-secondary border" style={{ fontSize: "0.62rem" }}>Machine</span>}
+                                                                        {st.IsParallel && <span className="badge" style={{ fontSize: "0.62rem", background: "#fdf2f8", color: "#be185d" }}>{tr("Parallel")}</span>}
+                                                                        {st.IsMachineTracking && <span className="badge bg-light text-secondary border" style={{ fontSize: "0.62rem" }}>{tr("Machine")}</span>}
                                                                     </div>
                                                                 </td>
                                                                 <td className="small text-muted">
@@ -1850,8 +1820,8 @@ const ContainerComparisonReport = () => {
                                     <Col xs={12}>
                                         <Card className="border-0 shadow-sm">
                                             <Card.Header className="bg-white py-2 d-flex justify-content-between align-items-center">
-                                                <span className="fw-bold small">Planned vs. Actual Timeline Gantt Chart (Click Any Bar to Drill Into Stage Items &amp; Logs)</span>
-                                                <span className="small text-muted">Purple: Planned Window | Green/Amber/Red: Actual Window</span>
+                                                <span className="fw-bold small">{tr("Planned vs. Actual Timeline Gantt Chart (Click Any Bar to Drill Into Stage Items & Logs)")}</span>
+                                                <span className="small text-muted">{tr("Purple: Planned Window | Green/Amber/Red: Actual Window")}</span>
                                             </Card.Header>
                                             <Card.Body className="p-2">
                                                 {containerGanttChart.hasDates ? (
@@ -1862,9 +1832,7 @@ const ContainerComparisonReport = () => {
                                                         height={460}
                                                     />
                                                 ) : (
-                                                    <div className="text-center py-5 text-muted small">
-                                                        No Planned dates or Actual timestamps recorded yet for this container.
-                                                    </div>
+                                                    <div className="text-center py-5 text-muted small">{tr("\n                                                        No Planned dates or Actual timestamps recorded yet for this container.\n                                                    ")}</div>
                                                 )}
                                             </Card.Body>
                                         </Card>
@@ -1872,7 +1840,7 @@ const ContainerComparisonReport = () => {
                                     <Col xs={12}>
                                         <Card className="border-0 shadow-sm">
                                             <Card.Header className="bg-white py-2">
-                                                <span className="fw-bold small">Planned Days vs. Actual Duration Days &amp; Stage Completed Qty</span>
+                                                <span className="fw-bold small">{tr("Planned Days vs. Actual Duration Days & Stage Completed Qty")}</span>
                                             </Card.Header>
                                             <Card.Body className="p-2">
                                                 <ReactApexChart
@@ -1895,18 +1863,18 @@ const ContainerComparisonReport = () => {
                                             <Table hover size="sm" className="mb-0 align-middle" style={{ fontSize: "0.82rem" }}>
                                                 <thead className="table-light">
                                                     <tr>
-                                                        <th>Seq</th>
-                                                        <th>Department Stage</th>
-                                                        <th className="text-center">Plan Days</th>
-                                                        <th>Plan Window</th>
-                                                        <th className="text-center">Actual Days</th>
-                                                        <th>Actual Start &rarr; End/Last</th>
-                                                        <th className="text-center">Start Var</th>
-                                                        <th className="text-center">End Var</th>
-                                                        <th className="text-end">Done / Target</th>
-                                                        <th className="text-end">Backlog</th>
-                                                        <th className="text-center">Status</th>
-                                                        <th className="text-center">Logs</th>
+                                                        <th>{tr("Seq")}</th>
+                                                        <th>{tr("Department Stage")}</th>
+                                                        <th className="text-center">{tr("Plan Days")}</th>
+                                                        <th>{tr("Plan Window")}</th>
+                                                        <th className="text-center">{tr("Actual Days")}</th>
+                                                        <th>{tr("Actual Start → End/Last")}</th>
+                                                        <th className="text-center">{tr("Start Var")}</th>
+                                                        <th className="text-center">{tr("End Var")}</th>
+                                                        <th className="text-end">{tr("Done / Target")}</th>
+                                                        <th className="text-end">{tr("Backlog")}</th>
+                                                        <th className="text-center">{tr("Status")}</th>
+                                                        <th className="text-center">{tr("Logs")}</th>
                                                     </tr>
                                                 </thead>
                                                 <tbody>
@@ -1927,8 +1895,7 @@ const ContainerComparisonReport = () => {
                                                             <td className="text-end fw-semibold text-danger">{toNum(st.PendingBacklog)}</td>
                                                             <td className="text-center">{getHealthBadge(st.StageStatus)}</td>
                                                             <td className="text-center">
-                                                                <Button size="sm" variant="outline-primary" style={{ fontSize: "0.72rem" }}>
-                                                                    Drill ({toNum(st.EntryLogsCount)})
+                                                                <Button size="sm" variant="outline-primary" style={{ fontSize: "0.72rem" }}>{tr("\n                                                                    Drill (")}{toNum(st.EntryLogsCount)})
                                                                 </Button>
                                                             </td>
                                                         </tr>
@@ -1943,24 +1910,22 @@ const ContainerComparisonReport = () => {
                             {/* TAB 4: Item-Wise End-to-End Matrix */}
                             {containerActiveTab === "items" && (
                                 <Card className="border-0 shadow-sm">
-                                    <Card.Header className="bg-white py-2 small text-muted">
-                                        Kisi bhi Item par click karke us Item ki Start (Wood Issue) &rarr; End (Packing) 13-stage history dekhein:
-                                    </Card.Header>
+                                    <Card.Header className="bg-white py-2 small text-muted">{tr("\n                                        Kisi bhi Item par click karke us Item ki Start (Wood Issue) → End (Packing) 13-stage history dekhein:\n                                    ")}</Card.Header>
                                     <Card.Body className="p-0">
                                         <div className="table-responsive">
                                             <Table hover size="sm" className="mb-0 align-middle" style={{ fontSize: "0.82rem" }}>
                                                 <thead className="table-light">
                                                     <tr>
-                                                        <th>Item Code &amp; Name</th>
-                                                        <th>Contract #</th>
-                                                        <th className="text-center">Order Qty</th>
-                                                        <th>Plan Window</th>
-                                                        <th>Actual Window</th>
-                                                        <th className="text-center">Stages Done</th>
-                                                        <th className="text-center">Delayed</th>
-                                                        <th>Current Stage</th>
-                                                        <th style={{ minWidth: 150 }}>Done / Target Qty</th>
-                                                        <th className="text-center">Inspect</th>
+                                                        <th>{tr("Item Code & Name")}</th>
+                                                        <th>{tr("Contract #")}</th>
+                                                        <th className="text-center">{tr("Order Qty")}</th>
+                                                        <th>{tr("Plan Window")}</th>
+                                                        <th>{tr("Actual Window")}</th>
+                                                        <th className="text-center">{tr("Stages Done")}</th>
+                                                        <th className="text-center">{tr("Delayed")}</th>
+                                                        <th>{tr("Current Stage")}</th>
+                                                        <th style={{ minWidth: 150 }}>{tr("Done / Target Qty")}</th>
+                                                        <th className="text-center">{tr("Inspect")}</th>
                                                     </tr>
                                                 </thead>
                                                 <tbody>
@@ -1987,9 +1952,7 @@ const ContainerComparisonReport = () => {
                                                                 <div className="small fw-bold mb-1">
                                                                     {toNum(it.TotalCompletedUnits).toLocaleString()} / {toNum(it.TotalTargetUnits).toLocaleString()}
                                                                 </div>
-                                                                <div className="text-muted" style={{ fontSize: "0.7rem" }}>
-                                                                    Packed: {toNum(it.PackingDoneQty)} / {toNum(it.OrderQty)} pcs
-                                                                </div>
+                                                                <div className="text-muted" style={{ fontSize: "0.7rem" }}>{tr("\n                                                                    Packed: ")}{toNum(it.PackingDoneQty)} / {toNum(it.OrderQty)}{tr(" pcs\n                                                                ")}</div>
                                                                 <ProgressBar
                                                                     now={toNum(it.TotalTargetUnits) > 0 ? (toNum(it.TotalCompletedUnits) * 100) / toNum(it.TotalTargetUnits) : 0}
                                                                     variant="info"
@@ -1998,9 +1961,7 @@ const ContainerComparisonReport = () => {
                                                                 />
                                                             </td>
                                                             <td className="text-center">
-                                                                <Button size="sm" variant="outline-dark" style={{ fontSize: "0.72rem" }}>
-                                                                    13-Stage View &rarr;
-                                                                </Button>
+                                                                <Button size="sm" variant="outline-dark" style={{ fontSize: "0.72rem" }}>{tr("\n                                                                    13-Stage View →\n                                                                ")}</Button>
                                                             </td>
                                                         </tr>
                                                     ))}
@@ -2014,7 +1975,7 @@ const ContainerComparisonReport = () => {
                     )}
                 </Modal.Body>
                 <Modal.Footer className="py-2 bg-white">
-                    <Button variant="secondary" size="sm" onClick={() => setContainerModalOpen(false)}>Close</Button>
+                    <Button variant="secondary" size="sm" onClick={() => setContainerModalOpen(false)}>{tr("Close")}</Button>
                 </Modal.Footer>
             </Modal>
 
@@ -2031,11 +1992,9 @@ const ContainerComparisonReport = () => {
             >
                 <Modal.Header closeButton className="bg-primary text-white py-2 px-3">
                     <div>
-                        <div className="small text-white-50">
-                            Container {selectedContainer?.ContainerNumber} &rarr; Item Start-to-End Flow
-                        </div>
+                        <div className="small text-white-50">{tr("\n                            Container ")}{selectedContainer?.ContainerNumber}{tr(" → Item Start-to-End Flow\n                        ")}</div>
                         <h6 className="mb-0 fw-bold text-white">
-                            {selectedItem?.ItemCode} — {selectedItem?.ItemName} (Qty: {toNum(selectedItem?.OrderQty)})
+                            {selectedItem?.ItemCode} — {selectedItem?.ItemName}{tr(" (Qty: ")}{toNum(selectedItem?.OrderQty)})
                         </h6>
                     </div>
                 </Modal.Header>
@@ -2047,15 +2006,15 @@ const ContainerComparisonReport = () => {
                             <Table hover size="sm" className="mb-0 align-middle" style={{ fontSize: "0.82rem" }}>
                                 <thead className="table-light">
                                     <tr>
-                                        <th>Seq</th>
-                                        <th>Stage</th>
-                                        <th>Plan ({selectedItem?.ItemCode})</th>
-                                        <th>Actual Start &rarr; End</th>
-                                        <th className="text-end">Done / Target</th>
-                                        <th className="text-center">End Var</th>
-                                        <th className="text-end">Backlog</th>
-                                        <th className="text-center">Status</th>
-                                        <th className="text-center">Logs</th>
+                                        <th>{tr("Seq")}</th>
+                                        <th>{tr("Stage")}</th>
+                                        <th>{tr("Plan (")}{selectedItem?.ItemCode})</th>
+                                        <th>{tr("Actual Start → End")}</th>
+                                        <th className="text-end">{tr("Done / Target")}</th>
+                                        <th className="text-center">{tr("End Var")}</th>
+                                        <th className="text-end">{tr("Backlog")}</th>
+                                        <th className="text-center">{tr("Status")}</th>
+                                        <th className="text-center">{tr("Logs")}</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -2074,8 +2033,7 @@ const ContainerComparisonReport = () => {
                                             <td className="text-end fw-bold text-danger">{toNum(st.PendingBacklog)} {st.UnitLabel}</td>
                                             <td className="text-center">{getHealthBadge(st.StageStatus)}</td>
                                             <td className="text-center">
-                                                <Button size="sm" variant="outline-primary" style={{ fontSize: "0.72rem" }}>
-                                                    Open ({toNum(st.EntryLogsCount)})
+                                                <Button size="sm" variant="outline-primary" style={{ fontSize: "0.72rem" }}>{tr("\n                                                    Open (")}{toNum(st.EntryLogsCount)})
                                                 </Button>
                                             </td>
                                         </tr>
@@ -2087,8 +2045,7 @@ const ContainerComparisonReport = () => {
                 </Modal.Body>
                 <Modal.Footer className="py-2">
                     <Button variant="outline-secondary" size="sm" onClick={() => setItemModalOpen(false)}>
-                        <FaArrowLeft className="me-1" /> Back to Container
-                    </Button>
+                        <FaArrowLeft className="me-1" />{tr(" Back to Container\n                    ")}</Button>
                 </Modal.Footer>
             </Modal>
 
@@ -2107,16 +2064,14 @@ const ContainerComparisonReport = () => {
                 <Modal.Header closeButton className="bg-secondary text-white py-2 px-3">
                     <div className="w-100 d-flex justify-content-between align-items-center flex-wrap gap-2 pe-2">
                         <div>
-                            <div className="small text-light opacity-75">
-                                Level 3 &bull; Container {selectedContainer?.ContainerNumber} &rarr; Stage #{selectedStage?.DepartmentSequence} {selectedStage?.DepartmentName}
+                            <div className="small text-light opacity-75">{tr("\n                                Level 3 • Container ")}{selectedContainer?.ContainerNumber}{tr(" → Stage #")}{selectedStage?.DepartmentSequence} {selectedStage?.DepartmentName}
                                 {stageFilterItemId ? " (Single Item Filter Active)" : ""}
                             </div>
                             <h5 className="mb-0 fw-bold text-white">
-                                {selectedStage?.DepartmentName} — Item-by-Item Planned vs. Actual &amp; Backlog
-                            </h5>
+                                {selectedStage?.DepartmentName}{tr(" — Item-by-Item Planned vs. Actual & Backlog\n                            ")}</h5>
                         </div>
                         <Button variant="light" size="sm" onClick={() => openLogsModal(null)} disabled={stageFloorLogs.length === 0}>
-                            <FaCogs className="me-1" /> View All Floor Logs ({stageFloorLogs.length})
+                            <FaCogs className="me-1" />{tr(" View All Floor Logs (")}{stageFloorLogs.length})
                         </Button>
                     </div>
                 </Modal.Header>
@@ -2124,7 +2079,7 @@ const ContainerComparisonReport = () => {
                     {stageLoading ? (
                         <div className="text-center py-5">
                             <Spinner animation="border" variant="primary" />
-                            <div className="mt-2 small text-muted">Fetching item breakdown &amp; machine/batch floor logs...</div>
+                            <div className="mt-2 small text-muted">{tr("Fetching item breakdown & machine/batch floor logs...")}</div>
                         </div>
                     ) : (
                         <>
@@ -2133,9 +2088,9 @@ const ContainerComparisonReport = () => {
                                     <Col md={3} sm={6}>
                                         <Card className="border-0 shadow-sm">
                                             <Card.Body className="py-2 px-3">
-                                                <div className="small text-muted">Planned Window</div>
+                                                <div className="small text-muted">{tr("Planned Window")}</div>
                                                 <div className="fw-bold small">
-                                                    {selectedStage.PlanStart ? `${formatDate(selectedStage.PlanStart)} → ${formatDate(selectedStage.PlanEnd)} (${toNum(selectedStage.PlannedDays)}d)` : "No Plan"}
+                                                    {selectedStage.PlanStart ? `${formatDate(selectedStage.PlanStart)} → ${formatDate(selectedStage.PlanEnd)} (${toNum(selectedStage.PlannedDays)}d)` : tr("No Plan")}
                                                 </div>
                                             </Card.Body>
                                         </Card>
@@ -2143,9 +2098,9 @@ const ContainerComparisonReport = () => {
                                     <Col md={3} sm={6}>
                                         <Card className="border-0 shadow-sm">
                                             <Card.Body className="py-2 px-3">
-                                                <div className="small text-muted">Actual Window</div>
+                                                <div className="small text-muted">{tr("Actual Window")}</div>
                                                 <div className="fw-bold small text-primary">
-                                                    {selectedStage.ActualStart ? `${formatDate(selectedStage.ActualStart)} → ${formatDate(selectedStage.ActualEnd || selectedStage.LastActivityDate)}` : "Not Started"}
+                                                    {selectedStage.ActualStart ? `${formatDate(selectedStage.ActualStart)} → ${formatDate(selectedStage.ActualEnd || selectedStage.LastActivityDate)}` : tr("Not Started")}
                                                 </div>
                                             </Card.Body>
                                         </Card>
@@ -2153,10 +2108,10 @@ const ContainerComparisonReport = () => {
                                     <Col md={3} sm={6}>
                                         <Card className="border-0 shadow-sm">
                                             <Card.Body className="py-2 px-3">
-                                                <div className="small text-muted">Done vs Target / Backlog</div>
+                                                <div className="small text-muted">{tr("Done vs Target / Backlog")}</div>
                                                 <div className="fw-bold small">
                                                     {toNum(selectedStage.CompletedUnits)} / {toNum(selectedStage.TargetUnits)} {selectedStage.UnitLabel}{" "}
-                                                    <span className="text-danger">({toNum(selectedStage.PendingBacklog)} left)</span>
+                                                    <span className="text-danger">({toNum(selectedStage.PendingBacklog)}{tr(" left)")}</span>
                                                 </div>
                                             </Card.Body>
                                         </Card>
@@ -2164,7 +2119,7 @@ const ContainerComparisonReport = () => {
                                     <Col md={3} sm={6}>
                                         <Card className="border-0 shadow-sm">
                                             <Card.Body className="py-2 px-3">
-                                                <div className="small text-muted">Schedule Variance &amp; Source</div>
+                                                <div className="small text-muted">{tr("Schedule Variance & Source")}</div>
                                                 <div className="d-flex align-items-center gap-2 mt-1">
                                                     {getVariancePill(selectedStage.EndVarianceDays)}
                                                     <span className="badge bg-light text-dark border" style={{ fontSize: "0.7rem" }}>{selectedStage.DataSource}</span>
@@ -2179,8 +2134,8 @@ const ContainerComparisonReport = () => {
                             {stageItemBreakdown.length > 0 && (
                                 <Card className="border-0 shadow-sm mb-3">
                                     <Card.Header className="bg-white py-2 small fw-bold d-flex justify-content-between">
-                                        <span>Item Completed vs. Pending Qty inside {selectedStage?.DepartmentName} (Click Bar for Floor Logs)</span>
-                                        <span className="text-muted fw-normal">{stageItemBreakdown.length} items</span>
+                                        <span>{tr("Item Completed vs. Pending Qty inside ")}{selectedStage?.DepartmentName}{tr(" (Click Bar for Floor Logs)")}</span>
+                                        <span className="text-muted fw-normal">{stageItemBreakdown.length}{tr(" items")}</span>
                                     </Card.Header>
                                     <Card.Body className="p-2">
                                         <ReactApexChart
@@ -2195,23 +2150,23 @@ const ContainerComparisonReport = () => {
 
                             <Card className="border-0 shadow-sm">
                                 <Card.Header className="bg-white py-2 small fw-bold d-flex justify-content-between align-items-center">
-                                    <span>Items in {selectedStage?.DepartmentName} (Click Item / View Logs for Granular Timestamps)</span>
-                                    <span className="text-muted fw-normal">{stageFloorLogs.length} floor log entries found</span>
+                                    <span>{tr("Items in ")}{selectedStage?.DepartmentName}{tr(" (Click Item / View Logs for Granular Timestamps)")}</span>
+                                    <span className="text-muted fw-normal">{stageFloorLogs.length}{tr(" floor log entries found")}</span>
                                 </Card.Header>
                                 <Card.Body className="p-0">
                                     <div className="table-responsive">
                                         <Table hover size="sm" className="mb-0 align-middle" style={{ fontSize: "0.82rem" }}>
                                             <thead className="table-light">
                                                 <tr>
-                                                    <th>Item Code &amp; Name</th>
-                                                    <th>Contract #</th>
-                                                    <th>Plan Window</th>
-                                                    <th>Actual Start &rarr; End</th>
-                                                    <th className="text-end">Done / Target</th>
-                                                    <th className="text-end">Backlog</th>
-                                                    <th className="text-center">End Var</th>
-                                                    <th className="text-center">Source</th>
-                                                    <th className="text-center">Audit Logs</th>
+                                                    <th>{tr("Item Code & Name")}</th>
+                                                    <th>{tr("Contract #")}</th>
+                                                    <th>{tr("Plan Window")}</th>
+                                                    <th>{tr("Actual Start → End")}</th>
+                                                    <th className="text-end">{tr("Done / Target")}</th>
+                                                    <th className="text-end">{tr("Backlog")}</th>
+                                                    <th className="text-center">{tr("End Var")}</th>
+                                                    <th className="text-center">{tr("Source")}</th>
+                                                    <th className="text-center">{tr("Audit Logs")}</th>
                                                 </tr>
                                             </thead>
                                             <tbody>
@@ -2237,8 +2192,7 @@ const ContainerComparisonReport = () => {
                                                                 <span className="badge bg-light text-dark border" style={{ fontSize: "0.7rem" }}>{item.DataSource}</span>
                                                             </td>
                                                             <td className="text-center">
-                                                                <Button size="sm" variant="outline-dark" style={{ fontSize: "0.72rem" }}>
-                                                                    Logs ({itemLogCount}) &rarr;
+                                                                <Button size="sm" variant="outline-dark" style={{ fontSize: "0.72rem" }}>{tr("\n                                                                    Logs (")}{itemLogCount}) &rarr;
                                                                 </Button>
                                                             </td>
                                                         </tr>
@@ -2254,8 +2208,7 @@ const ContainerComparisonReport = () => {
                 </Modal.Body>
                 <Modal.Footer className="py-2">
                     <Button variant="outline-secondary" size="sm" onClick={() => setStageModalOpen(false)}>
-                        <FaArrowLeft className="me-1" /> Back
-                    </Button>
+                        <FaArrowLeft className="me-1" />{tr(" Back\n                    ")}</Button>
                 </Modal.Footer>
             </Modal>
 
@@ -2274,17 +2227,14 @@ const ContainerComparisonReport = () => {
                 <Modal.Header closeButton className="bg-dark text-white py-2 px-3">
                     <div className="w-100 d-flex justify-content-between align-items-center flex-wrap gap-2 pe-2">
                         <div>
-                            <div className="small text-info">
-                                Level 4 &bull; Container {selectedContainer?.ContainerNumber} &rarr; {selectedStage?.DepartmentName}
+                            <div className="small text-info">{tr("\n                                Level 4 • Container ")}{selectedContainer?.ContainerNumber} &rarr; {selectedStage?.DepartmentName}
                                 {logsFilterItem ? ` → ${logsFilterItem.ItemCode}` : ""}
                             </div>
-                            <h6 className="mb-0 fw-bold text-white">
-                                Granular Machine, Component &amp; Batch Floor Entry Audit Logs ({filteredFloorLogs.length})
+                            <h6 className="mb-0 fw-bold text-white">{tr("\n                                Granular Machine, Component & Batch Floor Entry Audit Logs (")}{filteredFloorLogs.length})
                             </h6>
                         </div>
                         <Button variant="outline-success" size="sm" onClick={exportLogsExcel} disabled={filteredFloorLogs.length === 0}>
-                            <FaFileExcel className="me-1" /> Export Logs
-                        </Button>
+                            <FaFileExcel className="me-1" />{tr(" Export Logs\n                        ")}</Button>
                     </div>
                 </Modal.Header>
                 <Modal.Body>
@@ -2294,7 +2244,7 @@ const ContainerComparisonReport = () => {
                                 <span className="input-group-text bg-white"><FaSearch className="text-muted" /></span>
                                 <Form.Control
                                     type="text"
-                                    placeholder="Filter component, machine, item code, user..."
+                                    placeholder={tr("Filter component, machine, item code, user...")}
                                     value={logsSearch}
                                     onChange={(e) => setLogsSearch(e.target.value)}
                                 />
@@ -2302,36 +2252,32 @@ const ContainerComparisonReport = () => {
                         </Col>
                         <Col md={7} className="d-flex justify-content-end gap-2">
                             {logsFilterItem && (
-                                <Button variant="outline-primary" size="sm" onClick={() => setLogsFilterItem(null)}>
-                                    Show All Items in {selectedStage?.DepartmentName}
+                                <Button variant="outline-primary" size="sm" onClick={() => setLogsFilterItem(null)}>{tr("\n                                    Show All Items in ")}{selectedStage?.DepartmentName}
                                 </Button>
                             )}
                             <span className="small text-muted align-self-center">
-                                <FaInfoCircle className="me-1" /> Shows live QR machine scans, component dates, &amp; batch transfer logs
-                            </span>
+                                <FaInfoCircle className="me-1" />{tr(" Shows live QR machine scans, component dates, & batch transfer logs\n                            ")}</span>
                         </Col>
                     </Row>
 
                     {filteredFloorLogs.length === 0 ? (
-                        <div className="text-center py-5 text-muted bg-white rounded shadow-sm">
-                            No floor entry logs recorded yet for this selection.
-                        </div>
+                        <div className="text-center py-5 text-muted bg-white rounded shadow-sm">{tr("\n                            No floor entry logs recorded yet for this selection.\n                        ")}</div>
                     ) : (
                         <div className="table-responsive bg-white rounded shadow-sm">
                             <Table hover size="sm" className="mb-0 align-middle" style={{ fontSize: "0.8rem" }}>
                                 <thead className="table-light">
                                     <tr>
-                                        <th>Log Type</th>
-                                        <th>Item</th>
-                                        <th>Component</th>
-                                        <th>Machine / Source</th>
-                                        <th className="text-center">Seq</th>
-                                        <th className="text-end">Qty / Batch</th>
-                                        <th>Start DateTime</th>
-                                        <th>End DateTime</th>
-                                        <th className="text-center">Duration</th>
-                                        <th className="text-center">Status</th>
-                                        <th>User</th>
+                                        <th>{tr("Log Type")}</th>
+                                        <th>{tr("Item")}</th>
+                                        <th>{tr("Component")}</th>
+                                        <th>{tr("Machine / Source")}</th>
+                                        <th className="text-center">{tr("Seq")}</th>
+                                        <th className="text-end">{tr("Qty / Batch")}</th>
+                                        <th>{tr("Start DateTime")}</th>
+                                        <th>{tr("End DateTime")}</th>
+                                        <th className="text-center">{tr("Duration")}</th>
+                                        <th className="text-center">{tr("Status")}</th>
+                                        <th>{tr("User")}</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -2346,7 +2292,7 @@ const ContainerComparisonReport = () => {
                                                 <div className="fw-semibold">{log.ItemCode || "-"}</div>
                                                 <div className="small text-muted text-truncate" style={{ maxWidth: 160 }}>{log.ItemName}</div>
                                             </td>
-                                            <td>{log.ComponentName || <span className="text-muted">Batch Level</span>}</td>
+                                            <td>{log.ComponentName || <span className="text-muted">{tr("Batch Level")}</span>}</td>
                                             <td className="fw-semibold">{log.MachineName || selectedStage?.DepartmentName}</td>
                                             <td className="text-center">{log.MachineSequence ?? "-"}</td>
                                             <td className="text-end fw-bold">{toNum(log.BatchQty)}</td>
@@ -2355,11 +2301,11 @@ const ContainerComparisonReport = () => {
                                             <td className="text-center">{formatDurationMins(log.DurationMinutes)}</td>
                                             <td className="text-center">
                                                 {log.IsCompleted ? (
-                                                    <span className="badge bg-success"><FaCheckCircle className="me-1" />Done</span>
+                                                    <span className="badge bg-success"><FaCheckCircle className="me-1" />{tr("Done")}</span>
                                                 ) : log.StartDate ? (
-                                                    <span className="badge bg-warning text-dark"><FaClock className="me-1" />Running</span>
+                                                    <span className="badge bg-warning text-dark"><FaClock className="me-1" />{tr("Running")}</span>
                                                 ) : (
-                                                    <span className="badge bg-secondary">Pending</span>
+                                                    <span className="badge bg-secondary">{tr("Pending")}</span>
                                                 )}
                                             </td>
                                             <td className="small">{log.EnteredByUser || "-"}</td>
@@ -2372,8 +2318,7 @@ const ContainerComparisonReport = () => {
                 </Modal.Body>
                 <Modal.Footer className="py-2">
                     <Button variant="outline-secondary" size="sm" onClick={() => setLogsModalOpen(false)}>
-                        <FaArrowLeft className="me-1" /> Back to Stage Breakdown
-                    </Button>
+                        <FaArrowLeft className="me-1" />{tr(" Back to Stage Breakdown\n                    ")}</Button>
                 </Modal.Footer>
             </Modal>
         </div>

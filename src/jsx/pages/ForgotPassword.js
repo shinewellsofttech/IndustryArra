@@ -2,7 +2,10 @@ import React from "react";
 import { Link } from "react-router-dom";
 // image
 import logo from "../../images/logo-full.png";
+import { useTranslation } from "react-i18next";
+import { tr } from "../../i18n/phraseTranslator";
 const ForgotPassword = ({ history }) => {
+  useTranslation();
   const onSubmit = (e) => {
     e.preventDefault();
     history.push("/dashboard");
@@ -22,11 +25,11 @@ const ForgotPassword = ({ history }) => {
                         <img src={logo} alt="" />
                       </Link>
                     </div>
-                    <h4 className="text-center mb-4 ">Forgot Password</h4>
+                    <h4 className="text-center mb-4 ">{tr("Forgot Password")}</h4>
                     <form onSubmit={(e) => onSubmit(e)}>
                       <div className="form-group">
                         <label className="">
-                          <strong>Email</strong>
+                          <strong>{tr("Email")}</strong>
                         </label>
                         <input
                           type="email"
@@ -38,9 +41,7 @@ const ForgotPassword = ({ history }) => {
                         <button
                           type="submit"
                           className="btn btn-primary btn-block"
-                        >
-                          SUBMIT
-                        </button>
+                        >{tr("\n                          SUBMIT\n                        ")}</button>
                       </div>
                     </form>
                   </div>

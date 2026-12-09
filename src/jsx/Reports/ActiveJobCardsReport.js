@@ -12,6 +12,8 @@ import {
 import { useNavigate } from "react-router-dom";
 import { API_WEB_URLS } from "../../constants/constAPI";
 import { Fn_FillListData, Fn_AddEditData } from "../../store/Functions";
+import { useTranslation } from "react-i18next";
+import { tr } from "../../i18n/phraseTranslator";
 
 // Format date time helper
 const formatDateTime = (ts) => {
@@ -40,6 +42,7 @@ const formatDuration = (totalMinutes) => {
 };
 
 const ActiveJobCardsReport = () => {
+  useTranslation();
   const dispatch = useDispatch();
   const navigate = useNavigate();
 
@@ -517,27 +520,22 @@ const ActiveJobCardsReport = () => {
             size="sm" 
             className="d-flex align-items-center gap-1"
             onClick={() => navigate(-1)}
-            title="Go back"
+            title={tr("Go back")}
           >
-            <FaArrowLeft size={12} /> Back
-          </Button>
+            <FaArrowLeft size={12} />{tr(" Back\n          ")}</Button>
           <div>
             <h4 className="mb-0 fw-bold text-dark d-flex align-items-center gap-2">
               <FaIndustry className="text-info" />
-              <span>ACTIVE JOB CARDS MONITOR</span>
+              <span>{tr("ACTIVE JOB CARDS MONITOR")}</span>
               {isLiveSyncing ? (
                 <Badge bg="info" className="fs-11 fw-normal d-flex align-items-center gap-1">
-                  <Spinner animation="border" size="sm" style={{ width: "0.7rem", height: "0.7rem" }} /> Live Syncing
-                </Badge>
+                  <Spinner animation="border" size="sm" style={{ width: "0.7rem", height: "0.7rem" }} />{tr(" Live Syncing\n                ")}</Badge>
               ) : (
                 <Badge bg="success" className="fs-11 fw-normal d-flex align-items-center gap-1">
-                  <span className="p-1 bg-white rounded-circle"></span> Live Tracking
-                </Badge>
+                  <span className="p-1 bg-white rounded-circle"></span>{tr(" Live Tracking\n                ")}</Badge>
               )}
             </h4>
-            <div className="text-muted small" style={{ fontSize: "0.8rem" }}>
-              Real-time production floor view of all in-progress, running, paused, and transitioning job cards.
-            </div>
+            <div className="text-muted small" style={{ fontSize: "0.8rem" }}>{tr("\n              Real-time production floor view of all in-progress, running, paused, and transitioning job cards.\n            ")}</div>
           </div>
         </div>
 
@@ -550,24 +548,21 @@ const ActiveJobCardsReport = () => {
             onClick={() => fetchReportData(false)}
             disabled={loading}
           >
-            <FaSync size={11} className={loading ? "fa-spin" : ""} /> Refresh
-          </Button>
+            <FaSync size={11} className={loading ? "fa-spin" : ""} />{tr(" Refresh\n          ")}</Button>
           <Button
             variant="outline-success"
             size="sm"
             className="d-flex align-items-center gap-1"
             onClick={exportToExcel}
           >
-            <FaFileExcel size={12} /> Excel
-          </Button>
+            <FaFileExcel size={12} />{tr(" Excel\n          ")}</Button>
           <Button
             variant="outline-secondary"
             size="sm"
             className="d-flex align-items-center gap-1"
             onClick={handlePrint}
           >
-            <FaPrint size={12} /> Print
-          </Button>
+            <FaPrint size={12} />{tr(" Print\n          ")}</Button>
         </div>
       </div>
 
@@ -581,9 +576,9 @@ const ActiveJobCardsReport = () => {
           >
             <Card.Body className="p-3 d-flex align-items-center justify-content-between">
               <div>
-                <span className="text-xs text-uppercase fw-bold text-info d-block mb-1">Total In-Process</span>
+                <span className="text-xs text-uppercase fw-bold text-info d-block mb-1">{tr("Total In-Process")}</span>
                 <h3 className="mb-0 fw-bold text-dark">{activeJobCardsList.length}</h3>
-                <span className="text-muted" style={{ fontSize: "0.75rem" }}>Running + Paused cards</span>
+                <span className="text-muted" style={{ fontSize: "0.75rem" }}>{tr("Running + Paused cards")}</span>
               </div>
               <div className="p-3 rounded-circle" style={{ background: "rgba(13, 202, 240, 0.15)" }}>
                 <FaIndustry className="text-info fs-4" />
@@ -600,9 +595,9 @@ const ActiveJobCardsReport = () => {
           >
             <Card.Body className="p-3 d-flex align-items-center justify-content-between">
               <div>
-                <span className="text-xs text-uppercase fw-bold text-success d-block mb-1">Actively Running</span>
+                <span className="text-xs text-uppercase fw-bold text-success d-block mb-1">{tr("Actively Running")}</span>
                 <h3 className="mb-0 fw-bold text-success">{runningMachines.length}</h3>
-                <span className="text-muted" style={{ fontSize: "0.75rem" }}>Machines machining now</span>
+                <span className="text-muted" style={{ fontSize: "0.75rem" }}>{tr("Machines machining now")}</span>
               </div>
               <div className="p-3 rounded-circle" style={{ background: "rgba(28, 200, 138, 0.15)" }}>
                 <FaPlay className="text-success fs-4" />
@@ -619,9 +614,9 @@ const ActiveJobCardsReport = () => {
           >
             <Card.Body className="p-3 d-flex align-items-center justify-content-between">
               <div>
-                <span className="text-xs text-uppercase fw-bold text-warning d-block mb-1">Paused / On-Hold</span>
+                <span className="text-xs text-uppercase fw-bold text-warning d-block mb-1">{tr("Paused / On-Hold")}</span>
                 <h3 className="mb-0 fw-bold text-warning">{pausedMachines.length}</h3>
-                <span className="text-muted" style={{ fontSize: "0.75rem" }}>Shift off, breaks, or hold</span>
+                <span className="text-muted" style={{ fontSize: "0.75rem" }}>{tr("Shift off, breaks, or hold")}</span>
               </div>
               <div className="p-3 rounded-circle" style={{ background: "rgba(246, 194, 62, 0.15)" }}>
                 <FaPauseCircle className="text-warning fs-4" />
@@ -638,9 +633,9 @@ const ActiveJobCardsReport = () => {
           >
             <Card.Body className="p-3 d-flex align-items-center justify-content-between">
               <div>
-                <span className="text-xs text-uppercase fw-bold text-danger d-block mb-1">Waiting Transition</span>
+                <span className="text-xs text-uppercase fw-bold text-danger d-block mb-1">{tr("Waiting Transition")}</span>
                 <h3 className="mb-0 fw-bold text-danger">{delayedTransitions.length}</h3>
-                <span className="text-muted" style={{ fontSize: "0.75rem" }}>Overdue transfer (&gt;{thresholdHours}h)</span>
+                <span className="text-muted" style={{ fontSize: "0.75rem" }}>{tr("Overdue transfer (>")}{thresholdHours}h)</span>
               </div>
               <div className="p-3 rounded-circle" style={{ background: "rgba(231, 74, 59, 0.15)" }}>
                 <FaClock className="text-danger fs-4" />
@@ -662,8 +657,7 @@ const ActiveJobCardsReport = () => {
                     active={activeTab === "ALL_ACTIVE"} 
                     onClick={() => setActiveTab("ALL_ACTIVE")}
                     className="py-1 px-3 small fw-semibold"
-                  >
-                    All Active ({activeJobCardsList.length})
+                  >{tr("\n                    All Active (")}{activeJobCardsList.length})
                   </Nav.Link>
                 </Nav.Item>
                 <Nav.Item>
@@ -671,8 +665,7 @@ const ActiveJobCardsReport = () => {
                     active={activeTab === "RUNNING"} 
                     onClick={() => setActiveTab("RUNNING")}
                     className="py-1 px-3 small fw-semibold"
-                  >
-                    Running ({runningMachines.length})
+                  >{tr("\n                    Running (")}{runningMachines.length})
                   </Nav.Link>
                 </Nav.Item>
                 <Nav.Item>
@@ -680,8 +673,7 @@ const ActiveJobCardsReport = () => {
                     active={activeTab === "PAUSED"} 
                     onClick={() => setActiveTab("PAUSED")}
                     className="py-1 px-3 small fw-semibold"
-                  >
-                    Paused ({pausedMachines.length})
+                  >{tr("\n                    Paused (")}{pausedMachines.length})
                   </Nav.Link>
                 </Nav.Item>
                 <Nav.Item>
@@ -689,8 +681,7 @@ const ActiveJobCardsReport = () => {
                     active={activeTab === "DELAYED"} 
                     onClick={() => setActiveTab("DELAYED")}
                     className="py-1 px-3 small fw-semibold"
-                  >
-                    Transitions ({delayedTransitions.length})
+                  >{tr("\n                    Transitions (")}{delayedTransitions.length})
                   </Nav.Link>
                 </Nav.Item>
               </Nav>
@@ -705,7 +696,7 @@ const ActiveJobCardsReport = () => {
                 <input
                   type="text"
                   className="form-control border-start-0"
-                  placeholder="Search Job Card, Shipment, Machine, Operator..."
+                  placeholder={tr("Search Job Card, Shipment, Machine, Operator...")}
                   value={searchText}
                   onChange={(e) => setSearchText(e.target.value)}
                 />
@@ -714,9 +705,7 @@ const ActiveJobCardsReport = () => {
                     variant="outline-secondary" 
                     size="sm" 
                     onClick={() => setSearchText("")}
-                  >
-                    Clear
-                  </Button>
+                  >{tr("\n                    Clear\n                  ")}</Button>
                 )}
               </div>
             </Col>
@@ -729,7 +718,7 @@ const ActiveJobCardsReport = () => {
                   value={selectedMachineFilter}
                   onChange={(e) => setSelectedMachineFilter(e.target.value)}
                 >
-                  <option value="ALL">All Machines</option>
+                  <option value="ALL">{tr("All Machines")}</option>
                   {uniqueMachines.map((m, idx) => (
                     <option key={idx} value={m}>{m}</option>
                   ))}
@@ -751,8 +740,7 @@ const ActiveJobCardsReport = () => {
               {activeTab === "DELAYED" ? filteredDelayedList.length : filteredActiveList.length}
             </Badge>
           </div>
-          <div className="text-muted small">
-            Last synced: {lastSyncTime.toLocaleTimeString()}
+          <div className="text-muted small">{tr("\n            Last synced: ")}{lastSyncTime.toLocaleTimeString()}
           </div>
         </Card.Header>
 
@@ -760,7 +748,7 @@ const ActiveJobCardsReport = () => {
           {loading ? (
             <div className="text-center py-5">
               <Spinner animation="border" variant="info" className="mb-2" />
-              <div className="text-muted small">Loading live floor job cards...</div>
+              <div className="text-muted small">{tr("Loading live floor job cards...")}</div>
             </div>
           ) : activeTab === "DELAYED" ? (
             // Delayed Transitions View
@@ -769,22 +757,20 @@ const ActiveJobCardsReport = () => {
                 <thead className="table-light">
                   <tr>
                     <th style={{ width: "60px" }} className="text-center">#</th>
-                    <th>Shipment No</th>
-                    <th>Job Card No</th>
-                    <th>Finished At Machine</th>
-                    <th>Finished Time</th>
-                    <th>Next Expected Machine</th>
-                    <th>Idle Lost Time</th>
-                    <th className="text-center" style={{ width: "120px" }}>Action</th>
+                    <th>{tr("Shipment No")}</th>
+                    <th>{tr("Job Card No")}</th>
+                    <th>{tr("Finished At Machine")}</th>
+                    <th>{tr("Finished Time")}</th>
+                    <th>{tr("Next Expected Machine")}</th>
+                    <th>{tr("Idle Lost Time")}</th>
+                    <th className="text-center" style={{ width: "120px" }}>{tr("Action")}</th>
                   </tr>
                 </thead>
                 <tbody>
                   {filteredDelayedList.length === 0 ? (
                     <tr>
                       <td colSpan="8" className="text-center text-muted py-5">
-                        <FaCheckCircle className="text-success mb-2 fs-3 d-block mx-auto" />
-                        No delayed transitions found. Production flow is running smoothly!
-                      </td>
+                        <FaCheckCircle className="text-success mb-2 fs-3 d-block mx-auto" />{tr("\n                        No delayed transitions found. Production flow is running smoothly!\n                      ")}</td>
                     </tr>
                   ) : (
                     filteredDelayedList.map((dt, idx) => (
@@ -799,7 +785,7 @@ const ActiveJobCardsReport = () => {
                             text="dark" 
                             style={{ cursor: "pointer" }} 
                             onClick={() => handleViewJobCardFlow(dt.jobCardMasterId, dt.jobCardNo)}
-                            title="Click to view process flow"
+                            title={tr("Click to view process flow")}
                           >
                             {dt.jobCardNo}
                           </Badge>
@@ -815,8 +801,7 @@ const ActiveJobCardsReport = () => {
                         </td>
                         <td>
                           <Badge bg="danger" className="p-2 fs-11">
-                            {dt.delayHours.toFixed(1)} hrs
-                          </Badge>
+                            {dt.delayHours.toFixed(1)}{tr(" hrs\n                          ")}</Badge>
                         </td>
                         <td className="text-center">
                           <Button
@@ -826,8 +811,7 @@ const ActiveJobCardsReport = () => {
                             style={{ fontSize: "0.75rem" }}
                             onClick={() => handleViewJobCardFlow(dt.jobCardMasterId, dt.jobCardNo)}
                           >
-                            <FaEye size={10} /> Flow
-                          </Button>
+                            <FaEye size={10} />{tr(" Flow\n                          ")}</Button>
                         </td>
                       </tr>
                     ))
@@ -842,24 +826,22 @@ const ActiveJobCardsReport = () => {
                 <thead className="table-light">
                   <tr>
                     <th style={{ width: "60px" }} className="text-center">#</th>
-                    <th>Job Card No</th>
-                    <th>Shipment No</th>
-                    <th>Assigned Machine</th>
-                    <th>Step #</th>
-                    <th>Operator</th>
-                    <th>Start / Event Time</th>
-                    <th>Duration / Notes</th>
-                    <th>Status</th>
-                    <th className="text-center" style={{ width: "160px" }}>Actions</th>
+                    <th>{tr("Job Card No")}</th>
+                    <th>{tr("Shipment No")}</th>
+                    <th>{tr("Assigned Machine")}</th>
+                    <th>{tr("Step #")}</th>
+                    <th>{tr("Operator")}</th>
+                    <th>{tr("Start / Event Time")}</th>
+                    <th>{tr("Duration / Notes")}</th>
+                    <th>{tr("Status")}</th>
+                    <th className="text-center" style={{ width: "160px" }}>{tr("Actions")}</th>
                   </tr>
                 </thead>
                 <tbody>
                   {filteredActiveList.length === 0 ? (
                     <tr>
                       <td colSpan="10" className="text-center text-muted py-5">
-                        <FaIndustry className="text-muted mb-2 fs-3 d-block mx-auto" />
-                        No active job cards found matching your criteria.
-                      </td>
+                        <FaIndustry className="text-muted mb-2 fs-3 d-block mx-auto" />{tr("\n                        No active job cards found matching your criteria.\n                      ")}</td>
                     </tr>
                   ) : (
                     filteredActiveList.map((item, idx) => (
@@ -871,7 +853,7 @@ const ActiveJobCardsReport = () => {
                             style={{ cursor: "pointer", fontSize: "0.82rem" }} 
                             className="px-2 py-1"
                             onClick={() => handleViewJobCardFlow(item.jobCardMasterId, item.jobCardNo)}
-                            title="Click to view full Job Card process flow"
+                            title={tr("Click to view full Job Card process flow")}
                           >
                             <FaRoute size={10} className="me-1" />
                             {item.jobCardNo}
@@ -888,8 +870,7 @@ const ActiveJobCardsReport = () => {
                           {item.machineCode && <div className="text-muted text-xs">{item.machineCode}</div>}
                         </td>
                         <td>
-                          <Badge bg="light" text="dark" className="border">
-                            Step {item.series}
+                          <Badge bg="light" text="dark" className="border">{tr("\n                            Step ")}{item.series}
                           </Badge>
                         </td>
                         <td>
@@ -923,10 +904,9 @@ const ActiveJobCardsReport = () => {
                               className="py-1 px-2 d-inline-flex align-items-center gap-1"
                               style={{ fontSize: "0.75rem" }}
                               onClick={() => handleViewJobCardFlow(item.jobCardMasterId, item.jobCardNo)}
-                              title="View Complete Process Flow"
+                              title={tr("View Complete Process Flow")}
                             >
-                              <FaEye size={10} /> Flow
-                            </Button>
+                              <FaEye size={10} />{tr(" Flow\n                            ")}</Button>
 
                             {/* Admin actions: Stop machine if running, Resume if paused */}
                             {isAdmin && item.type === "RUNNING" && (
@@ -943,9 +923,7 @@ const ActiveJobCardsReport = () => {
                                   <Spinner animation="border" size="sm" style={{ width: "0.7rem", height: "0.7rem" }} />
                                 ) : (
                                   <FaStop size={9} />
-                                )}
-                                Stop
-                              </Button>
+                                )}{tr("\n                                Stop\n                              ")}</Button>
                             )}
 
                             {isAdmin && item.type === "PAUSED" && (
@@ -962,9 +940,7 @@ const ActiveJobCardsReport = () => {
                                   <Spinner animation="border" size="sm" style={{ width: "0.7rem", height: "0.7rem" }} />
                                 ) : (
                                   <FaPlay size={8} />
-                                )}
-                                Resume
-                              </Button>
+                                )}{tr("\n                                Resume\n                              ")}</Button>
                             )}
                           </div>
                         </td>
@@ -982,8 +958,7 @@ const ActiveJobCardsReport = () => {
       <Modal show={showFlowModal} onHide={() => setShowFlowModal(false)} size="lg" centered>
         <Modal.Header closeButton className="bg-primary text-white">
           <Modal.Title className="text-white fw-bold h6 mb-0">
-            <FaRoute className="me-2 text-white" />
-            Job Card Process Flow: {selectedJobCardNo}
+            <FaRoute className="me-2 text-white" />{tr("\n            Job Card Process Flow: ")}{selectedJobCardNo}
           </Modal.Title>
         </Modal.Header>
         <Modal.Body className="p-3" style={{ minHeight: "220px", maxHeight: "65vh", overflowY: "auto" }}>
@@ -999,11 +974,11 @@ const ActiveJobCardsReport = () => {
                   <Table bordered hover className="align-middle mb-0 small">
                     <thead className="table-light">
                       <tr>
-                        <th style={{ width: "60px" }} className="text-center">Seq #</th>
-                        <th>Machine Name & Code</th>
-                        <th>Status</th>
-                        <th>Timestamps</th>
-                        <th>Operator</th>
+                        <th style={{ width: "60px" }} className="text-center">{tr("Seq #")}</th>
+                        <th>{tr("Machine Name & Code")}</th>
+                        <th>{tr("Status")}</th>
+                        <th>{tr("Timestamps")}</th>
+                        <th>{tr("Operator")}</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -1043,8 +1018,7 @@ const ActiveJobCardsReport = () => {
                               transitDelayRow = (
                                 <tr key={`delay-${idx}`} className="table-danger">
                                   <td colSpan="5" className="text-center py-1 text-danger font-w500 text-xs">
-                                    <FaExclamationTriangle className="me-1" />
-                                    TRANSIT IDLE DELAY: {diffHours.toFixed(1)} hrs between {prevStep.MachineName} and {step.MachineName}
+                                    <FaExclamationTriangle className="me-1" />{tr("\n                                    TRANSIT IDLE DELAY: ")}{diffHours.toFixed(1)}{tr(" hrs between ")}{prevStep.MachineName}{tr(" and ")}{step.MachineName}
                                   </td>
                                 </tr>
                               );
@@ -1069,21 +1043,21 @@ const ActiveJobCardsReport = () => {
                               <td>
                                 <div className="text-xs">
                                   {hasStarted ? (
-                                    <div><strong className="text-success">Start:</strong> {formatDateTime(step.StartTime)}</div>
+                                    <div><strong className="text-success">{tr("Start:")}</strong> {formatDateTime(step.StartTime)}</div>
                                   ) : (
-                                    <div className="text-muted">Not Started Yet</div>
+                                    <div className="text-muted">{tr("Not Started Yet")}</div>
                                   )}
                                   {hasEnded && (
-                                    <div className="mt-1"><strong className="text-danger">End:</strong> {formatDateTime(step.EndTime)}</div>
+                                    <div className="mt-1"><strong className="text-danger">{tr("End:")}</strong> {formatDateTime(step.EndTime)}</div>
                                   )}
                                   {Number(step.TotalPauseTime) > 0 && (
                                     <div className="text-muted mt-1">
-                                      <strong>Pause:</strong> {Math.floor(Number(step.TotalPauseTime) / 60)}h {Math.round(Number(step.TotalPauseTime) % 60)}m
+                                      <strong>{tr("Pause:")}</strong> {Math.floor(Number(step.TotalPauseTime) / 60)}h {Math.round(Number(step.TotalPauseTime) % 60)}m
                                     </div>
                                   )}
                                   {Number(step.TotalTimeTaken) > 0 && (
                                     <div className="text-success mt-1">
-                                      <strong>Net Runtime:</strong> {Math.floor(Number(step.TotalTimeTaken) / 60)}h {Math.round(Number(step.TotalTimeTaken) % 60)}m
+                                      <strong>{tr("Net Runtime:")}</strong> {Math.floor(Number(step.TotalTimeTaken) / 60)}h {Math.round(Number(step.TotalTimeTaken) % 60)}m
                                     </div>
                                   )}
                                 </div>
@@ -1099,13 +1073,11 @@ const ActiveJobCardsReport = () => {
               );
             })()
           ) : (
-            <p className="text-center text-muted py-4 mb-0">No process steps found for this Job Card.</p>
+            <p className="text-center text-muted py-4 mb-0">{tr("No process steps found for this Job Card.")}</p>
           )}
         </Modal.Body>
         <Modal.Footer className="py-2">
-          <Button variant="secondary" size="sm" onClick={() => setShowFlowModal(false)}>
-            Close
-          </Button>
+          <Button variant="secondary" size="sm" onClick={() => setShowFlowModal(false)}>{tr("\n            Close\n          ")}</Button>
         </Modal.Footer>
       </Modal>
     </div>

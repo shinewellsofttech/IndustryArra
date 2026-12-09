@@ -8,6 +8,7 @@ import { HubConnectionBuilder } from '@microsoft/signalr';
 import { FaFilter, FaSync, FaSitemap, FaInfoCircle, FaMousePointer, FaSearch } from 'react-icons/fa';
 import ReactFlow, { MiniMap, Controls, Background, MarkerType, Handle, Position } from 'reactflow';
 import 'reactflow/dist/style.css';
+import { tr } from "../../i18n/phraseTranslator";
 
 // Helper to sort nodes by InspectionDate (with fallback to Id)
 const sortByHistory = (a, b, descending = false) => {
@@ -34,9 +35,9 @@ const FlowCustomNode = memo(({ data }) => {
       />
       
       <div className="d-flex justify-content-between align-items-center mb-1 text-muted" style={{ fontSize: '9px', fontWeight: '600' }}>
-        <span>ID: #{node.Id}</span>
+        <span>{tr("ID: #")}{node.Id}</span>
         <Badge bg={node.IsActive ? "success" : "secondary"} style={{ fontSize: '8px', padding: '2px 4px' }}>
-          {node.IsActive ? "Active" : "Inactive"}
+          {node.IsActive ? tr("Active") : tr("Inactive")}
         </Badge>
       </div>
       
@@ -46,16 +47,16 @@ const FlowCustomNode = memo(({ data }) => {
       
       <div className="node-details-grid" style={{ fontSize: '10px', color: '#4a5568' }}>
         <div className="d-flex justify-content-between border-bottom border-light py-1">
-          <span>Qty:</span>
+          <span>{tr("Qty:")}</span>
           <strong>{node.Quantity}</strong>
         </div>
         <div className="d-flex justify-content-between border-bottom border-light py-1 text-truncate">
-          <span>Item:</span>
+          <span>{tr("Item:")}</span>
           <strong title={node.ItemName}>{node.ItemCode}</strong>
         </div>
         {node.ContractNo && (
           <div className="d-flex justify-content-between py-1">
-            <span>Contract:</span>
+            <span>{tr("Contract:")}</span>
             <strong className="text-primary">{node.ContractNo}</strong>
           </div>
         )}
@@ -63,23 +64,20 @@ const FlowCustomNode = memo(({ data }) => {
 
       <div className="d-flex flex-wrap gap-1 mt-1">
         {node.IsTikamoon && (
-          <span className="badge bg-info text-white" style={{ fontSize: '8px', padding: '2px 4px' }}>Tikamoon</span>
+          <span className="badge bg-info text-white" style={{ fontSize: '8px', padding: '2px 4px' }}>{tr("Tikamoon")}</span>
         )}
         {(!node.ContractNo || node.ContractNo.toLowerCase().includes('sample') || node.ItemName.toLowerCase().includes('sample')) && (
-          <span className="badge bg-warning text-dark" style={{ fontSize: '8px', padding: '2px 4px' }}>Sample</span>
+          <span className="badge bg-warning text-dark" style={{ fontSize: '8px', padding: '2px 4px' }}>{tr("Sample")}</span>
         )}
       </div>
 
       {node.MergeParentId && (
-        <div className="mt-1 text-muted" style={{ fontSize: '8px' }}>
-          🔗 Merged from #{node.MergeParentId}
+        <div className="mt-1 text-muted" style={{ fontSize: '8px' }}>{tr("\n          🔗 Merged from #")}{node.MergeParentId}
         </div>
       )}
 
       {isHighlighted && (
-        <div className="highlighted-tag text-center mt-1">
-          🎯 Active Container
-        </div>
+        <div className="highlighted-tag text-center mt-1">{tr("\n          🎯 Active Container\n        ")}</div>
       )}
 
       <Handle
@@ -504,7 +502,7 @@ export const Report_ContainerWise = () => {
                     <FaFilter className="text-primary fs-5" />
                     <FormControl
                       type="text"
-                      placeholder="Filter by Contract No, Item, or Container..."
+                      placeholder={tr("Filter by Contract No, Item, or Container...")}
                       value={searchVal}
                       onChange={handleSearchChange}
                       className="form-control-custom"
@@ -513,31 +511,25 @@ export const Report_ContainerWise = () => {
                   
                   {/* Segmented Filter Buttons */}
                   <div className="d-flex align-items-center gap-2">
-                    <span className="text-muted small">Show:</span>
+                    <span className="text-muted small">{tr("Show:")}</span>
                     <ButtonGroup size="sm">
                       <Button 
                         variant={filterType === 'all' ? 'primary' : 'outline-primary'} 
                         onClick={() => { setFilterType('all'); setCurrentPage(1); }}
-                      >
-                        All
-                      </Button>
+                      >{tr("\n                        All\n                      ")}</Button>
                       <Button 
                         variant={filterType === 'chain' ? 'primary' : 'outline-primary'} 
                         onClick={() => { setFilterType('chain'); setCurrentPage(1); }}
-                      >
-                        Chains Only
-                      </Button>
+                      >{tr("\n                        Chains Only\n                      ")}</Button>
                       <Button 
                         variant={filterType === 'no-chain' ? 'primary' : 'outline-primary'} 
                         onClick={() => { setFilterType('no-chain'); setCurrentPage(1); }}
-                      >
-                        Without Chain
-                      </Button>
+                      >{tr("\n                        Without Chain\n                      ")}</Button>
                     </ButtonGroup>
                   </div>
 
                   <div className="d-flex align-items-center gap-2">
-                    <span className="text-muted small">Items per page:</span>
+                    <span className="text-muted small">{tr("Items per page:")}</span>
                     <select 
                       className="form-select form-select-sm" 
                       style={{ width: '80px' }}
@@ -554,17 +546,16 @@ export const Report_ContainerWise = () => {
                     {isLiveSyncing ? (
                       <span className="badge bg-light text-primary border border-primary px-2 py-1 d-flex align-items-center gap-1 shadow-sm">
                         <span className="spinner-grow spinner-grow-sm text-primary" role="status" style={{ width: '0.5rem', height: '0.5rem' }}></span>
-                        <small>Syncing...</small>
+                        <small>{tr("Syncing...")}</small>
                       </span>
                     ) : (
-                      <span className="badge bg-light text-success border border-success px-2 py-1 d-flex align-items-center gap-1 shadow-sm" title="Real-time updates active">
+                      <span className="badge bg-light text-success border border-success px-2 py-1 d-flex align-items-center gap-1 shadow-sm" title={tr("Real-time updates active")}>
                         <span className="rounded-circle bg-success" style={{ width: '6px', height: '6px', display: 'inline-block' }}></span>
-                        <small>Live</small>
+                        <small>{tr("Live")}</small>
                       </span>
                     )}
                     <Button variant="outline-primary" onClick={() => fetchAllData(false)} disabled={loading} size="sm">
-                      <FaSync className="me-1" /> Refresh
-                    </Button>
+                      <FaSync className="me-1" />{tr(" Refresh\n                    ")}</Button>
                   </div>
                 </div>
               </Card.Body>
@@ -576,29 +567,28 @@ export const Report_ContainerWise = () => {
           <Col md={12}>
             <Card className="shadow-sm border-0">
               <Card.Header className="bg-primary text-white d-flex justify-content-between align-items-center">
-                <h5 className="mb-0 text-white">Active Contracts Inventory</h5>
+                <h5 className="mb-0 text-white">{tr("Active Contracts Inventory")}</h5>
                 <Badge bg="info" className="fs-6">
-                  {filteredContractGroups.length} Contracts
-                </Badge>
+                  {filteredContractGroups.length}{tr(" Contracts\n                ")}</Badge>
               </Card.Header>
               <Card.Body className="p-0">
                 {loading ? (
                   <div className="text-center p-5">
                     <Spinner animation="border" variant="primary" />
-                    <p className="mt-2 text-muted">Loading contracts...</p>
+                    <p className="mt-2 text-muted">{tr("Loading contracts...")}</p>
                   </div>
                 ) : paginatedGroups.length > 0 ? (
                   <div className="table-responsive">
                     <Table striped hover className="mb-0 custom-inventory-table align-middle">
                       <thead className="bg-light">
                         <tr>
-                          <th>Contract No</th>
-                          <th>Latest Inspection Date</th>
-                          <th>Active Containers Count</th>
-                          <th>Items Summary</th>
-                          <th>Total Qty</th>
-                          <th>Lineage Type</th>
-                          <th className="text-center">Action</th>
+                          <th>{tr("Contract No")}</th>
+                          <th>{tr("Latest Inspection Date")}</th>
+                          <th>{tr("Active Containers Count")}</th>
+                          <th>{tr("Items Summary")}</th>
+                          <th>{tr("Total Qty")}</th>
+                          <th>{tr("Lineage Type")}</th>
+                          <th className="text-center">{tr("Action")}</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -631,8 +621,7 @@ export const Report_ContainerWise = () => {
                                   size="sm"
                                   onClick={() => handleOpenFlowchart(group)}
                                 >
-                                  <FaSitemap className="me-1" /> View Flowchart
-                                </Button>
+                                  <FaSitemap className="me-1" />{tr(" View Flowchart\n                                ")}</Button>
                               </td>
                             </tr>
                           );
@@ -643,9 +632,7 @@ export const Report_ContainerWise = () => {
                     {/* Pagination Controls */}
                     {totalPages > 1 && (
                       <div className="d-flex justify-content-between align-items-center p-4 bg-light border-top">
-                        <div className="text-muted small">
-                          Showing { (currentPage - 1) * pageSize + 1 } to { Math.min(currentPage * pageSize, filteredContractGroups.length) } of { filteredContractGroups.length } contracts
-                        </div>
+                        <div className="text-muted small">{tr("\n                          Showing ")}{ (currentPage - 1) * pageSize + 1 }{tr(" to ")}{ Math.min(currentPage * pageSize, filteredContractGroups.length) }{tr(" of ")}{ filteredContractGroups.length }{tr(" contracts\n                        ")}</div>
                         <Pagination className="mb-0">
                           <Pagination.First onClick={() => handlePageChange(1)} disabled={currentPage === 1} />
                           <Pagination.Prev onClick={() => handlePageChange(currentPage - 1)} disabled={currentPage === 1} />
@@ -659,7 +646,7 @@ export const Report_ContainerWise = () => {
                 ) : (
                   <div className="text-center p-5 text-muted">
                    <FaSearch className="fa-3x mb-3 text-light-gray" />
-                    <h5>No active contracts found matching filters.</h5>
+                    <h5>{tr("No active contracts found matching filters.")}</h5>
                   </div>
                 )}
               </Card.Body>
@@ -679,9 +666,8 @@ export const Report_ContainerWise = () => {
           <Modal.Header closeButton className="bg-primary text-white">
             <Modal.Title className="text-white d-flex align-items-center gap-2">
               <FaSitemap />
-              <span>Container Lineage Map: {selectedContractName}</span>
-              <Badge bg="light" text="dark" className="fs-6 ms-2">
-                Roots Count: {selectedRoots.length}
+              <span>{tr("Container Lineage Map: ")}{selectedContractName}</span>
+              <Badge bg="light" text="dark" className="fs-6 ms-2">{tr("\n                Roots Count: ")}{selectedRoots.length}
               </Badge>
             </Modal.Title>
           </Modal.Header>
@@ -710,51 +696,50 @@ export const Report_ContainerWise = () => {
             {/* Right: Node Details Side Panel */}
             <div className="rf-side-details-panel shadow-sm bg-white border-start p-4">
               <h5 className="border-bottom pb-2 mb-3 d-flex align-items-center gap-2 text-primary">
-                <FaInfoCircle /> Node Details
-              </h5>
+                <FaInfoCircle />{tr(" Node Details\n              ")}</h5>
               
               {selectedNode ? (
                 <div className="table-responsive">
                   <table className="table table-bordered table-sm details-panel-table">
                     <tbody>
                       <tr>
-                        <th>Line ID</th>
+                        <th>{tr("Line ID")}</th>
                         <td className="fw-bold">#{selectedNode.Id}</td>
                       </tr>
                       <tr>
-                        <th>Container No</th>
+                        <th>{tr("Container No")}</th>
                         <td className="fw-bold">{selectedNode.ContainerNumber}</td>
                       </tr>
                       <tr>
-                        <th>Item Code</th>
+                        <th>{tr("Item Code")}</th>
                         <td>{selectedNode.ItemCode}</td>
                       </tr>
                       <tr>
-                        <th>Item Name</th>
+                        <th>{tr("Item Name")}</th>
                         <td style={{ fontSize: '11px' }}>{selectedNode.ItemName}</td>
                       </tr>
                       <tr>
-                        <th>Quantity</th>
+                        <th>{tr("Quantity")}</th>
                         <td className="fw-bold fs-6">{selectedNode.Quantity}</td>
                       </tr>
                       <tr>
-                        <th>Contract No</th>
+                        <th>{tr("Contract No")}</th>
                         <td className="text-primary fw-bold">{selectedNode.ContractNo || "N/A"}</td>
                       </tr>
                       <tr>
-                        <th>Active Status</th>
+                        <th>{tr("Active Status")}</th>
                         <td>
                           <Badge bg={selectedNode.IsActive ? "success" : "secondary"}>
-                            {selectedNode.IsActive ? "Active" : "Inactive"}
+                            {selectedNode.IsActive ? tr("Active") : tr("Inactive")}
                           </Badge>
                         </td>
                       </tr>
                       <tr>
-                        <th>Is Tikamoon</th>
-                        <td>{selectedNode.IsTikamoon ? "Yes" : "No"}</td>
+                        <th>{tr("Is Tikamoon")}</th>
+                        <td>{selectedNode.IsTikamoon ? tr("Yes") : tr("No")}</td>
                       </tr>
                       <tr>
-                        <th>Inspection Date</th>
+                        <th>{tr("Inspection Date")}</th>
                         <td style={{ fontSize: '11px' }}>
                           {selectedNode.InspectionDate 
                             ? new Date(selectedNode.InspectionDate).toLocaleString('en-GB') 
@@ -764,17 +749,17 @@ export const Report_ContainerWise = () => {
                       </tr>
                       {selectedNode.ParentIds && (
                         <tr>
-                          <th>Split Parent</th>
+                          <th>{tr("Split Parent")}</th>
                           <td>
-                            <Badge bg="light" text="dark">ID: #{selectedNode.ParentIds}</Badge>
+                            <Badge bg="light" text="dark">{tr("ID: #")}{selectedNode.ParentIds}</Badge>
                           </td>
                         </tr>
                       )}
                       {selectedNode.MergeParentId && (
                         <tr>
-                          <th>Merge Parent</th>
+                          <th>{tr("Merge Parent")}</th>
                           <td>
-                            <Badge bg="info" text="white">ID: #{selectedNode.MergeParentId}</Badge>
+                            <Badge bg="info" text="white">{tr("ID: #")}{selectedNode.MergeParentId}</Badge>
                           </td>
                         </tr>
                       )}
@@ -782,14 +767,12 @@ export const Report_ContainerWise = () => {
                   </table>
                   
                   <div className="alert alert-info mt-3 py-2 px-3 small border-0 shadow-none">
-                    <FaInfoCircle className="me-1" />
-                    Tip: Click any other card in the diagram to inspect its parameters.
-                  </div>
+                    <FaInfoCircle className="me-1" />{tr("\n                    Tip: Click any other card in the diagram to inspect its parameters.\n                  ")}</div>
                 </div>
               ) : (
                 <div className="text-center py-5 text-muted">
                   <FaMousePointer className="fs-2 mb-3 text-light-gray" />
-                  <p>Click on any node in the flowchart to view its detailed specifications.</p>
+                  <p>{tr("Click on any node in the flowchart to view its detailed specifications.")}</p>
                 </div>
               )}
             </div>

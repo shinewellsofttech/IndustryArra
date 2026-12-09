@@ -9,6 +9,8 @@ import ItemCard from '../Lezato/Order/ItemCard';
 import map from './../../../images/map.jpg';
 import pic1 from './../../../images/pic1.jpg';
 import profile1 from './../../../images/profile/p1.jpg';
+import { useTranslation } from "react-i18next";
+import { tr } from "../../../i18n/phraseTranslator";
 
 
 const ApexPieChart = loadable(() =>
@@ -16,14 +18,15 @@ const ApexPieChart = loadable(() =>
 );
 
 const OrderDetails = () =>{
+  useTranslation();
 	return(
 		<>
 			<div className="mb-sm-4 d-flex flex-wrap align-items-center text-head">
-				<h2 className="mb-3 me-auto">Order ID #001234124</h2>
+				<h2 className="mb-3 me-auto">{tr("Order ID #001234124")}</h2>
 				<div>
 					<ol className="breadcrumb">
-						<li className="breadcrumb-item active"><Link to={"#"}>Order</Link></li>
-						<li className="breadcrumb-item"><Link to={"#"}>Order Details</Link></li>
+						<li className="breadcrumb-item active"><Link to={"#"}>{tr("Order")}</Link></li>
+						<li className="breadcrumb-item"><Link to={"#"}>{tr("Order Details")}</Link></li>
 					</ol>
 				</div>
 			</div>	
@@ -54,9 +57,9 @@ const OrderDetails = () =>{
 											<img src={pic1} alt="" />
 										</div>
 										<div>
-											<span>Delivery guy</span>
-											<h4 className="mb-0">Louis Simatupang</h4>
-											<span className="text-primary">ID 412455</span>
+											<span>{tr("Delivery guy")}</span>
+											<h4 className="mb-0">{tr("Louis Simatupang")}</h4>
+											<span className="text-primary">{tr("ID 412455")}</span>
 										</div>
 									</div>
 									<div>
@@ -80,8 +83,8 @@ const OrderDetails = () =>{
 											<path d="M30.6888 40.9594C30.3616 40.9683 30.0521 41.105 29.8233 41.3383L27.2477 43.9178C26.756 44.4094 26.756 45.2078 27.251 45.6961C27.7427 46.1889 28.541 46.1889 29.0333 45.6961L31.6088 43.1211C32.4305 42.3166 31.8377 40.9222 30.6888 40.9594Z" fill="#FD683E"></path>
 										</svg>	
 										<div>
-											<span>Estimated Time</span>	
-											<h4 className="fs-22 font-w600 mb-0">10-14 Min</h4>
+											<span>{tr("Estimated Time")}</span>	
+											<h4 className="fs-22 font-w600 mb-0">{tr("10-14 Min")}</h4>
 										</div>
 									</div>
 								</div>
@@ -100,8 +103,8 @@ const OrderDetails = () =>{
 									<div className="text-center order-media mb-4">
 										<img src={profile1} alt="" />
 										<div>
-											<h4 className="text-black mb-3 font-w600">Soleh Anderson</h4>
-											<Link to={"#"} className="btn btn-primary btn-sm">Customer</Link>
+											<h4 className="text-black mb-3 font-w600">{tr("Soleh Anderson")}</h4>
+											<Link to={"#"} className="btn btn-primary btn-sm">{tr("Customer")}</Link>
 										</div>
 									</div>
 									<div className="imfo align-items-center mb-4">
@@ -110,12 +113,12 @@ const OrderDetails = () =>{
 									</div>
 									<div className="imfo align-items-center mb-4">
 										<i className="fas fa-map-marker-alt"></i>
-										<h5 className="mb-0 text-black ms-3">Franklin Avenue St.<br/>London, ABC 12345<br/	>United Kingdom</h5>
+										<h5 className="mb-0 text-black ms-3">{tr("Franklin Avenue St.")}<br/>{tr("London, ABC 12345")}<br/	>{tr("United Kingdom")}</h5>
 									</div>
 								</div>
 								<div className="card-footer">
-									<h4>Note Order</h4>
-									<p>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. </p>
+									<h4>{tr("Note Order")}</h4>
+									<p>{tr("Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. ")}</p>
 								</div>
 								
 							</div>
@@ -123,7 +126,7 @@ const OrderDetails = () =>{
 						<div className="col-xl-12 col-sm-6">
 							<div className="card">
 								<div className="card-header border-0">
-									<h4 className="fs-18">Customer Favourite</h4>
+									<h4 className="fs-18">{tr("Customer Favourite")}</h4>
 								</div>
 								<div className="card-body">
 									<div id="pieChart2">
@@ -131,40 +134,40 @@ const OrderDetails = () =>{
 									</div>
 									<div className="chart-items1">
 										<div className="d-flex align-items-end mt-2 py-3 justify-content-between">
-											<span className="fs-14 font-w500">Pizza  (40%)</span>
+											<span className="fs-14 font-w500">{tr("Pizza  (40%)")}</span>
 											<span className="fs-14"><span className="pe-2"></span>25</span>
 										</div>
 										<div className="progress default-progress">
 											<div className="progress-bar  progress-animated" 
 												style={{width: "40%", height:"11px"}} role="progressbar"
 											>
-												<span className="sr-only">40% Complete</span>
+												<span className="sr-only">{tr("40% Complete")}</span>
 											</div>
 										</div>
 									</div>
 									<div className="chart-items2">
 										<div className="d-flex align-items-end mt-2 py-3 justify-content-between">
-											<span className="fs-14 font-w500">Juice (53%)</span>
+											<span className="fs-14 font-w500">{tr("Juice (53%)")}</span>
 											<span className="fs-14"><span className="pe-2"></span>60</span>
 										</div>
 										<div className="progress default-progress">
 											<div className="progress-bar  progress-animated" 
 												style={{ width: "53%", height:"11px"}} role="progressbar"
 											>
-												<span className="sr-only">53% Complete</span>
+												<span className="sr-only">{tr("53% Complete")}</span>
 											</div>
 										</div>
 									</div>
 									<div className="chart-items3">
 										<div className="d-flex align-items-end mt-2 py-3 justify-content-between">
-											<span className="fs-14 font-w500">Dessert (25%)</span>
+											<span className="fs-14 font-w500">{tr("Dessert (25%)")}</span>
 											<span className="fs-14"><span className="pe-2"></span>7</span>
 										</div>
 										<div className="progress default-progress">
 											<div className="progress-bar  progress-animated" 
 												style={{width: "25%", height:"11px"}} role="progressbar"
 											>
-												<span className="sr-only">25% Complete</span>
+												<span className="sr-only">{tr("25% Complete")}</span>
 											</div>
 										</div>
 									</div>

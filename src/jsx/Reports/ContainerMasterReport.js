@@ -18,8 +18,11 @@ import {
 import * as XLSX from "xlsx";
 import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
+import { useTranslation } from "react-i18next";
+import { tr } from "../../i18n/phraseTranslator";
 
 function ContainerMasterReport() {
+  useTranslation();
   const { background } = useContext(ThemeContext);
   
   // Theme-based colors
@@ -151,7 +154,7 @@ function ContainerMasterReport() {
 
   const exportToExcel = () => {
     if (!filteredData || filteredData.length === 0) {
-      alert("No data available to export");
+      alert(tr("No data available to export"));
       return;
     }
 
@@ -327,14 +330,13 @@ function ContainerMasterReport() {
           <Card style={{ backgroundColor: bgColor, borderColor: borderColor }}>
             <CardHeader className="card-header-custom">
               <div className="d-flex justify-content-between align-items-center">
-                <h4 className="card-title-custom">Shipment Master Report</h4>
+                <h4 className="card-title-custom">{tr("Shipment Master Report")}</h4>
                 <Button 
                   className="export-btn" 
                   onClick={exportToExcel}
                   disabled={loading || !filteredData || filteredData.length === 0}
                 >
-                  <i className="fas fa-file-excel me-2"></i>
-                  Export to Excel ({filteredData ? filteredData.length : 0})
+                  <i className="fas fa-file-excel me-2"></i>{tr("\n                  Export to Excel (")}{filteredData ? filteredData.length : 0})
                 </Button>
               </div>
             </CardHeader>
@@ -342,9 +344,9 @@ function ContainerMasterReport() {
               {loading ? (
                 <div className="text-center" style={{ color: textColor }}>
                   <Spinner animation="border" role="status">
-                    <span className="sr-only">Loading...</span>
+                    <span className="sr-only">{tr("Loading...")}</span>
                   </Spinner>
-                  <p className="mt-2" style={{ color: textColor }}>Loading Shipment Master data...</p>
+                  <p className="mt-2" style={{ color: textColor }}>{tr("Loading Shipment Master data...")}</p>
                 </div>
               ) : gridData && gridData.length > 0 ? (
                 <div className="table-responsive">
@@ -352,25 +354,23 @@ function ContainerMasterReport() {
                     <thead>
                       <tr>
                         <th>#</th>
-                        <th>Inspection Date</th>
-                        <th>ShipmentNo</th>
-                        <th>Contract No</th>
-                        <th>Item Code</th>
-                        <th>Item Name</th>
-                        <th>Quantity</th>
-                        <th>Job Card Initial</th>
-                        <th>ALCode</th>
-                        <th>BatchCode</th>
+                        <th>{tr("Inspection Date")}</th>
+                        <th>{tr("ShipmentNo")}</th>
+                        <th>{tr("Contract No")}</th>
+                        <th>{tr("Item Code")}</th>
+                        <th>{tr("Item Name")}</th>
+                        <th>{tr("Quantity")}</th>
+                        <th>{tr("Job Card Initial")}</th>
+                        <th>{tr("ALCode")}</th>
+                        <th>{tr("BatchCode")}</th>
                       </tr>
                       <tr className="filter-row">
                         <th>
                           <button 
                             className="clear-filters-btn"
                             onClick={clearFilters}
-                            title="Clear All Filters"
-                          >
-                            Clear
-                          </button>
+                            title={tr("Clear All Filters")}
+                          >{tr("\n                            Clear\n                          ")}</button>
                         </th>
                         <th>
                           <div className="date-range-container">
@@ -403,7 +403,7 @@ function ContainerMasterReport() {
                             value={filters.containerNumber}
                             onChange={(e) => handleFilterChange('containerNumber', e.target.value)}
                           >
-                            <option value="">All</option>
+                            <option value="">{tr("All")}</option>
                             {getUniqueValues('ContainerNumber').map((val, idx) => (
                               <option key={idx} value={val}>{val}</option>
                             ))}
@@ -415,7 +415,7 @@ function ContainerMasterReport() {
                             value={filters.contractNo}
                             onChange={(e) => handleFilterChange('contractNo', e.target.value)}
                           >
-                            <option value="">All</option>
+                            <option value="">{tr("All")}</option>
                             {getUniqueValues('ContractNo').map((val, idx) => (
                               <option key={idx} value={val}>{val}</option>
                             ))}
@@ -427,7 +427,7 @@ function ContainerMasterReport() {
                             value={filters.itemCode}
                             onChange={(e) => handleFilterChange('itemCode', e.target.value)}
                           >
-                            <option value="">All</option>
+                            <option value="">{tr("All")}</option>
                             {getUniqueValues('ItemCode').map((val, idx) => (
                               <option key={idx} value={val}>{val}</option>
                             ))}
@@ -439,7 +439,7 @@ function ContainerMasterReport() {
                             value={filters.itemName}
                             onChange={(e) => handleFilterChange('itemName', e.target.value)}
                           >
-                            <option value="">All</option>
+                            <option value="">{tr("All")}</option>
                             {getUniqueValues('ItemName').map((val, idx) => (
                               <option key={idx} value={val}>{val}</option>
                             ))}
@@ -451,7 +451,7 @@ function ContainerMasterReport() {
                             value={filters.quantity}
                             onChange={(e) => handleFilterChange('quantity', e.target.value)}
                           >
-                            <option value="">All</option>
+                            <option value="">{tr("All")}</option>
                             {getUniqueValues('Quantity').map((val, idx) => (
                               <option key={idx} value={val}>{val}</option>
                             ))}
@@ -463,7 +463,7 @@ function ContainerMasterReport() {
                             value={filters.jobCardInitial}
                             onChange={(e) => handleFilterChange('jobCardInitial', e.target.value)}
                           >
-                            <option value="">All</option>
+                            <option value="">{tr("All")}</option>
                             {getUniqueValues('JobCardInitial').map((val, idx) => (
                               <option key={idx} value={val}>{val}</option>
                             ))}
@@ -475,7 +475,7 @@ function ContainerMasterReport() {
                             value={filters.alCode}
                             onChange={(e) => handleFilterChange('alCode', e.target.value)}
                           >
-                            <option value="">All</option>
+                            <option value="">{tr("All")}</option>
                             {getUniqueValues('ALCode').map((val, idx) => (
                               <option key={idx} value={val}>{val}</option>
                             ))}
@@ -487,7 +487,7 @@ function ContainerMasterReport() {
                             value={filters.batchCode}
                             onChange={(e) => handleFilterChange('batchCode', e.target.value)}
                           >
-                            <option value="">All</option>
+                            <option value="">{tr("All")}</option>
                             {getUniqueValues('BatchCode').map((val, idx) => (
                               <option key={idx} value={val}>{val}</option>
                             ))}
@@ -518,8 +518,8 @@ function ContainerMasterReport() {
               ) : (
                 <div className="text-center py-4" style={{ color: textColor }}>
                   <i className="fas fa-info-circle fa-3x mb-3" style={{ color: textColor, opacity: 0.7 }}></i>
-                  <h5 style={{ color: textColor }}>No Data Available</h5>
-                  <p style={{ color: textColor, opacity: 0.8 }}>No Shipment Master data found.</p>
+                  <h5 style={{ color: textColor }}>{tr("No Data Available")}</h5>
+                  <p style={{ color: textColor, opacity: 0.8 }}>{tr("No Shipment Master data found.")}</p>
                 </div>
               )}
             </CardBody>

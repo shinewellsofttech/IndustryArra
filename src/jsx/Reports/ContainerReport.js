@@ -20,8 +20,11 @@ import {
   Col,
 } from "reactstrap";
 import PageList_ClosingReport from "../Masters/PageList_ClosingReport";
+import { useTranslation } from "react-i18next";
+import { tr } from "../../i18n/phraseTranslator";
 
 function ContainerReport() {
+  useTranslation();
   const [state, setState] = useState({
     id: 0,
     FillArray: [],
@@ -970,16 +973,14 @@ function ContainerReport() {
         <Col lg="12">
           <Card>
             <CardHeader>
-              <h4 className="card-title">Shipment Machining Status Report</h4>
-              <p className="card-text">
-                Click on any bar to view detailed container list
-              </p>
+              <h4 className="card-title">{tr("Shipment Machining Status Report")}</h4>
+              <p className="card-text">{tr("\n                Click on any bar to view detailed container list\n              ")}</p>
             </CardHeader>
             <CardBody>
               {loading ? (
                 <div className="text-center">
                   <div className="spinner-border" role="status">
-                    <span className="sr-only">Loading...</span>
+                    <span className="sr-only">{tr("Loading...")}</span>
                   </div>
                 </div>
               ) : (
@@ -1000,16 +1001,15 @@ function ContainerReport() {
       {/* Modal for showing container list */}
       <Modal isOpen={modalOpen} toggle={toggleModal} size="lg" centered>
         <ModalHeader toggle={toggleModal}>
-          {selectedStatus || "Unknown"} Containers (
-          {state.FillArray1 ? state.FillArray1.length : 0})
+          {selectedStatus || "Unknown"}{tr(" Containers (\n          ")}{state.FillArray1 ? state.FillArray1.length : 0})
         </ModalHeader>
         <ModalBody>
           {modalLoading ? (
             <div className="text-center">
               <div className="spinner-border" role="status">
-                <span className="sr-only">Loading containers...</span>
+                <span className="sr-only">{tr("Loading containers...")}</span>
               </div>
-              <p className="mt-2">Loading containers...</p>
+              <p className="mt-2">{tr("Loading containers...")}</p>
             </div>
           ) : state.FillArray1 && state.FillArray1.length > 0 ? (
             <>
@@ -1022,7 +1022,7 @@ function ContainerReport() {
                   <input
                     type="text"
                     className="form-control"
-                    placeholder="Search by container name..."
+                    placeholder={tr("Search by container name...")}
                     value={searchTerm}
                     onChange={handleSearchChange}
                   />
@@ -1042,8 +1042,8 @@ function ContainerReport() {
                 <thead>
                   <tr>
                     <th>#</th>
-                    <th>Shipment Name</th>
-                    <th>Status</th>
+                    <th>{tr("Shipment Name")}</th>
+                    <th>{tr("Status")}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -1087,8 +1087,7 @@ function ContainerReport() {
               {searchTerm && getFilteredItems().length === 0 && (
                 <div className="text-center mt-3">
                   <p className="text-muted">
-                    <i className="fas fa-search me-2"></i>
-                    No containers found matching "{searchTerm || ""}"
+                    <i className="fas fa-search me-2"></i>{tr("\n                    No containers found matching \"")}{searchTerm || ""}"
                   </p>
                 </div>
               )}
@@ -1116,12 +1115,10 @@ function ContainerReport() {
                       return `Showing ${startItem} to ${endItem} of ${totalItems} containers`;
                     })()}
                     {searchTerm && state.FillArray1 && (
-                      <span className="ms-2 text-info">
-                        (filtered from {state.FillArray1.length} total)
-                      </span>
+                      <span className="ms-2 text-info">{tr("\n                        (filtered from ")}{state.FillArray1.length}{tr(" total)\n                      ")}</span>
                     )}
                   </div>
-                  <nav aria-label="Container pagination">
+                  <nav aria-label={tr("Container pagination")}>
                     <ul className="pagination pagination-sm mb-0">
                       {/* Previous button */}
                       <li
@@ -1198,14 +1195,12 @@ function ContainerReport() {
             </>
           ) : (
             <div className="text-center">
-              <p>No containers found for this status.</p>
+              <p>{tr("No containers found for this status.")}</p>
             </div>
           )}
         </ModalBody>
         <ModalFooter>
-          <Button color="secondary" onClick={toggleModal}>
-            Close
-          </Button>
+          <Button color="secondary" onClick={toggleModal}>{tr("\n            Close\n          ")}</Button>
         </ModalFooter>
       </Modal>
 
@@ -1218,11 +1213,9 @@ function ContainerReport() {
       >
         <ModalHeader toggle={toggleDepartmentModal}>
           <div>
-            <h5 className="mb-0">
-              Department Status - {selectedContainer?.Name || "Container"}
+            <h5 className="mb-0">{tr("\n              Department Status - ")}{selectedContainer?.Name || "Container"}
             </h5>
-            <small className="text-muted">
-              ShipmentNo: {selectedContainer?.ContainerNumber || "N/A"}
+            <small className="text-muted">{tr("\n              ShipmentNo: ")}{selectedContainer?.ContainerNumber || "N/A"}
             </small>
           </div>
         </ModalHeader>
@@ -1230,23 +1223,21 @@ function ContainerReport() {
           {departmentModalLoading ? (
             <div className="text-center">
               <div className="spinner-border" role="status">
-                <span className="sr-only">Loading department status...</span>
+                <span className="sr-only">{tr("Loading department status...")}</span>
               </div>
-              <p className="mt-2">Loading department status...</p>
+              <p className="mt-2">{tr("Loading department status...")}</p>
             </div>
           ) : gridData && gridData.length > 0 ? (
             <>
               {/* Search Bar */}
               <div className="department-search-container">
                                                 <div className="department-search-title">
-                                    <i className="fas fa-search"></i>
-                                    Search Items by Name or Contract No
-                                </div>
+                                    <i className="fas fa-search"></i>{tr("\n                                    Search Items by Name or Contract No\n                                ")}</div>
                 <div className="department-search-input-group">
                                                       <input
                                         type="text"
                                         className="department-search-input"
-                                        placeholder="Enter item name or contract no to search..."
+                                        placeholder={tr("Enter item name or contract no to search...")}
                                         value={departmentSearchTerm}
                                         onChange={handleDepartmentSearchChange}
                                     />
@@ -1254,17 +1245,15 @@ function ContainerReport() {
                     <button
                       className="department-search-clear"
                       onClick={clearDepartmentSearch}
-                      title="Clear search"
+                      title={tr("Clear search")}
                     >
                       <i className="fas fa-times"></i>
                     </button>
                   )}
                 </div>
                 {departmentSearchTerm && (
-                  <div className="search-results-info">
-                    Found {getFilteredDepartmentItems().length} of{" "}
-                    {gridData.length} items
-                  </div>
+                  <div className="search-results-info">{tr("\n                    Found ")}{getFilteredDepartmentItems().length}{tr(" of")}{" "}
+                    {gridData.length}{tr(" items\n                  ")}</div>
                 )}
               </div>
 
@@ -1277,7 +1266,7 @@ function ContainerReport() {
                       background: "linear-gradient(135deg, #dc3545, #c82333)",
                     }}
                   ></div>
-                  <span>Not Started</span>
+                  <span>{tr("Not Started")}</span>
                 </div>
                 <div className="legend-item">
                   <div
@@ -1286,7 +1275,7 @@ function ContainerReport() {
                       background: "linear-gradient(135deg, #ffc107, #e0a800)",
                     }}
                   ></div>
-                  <span>In Progress</span>
+                  <span>{tr("In Progress")}</span>
                 </div>
                 <div className="legend-item">
                   <div
@@ -1295,7 +1284,7 @@ function ContainerReport() {
                       background: "linear-gradient(135deg, #28a745, #1e7e34)",
                     }}
                   ></div>
-                  <span>Completed</span>
+                  <span>{tr("Completed")}</span>
                 </div>
               </div>
 
@@ -1337,17 +1326,15 @@ function ContainerReport() {
                                                     )}
                                                 </h6>
                                                 <p>
-                                                    <strong>ShipmentNo:</strong>{" "}
+                                                    <strong>{tr("ShipmentNo:")}</strong>{" "}
                                                     {item.ContainerNumber || "N/A"} |
-                                                    <strong> Item ID:</strong>{" "}
+                                                    <strong>{tr(" Item ID:")}</strong>{" "}
                                                     {item.ContainerMasterLID || "N/A"}
                                                 </p>
                                             </div>
                         <div className="item-progress">
                           <div className="progress-title">
-                            <i className="fas fa-tasks me-2"></i>
-                            Manufacturing Process Status
-                          </div>
+                            <i className="fas fa-tasks me-2"></i>{tr("\n                            Manufacturing Process Status\n                          ")}</div>
                           <div className="progress-tracker">
                             {departments.map((dept, deptIndex) => {
                               const { departmentId, status, actual, total } =
@@ -1408,7 +1395,7 @@ function ContainerReport() {
                                     setDepartmentDetailsModalOpen(true);
                                   } catch (error) {
                                     console.error("Error fetching department status:", error);
-                                    alert("Error fetching department status data");
+                                    alert(tr("Error fetching department status data"));
                                   }
                                 }
                               };
@@ -1429,8 +1416,7 @@ function ContainerReport() {
                                   {dept.key !== "Machining" && (
                                     <div className="step-progress">
                                       <span className="progress-percentage">
-                                        {actual} / {total} Qty
-                                      </span>
+                                        {actual} / {total}{tr(" Qty\n                                      ")}</span>
                                     </div>
                                   )}
                                 </div>
@@ -1445,25 +1431,20 @@ function ContainerReport() {
               ) : (
                 <div className="no-search-results">
                   <i className="fas fa-search"></i>
-                  <h5>No Items Found</h5>
-                  <p>
-                    No items match your search criteria. Try a different search
-                    term.
-                  </p>
+                  <h5>{tr("No Items Found")}</h5>
+                  <p>{tr("\n                    No items match your search criteria. Try a different search\n                    term.\n                  ")}</p>
                 </div>
               )}
             </>
           ) : (
             <div className="text-center">
               <i className="fas fa-info-circle fa-3x text-muted mb-3"></i>
-              <p>No department status data available for this container.</p>
+              <p>{tr("No department status data available for this container.")}</p>
             </div>
           )}
         </ModalBody>
         <ModalFooter>
-          <Button color="secondary" onClick={toggleDepartmentModal}>
-            Close
-          </Button>
+          <Button color="secondary" onClick={toggleDepartmentModal}>{tr("\n            Close\n          ")}</Button>
         </ModalFooter>
       </Modal>
 
@@ -1481,9 +1462,7 @@ function ContainerReport() {
       >
         <ModalHeader toggle={() => setClosingReportModalOpen(false)}>
           <h4 className="mb-0">
-            <i className="fas fa-file-alt me-2"></i>
-            Closing Report
-          </h4>
+            <i className="fas fa-file-alt me-2"></i>{tr("\n            Closing Report\n          ")}</h4>
         </ModalHeader>
         <ModalBody style={{ height: 'calc(95vh - 120px)', overflow: 'auto' }}>
           <PageList_ClosingReport
@@ -1493,9 +1472,7 @@ function ContainerReport() {
         </ModalBody>
         <ModalFooter>
           <Button color="secondary" onClick={() => setClosingReportModalOpen(false)}>
-            <i className="fas fa-times me-2"></i>
-            Close
-          </Button>
+            <i className="fas fa-times me-2"></i>{tr("\n            Close\n          ")}</Button>
         </ModalFooter>
       </Modal>
 
@@ -1508,17 +1485,16 @@ function ContainerReport() {
         <ModalHeader toggle={() => setDepartmentDetailsModalOpen(false)}>
           <h4 className="mb-0">
             <i className="fas fa-chart-line me-2"></i>
-            {departmentDetailsData.departmentName} Department Status
-          </h4>
+            {departmentDetailsData.departmentName}{tr(" Department Status\n          ")}</h4>
         </ModalHeader>
         <ModalBody>
           <div className="mb-3">
             <div className="row">
               <div className="col-md-6">
-                <strong>ShipmentNo:</strong> {departmentDetailsData.containerNumber}
+                <strong>{tr("ShipmentNo:")}</strong> {departmentDetailsData.containerNumber}
               </div>
               <div className="col-md-6">
-                <strong>Item:</strong> {departmentDetailsData.itemName}
+                <strong>{tr("Item:")}</strong> {departmentDetailsData.itemName}
               </div>
             </div>
           </div>
@@ -1528,11 +1504,11 @@ function ContainerReport() {
               <table className="table table-striped table-hover">
                 <thead className="table-dark">
                   <tr>
-                    <th>Actual Qty</th>
-                    <th>Total Qty</th>
-                    <th>Start Date</th>
-                    <th>End Date</th>
-                    <th>Qty</th>
+                    <th>{tr("Actual Qty")}</th>
+                    <th>{tr("Total Qty")}</th>
+                    <th>{tr("Start Date")}</th>
+                    <th>{tr("End Date")}</th>
+                    <th>{tr("Qty")}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -1563,16 +1539,14 @@ function ContainerReport() {
           ) : (
             <div className="text-center py-4">
               <i className="fas fa-info-circle fa-3x text-muted mb-3"></i>
-              <h5>No Status Data Available</h5>
-              <p className="text-muted">No status information found for this department.</p>
+              <h5>{tr("No Status Data Available")}</h5>
+              <p className="text-muted">{tr("No status information found for this department.")}</p>
             </div>
           )}
         </ModalBody>
         <ModalFooter>
           <Button color="secondary" onClick={() => setDepartmentDetailsModalOpen(false)}>
-            <i className="fas fa-times me-2"></i>
-            Close
-          </Button>
+            <i className="fas fa-times me-2"></i>{tr("\n            Close\n          ")}</Button>
         </ModalFooter>
       </Modal>
     </div>

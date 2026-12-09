@@ -34,6 +34,8 @@ import {
   FaSearch,
   FaClock
 } from "react-icons/fa";
+import { useTranslation } from "react-i18next";
+import { tr } from "../../../i18n/phraseTranslator";
 
 // Default fallback layout if database has no record and connection is offline
 const DEFAULT_FALLBACK_WIDGETS = [
@@ -83,6 +85,7 @@ const getInitialWidth = () => {
 };
 
 const DynamicDashboard = () => {
+  useTranslation();
   const dispatch = useDispatch();
   const [measuredWidth, setMeasuredWidth] = useState(getInitialWidth);
   const containerNodeRef = React.useRef(null);
@@ -621,7 +624,7 @@ const DynamicDashboard = () => {
       setHasUnsavedChanges(false);
       setIsCustomized(true);
       setIsEditMode(false);
-      alert("Dashboard layout and preferences saved successfully!");
+      alert(tr("Dashboard layout and preferences saved successfully!"));
     } catch (err) {
       console.error("Error saving dashboard layout:", err);
       alert(err?.response?.data?.message || err?.message || "Failed to save dashboard layout.");
@@ -667,7 +670,7 @@ const DynamicDashboard = () => {
         setHasUnsavedChanges(false);
         setIsEditMode(false);
         setShowResetModal(false);
-        alert("Dashboard has been restored to default template!");
+        alert(tr("Dashboard has been restored to default template!"));
       }
     } catch (err) {
       console.error("Error resetting dashboard:", err);
@@ -919,30 +922,22 @@ const DynamicDashboard = () => {
         <div className="d-flex flex-wrap align-items-center justify-content-between gap-3">
           <div>
             <div className="d-flex align-items-center gap-2">
-              <h4 className="mb-0 fw-bold dynamic-title" style={{ letterSpacing: "-0.5px" }}>
-                Operational Production Dashboard
-              </h4>
+              <h4 className="mb-0 fw-bold dynamic-title" style={{ letterSpacing: "-0.5px" }}>{tr("\n                Operational Production Dashboard\n              ")}</h4>
               <Badge 
                 bg={isLiveSyncing ? "warning" : "success"} 
                 className="d-flex align-items-center gap-1 py-1 px-2 text-uppercase"
                 style={{ fontSize: "0.68rem" }}
               >
                 <FaCircle size={6} className={isLiveSyncing ? "text-dark" : "text-white"} />
-                {isLiveSyncing ? "Syncing..." : "Live Active"}
+                {isLiveSyncing ? tr("Syncing...") : "Live Active"}
               </Badge>
               {isCustomized ? (
-                <Badge bg="primary-subtle" className="text-primary py-1 px-2" style={{ fontSize: "0.68rem" }}>
-                  Customized by You
-                </Badge>
+                <Badge bg="primary-subtle" className="text-primary py-1 px-2" style={{ fontSize: "0.68rem" }}>{tr("\n                  Customized by You\n                ")}</Badge>
               ) : (
-                <Badge bg="secondary" className="py-1 px-2 border" style={{ fontSize: "0.68rem" }}>
-                  Role Default Template
-                </Badge>
+                <Badge bg="secondary" className="py-1 px-2 border" style={{ fontSize: "0.68rem" }}>{tr("\n                  Role Default Template\n                ")}</Badge>
               )}
             </div>
-            <p className="small mb-0 mt-1 dynamic-muted">
-              Real-time machine throughput, job card execution, and custom fleet monitoring.
-            </p>
+            <p className="small mb-0 mt-1 dynamic-muted">{tr("\n              Real-time machine throughput, job card execution, and custom fleet monitoring.\n            ")}</p>
           </div>
 
           {/* Action Toolbar */}
@@ -965,8 +960,7 @@ const DynamicDashboard = () => {
               style={{ borderRadius: "8px", fontSize: "0.82rem" }}
               onClick={() => setShowCustomizeModal(true)}
             >
-              <FaSlidersH size={12} /> Add / Toggle Widgets
-            </Button>
+              <FaSlidersH size={12} />{tr(" Add / Toggle Widgets\n            ")}</Button>
 
             <Button
               size="sm"
@@ -975,8 +969,7 @@ const DynamicDashboard = () => {
               style={{ borderRadius: "8px", fontSize: "0.82rem" }}
               onClick={() => setShowShortcutModal(true)}
             >
-              <FaBookmark size={12} /> Pin Shortcuts
-            </Button>
+              <FaBookmark size={12} />{tr(" Pin Shortcuts\n            ")}</Button>
 
             <Button
               size="sm"
@@ -984,10 +977,9 @@ const DynamicDashboard = () => {
               className="d-flex align-items-center gap-1 py-2 px-3 fw-semibold"
               style={{ borderRadius: "8px", fontSize: "0.82rem" }}
               onClick={() => setShowResetModal(true)}
-              title="Reset to recommended role template"
+              title={tr("Reset to recommended role template")}
             >
-              <FaUndo size={12} /> Reset
-            </Button>
+              <FaUndo size={12} />{tr(" Reset\n            ")}</Button>
 
             {hasUnsavedChanges && (
               <Button
@@ -998,9 +990,7 @@ const DynamicDashboard = () => {
                 onClick={handleSaveConfig}
                 disabled={saveLoading}
               >
-                {saveLoading ? <Spinner size="sm" animation="border" /> : <FaSave size={12} />}
-                Save Layout
-              </Button>
+                {saveLoading ? <Spinner size="sm" animation="border" /> : <FaSave size={12} />}{tr("\n                Save Layout\n              ")}</Button>
             )}
 
             <Button
@@ -1009,7 +999,7 @@ const DynamicDashboard = () => {
               className="border p-2"
               style={{ borderRadius: "8px" }}
               onClick={() => fetchDashboardData(false)}
-              title="Refresh Dashboard Data"
+              title={tr("Refresh Dashboard Data")}
             >
               <FaSync size={13} className={loading ? "fa-spin text-primary" : "text-muted"} />
             </Button>
@@ -1022,11 +1012,10 @@ const DynamicDashboard = () => {
             style={{ borderRadius: "8px", fontSize: "0.82rem" }}
           >
             <div>
-              <strong>Editing Mode is Active:</strong> You can drag widgets from their top header to rearrange them, or drag the bottom-right handle to resize.
-            </div>
+              <strong>{tr("Editing Mode is Active:")}</strong>{tr(" You can drag widgets from their top header to rearrange them, or drag the bottom-right handle to resize.\n            ")}</div>
             {hasUnsavedChanges && (
               <Button size="sm" variant="success" onClick={handleSaveConfig} disabled={saveLoading} className="py-1 px-3">
-                {saveLoading ? "Saving..." : "Save Now"}
+                {saveLoading ? tr("Saving...") : "Save Now"}
               </Button>
             )}
           </div>
@@ -1039,11 +1028,9 @@ const DynamicDashboard = () => {
           <Card className="border-danger shadow-sm">
             <Card.Body className="text-center py-5">
               <FaExclamationTriangle className="text-danger fs-1 mb-3" />
-              <h5 className="text-danger fw-bold">Unable to Load Dashboard Data</h5>
+              <h5 className="text-danger fw-bold">{tr("Unable to Load Dashboard Data")}</h5>
               <p className="text-muted">{error}</p>
-              <Button variant="outline-danger" size="sm" onClick={() => fetchDashboardData(false)}>
-                Retry Connection
-              </Button>
+              <Button variant="outline-danger" size="sm" onClick={() => fetchDashboardData(false)}>{tr("\n                Retry Connection\n              ")}</Button>
             </Card.Body>
           </Card>
         ) : (
@@ -1163,7 +1150,7 @@ const DynamicDashboard = () => {
                 <input
                   type="text"
                   className="form-control border-start-0"
-                  placeholder="Search by machine, code, job card, or operator..."
+                  placeholder={tr("Search by machine, code, job card, or operator...")}
                   value={modalSearchText}
                   onChange={(e) => setModalSearchText(e.target.value)}
                 />
@@ -1174,9 +1161,7 @@ const DynamicDashboard = () => {
                   size="sm" 
                   className="py-1 px-2"
                   onClick={() => setModalSearchText("")}
-                >
-                  Clear
-                </Button>
+                >{tr("\n                  Clear\n                ")}</Button>
               )}
             </div>
 
@@ -1196,17 +1181,17 @@ const DynamicDashboard = () => {
                 <Table hover responsive className="align-middle small mb-0">
                   <thead className="table-light">
                     <tr>
-                      <th>Machine</th>
-                      <th>Code</th>
-                      <th>Job Card</th>
-                      <th>Start Time</th>
-                      <th>Operator</th>
-                      {isAdmin && <th className="text-center" style={{ width: "160px" }}>Action</th>}
+                      <th>{tr("Machine")}</th>
+                      <th>{tr("Code")}</th>
+                      <th>{tr("Job Card")}</th>
+                      <th>{tr("Start Time")}</th>
+                      <th>{tr("Operator")}</th>
+                      {isAdmin && <th className="text-center" style={{ width: "160px" }}>{tr("Action")}</th>}
                     </tr>
                   </thead>
                   <tbody>
                     {filtered.length === 0 ? (
-                      <tr><td colSpan={isAdmin ? "6" : "5"} className="text-center text-muted py-4">No running machines match your search</td></tr>
+                      <tr><td colSpan={isAdmin ? "6" : "5"} className="text-center text-muted py-4">{tr("No running machines match your search")}</td></tr>
                     ) : (
                       filtered.map((m, i) => {
                         const lineId = m.JobCardLineId || m.jobCardLineId;
@@ -1223,7 +1208,7 @@ const DynamicDashboard = () => {
                                 bg="success" 
                                 style={{ cursor: "pointer" }} 
                                 onClick={() => handleViewJobCardFlow(masterId, jcNo)}
-                                title="Click to view full Job Card process flow"
+                                title={tr("Click to view full Job Card process flow")}
                               >
                                 {jcNo || masterId}
                               </Badge>
@@ -1239,10 +1224,9 @@ const DynamicDashboard = () => {
                                     className="py-1 px-2 d-inline-flex align-items-center gap-1"
                                     style={{ fontSize: "0.75rem" }}
                                     onClick={() => handleViewJobCardFlow(masterId, jcNo)}
-                                    title="View Process Flow"
+                                    title={tr("View Process Flow")}
                                   >
-                                    <FaEye size={10} /> Flow
-                                  </Button>
+                                    <FaEye size={10} />{tr(" Flow\n                                  ")}</Button>
                                   <Button
                                     variant="danger"
                                     size="sm"
@@ -1253,9 +1237,9 @@ const DynamicDashboard = () => {
                                     title={`Stop machine: ${mName}`}
                                   >
                                     {stoppingMachineId === lineId ? (
-                                      <><Spinner animation="border" size="sm" style={{ width: "0.7rem", height: "0.7rem" }} /> Stopping...</>
+                                      <><Spinner animation="border" size="sm" style={{ width: "0.7rem", height: "0.7rem" }} />{tr(" Stopping...")}</>
                                     ) : (
-                                      <><FaStop size={9} /> Stop</>
+                                      <><FaStop size={9} />{tr(" Stop")}</>
                                     )}
                                   </Button>
                                 </div>
@@ -1285,16 +1269,16 @@ const DynamicDashboard = () => {
                 <Table hover responsive className="align-middle small mb-0">
                   <thead className="table-light">
                     <tr>
-                      <th>Machine</th>
-                      <th>Job Card</th>
-                      <th>Pause Reason</th>
-                      <th>Paused At</th>
-                      {isAdmin && <th className="text-end" style={{ width: "110px" }}>Action</th>}
+                      <th>{tr("Machine")}</th>
+                      <th>{tr("Job Card")}</th>
+                      <th>{tr("Pause Reason")}</th>
+                      <th>{tr("Paused At")}</th>
+                      {isAdmin && <th className="text-end" style={{ width: "110px" }}>{tr("Action")}</th>}
                     </tr>
                   </thead>
                   <tbody>
                     {filtered.length === 0 ? (
-                      <tr><td colSpan={isAdmin ? "5" : "4"} className="text-center text-muted py-4">No paused machines match your search</td></tr>
+                      <tr><td colSpan={isAdmin ? "5" : "4"} className="text-center text-muted py-4">{tr("No paused machines match your search")}</td></tr>
                     ) : (
                       filtered.map((m, i) => {
                         const masterId = m.JobCardMasterId || m.F_JobCardMaster || 0;
@@ -1309,7 +1293,7 @@ const DynamicDashboard = () => {
                                 bg="secondary" 
                                 style={{ cursor: "pointer" }} 
                                 onClick={() => handleViewJobCardFlow(masterId, jcNo)}
-                                title="Click to view process flow"
+                                title={tr("Click to view process flow")}
                               >
                                 {jcNo}
                               </Badge>
@@ -1352,8 +1336,7 @@ const DynamicDashboard = () => {
                                     }
                                   }}
                                 >
-                                  <FaPlay size={8} /> Resume
-                                </Button>
+                                  <FaPlay size={8} />{tr(" Resume\n                                ")}</Button>
                               </td>
                             )}
                           </tr>
@@ -1382,25 +1365,25 @@ const DynamicDashboard = () => {
                 <Table hover responsive className="align-middle small mb-0">
                   <thead className="table-light">
                     <tr>
-                      <th>Machine</th>
-                      <th>Code</th>
-                      <th>Status</th>
-                      <th>Last Job Card</th>
-                      <th>Last Completed At</th>
-                      <th>Idle Duration</th>
-                      <th>Last Operator</th>
+                      <th>{tr("Machine")}</th>
+                      <th>{tr("Code")}</th>
+                      <th>{tr("Status")}</th>
+                      <th>{tr("Last Job Card")}</th>
+                      <th>{tr("Last Completed At")}</th>
+                      <th>{tr("Idle Duration")}</th>
+                      <th>{tr("Last Operator")}</th>
                     </tr>
                   </thead>
                   <tbody>
                     {filtered.length === 0 ? (
-                      <tr><td colSpan="7" className="text-center text-muted py-4">No idle machines match your search</td></tr>
+                      <tr><td colSpan="7" className="text-center text-muted py-4">{tr("No idle machines match your search")}</td></tr>
                     ) : (
                       filtered.map((m, i) => (
                         <tr key={m.id || i}>
                           <td className="fw-bold">{m.name}</td>
                           <td>{m.code || "—"}</td>
                           <td>
-                            <Badge bg="secondary" className="px-2 py-1">IDLE</Badge>
+                            <Badge bg="secondary" className="px-2 py-1">{tr("IDLE")}</Badge>
                           </td>
                           <td>
                             {m.lastJobCardNo ? (
@@ -1410,18 +1393,18 @@ const DynamicDashboard = () => {
                                 className="border"
                                 style={{ cursor: "pointer" }}
                                 onClick={() => handleViewJobCardFlow(m.lastJobCardMasterId, m.lastJobCardNo)}
-                                title="Click to view flow"
+                                title={tr("Click to view flow")}
                               >
                                 {m.lastJobCardNo}
                               </Badge>
                             ) : (
-                              <span className="text-muted">None</span>
+                              <span className="text-muted">{tr("None")}</span>
                             )}
                           </td>
                           <td>{m.lastEndTime ? formatDateTime(m.lastEndTime) : <span className="text-muted">N/A</span>}</td>
                           <td>
                             {m.idleHours > 0 ? (
-                              <span className="fw-semibold text-warning">{parseFloat(m.idleHours).toFixed(1)} hrs</span>
+                              <span className="fw-semibold text-warning">{parseFloat(m.idleHours).toFixed(1)}{tr(" hrs")}</span>
                             ) : (
                               <span className="text-muted">—</span>
                             )}
@@ -1452,18 +1435,18 @@ const DynamicDashboard = () => {
                 <Table hover responsive className="align-middle small mb-0">
                   <thead className="table-light">
                     <tr>
-                      <th>Machine</th>
-                      <th>Code</th>
-                      <th>Status</th>
-                      <th>Active / Last Job Card</th>
-                      <th>Operator</th>
-                      <th>Activity Notes</th>
-                      <th className="text-center" style={{ width: "130px" }}>Action</th>
+                      <th>{tr("Machine")}</th>
+                      <th>{tr("Code")}</th>
+                      <th>{tr("Status")}</th>
+                      <th>{tr("Active / Last Job Card")}</th>
+                      <th>{tr("Operator")}</th>
+                      <th>{tr("Activity Notes")}</th>
+                      <th className="text-center" style={{ width: "130px" }}>{tr("Action")}</th>
                     </tr>
                   </thead>
                   <tbody>
                     {filtered.length === 0 ? (
-                      <tr><td colSpan="7" className="text-center text-muted py-4">No machines match your search</td></tr>
+                      <tr><td colSpan="7" className="text-center text-muted py-4">{tr("No machines match your search")}</td></tr>
                     ) : (
                       filtered.map((m, i) => {
                         const statusBadgeBg = m.status === "RUNNING" ? "success" : m.status === "PAUSED" ? "danger" : "secondary";
@@ -1485,25 +1468,25 @@ const DynamicDashboard = () => {
                                   className={m.status === "RUNNING" ? "" : "border"}
                                   style={{ cursor: "pointer" }}
                                   onClick={() => handleViewJobCardFlow(activeJcId, activeJcNo)}
-                                  title="Click to view flow"
+                                  title={tr("Click to view flow")}
                                 >
                                   {activeJcNo}
                                 </Badge>
                               ) : (
-                                <span className="text-muted">None</span>
+                                <span className="text-muted">{tr("None")}</span>
                               )}
                             </td>
                             <td>{m.runningOperator || m.lastOperator || <span className="text-muted">N/A</span>}</td>
                             <td>
                               {m.status === "RUNNING" && (
-                                <span className="text-success small">Started {formatDateTime(m.runningStartTime)}</span>
+                                <span className="text-success small">{tr("Started ")}{formatDateTime(m.runningStartTime)}</span>
                               )}
                               {m.status === "PAUSED" && (
                                 <span className="text-danger small fw-semibold">{m.pauseReason}</span>
                               )}
                               {m.status === "IDLE" && (
                                 <span className="text-muted small">
-                                  {m.idleHours > 0 ? `Idle ${parseFloat(m.idleHours).toFixed(1)}h` : "Ready"}
+                                  {m.idleHours > 0 ? `Idle ${parseFloat(m.idleHours).toFixed(1)}h` : tr("Ready")}
                                 </span>
                               )}
                             </td>
@@ -1515,10 +1498,9 @@ const DynamicDashboard = () => {
                                   className="py-1 px-2 d-inline-flex align-items-center gap-1"
                                   style={{ fontSize: "0.75rem" }}
                                   onClick={() => handleViewJobCardFlow(activeJcId, activeJcNo)}
-                                  title="View Flow"
+                                  title={tr("View Flow")}
                                 >
-                                  <FaEye size={10} /> Flow
-                                </Button>
+                                  <FaEye size={10} />{tr(" Flow\n                                ")}</Button>
                               ) : (
                                 <span className="text-muted fs-12">—</span>
                               )}
@@ -1548,18 +1530,18 @@ const DynamicDashboard = () => {
                 <Table hover responsive className="align-middle small mb-0">
                   <thead className="table-light">
                     <tr>
-                      <th>Shipment No</th>
-                      <th>Job Card</th>
-                      <th>From Machine</th>
-                      <th>Finished At</th>
-                      <th>To Machine</th>
-                      <th>Lost Time / Delay</th>
-                      <th className="text-center" style={{ width: "110px" }}>Action</th>
+                      <th>{tr("Shipment No")}</th>
+                      <th>{tr("Job Card")}</th>
+                      <th>{tr("From Machine")}</th>
+                      <th>{tr("Finished At")}</th>
+                      <th>{tr("To Machine")}</th>
+                      <th>{tr("Lost Time / Delay")}</th>
+                      <th className="text-center" style={{ width: "110px" }}>{tr("Action")}</th>
                     </tr>
                   </thead>
                   <tbody>
                     {filtered.length === 0 ? (
-                      <tr><td colSpan="7" className="text-center text-muted py-4">No delayed transitions match your filters</td></tr>
+                      <tr><td colSpan="7" className="text-center text-muted py-4">{tr("No delayed transitions match your filters")}</td></tr>
                     ) : (
                       filtered.map((t, i) => (
                         <tr key={i}>
@@ -1570,7 +1552,7 @@ const DynamicDashboard = () => {
                               text="dark"
                               style={{ cursor: "pointer" }}
                               onClick={() => handleViewJobCardFlow(t.JobCardMasterId, t.JobCardNo)}
-                              title="Click to view flow"
+                              title={tr("Click to view flow")}
                             >
                               {t.JobCardNo || t.JobCardMasterId}
                             </Badge>
@@ -1581,13 +1563,12 @@ const DynamicDashboard = () => {
                           </td>
                           <td>{formatDateTime(t.CurrentEndTime)}</td>
                           <td className="fw-bold">
-                            {t.NextMachineName || <span className="text-muted">None (Last Step)</span>}
+                            {t.NextMachineName || <span className="text-muted">{tr("None (Last Step)")}</span>}
                             {t.NextMachineCode && <div className="text-xs text-muted">{t.NextMachineCode}</div>}
                           </td>
                           <td>
                             <Badge bg="danger" className="p-2 fs-11">
-                              {parseFloat(t.DelayHours || t.delayHours || 0).toFixed(1)} hrs
-                            </Badge>
+                              {parseFloat(t.DelayHours || t.delayHours || 0).toFixed(1)}{tr(" hrs\n                            ")}</Badge>
                           </td>
                           <td className="text-center">
                             <Button 
@@ -1597,8 +1578,7 @@ const DynamicDashboard = () => {
                               style={{ fontSize: "0.75rem" }}
                               onClick={() => handleViewJobCardFlow(t.JobCardMasterId, t.JobCardNo)}
                             >
-                              <FaEye size={10} /> Flow
-                            </Button>
+                              <FaEye size={10} />{tr(" Flow\n                            ")}</Button>
                           </td>
                         </tr>
                       ))
@@ -1609,9 +1589,7 @@ const DynamicDashboard = () => {
             })()}
           </Modal.Body>
           <Modal.Footer>
-            <Button variant="secondary" size="sm" onClick={() => setDetailModalType(null)}>
-              Close
-            </Button>
+            <Button variant="secondary" size="sm" onClick={() => setDetailModalType(null)}>{tr("\n              Close\n            ")}</Button>
           </Modal.Footer>
         </Modal>
       )}
@@ -1620,8 +1598,7 @@ const DynamicDashboard = () => {
       <Modal show={showFlowModal} onHide={() => setShowFlowModal(false)} size="lg" centered>
         <Modal.Header closeButton className="bg-primary text-white">
           <Modal.Title className="text-white fw-bold h6 mb-0">
-            <FaRoute className="me-2 text-white" />
-            Job Card Process Flow: {selectedJobCardNo}
+            <FaRoute className="me-2 text-white" />{tr("\n            Job Card Process Flow: ")}{selectedJobCardNo}
           </Modal.Title>
         </Modal.Header>
         <Modal.Body className="p-3" style={{ minHeight: "220px", maxHeight: "65vh", overflowY: "auto" }}>
@@ -1637,12 +1614,12 @@ const DynamicDashboard = () => {
                   <Table bordered hover className="align-middle mb-0 small">
                     <thead className="table-light">
                       <tr>
-                        <th style={{ width: "60px" }} className="text-center">Seq #</th>
-                        <th>Machine Name & Code</th>
-                        <th>Status</th>
-                        <th>Timestamps</th>
-                        <th>Operator</th>
-                        {isAdmin && <th className="text-center" style={{ width: "110px" }}>Admin Action</th>}
+                        <th style={{ width: "60px" }} className="text-center">{tr("Seq #")}</th>
+                        <th>{tr("Machine Name & Code")}</th>
+                        <th>{tr("Status")}</th>
+                        <th>{tr("Timestamps")}</th>
+                        <th>{tr("Operator")}</th>
+                        {isAdmin && <th className="text-center" style={{ width: "110px" }}>{tr("Admin Action")}</th>}
                       </tr>
                     </thead>
                     <tbody>
@@ -1694,21 +1671,21 @@ const DynamicDashboard = () => {
                         <td>
                           <div className="text-xs">
                             {hasStarted ? (
-                              <div><strong className="text-success">Start:</strong> {formatDateTime(step.StartTime)}</div>
+                              <div><strong className="text-success">{tr("Start:")}</strong> {formatDateTime(step.StartTime)}</div>
                             ) : (
-                              <div className="text-muted">Not Started Yet</div>
+                              <div className="text-muted">{tr("Not Started Yet")}</div>
                             )}
                             {hasEnded && (
-                              <div className="mt-1"><strong className="text-danger">End:</strong> {formatDateTime(step.EndTime)}</div>
+                              <div className="mt-1"><strong className="text-danger">{tr("End:")}</strong> {formatDateTime(step.EndTime)}</div>
                             )}
                             {Number(step.TotalPauseTime) > 0 && (
                               <div className="text-muted mt-1">
-                                <strong>Pause:</strong> {Math.floor(Number(step.TotalPauseTime) / 60)}h {Math.round(Number(step.TotalPauseTime) % 60)}m
+                                <strong>{tr("Pause:")}</strong> {Math.floor(Number(step.TotalPauseTime) / 60)}h {Math.round(Number(step.TotalPauseTime) % 60)}m
                               </div>
                             )}
                             {Number(step.TotalTimeTaken) > 0 && (
                               <div className="text-success mt-1">
-                                <strong>Net Runtime:</strong> {Math.floor(Number(step.TotalTimeTaken) / 60)}h {Math.round(Number(step.TotalTimeTaken) % 60)}m
+                                <strong>{tr("Net Runtime:")}</strong> {Math.floor(Number(step.TotalTimeTaken) / 60)}h {Math.round(Number(step.TotalTimeTaken) % 60)}m
                               </div>
                             )}
                           </div>
@@ -1736,9 +1713,7 @@ const DynamicDashboard = () => {
                                   <Spinner animation="border" size="sm" style={{ width: "0.7rem", height: "0.7rem" }} />
                                 ) : (
                                   <FaStop size={9} />
-                                )}
-                                Stop
-                              </Button>
+                                )}{tr("\n                                Stop\n                              ")}</Button>
                             ) : isReadyToStart ? (
                               <Button
                                 variant="success"
@@ -1759,9 +1734,7 @@ const DynamicDashboard = () => {
                                   <Spinner animation="border" size="sm" style={{ width: "0.7rem", height: "0.7rem" }} />
                                 ) : (
                                   <FaPlay size={8} />
-                                )}
-                                Start
-                              </Button>
+                                )}{tr("\n                                Start\n                              ")}</Button>
                             ) : (
                               <span className="text-muted fs-12">—</span>
                             )}
@@ -1776,13 +1749,11 @@ const DynamicDashboard = () => {
               );
             })()
           ) : (
-            <p className="text-center text-muted py-4 mb-0">No process steps found for this Job Card.</p>
+            <p className="text-center text-muted py-4 mb-0">{tr("No process steps found for this Job Card.")}</p>
           )}
         </Modal.Body>
         <Modal.Footer className="py-2">
-          <Button variant="secondary" size="sm" onClick={() => setShowFlowModal(false)}>
-            Close
-          </Button>
+          <Button variant="secondary" size="sm" onClick={() => setShowFlowModal(false)}>{tr("\n            Close\n          ")}</Button>
         </Modal.Footer>
       </Modal>
 

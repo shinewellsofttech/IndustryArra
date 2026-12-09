@@ -10,8 +10,11 @@ import { API_WEB_URLS } from '../../constants/constAPI';
 import { ThemeContext } from '../../context/ThemeContext';
 import { generateQRCodeSVG } from './BarcodeHelper';
 import { FaPrint } from 'react-icons/fa';
+import { useTranslation } from "react-i18next";
+import { tr } from "../../i18n/phraseTranslator";
 
 function WoodIssue({woodIssueData = {}, components = [], woodSummary = []}) {
+  useTranslation();
   const woodIssueRef = useRef(null);
   const dispatch = useDispatch();
   const { background } = useContext(ThemeContext);
@@ -717,7 +720,7 @@ function WoodIssue({woodIssueData = {}, components = [], woodSummary = []}) {
   const handlePrintA4 = () => {
     const printWindow = window.open('', '_blank');
     if (!printWindow) {
-      alert('Please allow popups to print this document.');
+      alert(tr("Please allow popups to print this document."));
       return;
     }
     const htmlContent = generateWoodIssuePrintHTML();
@@ -906,15 +909,12 @@ function WoodIssue({woodIssueData = {}, components = [], woodSummary = []}) {
           onClick={handlePrintA4}
           style={{ fontWeight: 'bold' }}
         >
-          <FaPrint className="me-2" /> Print Sheet (A4)
-        </Button>
+          <FaPrint className="me-2" />{tr(" Print Sheet (A4)\n        ")}</Button>
         {isEditing && (
           <Button 
             variant="primary" 
             onClick={saveBatchNo}
-          >
-            Save Batch No
-          </Button>
+          >{tr("\n            Save Batch No\n          ")}</Button>
         )}
         {/* <Button 
           variant="success" 
@@ -968,9 +968,7 @@ function WoodIssue({woodIssueData = {}, components = [], woodSummary = []}) {
                       fontWeight: 'bold', 
                       fontSize: '17px', 
                       letterSpacing: '0.5px' 
-                    }}>
-                      WOOD ISSUE BILL OF MATERIAL
-                    </h5>
+                    }}>{tr("\n                      WOOD ISSUE BILL OF MATERIAL\n                    ")}</h5>
                   </div>
 
                   {/* Top-Right QR Code Box */}
@@ -997,8 +995,7 @@ function WoodIssue({woodIssueData = {}, components = [], woodSummary = []}) {
                           marginTop: '2px', 
                           letterSpacing: '0.3px', 
                           lineHeight: 1 
-                        }}>
-                          WI-{woodIssueData.Id}
+                        }}>{tr("\n                          WI-")}{woodIssueData.Id}
                         </span>
                       </div>
                     )}
@@ -1008,9 +1005,9 @@ function WoodIssue({woodIssueData = {}, components = [], woodSummary = []}) {
             </tr>
 
             <tr>
-              <td style={{ width: '15%', padding: '8px 10px', color: textColor, fontWeight: 'bold', fontSize: '12px', border: `1px solid ${borderColor}`, backgroundColor: bgColor }}>PRODUCT NAME</td>
+              <td style={{ width: '15%', padding: '8px 10px', color: textColor, fontWeight: 'bold', fontSize: '12px', border: `1px solid ${borderColor}`, backgroundColor: bgColor }}>{tr("PRODUCT NAME")}</td>
               <td style={{ width: '35%', padding: '8px 10px', color: textColor, fontSize: '13px', border: `1px solid ${borderColor}`, backgroundColor: bgColor }}>{woodIssueData?.ProductName || ''}</td>
-              <td style={{ width: '15%', padding: '8px 10px', color: textColor, fontWeight: 'bold', fontSize: '12px', border: `1px solid ${borderColor}`, backgroundColor: bgColor }}>PRODUCT CODE</td>
+              <td style={{ width: '15%', padding: '8px 10px', color: textColor, fontWeight: 'bold', fontSize: '12px', border: `1px solid ${borderColor}`, backgroundColor: bgColor }}>{tr("PRODUCT CODE")}</td>
               <td style={{ width: '35%', padding: '8px 10px', border: `1px solid ${borderColor}`, backgroundColor: bgColor }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', color: textColor, fontSize: '13px' }}>
                   <span>{woodIssueData?.ItemCode || ''}</span>
@@ -1019,16 +1016,16 @@ function WoodIssue({woodIssueData = {}, components = [], woodSummary = []}) {
             </tr>
 
             <tr>
-              <td style={{ padding: '8px 10px', color: textColor, fontWeight: 'bold', fontSize: '12px', border: `1px solid ${borderColor}`, backgroundColor: bgColor }}>SHIPMENT NO</td>
+              <td style={{ padding: '8px 10px', color: textColor, fontWeight: 'bold', fontSize: '12px', border: `1px solid ${borderColor}`, backgroundColor: bgColor }}>{tr("SHIPMENT NO")}</td>
               <td style={{ padding: '8px 10px', color: textColor, fontSize: '13px', border: `1px solid ${borderColor}`, backgroundColor: bgColor }}>{woodIssueData?.ContainerNumber || ''}</td>
-              <td style={{ padding: '8px 10px', color: textColor, fontWeight: 'bold', fontSize: '12px', border: `1px solid ${borderColor}`, backgroundColor: bgColor }}>INSPECTION DATE</td>
+              <td style={{ padding: '8px 10px', color: textColor, fontWeight: 'bold', fontSize: '12px', border: `1px solid ${borderColor}`, backgroundColor: bgColor }}>{tr("INSPECTION DATE")}</td>
               <td style={{ padding: '8px 10px', color: textColor, fontSize: '13px', border: `1px solid ${borderColor}`, backgroundColor: bgColor }}>
                 {(woodIssueData?.InspectionDate)}
               </td>
             </tr>
 
             <tr>
-              <td style={{ padding: '8px 10px', color: textColor, fontWeight: 'bold', fontSize: '12px', border: `1px solid ${borderColor}`, backgroundColor: bgColor, verticalAlign: 'middle' }}>BATCH NO</td>
+              <td style={{ padding: '8px 10px', color: textColor, fontWeight: 'bold', fontSize: '12px', border: `1px solid ${borderColor}`, backgroundColor: bgColor, verticalAlign: 'middle' }}>{tr("BATCH NO")}</td>
               <td style={{ padding: '8px 10px', color: textColor, border: `1px solid ${borderColor}`, backgroundColor: bgColor, verticalAlign: 'middle' }}>
                 <input 
                   type="text"
@@ -1044,12 +1041,12 @@ function WoodIssue({woodIssueData = {}, components = [], woodSummary = []}) {
                   }}
                 />
               </td>
-              <td style={{ padding: '8px 10px', color: textColor, fontWeight: 'bold', fontSize: '12px', border: `1px solid ${borderColor}`, backgroundColor: bgColor }}>QUANTITY</td>
+              <td style={{ padding: '8px 10px', color: textColor, fontWeight: 'bold', fontSize: '12px', border: `1px solid ${borderColor}`, backgroundColor: bgColor }}>{tr("QUANTITY")}</td>
               <td style={{ padding: '8px 10px', color: textColor, fontSize: '13px', border: `1px solid ${borderColor}`, backgroundColor: bgColor }}>{formatNumber(woodIssueData?.Quantity)}</td>
             </tr>
 
             <tr>
-              <td style={{ padding: '8px 10px', color: textColor, fontWeight: 'bold', fontSize: '12px', border: `1px solid ${borderColor}`, backgroundColor: bgColor, verticalAlign: 'middle' }}>DIMENSIONS (Cm)</td>
+              <td style={{ padding: '8px 10px', color: textColor, fontWeight: 'bold', fontSize: '12px', border: `1px solid ${borderColor}`, backgroundColor: bgColor, verticalAlign: 'middle' }}>{tr("DIMENSIONS (Cm)")}</td>
               <td style={{ border: `1px solid ${borderColor}`, padding: '4px', backgroundColor: bgColor, verticalAlign: 'middle' }}>
                 <table className="dimensions-table" style={{ width: '100%', borderCollapse: 'collapse', margin: 0, border: 'none', backgroundColor: bgColor }}>
                   <thead>
@@ -1068,16 +1065,16 @@ function WoodIssue({woodIssueData = {}, components = [], woodSummary = []}) {
                   </tbody>
                 </table>
               </td>
-              <td style={{ padding: '8px 10px', color: textColor, fontWeight: 'bold', fontSize: '12px', border: `1px solid ${borderColor}`, backgroundColor: bgColor }}>WOOD CFT (Issue)</td>
+              <td style={{ padding: '8px 10px', color: textColor, fontWeight: 'bold', fontSize: '12px', border: `1px solid ${borderColor}`, backgroundColor: bgColor }}>{tr("WOOD CFT (Issue)")}</td>
               <td style={{ padding: '8px 10px', color: textColor, fontSize: '13px', border: `1px solid ${borderColor}`, backgroundColor: bgColor }}>
                 {formatNumber(woodIssueData?.TotalIssueCFT)}
               </td>
             </tr>
 
             <tr>
-              <td style={{ padding: '8px 10px', color: textColor, fontWeight: 'bold', fontSize: '12px', border: `1px solid ${borderColor}`, backgroundColor: bgColor }}>JobCard Code</td>
+              <td style={{ padding: '8px 10px', color: textColor, fontWeight: 'bold', fontSize: '12px', border: `1px solid ${borderColor}`, backgroundColor: bgColor }}>{tr("JobCard Code")}</td>
               <td style={{ padding: '8px 10px', color: textColor, fontSize: '13px', border: `1px solid ${borderColor}`, backgroundColor: bgColor }}>{woodIssueData?.JobCardInitial || ''}</td>
-              <td style={{ padding: '8px 10px', color: textColor, fontWeight: 'bold', fontSize: '12px', border: `1px solid ${borderColor}`, backgroundColor: bgColor }}>WOOD CFT (Final)</td>
+              <td style={{ padding: '8px 10px', color: textColor, fontWeight: 'bold', fontSize: '12px', border: `1px solid ${borderColor}`, backgroundColor: bgColor }}>{tr("WOOD CFT (Final)")}</td>
               <td style={{ padding: '8px 10px', color: textColor, fontSize: '13px', border: `1px solid ${borderColor}`, backgroundColor: bgColor }}>
                 {formatNumber(woodIssueData?.TotalFinalCFT)}
               </td>
@@ -1104,8 +1101,8 @@ function WoodIssue({woodIssueData = {}, components = [], woodSummary = []}) {
               <thead style={{ border: `1px solid ${borderColor}` }}>
                 {/* Combined headers row */}
                 <tr>
-                  <th style={{ textAlign: 'center', padding: '6px', width: '50px', color: tableHeaderText, fontWeight: 'bold', fontSize: '11px', backgroundColor: tableHeaderBg, border: `1px solid ${borderColor}` }}>S. No.</th>
-                  <th style={{ textAlign: 'center', padding: '6px', width: '250px', color: tableHeaderText, fontWeight: 'bold', fontSize: '11px', backgroundColor: tableHeaderBg, border: `1px solid ${borderColor}` }}>Descriptions</th>
+                  <th style={{ textAlign: 'center', padding: '6px', width: '50px', color: tableHeaderText, fontWeight: 'bold', fontSize: '11px', backgroundColor: tableHeaderBg, border: `1px solid ${borderColor}` }}>{tr("S. No.")}</th>
+                  <th style={{ textAlign: 'center', padding: '6px', width: '250px', color: tableHeaderText, fontWeight: 'bold', fontSize: '11px', backgroundColor: tableHeaderBg, border: `1px solid ${borderColor}` }}>{tr("Descriptions")}</th>
                   <th colSpan="3" style={{ 
                     textAlign: 'center', 
                     padding: '6px', 
@@ -1114,11 +1111,9 @@ function WoodIssue({woodIssueData = {}, components = [], woodSummary = []}) {
                     backgroundColor: tableHeaderBg,
                     color: tableHeaderText,
                     border: `1px solid ${borderColor}`
-                  }}>
-                    FINAL SIZE IN CENTIMETERS
-                  </th>
-                  <th style={{ textAlign: 'center', padding: '6px', width: '80px', color: tableHeaderText, fontWeight: 'bold', fontSize: '11px', backgroundColor: tableHeaderBg, border: `1px solid ${borderColor}` }}>Batch Qty.</th>
-                  <th className="final-cft-column" style={{ textAlign: 'center', padding: '6px', width: '80px', color: tableHeaderText, fontWeight: 'bold', fontSize: '11px', backgroundColor: tableHeaderBg, border: `1px solid ${borderColor}` }}>FINAL CFT</th>
+                  }}>{tr("\n                    FINAL SIZE IN CENTIMETERS\n                  ")}</th>
+                  <th style={{ textAlign: 'center', padding: '6px', width: '80px', color: tableHeaderText, fontWeight: 'bold', fontSize: '11px', backgroundColor: tableHeaderBg, border: `1px solid ${borderColor}` }}>{tr("Batch Qty.")}</th>
+                  <th className="final-cft-column" style={{ textAlign: 'center', padding: '6px', width: '80px', color: tableHeaderText, fontWeight: 'bold', fontSize: '11px', backgroundColor: tableHeaderBg, border: `1px solid ${borderColor}` }}>{tr("FINAL CFT")}</th>
                   <th colSpan="3" style={{ 
                     textAlign: 'center', 
                     padding: '6px', 
@@ -1127,11 +1122,9 @@ function WoodIssue({woodIssueData = {}, components = [], woodSummary = []}) {
                     backgroundColor: tableHeaderBg,
                     color: tableHeaderText,
                     border: `1px solid ${borderColor}`
-                  }}>
-                    ISSUE SIZE IN INCH
-                  </th>
-                  <th style={{ textAlign: 'center', padding: '6px', width: '80px', color: tableHeaderText, fontWeight: 'bold', fontSize: '11px', backgroundColor: tableHeaderBg, border: `1px solid ${borderColor}` }}>Batch Qty.</th>
-                  <th style={{ textAlign: 'center', padding: '6px', width: '80px', color: tableHeaderText, fontWeight: 'bold', fontSize: '11px', backgroundColor: tableHeaderBg, border: `1px solid ${borderColor}` }}>Issue cft</th>
+                  }}>{tr("\n                    ISSUE SIZE IN INCH\n                  ")}</th>
+                  <th style={{ textAlign: 'center', padding: '6px', width: '80px', color: tableHeaderText, fontWeight: 'bold', fontSize: '11px', backgroundColor: tableHeaderBg, border: `1px solid ${borderColor}` }}>{tr("Batch Qty.")}</th>
+                  <th style={{ textAlign: 'center', padding: '6px', width: '80px', color: tableHeaderText, fontWeight: 'bold', fontSize: '11px', backgroundColor: tableHeaderBg, border: `1px solid ${borderColor}` }}>{tr("Issue cft")}</th>
                 </tr>
                 {/* Column headers row for L, W, T */}
                 <tr>
@@ -1342,9 +1335,7 @@ function WoodIssue({woodIssueData = {}, components = [], woodSummary = []}) {
                       fontWeight: 'bold',
                       backgroundColor: headerBgColor,
                       border: `1px solid ${borderColor}`
-                    }}>
-                      JOINTING
-                    </td>
+                    }}>{tr("\n                      JOINTING\n                    ")}</td>
                   </tr>
                 )}
                 
@@ -1518,7 +1509,7 @@ function WoodIssue({woodIssueData = {}, components = [], woodSummary = []}) {
                 {/* Grand Total */}
                 <tr style={{ borderTop: `1px solid ${borderColor}` }}>
                   <td style={{ border: `1px solid ${borderColor}`, backgroundColor: bgColor }}></td>
-                  <td style={{ padding: '8px 6px', color: textColor, fontSize: '12px', fontWeight: 'bold', border: `1px solid ${borderColor}`, backgroundColor: bgColor }}>TOTAL cft</td>
+                  <td style={{ padding: '8px 6px', color: textColor, fontSize: '12px', fontWeight: 'bold', border: `1px solid ${borderColor}`, backgroundColor: bgColor }}>{tr("TOTAL cft")}</td>
                   <td colSpan="4" style={{ border: `1px solid ${borderColor}`, backgroundColor: bgColor }}></td>
                   <td className="final-cft-column" style={{ textAlign: 'center', padding: '8px 6px', color: textColor, fontSize: '12px', fontWeight: 'bold', border: `1px solid ${borderColor}`, backgroundColor: bgColor }}>
                     {formatNumber(grandTotals.finalCft)}
@@ -1551,9 +1542,7 @@ function WoodIssue({woodIssueData = {}, components = [], woodSummary = []}) {
               justifyContent: 'center',
               color: textColor,
               fontSize: '12px'
-            }}>
-              REMARKS
-            </div>
+            }}>{tr("\n              REMARKS\n            ")}</div>
             <textarea
               value={commonRemarks}
               onChange={(e) => setCommonRemarks(e.target.value)}
@@ -1589,9 +1578,7 @@ function WoodIssue({woodIssueData = {}, components = [], woodSummary = []}) {
                     fontWeight: 'bold',
                     fontSize: '12px',
                     border: `1px solid ${borderColor}`
-                  }}>
-                    WOOD ISSUE SUMMARY
-                  </th>
+                  }}>{tr("\n                    WOOD ISSUE SUMMARY\n                  ")}</th>
                 </tr>
                 <tr>
                   <th style={{ 
@@ -1603,9 +1590,7 @@ function WoodIssue({woodIssueData = {}, components = [], woodSummary = []}) {
                     width: '100px',
                     backgroundColor: tableHeaderBg,
                     border: `1px solid ${borderColor}`
-                  }}>
-                    L (in)
-                  </th>
+                  }}>{tr("\n                    L (in)\n                  ")}</th>
                   <th style={{ 
                     textAlign: 'center', 
                     padding: '4px', 
@@ -1615,9 +1600,7 @@ function WoodIssue({woodIssueData = {}, components = [], woodSummary = []}) {
                     width: '100px',
                     backgroundColor: tableHeaderBg,
                     border: `1px solid ${borderColor}`
-                  }}>
-                    THK (in)
-                  </th>
+                  }}>{tr("\n                    THK (in)\n                  ")}</th>
                   <th style={{ 
                     textAlign: 'center', 
                     padding: '4px', 
@@ -1627,9 +1610,7 @@ function WoodIssue({woodIssueData = {}, components = [], woodSummary = []}) {
                     width: '100px',
                     backgroundColor: tableHeaderBg,
                     border: `1px solid ${borderColor}`
-                  }}>
-                    CFT
-                  </th>
+                  }}>{tr("\n                    CFT\n                  ")}</th>
                 </tr>
               </thead>
               <tbody>
@@ -1647,9 +1628,7 @@ function WoodIssue({woodIssueData = {}, components = [], woodSummary = []}) {
                   </tr>
                 ))}
                 <tr style={{ fontWeight: 'bold' }}>
-                  <td colSpan="2" style={{ textAlign: 'center', padding: '8px 6px', color: textColor, fontSize: '12px', border: `1px solid ${borderColor}`, backgroundColor: bgColor }}>
-                    TOTAL
-                  </td>
+                  <td colSpan="2" style={{ textAlign: 'center', padding: '8px 6px', color: textColor, fontSize: '12px', border: `1px solid ${borderColor}`, backgroundColor: bgColor }}>{tr("\n                    TOTAL\n                  ")}</td>
                   <td style={{ textAlign: 'center', padding: '8px 6px', color: textColor, fontSize: '12px', border: `1px solid ${borderColor}`, backgroundColor: bgColor  }}>
                     {formatNumber(
                       (woodSummary || []).reduce((sum, item) => sum + Number(item?.Cft || 0), 0)
@@ -1682,9 +1661,7 @@ function WoodIssue({woodIssueData = {}, components = [], woodSummary = []}) {
               justifyContent: 'center',
               color: textColor,
               fontSize: '12px'
-            }}>
-              ISSUED STOCK
-            </div>
+            }}>{tr("\n              ISSUED STOCK\n            ")}</div>
             <textarea
               style={{
                 width: '100%',
@@ -1722,9 +1699,7 @@ function WoodIssue({woodIssueData = {}, components = [], woodSummary = []}) {
               justifyContent: 'center',
               color: textColor,
               fontSize: '12px'
-            }}>
-              RE-ISSUED STOCK
-            </div>
+            }}>{tr("\n              RE-ISSUED STOCK\n            ")}</div>
             <textarea
               style={{
                 width: '100%',

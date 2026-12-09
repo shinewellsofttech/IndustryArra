@@ -2,10 +2,13 @@ import React, { useState } from "react";
 import { Modal, Button, Form, Badge } from "react-bootstrap";
 import { FaStar, FaSearch, FaCheck, FaThLarge, FaBookmark } from "react-icons/fa";
 import { getAllUniqueMenuItems } from "../../../layouts/nav/Menu";
+import { useTranslation } from "react-i18next";
+import { tr } from "../../../../i18n/phraseTranslator";
 
 const COLOR_PALETTE = ["#4e73df", "#1cc88a", "#f6c23e", "#36b9cc", "#e74a3b", "#6f42c1", "#20c997", "#fd7e14"];
 
 const ShortcutSelectorModal = ({ show, onHide, shortcuts = [], onSaveShortcuts }) => {
+  useTranslation();
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedRoutes, setSelectedRoutes] = useState(shortcuts.map((s) => s.route || s.id));
 
@@ -68,14 +71,10 @@ const ShortcutSelectorModal = ({ show, onHide, shortcuts = [], onSaveShortcuts }
     <Modal show={show} onHide={onHide} size="lg" centered contentClassName="dynamic-modal-content">
       <Modal.Header closeButton className="dynamic-modal-header">
         <Modal.Title className="h5 fw-bold d-flex align-items-center dynamic-title">
-          <FaBookmark className="text-primary me-2" />
-          Customize Quick Navigation Shortcuts
-        </Modal.Title>
+          <FaBookmark className="text-primary me-2" />{tr("\n          Customize Quick Navigation Shortcuts\n        ")}</Modal.Title>
       </Modal.Header>
       <Modal.Body className="p-4" style={{ maxHeight: "70vh", overflowY: "auto" }}>
-        <p className="dynamic-muted small mb-3">
-          Select the pages and modules you frequently use. Selected items will be pinned as fast 1-click tiles at the top of your dashboard.
-        </p>
+        <p className="dynamic-muted small mb-3">{tr("\n          Select the pages and modules you frequently use. Selected items will be pinned as fast 1-click tiles at the top of your dashboard.\n        ")}</p>
 
         {/* Search */}
         <div className="input-group mb-3">
@@ -85,23 +84,19 @@ const ShortcutSelectorModal = ({ show, onHide, shortcuts = [], onSaveShortcuts }
           <input
             type="text"
             className="form-control dynamic-input border-start-0 ps-0"
-            placeholder="Search pages (e.g., Job Card, Wood, Machine, QR)..."
+            placeholder={tr("Search pages (e.g., Job Card, Wood, Machine, QR)...")}
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
           />
         </div>
 
         <div className="d-flex align-items-center justify-content-between mb-2">
-          <span className="small dynamic-muted">
-            Selected: <strong className="text-primary">{selectedRoutes.length}</strong> pages pinned
-          </span>
+          <span className="small dynamic-muted">{tr("\n            Selected: ")}<strong className="text-primary">{selectedRoutes.length}</strong>{tr(" pages pinned\n          ")}</span>
           {selectedRoutes.length > 0 && (
             <button 
               className="btn btn-link btn-sm text-danger text-decoration-none p-0"
               onClick={() => setSelectedRoutes([])}
-            >
-              Clear All
-            </button>
+            >{tr("\n              Clear All\n            ")}</button>
           )}
         </div>
 
@@ -149,11 +144,8 @@ const ShortcutSelectorModal = ({ show, onHide, shortcuts = [], onSaveShortcuts }
         </div>
       </Modal.Body>
       <Modal.Footer className="dynamic-modal-footer">
-        <Button variant="secondary" size="sm" onClick={onHide}>
-          Cancel
-        </Button>
-        <Button variant="primary" size="sm" onClick={handleSave} className="px-4">
-          Save Shortcuts ({selectedRoutes.length})
+        <Button variant="secondary" size="sm" onClick={onHide}>{tr("\n          Cancel\n        ")}</Button>
+        <Button variant="primary" size="sm" onClick={handleSave} className="px-4">{tr("\n          Save Shortcuts (")}{selectedRoutes.length})
         </Button>
       </Modal.Footer>
     </Modal>

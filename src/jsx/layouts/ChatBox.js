@@ -8,8 +8,10 @@ import Notes from "../components/chatBox/Notes";
 import Alerts from "../components/chatBox/Alerts";
 import Chat from "../components/chatBox/Chat";
 import { Link } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 
 const ChatBox = ({ onClick, toggle }) => {
+  useTranslation();
    const [toggleTab, settoggleTab] = useState(
       window.location.hash.slice(1) ? window.location.hash.slice(1) : "chat"
    );

@@ -27,8 +27,11 @@ import {
   Input,
 } from "reactstrap";
 import PageList_ClosingReport from "../Masters/PageList_ClosingReport";
+import { useTranslation } from "react-i18next";
+import { tr } from "../../i18n/phraseTranslator";
 
 function ContainerEntryReport() {
+  const { i18n: _i18nLang } = useTranslation(); const _uiLang = _i18nLang.language;
   const [state, setState] = useState({
     id: 0,
     FillArray: [],
@@ -603,7 +606,7 @@ function ContainerEntryReport() {
         setDepartmentStatusModalOpen(true);
       } catch (error) {
         console.error("Error fetching department quantity:", error);
-        toast.error("Error loading department details.");
+        toast.error(tr("Error loading department details."));
       }
     }
   }, [componentsModalLoading, dispatch, activeDepartments, WOOD_SCANNER_API, baseRoot, authUserId]);
@@ -616,7 +619,7 @@ function ContainerEntryReport() {
   // Simple save function with loading protection + Toast validation
   const saveDepartmentStatus = useCallback(async () => {
     if (!isFormValid()) {
-      toast.warning('Please fill all required fields: Start Date, End Date, and Actual Quantity');
+      toast.warning(tr("Please fill all required fields: Start Date, End Date, and Actual Quantity"));
       return;
     }
     
@@ -649,7 +652,7 @@ function ContainerEntryReport() {
         vformData,
         getAuthHeaders()
       );
-      toast.success(res?.data?.message || "Saved successfully!");
+      toast.success(tr(res?.data?.message || "Saved successfully!"));
       
       setDepartmentStatusModalOpen(false);
       
@@ -667,7 +670,7 @@ function ContainerEntryReport() {
       );
     } catch (error) {
       const errMsg = error?.response?.data?.message || error?.message || "Error saving department status.";
-      toast.error(errMsg);
+      toast.error(tr(errMsg));
     } finally {
       setDepartmentStatusLoading(false);
     }
@@ -1050,13 +1053,13 @@ function ContainerEntryReport() {
     },
     xaxis: {
       categories: topActiveShipments.map((c) => [c.ContainerNumber, `${Number(c.TotalOrderQty || 0).toLocaleString()} pcs`]),
-      title: { text: "Shipments (Container # & Order PCS)", style: { color: chartMutedColor, fontSize: "12px", fontWeight: 600 } },
+      title: { text: tr("Shipments (Container # & Order PCS)", _uiLang), style: { color: chartMutedColor, fontSize: "12px", fontWeight: 600 } },
       axisBorder: { show: true, color: axisLineColor, height: 1.5 },
       axisTicks: { show: true, color: axisLineColor, height: 6 },
       labels: { style: { colors: chartTextColor, fontWeight: 600 }, rotate: 0 },
     },
     yaxis: {
-      title: { text: "Quantity (Units)", style: { color: chartMutedColor, fontSize: "12px", fontWeight: 600 } },
+      title: { text: tr("Quantity (Units)", _uiLang), style: { color: chartMutedColor, fontSize: "12px", fontWeight: 600 } },
       axisBorder: { show: true, color: axisLineColor, width: 1.5 },
       axisTicks: { show: true, color: axisLineColor, width: 6 },
       labels: { style: { colors: chartTextColor }, formatter: (v) => Math.round(Number(v || 0)).toLocaleString() },
@@ -1073,7 +1076,7 @@ function ContainerEntryReport() {
         },
       },
     },
-  }), [topActiveShipments, isDark, chartTextColor, chartMutedColor, chartGridColor, axisLineColor, handleRowClick]);
+  }), [topActiveShipments, isDark, chartTextColor, chartMutedColor, chartGridColor, axisLineColor, handleRowClick, _uiLang]);
 
   // Department Status Matrix Stacked Chart (Level 2 Modal)
   const deptStageChartData = useMemo(() => {
@@ -1139,7 +1142,7 @@ function ContainerEntryReport() {
     theme: { mode: isDark ? "dark" : "light" },
     xaxis: {
       categories: deptStageChartData.categories,
-      title: { text: "Department Stages", style: { color: chartMutedColor, fontSize: "12px", fontWeight: 600 } },
+      title: { text: tr("Department Stages", _uiLang), style: { color: chartMutedColor, fontSize: "12px", fontWeight: 600 } },
       axisBorder: { show: true, color: axisLineColor, height: 1.5 },
       axisTicks: { show: true, color: axisLineColor, height: 6 },
       labels: { style: { colors: chartTextColor, fontSize: "11px", fontWeight: 600 }, rotate: -25 },
@@ -1148,12 +1151,12 @@ function ContainerEntryReport() {
       axisBorder: { show: true, color: axisLineColor, width: 1.5 },
       axisTicks: { show: true, color: axisLineColor, width: 6 },
       labels: { style: { colors: chartTextColor }, formatter: (v) => Math.round(Number(v || 0)) },
-      title: { text: "Items Count", style: { color: chartMutedColor, fontSize: "12px", fontWeight: 600 } },
+      title: { text: tr("Items Count", _uiLang), style: { color: chartMutedColor, fontSize: "12px", fontWeight: 600 } },
     },
     legend: { position: "top", labels: { colors: chartTextColor } },
     grid: { borderColor: chartGridColor, strokeDashArray: 3, xaxis: { lines: { show: false } }, yaxis: { lines: { show: true } } },
     tooltip: { theme: isDark ? "dark" : "light", shared: true, intersect: false },
-  }), [deptStageChartData.categories, isDark, chartTextColor, chartMutedColor, chartGridColor, axisLineColor]);
+  }), [deptStageChartData.categories, isDark, chartTextColor, chartMutedColor, chartGridColor, axisLineColor, _uiLang]);
 
   // Component Stage Chart (Level 3 Components Modal)
   const componentChartStats = useMemo(() => {
@@ -1215,13 +1218,13 @@ function ContainerEntryReport() {
     theme: { mode: isDark ? "dark" : "light" },
     xaxis: {
       categories: componentChartStats.categories,
-      title: { text: "Components Quantity", style: { color: chartMutedColor, fontSize: "12px", fontWeight: 600 } },
+      title: { text: tr("Components Quantity", _uiLang), style: { color: chartMutedColor, fontSize: "12px", fontWeight: 600 } },
       axisBorder: { show: true, color: axisLineColor, height: 1.5 },
       axisTicks: { show: true, color: axisLineColor, height: 6 },
       labels: { style: { colors: chartTextColor }, formatter: (v) => Math.round(Number(v || 0)) },
     },
     yaxis: {
-      title: { text: "Sub-Stages", style: { color: chartMutedColor, fontSize: "12px", fontWeight: 600 } },
+      title: { text: tr("Sub-Stages", _uiLang), style: { color: chartMutedColor, fontSize: "12px", fontWeight: 600 } },
       axisBorder: { show: true, color: axisLineColor, width: 1.5 },
       axisTicks: { show: true, color: axisLineColor, width: 6 },
       labels: { style: { colors: chartTextColor, fontWeight: 600 } },
@@ -1229,7 +1232,7 @@ function ContainerEntryReport() {
     legend: { position: "top", labels: { colors: chartTextColor } },
     grid: { borderColor: chartGridColor, strokeDashArray: 3, xaxis: { lines: { show: true } }, yaxis: { lines: { show: false } } },
     tooltip: { theme: isDark ? "dark" : "light", shared: true, intersect: false },
-  }), [componentChartStats.categories, isDark, chartTextColor, chartMutedColor, chartGridColor, axisLineColor]);
+  }), [componentChartStats.categories, isDark, chartTextColor, chartMutedColor, chartGridColor, axisLineColor, _uiLang]);
 
 
   return (
@@ -1700,123 +1703,116 @@ function ContainerEntryReport() {
           <Card className="mb-3">
             <CardHeader className="d-flex flex-wrap justify-content-between align-items-center gap-2 py-2">
               <div className="d-flex align-items-center gap-2 flex-wrap">
-                <h5 className="card-title mb-0 fw-bold">Shipment Status &amp; Production Report</h5>
+                <h5 className="card-title mb-0 fw-bold">{tr("Shipment Status & Production Report")}</h5>
                 <Badge color={liveConnected ? "success" : "secondary"} pill style={{ fontSize: "10px" }}>
-                  {liveConnected ? "LIVE" : "MANUAL"}
+                  {liveConnected ? tr("LIVE") : "MANUAL"}
                 </Badge>
               </div>
               <div className="d-flex align-items-center gap-2">
                 {hasOverviewFilters && (
-                  <Button color="secondary" outline size="sm" onClick={resetOverviewFilters}>
-                    Reset Filters
-                  </Button>
+                  <Button color="secondary" outline size="sm" onClick={resetOverviewFilters}>{tr("\n                    Reset Filters\n                  ")}</Button>
                 )}
                 <Button color="primary" size="sm" onClick={() => fetchOverviewContainers(false)} disabled={overviewLoading}>
-                  <i className={`fas fa-sync-alt me-1 ${overviewLoading ? "fa-spin" : ""}`}></i> Refresh
-                </Button>
+                  <i className={`fas fa-sync-alt me-1 ${overviewLoading ? "fa-spin" : ""}`}></i>{tr(" Refresh\n                ")}</Button>
               </div>
             </CardHeader>
             <CardBody className="py-2">
               {/* Comprehensive Filter Bar */}
               <Row className="g-2 mb-2 align-items-end">
                 <Col xl="2" md="4" sm="6">
-                  <label className="small fw-semibold text-muted mb-1">Search Container</label>
+                  <label className="small fw-semibold text-muted mb-1">{tr("Search Container")}</label>
                   <Input
                     bsSize="sm"
                     type="text"
-                    placeholder="Container #..."
+                    placeholder={tr("Container #...")}
                     value={overviewSearch}
                     onChange={(e) => setOverviewSearch(e.target.value)}
                   />
                 </Col>
                 <Col xl="2" md="4" sm="6">
-                  <label className="small fw-semibold text-muted mb-1">Status</label>
+                  <label className="small fw-semibold text-muted mb-1">{tr("Status")}</label>
                   <Input bsSize="sm" type="select" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
-                    <option value="ALL">All Status ({overviewContainers.length})</option>
-                    <option value="1">Running</option>
-                    <option value="0">Not Started</option>
-                    <option value="2">Done</option>
+                    <option value="ALL">{tr("All Status (")}{overviewContainers.length})</option>
+                    <option value="1">{tr("Running")}</option>
+                    <option value="0">{tr("Not Started")}</option>
+                    <option value="2">{tr("Done")}</option>
                   </Input>
                 </Col>
                 <Col xl="2" md="4" sm="6">
-                  <label className="small fw-semibold text-muted mb-1">Order Size (PCS)</label>
+                  <label className="small fw-semibold text-muted mb-1">{tr("Order Size (PCS)")}</label>
                   <Input bsSize="sm" type="select" value={qtySizeFilter} onChange={(e) => setQtySizeFilter(e.target.value)}>
-                    <option value="ALL">All Sizes</option>
-                    <option value="SMALL">&lt; 100 pcs</option>
-                    <option value="MEDIUM">100 – 500 pcs</option>
-                    <option value="LARGE">&gt; 500 pcs</option>
+                    <option value="ALL">{tr("All Sizes")}</option>
+                    <option value="SMALL">{tr("< 100 pcs")}</option>
+                    <option value="MEDIUM">{tr("100 – 500 pcs")}</option>
+                    <option value="LARGE">{tr("> 500 pcs")}</option>
                   </Input>
                 </Col>
                 <Col xl="2" md="4" sm="6">
-                  <label className="small fw-semibold text-muted mb-1">Stage Progress</label>
+                  <label className="small fw-semibold text-muted mb-1">{tr("Stage Progress")}</label>
                   <Input bsSize="sm" type="select" value={stageProgressFilter} onChange={(e) => setStageProgressFilter(e.target.value)}>
-                    <option value="ALL">All Stages</option>
-                    <option value="NONE">0 Stages Done</option>
-                    <option value="PARTIAL">In Progress</option>
-                    <option value="FULL">All Stages Done</option>
+                    <option value="ALL">{tr("All Stages")}</option>
+                    <option value="NONE">{tr("0 Stages Done")}</option>
+                    <option value="PARTIAL">{tr("In Progress")}</option>
+                    <option value="FULL">{tr("All Stages Done")}</option>
                   </Input>
                 </Col>
                 <Col xl="2" lg="3" sm="6">
                   <div className="d-flex justify-content-between align-items-center mb-1">
-                    <label className="small fw-semibold text-muted mb-0">Insp. From</label>
+                    <label className="small fw-semibold text-muted mb-0">{tr("Insp. From")}</label>
                     <div className="d-flex gap-1 align-items-center">
                       <button
                         type="button"
                         className={`btn btn-sm py-0 px-1 ${inspGapLocked ? "btn-primary" : "btn-outline-secondary"}`}
                         style={{ fontSize: "10px", lineHeight: 1.3 }}
                         onClick={() => setInspGapLocked((v) => !v)}
-                        title="Auto-keep 1-month dynamic gap between Insp. From and Insp. To"
-                      >
-                        1M Lock
-                      </button>
+                        title={tr("Auto-keep 1-month dynamic gap between Insp. From and Insp. To")}
+                      >{tr("\n                        1M Lock\n                      ")}</button>
                       <button
                         type="button"
                         className={`btn btn-sm py-0 px-1 ${inspPreset === "ALL" ? "btn-dark" : "btn-outline-secondary"}`}
                         style={{ fontSize: "10px", lineHeight: 1.3 }}
                         onClick={() => applyInspPreset("ALL")}
-                        title="Clear date filter to show All Dates"
-                      >
-                        All Dates
-                      </button>
+                        title={tr("Clear date filter to show All Dates")}
+                      >{tr("\n                        All Dates\n                      ")}</button>
                     </div>
                   </div>
                   <Input bsSize="sm" type="date" value={inspFromDate} onChange={(e) => handleInspFromChange(e.target.value)} />
                 </Col>
                 <Col xl="2" lg="3" sm="6">
                   <div className="d-flex justify-content-between align-items-center mb-1">
-                    <label className="small fw-semibold text-muted mb-0">Insp. To (+1M)</label>
+                    <label className="small fw-semibold text-muted mb-0">{tr("Insp. To (+1M)")}</label>
                     <select
                       className="form-select form-select-sm py-0"
                       style={{ width: "auto", fontSize: "10px", height: "18px" }}
                       value={inspPreset}
                       onChange={(e) => applyInspPreset(e.target.value)}
                     >
-                      <option value="NEXT_1M">Next 1M</option>
-                      <option value="LAST_1M">Last 1M</option>
+                      <option value="NEXT_1M">{tr("Next 1M")}</option>
+                      <option value="LAST_1M">{tr("Last 1M")}</option>
                       <option value="ROLLING_1M">±15D (1M)</option>
-                      <option value="ALL">All Dates</option>
-                      {inspPreset === "CUSTOM" && <option value="CUSTOM">Custom 1M</option>}
+                      <option value="ALL">{tr("All Dates")}</option>
+                      {inspPreset === "CUSTOM" && <option value="CUSTOM">{tr("Custom 1M")}</option>}
                     </select>
                   </div>
                   <Input bsSize="sm" type="date" value={inspToDate} onChange={(e) => handleInspToChange(e.target.value)} />
                 </Col>
                 <Col xl="1" md="2" sm="6">
-                  <label className="small fw-semibold text-muted mb-1">Sort By</label>
+                  <label className="small fw-semibold text-muted mb-1">{tr("Sort By")}</label>
                   <Input bsSize="sm" type="select" value={sortMode} onChange={(e) => setSortMode(e.target.value)}>
-                    <option value="COMPLETED_DESC">Done ↓</option>
-                    <option value="PENDING_DESC">Pending ↓</option>
-                    <option value="ORDER_DESC">Order ↓</option>
-                    <option value="INSP_ASC">Insp. Date ↑</option>
-                    <option value="NAME_ASC">Name A→Z</option>
+                    <option value="COMPLETED_DESC">{tr("Done ↓")}</option>
+                    <option value="PENDING_DESC">{tr("Pending ↓")}</option>
+                    <option value="ORDER_DESC">{tr("Order ↓")}</option>
+                    <option value="INSP_ASC">{tr("Insp. Date ↑")}</option>
+                    <option value="NAME_ASC">{tr("Name A→Z")}</option>
                   </Input>
                 </Col>
                 <Col xl="1" md="2" sm="6">
-                  <label className="small fw-semibold text-muted mb-1">Chart Top</label>
+                  <label className="small fw-semibold text-muted mb-1">{tr("Chart Top")}</label>
                   <Input bsSize="sm" type="select" value={chartLimit} onChange={(e) => setChartLimit(Number(e.target.value))}>
                     <option value={12}>12</option>
                     <option value={20}>20</option>
                     <option value={30}>30</option>
-                    <option value={0}>All (30)</option>
+                    <option value={0}>{tr("All (30)")}</option>
                   </Input>
                 </Col>
               </Row>
@@ -1832,10 +1828,10 @@ function ContainerEntryReport() {
                     backgroundColor: statusFilter === "ALL" ? (isDark ? "#1e293b" : "#eff6ff") : (isDark ? "#0f172a" : "#f8fafc"),
                   }}
                 >
-                  <span className="small text-muted fw-semibold">Showing:</span>
+                  <span className="small text-muted fw-semibold">{tr("Showing:")}</span>
                   <strong style={{ color: "#3b82f6" }}>{overviewLoading ? "..." : filteredOverviewContainers.length} / {overviewContainers.length}</strong>
                   <span className="small text-muted">
-                    ({filteredOverviewContainers.reduce((s, r) => s + Number(r.TotalOrderQty || 0), 0).toLocaleString()} pcs &bull; Done{" "}
+                    ({filteredOverviewContainers.reduce((s, r) => s + Number(r.TotalOrderQty || 0), 0).toLocaleString()}{tr(" pcs • Done")}{" "}
                     {filteredOverviewContainers.reduce((s, r) => s + Number(r.TotalCompletedUnits || 0), 0).toLocaleString()} /{" "}
                     {filteredOverviewContainers.reduce((s, r) => s + Number(r.TotalTargetUnits || 0), 0).toLocaleString()})
                   </span>
@@ -1858,7 +1854,7 @@ function ContainerEntryReport() {
                     >
                       <span className="small fw-semibold text-muted">{status.name}:</span>
                       <strong style={{ color: status.color }}>{overviewLoading ? "..." : status.count}</strong>
-                      <span className="small text-muted">({pcsTotal.toLocaleString()} pcs)</span>
+                      <span className="small text-muted">({pcsTotal.toLocaleString()}{tr(" pcs)")}</span>
                       <button
                         type="button"
                         className="btn btn-link btn-sm p-0 ms-1 text-muted"
@@ -1881,13 +1877,12 @@ function ContainerEntryReport() {
                   <div style={{ padding: "12px", borderRadius: "8px", backgroundColor: isDark ? "#0f172a" : "#f8fafc", border: `1px solid ${isDark ? "#334155" : "#e2e8f0"}` }}>
                     <div className="d-flex flex-wrap justify-content-between align-items-center mb-2 gap-1">
                       <div>
-                        <strong className="small">Active Shipments Progress — Completed vs Pending Qty ({topActiveShipments.length} shown)</strong>
+                        <strong className="small">{tr("Active Shipments Progress — Completed vs Pending Qty (")}{topActiveShipments.length}{tr(" shown)")}</strong>
                         <div className="text-muted" style={{ fontSize: "11px" }}>
-                          <span style={{ color: "#16a34a", fontWeight: 700 }}>Green = Completed</span> &bull;{" "}
-                          <span style={{ color: "#d97706", fontWeight: 700 }}>Amber = Pending</span> &bull; Top label = Done / Target Units
-                        </div>
+                          <span style={{ color: "#16a34a", fontWeight: 700 }}>{tr("Green = Completed")}</span> &bull;{" "}
+                          <span style={{ color: "#d97706", fontWeight: 700 }}>{tr("Amber = Pending")}</span>{tr(" • Top label = Done / Target Units\n                        ")}</div>
                       </div>
-                      <small className="text-muted">Click bar for 13-stage matrix</small>
+                      <small className="text-muted">{tr("Click bar for 13-stage matrix")}</small>
                     </div>
                     {topActiveShipments.length > 0 ? (
                       <ReactApexChart
@@ -1914,26 +1909,22 @@ function ContainerEntryReport() {
                   <thead style={{ position: "sticky", top: 0, zIndex: 2, backgroundColor: isDark ? "#1e293b" : "#f1f5f9" }}>
                     <tr>
                       <th>#</th>
-                      <th>Container #</th>
-                      <th className="text-center">Items</th>
-                      <th className="text-end">Order Qty</th>
-                      <th>Inspection Date</th>
-                      <th className="text-center">Stages Done</th>
-                      <th className="text-end">Units Done</th>
-                      <th className="text-end">Pending</th>
-                      <th className="text-end">Target</th>
-                      <th className="text-center">Status</th>
+                      <th>{tr("Container #")}</th>
+                      <th className="text-center">{tr("Items")}</th>
+                      <th className="text-end">{tr("Order Qty")}</th>
+                      <th>{tr("Inspection Date")}</th>
+                      <th className="text-center">{tr("Stages Done")}</th>
+                      <th className="text-end">{tr("Units Done")}</th>
+                      <th className="text-end">{tr("Pending")}</th>
+                      <th className="text-end">{tr("Target")}</th>
+                      <th className="text-center">{tr("Status")}</th>
                     </tr>
                   </thead>
                   <tbody>
                     {filteredOverviewContainers.length === 0 ? (
                       <tr>
-                        <td colSpan={10} className="text-center text-muted py-4">
-                          No shipments match the current filters.
-                          {(inspFromDate || inspToDate) && (
-                            <Button color="link" size="sm" className="ms-2 p-0" onClick={() => applyInspPreset("ALL")}>
-                              Show All Dates
-                            </Button>
+                        <td colSpan={10} className="text-center text-muted py-4">{tr("\n                          No shipments match the current filters.\n                          ")}{(inspFromDate || inspToDate) && (
+                            <Button color="link" size="sm" className="ms-2 p-0" onClick={() => applyInspPreset("ALL")}>{tr("\n                              Show All Dates\n                            ")}</Button>
                           )}
                         </td>
                       </tr>
@@ -1952,7 +1943,7 @@ function ContainerEntryReport() {
                             <td className="text-muted">{idx + 1}</td>
                             <td className="fw-bold text-primary">{c.ContainerNumber}</td>
                             <td className="text-center">{Number(c.ItemCount || 0)}</td>
-                            <td className="text-end fw-semibold">{Number(c.TotalOrderQty || 0).toLocaleString()} pcs</td>
+                            <td className="text-end fw-semibold">{Number(c.TotalOrderQty || 0).toLocaleString()}{tr(" pcs")}</td>
                             <td>{inspStr}</td>
                             <td className="text-center fw-bold">
                               {Number(c.CompletedDeptsCount || 0)} / {Number(c.TotalDeptsCount || 13)}
@@ -1978,16 +1969,15 @@ function ContainerEntryReport() {
       {/* Modal for showing container list */}
       <Modal isOpen={modalOpen} toggle={toggleModal} size="lg" centered>
         <ModalHeader toggle={toggleModal}>
-          {selectedStatus || "Unknown"} Containers (
-          {state.FillArray1 ? state.FillArray1.length : 0})
+          {selectedStatus || "Unknown"}{tr(" Containers (\n          ")}{state.FillArray1 ? state.FillArray1.length : 0})
         </ModalHeader>
         <ModalBody>
           {modalLoading ? (
             <div className="text-center">
               <div className="spinner-border" role="status">
-                <span className="sr-only">Loading containers...</span>
+                <span className="sr-only">{tr("Loading containers...")}</span>
               </div>
-              <p className="mt-2">Loading containers...</p>
+              <p className="mt-2">{tr("Loading containers...")}</p>
             </div>
           ) : state.FillArray1 && state.FillArray1.length > 0 ? (
             <>
@@ -2000,7 +1990,7 @@ function ContainerEntryReport() {
                   <input
                     type="text"
                     className="form-control"
-                    placeholder="Search by container name..."
+                    placeholder={tr("Search by container name...")}
                     value={searchTerm}
                     onChange={handleSearchChange}
                   />
@@ -2020,8 +2010,8 @@ function ContainerEntryReport() {
                 <thead>
                   <tr>
                     <th>#</th>
-                    <th>Shipment Name</th>
-                    <th>Status</th>
+                    <th>{tr("Shipment Name")}</th>
+                    <th>{tr("Status")}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -2065,8 +2055,7 @@ function ContainerEntryReport() {
               {searchTerm && getFilteredItems().length === 0 && (
                 <div className="text-center mt-3">
                   <p className="text-muted">
-                    <i className="fas fa-search me-2"></i>
-                    No containers found matching "{searchTerm || ""}"
+                    <i className="fas fa-search me-2"></i>{tr("\n                    No containers found matching \"")}{searchTerm || ""}"
                   </p>
                 </div>
               )}
@@ -2094,12 +2083,10 @@ function ContainerEntryReport() {
                       return `Showing ${startItem} to ${endItem} of ${totalItems} containers`;
                     })()}
                     {searchTerm && state.FillArray1 && (
-                      <span className="ms-2 text-info">
-                        (filtered from {state.FillArray1.length} total)
-                      </span>
+                      <span className="ms-2 text-info">{tr("\n                        (filtered from ")}{state.FillArray1.length}{tr(" total)\n                      ")}</span>
                     )}
                   </div>
-                  <nav aria-label="Container pagination">
+                  <nav aria-label={tr("Container pagination")}>
                     <ul className="pagination pagination-sm mb-0">
                       {/* Previous button */}
                       <li
@@ -2176,14 +2163,12 @@ function ContainerEntryReport() {
             </>
           ) : (
             <div className="text-center">
-              <p>No containers found for this status.</p>
+              <p>{tr("No containers found for this status.")}</p>
             </div>
           )}
         </ModalBody>
         <ModalFooter>
-          <Button color="secondary" onClick={toggleModal}>
-            Close
-          </Button>
+          <Button color="secondary" onClick={toggleModal}>{tr("\n            Close\n          ")}</Button>
         </ModalFooter>
       </Modal>
 
@@ -2196,8 +2181,7 @@ function ContainerEntryReport() {
       >
         <ModalHeader toggle={toggleDepartmentModal}>
           <div>
-            <h5 className="mb-0">
-            Shipment: - {selectedContainer?.Name || "Shipment"}
+            <h5 className="mb-0">{tr("\n            Shipment: - ")}{selectedContainer?.Name || "Shipment"}
             </h5>
            
           </div>
@@ -2206,16 +2190,16 @@ function ContainerEntryReport() {
           {departmentModalLoading ? (
             <div className="text-center">
               <div className="spinner-border" role="status">
-                <span className="sr-only">Loading department status...</span>
+                <span className="sr-only">{tr("Loading department status...")}</span>
               </div>
-              <p className="mt-2">Loading department status...</p>
+              <p className="mt-2">{tr("Loading department status...")}</p>
             </div>
           ) : getFilteredDepartmentItems().length > 0 ? (
             <>
               <div className="mb-3 p-3 rounded" style={{ backgroundColor: isDark ? "#0f172a" : "#f8fafc", border: `1px solid ${isDark ? "#334155" : "#e2e8f0"}` }}>
                 <div className="d-flex justify-content-between align-items-center mb-1">
-                  <strong className="small">Stage-Wise Item Completion Graph (Including Wood Issue Scanner Sync)</strong>
-                  <small className="text-muted">Click any stage cell in the table below for details</small>
+                  <strong className="small">{tr("Stage-Wise Item Completion Graph (Including Wood Issue Scanner Sync)")}</strong>
+                  <small className="text-muted">{tr("Click any stage cell in the table below for details")}</small>
                 </div>
                 <ReactApexChart
                   options={deptStageBarOptions}
@@ -2229,9 +2213,9 @@ function ContainerEntryReport() {
                 <thead className="table-dark">
                   <tr>
                     <th style={{ verticalAlign: 'middle', textAlign: 'center' }}>#</th>
-                    <th style={{ verticalAlign: 'middle' }}>Item Name</th>
-                    <th style={{ verticalAlign: 'middle' }}>Contract No</th>
-                    <th style={{ verticalAlign: 'middle', textAlign: 'center' }}>Quantity</th>
+                    <th style={{ verticalAlign: 'middle' }}>{tr("Item Name")}</th>
+                    <th style={{ verticalAlign: 'middle' }}>{tr("Contract No")}</th>
+                    <th style={{ verticalAlign: 'middle', textAlign: 'center' }}>{tr("Quantity")}</th>
                     {activeDepartments && activeDepartments.length > 0 ? (
                       activeDepartments.map((dept) => (
                         <th key={dept.Id} style={{ verticalAlign: 'middle', textAlign: 'center' }}>
@@ -2240,13 +2224,13 @@ function ContainerEntryReport() {
                       ))
                     ) : (
                       <>
-                        <th style={{ verticalAlign: 'middle', textAlign: 'center' }}>Components</th>
-                        <th style={{ verticalAlign: 'middle', textAlign: 'center' }}>Assembly</th>
-                        <th style={{ verticalAlign: 'middle', textAlign: 'center' }}>Sanding</th>
-                        <th style={{ verticalAlign: 'middle', textAlign: 'center' }}>Polish</th>
-                        <th style={{ verticalAlign: 'middle', textAlign: 'center' }}>Fitting</th>
-                        <th style={{ verticalAlign: 'middle', textAlign: 'center' }}>QC</th>
-                        <th style={{ verticalAlign: 'middle', textAlign: 'center' }}>Packaging</th>
+                        <th style={{ verticalAlign: 'middle', textAlign: 'center' }}>{tr("Components")}</th>
+                        <th style={{ verticalAlign: 'middle', textAlign: 'center' }}>{tr("Assembly")}</th>
+                        <th style={{ verticalAlign: 'middle', textAlign: 'center' }}>{tr("Sanding")}</th>
+                        <th style={{ verticalAlign: 'middle', textAlign: 'center' }}>{tr("Polish")}</th>
+                        <th style={{ verticalAlign: 'middle', textAlign: 'center' }}>{tr("Fitting")}</th>
+                        <th style={{ verticalAlign: 'middle', textAlign: 'center' }}>{tr("QC")}</th>
+                        <th style={{ verticalAlign: 'middle', textAlign: 'center' }}>{tr("Packaging")}</th>
                       </>
                     )}
                   </tr>
@@ -2291,17 +2275,13 @@ function ContainerEntryReport() {
           ) : (
             <div className="no-search-results">
               <i className="fas fa-search"></i>
-              <h5>No Items Found</h5>
-              <p>
-                No items match your search criteria. Try a different search term.
-              </p>
+              <h5>{tr("No Items Found")}</h5>
+              <p>{tr("\n                No items match your search criteria. Try a different search term.\n              ")}</p>
             </div>
           )}
         </ModalBody>
         <ModalFooter>
-          <Button color="secondary" onClick={toggleDepartmentModal}>
-            Close
-          </Button>
+          <Button color="secondary" onClick={toggleDepartmentModal}>{tr("\n            Close\n          ")}</Button>
         </ModalFooter>
       </Modal>
 
@@ -2316,10 +2296,8 @@ function ContainerEntryReport() {
           <div>
             <h5 className="mb-0">
               <i className="fas fa-chart-line me-2"></i>
-              {selectedDepartmentName || 'Department Status'} Transfer Data
-            </h5>
-            <small className="text-muted">
-              Done Qty: {doneQty}
+              {selectedDepartmentName || 'Department Status'}{tr(" Transfer Data\n            ")}</h5>
+            <small className="text-muted">{tr("\n              Done Qty: ")}{doneQty}
             </small>
           </div>
         </ModalHeader>
@@ -2327,16 +2305,14 @@ function ContainerEntryReport() {
           {handoverBalance && (
             <div className="mb-3 p-2 rounded border bg-light" style={{ fontSize: '12px' }}>
               <div className="d-flex flex-wrap justify-content-between gap-2">
-                <span>Order: <strong>{Number(handoverBalance.OrderQty || 0)}</strong></span>
-                <span>Started: <strong>{Number(handoverBalance.CurrentStartedQty || 0)}</strong></span>
-                <span>Ended: <strong className="text-success">{Number(handoverBalance.CurrentEndedQty || 0)}</strong></span>
-                <span>Running WIP: <strong className="text-warning">{Number(handoverBalance.CurrentWipQty || 0)}</strong></span>
-                <span>Available: <strong className={Number(handoverBalance.AvailableToStartQty || 0) > 0 ? "text-success" : "text-danger"}>{Number(handoverBalance.AvailableToStartQty || 0)}</strong></span>
+                <span>{tr("Order: ")}<strong>{Number(handoverBalance.OrderQty || 0)}</strong></span>
+                <span>{tr("Started: ")}<strong>{Number(handoverBalance.CurrentStartedQty || 0)}</strong></span>
+                <span>{tr("Ended: ")}<strong className="text-success">{Number(handoverBalance.CurrentEndedQty || 0)}</strong></span>
+                <span>{tr("Running WIP: ")}<strong className="text-warning">{Number(handoverBalance.CurrentWipQty || 0)}</strong></span>
+                <span>{tr("Available: ")}<strong className={Number(handoverBalance.AvailableToStartQty || 0) > 0 ? "text-success" : "text-danger"}>{Number(handoverBalance.AvailableToStartQty || 0)}</strong></span>
               </div>
               {handoverBalance.PrevDepartmentName && !handoverBalance.IsParallelStage && (
-                <div className="text-muted mt-1">
-                  Prev ({handoverBalance.PrevDepartmentName}): {Number(handoverBalance.PrevEndedQty || 0)} Ended ({Number(handoverBalance.PrevWipQty || 0)} Running)
-                </div>
+                <div className="text-muted mt-1">{tr("\n                  Prev (")}{handoverBalance.PrevDepartmentName}): {Number(handoverBalance.PrevEndedQty || 0)}{tr(" Ended (")}{Number(handoverBalance.PrevWipQty || 0)}{tr(" Running)\n                ")}</div>
               )}
               {handoverBalance.BlockingReason && (
                 <div className="text-danger fw-semibold mt-1">{handoverBalance.BlockingReason}</div>
@@ -2348,9 +2324,9 @@ function ContainerEntryReport() {
               <table className="table table-striped table-hover" style={{ marginBottom: 0 }}>
                 <thead className="table-dark">
                   <tr>
-                    <th style={{ textAlign: 'center', verticalAlign: 'middle' }}>Qty</th>
-                    <th style={{ textAlign: 'center', verticalAlign: 'middle' }}>Start Date</th>
-                    <th style={{ textAlign: 'center', verticalAlign: 'middle' }}>End Date</th>
+                    <th style={{ textAlign: 'center', verticalAlign: 'middle' }}>{tr("Qty")}</th>
+                    <th style={{ textAlign: 'center', verticalAlign: 'middle' }}>{tr("Start Date")}</th>
+                    <th style={{ textAlign: 'center', verticalAlign: 'middle' }}>{tr("End Date")}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -2381,15 +2357,13 @@ function ContainerEntryReport() {
           ) : (
             <div className="text-center py-4">
               <i className="fas fa-info-circle fa-3x text-muted mb-3"></i>
-              <h5>No Transfer Data Available</h5>
-              <p className="text-muted">No transfer information found for this department.</p>
+              <h5>{tr("No Transfer Data Available")}</h5>
+              <p className="text-muted">{tr("No transfer information found for this department.")}</p>
             </div>
           )}
         </ModalBody>
         <ModalFooter style={{ padding: '10px' }}>
-          <Button color="secondary" size="sm" onClick={() => setDepartmentStatusModalOpen(false)}>
-            Close
-          </Button>
+          <Button color="secondary" size="sm" onClick={() => setDepartmentStatusModalOpen(false)}>{tr("\n            Close\n          ")}</Button>
         </ModalFooter>
       </Modal>
 
@@ -2403,31 +2377,27 @@ function ContainerEntryReport() {
       >
         <ModalHeader toggle={() => setComponentsModalOpen(false)}>
           <h4 className="mb-0">
-            <i className="fas fa-cogs me-2"></i>
-            Components Department Details
-          </h4>
+            <i className="fas fa-cogs me-2"></i>{tr("\n            Components Department Details\n          ")}</h4>
         </ModalHeader>
         <ModalBody style={{ background: '#f8f9fb' }}>
           {componentsModalLoading ? (
             <div className="text-center" style={{ padding: '60px 20px' }}>
               <div className="spinner-border text-primary" role="status" style={{ width: '3rem', height: '3rem' }}>
-                <span className="sr-only">Loading...</span>
+                <span className="sr-only">{tr("Loading...")}</span>
               </div>
-              <p className="mt-3" style={{ fontSize: '16px', color: '#495057', fontWeight: '500' }}>
-                Loading components data...
-              </p>
+              <p className="mt-3" style={{ fontSize: '16px', color: '#495057', fontWeight: '500' }}>{tr("\n                Loading components data...\n              ")}</p>
             </div>
           ) : (
             <>
               {/* Search Section */}
               <div style={{ marginBottom: 20, padding: '15px', background: '#fff', borderRadius: 8, boxShadow: '0 2px 4px rgba(0,0,0,0.05)' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                  <label style={{ fontWeight: 600, fontSize: 14, color: '#495057', minWidth: 120 }}>Search Component:</label>
+                  <label style={{ fontWeight: 600, fontSize: 14, color: '#495057', minWidth: 120 }}>{tr("Search Component:")}</label>
                   <input
                     type="text"
                     value={componentsSearchTerm}
                     onChange={(e) => setComponentsSearchTerm(e.target.value)}
-                    placeholder="Enter component name..."
+                    placeholder={tr("Enter component name...")}
                     style={{
                       flex: 1,
                       padding: '8px 12px',
@@ -2447,16 +2417,14 @@ function ContainerEntryReport() {
                         borderRadius: 6,
                         cursor: 'pointer'
                       }}
-                    >
-                      Clear
-                    </button>
+                    >{tr("\n                      Clear\n                    ")}</button>
                   )}
                 </div>
               </div>
               
               {/* Component Stage Breakdown Graph */}
               <div style={{ marginBottom: 18, padding: 14, background: isDark ? '#0f172a' : '#fff', borderRadius: 8, boxShadow: '0 2px 4px rgba(0,0,0,0.05)' }}>
-                <div className="small fw-bold mb-1">Component Sub-Stage Breakdown (Wood Issue Synced with Scanner)</div>
+                <div className="small fw-bold mb-1">{tr("Component Sub-Stage Breakdown (Wood Issue Synced with Scanner)")}</div>
                 <ReactApexChart
                   options={componentChartOptions}
                   series={componentChartStats.series}
@@ -2468,16 +2436,16 @@ function ContainerEntryReport() {
               {/* Status Legend */}
               <div style={{ display: 'flex', gap: 24, marginBottom: 18, justifyContent: 'center', alignItems: 'center' }}>
                 <span style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                  <span style={{ width: 18, height: 18, background: '#dc3545', borderRadius: 4, border: '2px solid #495057', display: 'inline-block', marginRight: 4 }} title="Not Started"></span>
-                  <span style={{ fontSize: 13, color: '#dc3545', fontWeight: 600 }}>Not Started</span>
+                  <span style={{ width: 18, height: 18, background: '#dc3545', borderRadius: 4, border: '2px solid #495057', display: 'inline-block', marginRight: 4 }} title={tr("Not Started")}></span>
+                  <span style={{ fontSize: 13, color: '#dc3545', fontWeight: 600 }}>{tr("Not Started")}</span>
                 </span>
                 <span style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                  <span style={{ width: 18, height: 18, background: '#ffc107', borderRadius: 4, border: '2px solid #495057', display: 'inline-block', marginRight: 4 }} title="In Progress"></span>
-                  <span style={{ fontSize: 13, color: '#ffc107', fontWeight: 600 }}>In Progress</span>
+                  <span style={{ width: 18, height: 18, background: '#ffc107', borderRadius: 4, border: '2px solid #495057', display: 'inline-block', marginRight: 4 }} title={tr("In Progress")}></span>
+                  <span style={{ fontSize: 13, color: '#ffc107', fontWeight: 600 }}>{tr("In Progress")}</span>
                 </span>
                 <span style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                  <span style={{ width: 18, height: 18, background: '#28a745', borderRadius: 4, border: '2px solid #495057', display: 'inline-block', marginRight: 4 }} title="Completed"></span>
-                  <span style={{ fontSize: 13, color: '#28a745', fontWeight: 600 }}>Completed</span>
+                  <span style={{ width: 18, height: 18, background: '#28a745', borderRadius: 4, border: '2px solid #495057', display: 'inline-block', marginRight: 4 }} title={tr("Completed")}></span>
+                  <span style={{ fontSize: 13, color: '#28a745', fontWeight: 600 }}>{tr("Completed")}</span>
                 </span>
               </div>
               {/* Table Section */}
@@ -2485,17 +2453,17 @@ function ContainerEntryReport() {
                 <table className="table align-middle text-center" style={{ marginBottom: 0, borderCollapse: 'collapse', width: '100%' }}>
                   <thead style={{ background: '#343a40', color: '#fff' }}>
                     <tr>
-                      <th style={{ verticalAlign: 'middle', fontSize: 14, fontWeight: 700, border: '2px solid #adb5bd' }}>Component Name</th>
-                      <th style={{ verticalAlign: 'middle', fontSize: 14, fontWeight: 700, border: '2px solid #adb5bd' }}>Size</th>
-                      <th style={{ verticalAlign: 'middle', fontSize: 14, fontWeight: 700, border: '2px solid #adb5bd' }}>Image</th>
-                      <th style={{ verticalAlign: 'middle', fontSize: 14, fontWeight: 700, border: '2px solid #adb5bd' }}>Wood Issue</th>
-                      <th style={{ verticalAlign: 'middle', fontSize: 14, fontWeight: 700, border: '2px solid #adb5bd' }}>Machine</th>
-                      <th style={{ verticalAlign: 'middle', fontSize: 14, fontWeight: 700, border: '2px solid #adb5bd' }}>Storage</th>
-                      <th style={{ verticalAlign: 'middle', fontSize: 14, fontWeight: 700, border: '2px solid #adb5bd' }}>Sanding</th>
+                      <th style={{ verticalAlign: 'middle', fontSize: 14, fontWeight: 700, border: '2px solid #adb5bd' }}>{tr("Component Name")}</th>
+                      <th style={{ verticalAlign: 'middle', fontSize: 14, fontWeight: 700, border: '2px solid #adb5bd' }}>{tr("Size")}</th>
+                      <th style={{ verticalAlign: 'middle', fontSize: 14, fontWeight: 700, border: '2px solid #adb5bd' }}>{tr("Image")}</th>
+                      <th style={{ verticalAlign: 'middle', fontSize: 14, fontWeight: 700, border: '2px solid #adb5bd' }}>{tr("Wood Issue")}</th>
+                      <th style={{ verticalAlign: 'middle', fontSize: 14, fontWeight: 700, border: '2px solid #adb5bd' }}>{tr("Machine")}</th>
+                      <th style={{ verticalAlign: 'middle', fontSize: 14, fontWeight: 700, border: '2px solid #adb5bd' }}>{tr("Storage")}</th>
+                      <th style={{ verticalAlign: 'middle', fontSize: 14, fontWeight: 700, border: '2px solid #adb5bd' }}>{tr("Sanding")}</th>
                     </tr>
                     {/* Overall Status Row */}
                     <tr style={{ background: '#e9ecef' }}>
-                      <td style={{ verticalAlign: 'middle', fontWeight: 700, border: '2px solid #adb5bd', fontSize: 13, color: '#495057' }}>Overall Status</td>
+                      <td style={{ verticalAlign: 'middle', fontWeight: 700, border: '2px solid #adb5bd', fontSize: 13, color: '#495057' }}>{tr("Overall Status")}</td>
                       <td style={{ verticalAlign: 'middle', border: '2px solid #adb5bd' }}>-</td>
                       <td style={{ verticalAlign: 'middle', border: '2px solid #adb5bd' }}>-</td>
                       <td style={{ verticalAlign: 'middle', border: '2px solid #adb5bd', textAlign: 'center' }}>
@@ -2528,7 +2496,7 @@ function ContainerEntryReport() {
                                 />
                               </div>
                             ) : (
-                              <span style={{ color: '#adb5bd', fontSize: 12 }}>No Image</span>
+                              <span style={{ color: '#adb5bd', fontSize: 12 }}>{tr("No Image")}</span>
                             )}
                           </td>
                           {/* WOOD ISSUE (Synced with Wood Issue Scanner when sheet exists) */}
@@ -2542,8 +2510,7 @@ function ContainerEntryReport() {
                                   {row.WoodIsIssued && row.WoodIssuedDate ? toDisplayDateTime(row.WoodIssuedDate) : 'Not issued yet'}
                                 </div>
                                 {Number(row.WoodExcessIssueCFT || 0) > 0 && (
-                                  <Badge color="danger" pill style={{ fontSize: 11 }}>
-                                    Excess CFT: {Number(row.WoodExcessIssueCFT).toFixed(2)}
+                                  <Badge color="danger" pill style={{ fontSize: 11 }}>{tr("\n                                    Excess CFT: ")}{Number(row.WoodExcessIssueCFT).toFixed(2)}
                                   </Badge>
                                 )}
                                 <button
@@ -2552,19 +2519,18 @@ function ContainerEntryReport() {
                                   className="btn btn-outline-success btn-sm"
                                   style={{ fontSize: 11, padding: '2px 8px' }}
                                 >
-                                  <i className="fas fa-qrcode me-1"></i> Open in Scanner
-                                </button>
+                                  <i className="fas fa-qrcode me-1"></i>{tr(" Open in Scanner\n                                ")}</button>
                               </div>
                             ) : (
                               <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8 }}>
                                 <div style={{ display: 'flex', alignItems: 'center', gap: 12, margin: '4px 0', minWidth: 180 }}>
-                                  <label style={{ fontWeight: 600, fontSize: 14, minWidth: 80 }}>Start Date</label>
+                                  <label style={{ fontWeight: 600, fontSize: 14, minWidth: 80 }}>{tr("Start Date")}</label>
                                   <span style={{ fontSize: 14, color: '#495057', fontWeight: 500, whiteSpace: 'nowrap' }}>
                                     {row.WoodIssueStartDate ? row.WoodIssueStartDate.split('T')[0] : 'N/A'}
                                   </span>
                                 </div>
                                 <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                                  <label style={{ fontWeight: 600, fontSize: 14, minWidth: 80 }}>End Date</label>
+                                  <label style={{ fontWeight: 600, fontSize: 14, minWidth: 80 }}>{tr("End Date")}</label>
                                   <span style={{ fontSize: 14, color: '#495057', fontWeight: 500, whiteSpace: 'nowrap' }}>
                                     {row.WoodIssueEndDate ? row.WoodIssueEndDate.split('T')[0] : 'N/A'}
                                   </span>
@@ -2576,13 +2542,13 @@ function ContainerEntryReport() {
                           <td style={{ minWidth: 240, border: '2px solid #adb5bd' }}>
                             <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8 }}>
                               <div style={{ display: 'flex', alignItems: 'center', gap: 12, margin: '4px 0', minWidth: 220 }}>
-                                <label style={{ fontWeight: 600, fontSize: 14, minWidth: 80 }}>Start Date</label>
+                                <label style={{ fontWeight: 600, fontSize: 14, minWidth: 80 }}>{tr("Start Date")}</label>
                                 <span style={{ fontSize: 14, color: '#495057', fontWeight: 500, whiteSpace: 'nowrap' }}>
                                   {row.MachineStartDate ? row.MachineStartDate.substring(0, 16) : 'N/A'}
                                 </span>
                               </div>
                               <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                                <label style={{ fontWeight: 600, fontSize: 14, minWidth: 80 }}>End Date</label>
+                                <label style={{ fontWeight: 600, fontSize: 14, minWidth: 80 }}>{tr("End Date")}</label>
                                 <span style={{ fontSize: 14, color: '#495057', fontWeight: 500, whiteSpace: 'nowrap' }}>
                                   {row.MachineEndDate ? row.MachineEndDate.substring(0, 16) : 'N/A'}
                                 </span>
@@ -2600,10 +2566,8 @@ function ContainerEntryReport() {
                                     fontSize: 12,
                                     fontWeight: 600
                                   }}
-                                  title="Sequence"
-                                >
-                                  Sequence
-                                </button>
+                                  title={tr("Sequence")}
+                                >{tr("\n                                  Sequence\n                                ")}</button>
                               </div>
                             </div>
                           </td>
@@ -2611,13 +2575,13 @@ function ContainerEntryReport() {
                           <td style={{ minWidth: 200, border: '2px solid #adb5bd' }}>
                             <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8 }}>
                               <div style={{ display: 'flex', alignItems: 'center', gap: 12, margin: '4px 0', minWidth: 180 }}>
-                                <label style={{ fontWeight: 600, fontSize: 14, minWidth: 80 }}>Start Date</label>
+                                <label style={{ fontWeight: 600, fontSize: 14, minWidth: 80 }}>{tr("Start Date")}</label>
                                 <span style={{ fontSize: 14, color: '#495057', fontWeight: 500, whiteSpace: 'nowrap' }}>
                                   {row.ComponentStorageStartDate ? row.ComponentStorageStartDate.split('T')[0] : 'N/A'}
                                 </span>
                               </div>
                               <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                                <label style={{ fontWeight: 600, fontSize: 14, minWidth: 80 }}>End Date</label>
+                                <label style={{ fontWeight: 600, fontSize: 14, minWidth: 80 }}>{tr("End Date")}</label>
                                 <span style={{ fontSize: 14, color: '#495057', fontWeight: 500, whiteSpace: 'nowrap' }}>
                                   {row.ComponentStorageEndDate ? row.ComponentStorageEndDate.split('T')[0] : 'N/A'}
                                 </span>
@@ -2628,13 +2592,13 @@ function ContainerEntryReport() {
                           <td style={{ minWidth: 200, border: '2px solid #adb5bd' }}>
                             <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8 }}>
                               <div style={{ display: 'flex', alignItems: 'center', gap: 12, margin: '4px 0', minWidth: 180 }}>
-                                <label style={{ fontWeight: 600, fontSize: 14, minWidth: 80 }}>Start Date</label>
+                                <label style={{ fontWeight: 600, fontSize: 14, minWidth: 80 }}>{tr("Start Date")}</label>
                                 <span style={{ fontSize: 14, color: '#495057', fontWeight: 500, whiteSpace: 'nowrap' }}>
                                   {row.ComponentSandingStartDate ? row.ComponentSandingStartDate.split('T')[0] : 'N/A'}
                                 </span>
                               </div>
                               <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                                <label style={{ fontWeight: 600, fontSize: 14, minWidth: 80 }}>End Date</label>
+                                <label style={{ fontWeight: 600, fontSize: 14, minWidth: 80 }}>{tr("End Date")}</label>
                                 <span style={{ fontSize: 14, color: '#495057', fontWeight: 500, whiteSpace: 'nowrap' }}>
                                   {row.ComponentSandingEndDate ? row.ComponentSandingEndDate.split('T')[0] : 'N/A'}
                                 </span>
@@ -2645,7 +2609,7 @@ function ContainerEntryReport() {
                       ))
                     ) : (
                       <tr>
-                        <td colSpan={7} className="text-center" style={{ color: '#adb5bd', fontSize: 15 }}>No data found</td>
+                        <td colSpan={7} className="text-center" style={{ color: '#adb5bd', fontSize: 15 }}>{tr("No data found")}</td>
                       </tr>
                     )}
                   </tbody>
@@ -2656,8 +2620,7 @@ function ContainerEntryReport() {
         </ModalBody>
         <ModalFooter style={{ background: '#f8f9fb', borderTop: '1px solid #e9ecef' }}>
           <Button color="secondary" onClick={() => setComponentsModalOpen(false)} style={{ minWidth: 100, fontWeight: 600, fontSize: 15 }}>
-            <i className="fas fa-times me-2"></i>Cancel
-          </Button>
+            <i className="fas fa-times me-2"></i>{tr("Cancel\n          ")}</Button>
         </ModalFooter>
       </Modal>
 
@@ -2675,7 +2638,7 @@ function ContainerEntryReport() {
           {machineSequenceLoading ? (
             <div className="text-center">
               <div className="spinner-border" role="status">
-                <span className="sr-only">Loading...</span>
+                <span className="sr-only">{tr("Loading...")}</span>
               </div>
             </div>
           ) : (
@@ -2684,10 +2647,10 @@ function ContainerEntryReport() {
                 <thead className="table-dark">
                   <tr>
                     <th style={{ textAlign: 'center' }}>#</th>
-                    <th style={{ textAlign: 'left' }}>Machine Name</th>
-                    <th style={{ textAlign: 'center' }}>Series</th>
-                    <th style={{ textAlign: 'center' }}>Start Date</th>
-                    <th style={{ textAlign: 'center' }}>End Date</th>
+                    <th style={{ textAlign: 'left' }}>{tr("Machine Name")}</th>
+                    <th style={{ textAlign: 'center' }}>{tr("Series")}</th>
+                    <th style={{ textAlign: 'center' }}>{tr("Start Date")}</th>
+                    <th style={{ textAlign: 'center' }}>{tr("End Date")}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -2711,7 +2674,7 @@ function ContainerEntryReport() {
                     ))
                   ) : (
                     <tr>
-                      <td colSpan={5} className="text-center">No machine sequence data</td>
+                      <td colSpan={5} className="text-center">{tr("No machine sequence data")}</td>
                     </tr>
                   )}
                 </tbody>
@@ -2720,21 +2683,20 @@ function ContainerEntryReport() {
           )}
         </ModalBody>
         <ModalFooter>
-          <Button color="secondary" onClick={toggleMachineSequenceModal}>Close</Button>
+          <Button color="secondary" onClick={toggleMachineSequenceModal}>{tr("Close")}</Button>
         </ModalFooter>
       </Modal>
 
       {/* Wood Issue Scanner Sheet Modal (when clicking WOOD ISSUE stage in Shipment Report) */}
       <Modal isOpen={woodIssueModalOpen} toggle={() => setWoodIssueModalOpen(false)} size="xl" centered>
         <ModalHeader toggle={() => setWoodIssueModalOpen(false)}>
-          <i className="fas fa-qrcode text-success me-2"></i>
-          Wood Issue Scanner Sheet — {woodIssueItemInfo?.ItemName || ""} ({selectedContainer?.Name || ""})
+          <i className="fas fa-qrcode text-success me-2"></i>{tr("\n          Wood Issue Scanner Sheet — ")}{woodIssueItemInfo?.ItemName || ""} ({selectedContainer?.Name || ""})
         </ModalHeader>
         <ModalBody style={{ maxHeight: "72vh", overflowY: "auto" }}>
           {woodIssueModalLoading ? (
             <div className="text-center py-4">
               <Spinner color="primary" />
-              <div className="mt-2 small text-muted">Loading Wood Issue Scanner details...</div>
+              <div className="mt-2 small text-muted">{tr("Loading Wood Issue Scanner details...")}</div>
             </div>
           ) : woodIssueDetail?.header ? (
             <>
@@ -2749,25 +2711,25 @@ function ContainerEntryReport() {
                 marginBottom: "14px",
                 fontSize: "12px",
               }}>
-                <div><span className="text-muted d-block">Sheet / Batch</span><strong>#{woodIssueDetail.header.Id} / {woodIssueDetail.header.BatchNo || "-"}</strong></div>
-                <div><span className="text-muted d-block">Job Card</span><strong>{woodIssueDetail.header.JobCardInitial || "-"}</strong></div>
-                <div><span className="text-muted d-block">Components Issued</span><strong className="text-success">{(woodIssueDetail.components || []).filter((c) => c.IsIssued).length} / {(woodIssueDetail.components || []).length}</strong></div>
-                <div><span className="text-muted d-block">Final / Issue CFT</span><strong>{Number(woodIssueDetail.header.TotalFinalCFT || 0).toFixed(2)} / {Number(woodIssueDetail.header.TotalIssueCFT || 0).toFixed(2)}</strong></div>
-                <div><span className="text-muted d-block">Excess CFT</span><strong className={Number(woodIssueDetail.header.TotalExcessCFT || 0) > 0 ? "text-danger" : ""}>{Number(woodIssueDetail.header.TotalExcessCFT || 0).toFixed(2)}</strong></div>
+                <div><span className="text-muted d-block">{tr("Sheet / Batch")}</span><strong>#{woodIssueDetail.header.Id} / {woodIssueDetail.header.BatchNo || "-"}</strong></div>
+                <div><span className="text-muted d-block">{tr("Job Card")}</span><strong>{woodIssueDetail.header.JobCardInitial || "-"}</strong></div>
+                <div><span className="text-muted d-block">{tr("Components Issued")}</span><strong className="text-success">{(woodIssueDetail.components || []).filter((c) => c.IsIssued).length} / {(woodIssueDetail.components || []).length}</strong></div>
+                <div><span className="text-muted d-block">{tr("Final / Issue CFT")}</span><strong>{Number(woodIssueDetail.header.TotalFinalCFT || 0).toFixed(2)} / {Number(woodIssueDetail.header.TotalIssueCFT || 0).toFixed(2)}</strong></div>
+                <div><span className="text-muted d-block">{tr("Excess CFT")}</span><strong className={Number(woodIssueDetail.header.TotalExcessCFT || 0) > 0 ? "text-danger" : ""}>{Number(woodIssueDetail.header.TotalExcessCFT || 0).toFixed(2)}</strong></div>
               </div>
               <Table bordered hover responsive size="sm" className="text-center align-middle" style={{ fontSize: "12px" }}>
                 <thead className="table-light">
                   <tr>
                     <th>#</th>
-                    <th className="text-start">Component</th>
-                    <th>Category</th>
-                    <th>Final Size (cm)</th>
-                    <th>Issue Size (in)</th>
-                    <th>Batch Qty</th>
-                    <th>Final CFT</th>
-                    <th>Issue CFT</th>
-                    <th>Excess CFT</th>
-                    <th>Status / Issued Date</th>
+                    <th className="text-start">{tr("Component")}</th>
+                    <th>{tr("Category")}</th>
+                    <th>{tr("Final Size (cm)")}</th>
+                    <th>{tr("Issue Size (in)")}</th>
+                    <th>{tr("Batch Qty")}</th>
+                    <th>{tr("Final CFT")}</th>
+                    <th>{tr("Issue CFT")}</th>
+                    <th>{tr("Excess CFT")}</th>
+                    <th>{tr("Status / Issued Date")}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -2787,11 +2749,11 @@ function ContainerEntryReport() {
                       <td>
                         {comp.IsIssued ? (
                           <div>
-                            <Badge color="success" pill>Issued</Badge>
+                            <Badge color="success" pill>{tr("Issued")}</Badge>
                             <div style={{ fontSize: "10px", color: "#4b5563" }}>{comp.IssuedDate || ""}</div>
                           </div>
                         ) : (
-                          <Badge color="warning" pill>Pending</Badge>
+                          <Badge color="warning" pill>{tr("Pending")}</Badge>
                         )}
                       </td>
                     </tr>
@@ -2800,16 +2762,15 @@ function ContainerEntryReport() {
               </Table>
             </>
           ) : (
-            <div className="text-center text-muted py-4">No Wood Issue sheet found for this item.</div>
+            <div className="text-center text-muted py-4">{tr("No Wood Issue sheet found for this item.")}</div>
           )}
         </ModalBody>
         <ModalFooter>
           {woodIssueDetail?.header?.Id && (
             <Button color="success" size="sm" onClick={() => openWoodIssueScannerPage(woodIssueDetail.header.Id)}>
-              <i className="fas fa-qrcode me-1"></i> Open in Full Wood Issue QR Scanner
-            </Button>
+              <i className="fas fa-qrcode me-1"></i>{tr(" Open in Full Wood Issue QR Scanner\n            ")}</Button>
           )}
-          <Button color="secondary" size="sm" onClick={() => setWoodIssueModalOpen(false)}>Close</Button>
+          <Button color="secondary" size="sm" onClick={() => setWoodIssueModalOpen(false)}>{tr("Close")}</Button>
         </ModalFooter>
       </Modal>
       <ToastContainer position="top-right" autoClose={3500} />

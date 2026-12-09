@@ -1,0 +1,11 @@
+{
+  "reportingEntryTitle": "विभाग उत्पादन रिपोर्टिंग एंट्री",
+  "reportingShowTitle": "विभाग उत्पादन विश्लेषण और प्रगति",
+  "wipAvailable": "पिछले विभाग से उपलब्ध मात्रा",
+  "startedQty": "शुरू की गई मात्रा",
+  "endedQty": "पूर्ण की गई मात्रा",
+  "balanceQty": "शेष बकाया मात्रा",
+  "departmentSequence": "विभाग क्रम (Sequence)",
+  "startOperation": "कार्य शुरू करें",
+  "endOperation": "कार्य समाप्त करें"
+}

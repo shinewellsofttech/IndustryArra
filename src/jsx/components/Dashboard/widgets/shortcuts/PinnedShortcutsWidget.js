@@ -12,6 +12,8 @@ import {
   FaChartBar,
   FaThLarge
 } from "react-icons/fa";
+import { useTranslation } from "react-i18next";
+import { tr } from "../../../../../i18n/phraseTranslator";
 
 // Map of icon names to React icon components
 const ICON_MAP = {
@@ -25,6 +27,7 @@ const ICON_MAP = {
 };
 
 const PinnedShortcutsWidget = ({ shortcuts = [], onOpenShortcutModal, onRemoveShortcut, isEditMode = false }) => {
+  useTranslation();
   const navigate = useNavigate();
 
   const handleNavigate = (route) => {
@@ -44,9 +47,7 @@ const PinnedShortcutsWidget = ({ shortcuts = [], onOpenShortcutModal, onRemoveSh
             >
               ⭐
             </span>
-            <h6 className="mb-0 fw-bold dynamic-title" style={{ letterSpacing: "0.2px", fontSize: "0.85rem" }}>
-              Quick Navigation Shortcuts
-            </h6>
+            <h6 className="mb-0 fw-bold dynamic-title" style={{ letterSpacing: "0.2px", fontSize: "0.85rem" }}>{tr("\n              Quick Navigation Shortcuts\n            ")}</h6>
           </div>
           {onOpenShortcutModal && (
             <button 
@@ -55,22 +56,19 @@ const PinnedShortcutsWidget = ({ shortcuts = [], onOpenShortcutModal, onRemoveSh
               style={{ borderRadius: "16px", fontSize: "0.75rem", fontWeight: "600" }}
               onClick={onOpenShortcutModal}
             >
-              <FaPlus size={9} /> Customize Shortcuts
-            </button>
+              <FaPlus size={9} />{tr(" Customize Shortcuts\n            ")}</button>
           )}
         </div>
 
         {shortcuts.length === 0 ? (
           <div className="text-center py-2 text-muted" style={{ fontSize: "0.82rem" }}>
-            <span>No shortcuts pinned yet. Click </span>
+            <span>{tr("No shortcuts pinned yet. Click ")}</span>
             <button 
               className="btn btn-link p-0 text-primary fw-semibold" 
               onClick={onOpenShortcutModal}
               style={{ fontSize: "0.82rem" }}
-            >
-              Customize Shortcuts
-            </button>
-            <span> to add quick links to your favorite forms and reports.</span>
+            >{tr("\n              Customize Shortcuts\n            ")}</button>
+            <span>{tr(" to add quick links to your favorite forms and reports.")}</span>
           </div>
         ) : (
           <div className="row g-2 pt-1 flex-grow-1 align-items-center">
@@ -97,7 +95,7 @@ const PinnedShortcutsWidget = ({ shortcuts = [], onOpenShortcutModal, onRemoveSh
                           e.stopPropagation();
                           onRemoveShortcut(sc.id || sc.route);
                         }}
-                        title="Remove shortcut"
+                        title={tr("Remove shortcut")}
                       >
                         <FaTimes size={9} />
                       </button>

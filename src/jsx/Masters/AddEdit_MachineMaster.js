@@ -7,6 +7,8 @@ import { useDispatch } from "react-redux";
 import { API_WEB_URLS } from "../../constants/constAPI";
 import { Fn_AddEditData, Fn_DisplayData, Fn_FillListData } from "../../store/Functions";
 import { FaCheckCircle, FaBan } from "react-icons/fa";
+import { useTranslation } from "react-i18next";
+import { tr } from "../../i18n/phraseTranslator";
 
 const NameSchema = Yup.object().shape({
   Name: Yup.string().required("Name is required"),
@@ -14,6 +16,7 @@ const NameSchema = Yup.object().shape({
 });
 
 const AddEdit_MachineMaster = () => {
+  useTranslation();
   const [state, setState] = useState({
     id: 0,
     formData: {
@@ -67,7 +70,7 @@ const AddEdit_MachineMaster = () => {
       );
     } catch (error) {
       console.error("Error submitting form:", error);
-      alert("An error occurred while submitting the form. Please try again.");
+      alert(tr("An error occurred while submitting the form. Please try again."));
     }
   };
 
@@ -111,7 +114,7 @@ const AddEdit_MachineMaster = () => {
                       <div className="row mb-3">
                         <div className="col-md-6">
                           <div className="form-group">
-                            <label className="text-label">Name *</label>
+                            <label className="text-label">{tr("Name *")}</label>
                             <input
                               type="text"
                               className="form-control"
@@ -127,7 +130,7 @@ const AddEdit_MachineMaster = () => {
                         </div>
                         <div className="col-md-6">
                           <div className="form-group">
-                            <label className="text-label">Machine Type *</label>
+                            <label className="text-label">{tr("Machine Type *")}</label>
                             <select
                               className="form-control"
                               name="F_MachineTypeMaster"
@@ -135,7 +138,7 @@ const AddEdit_MachineMaster = () => {
                               onBlur={handleBlur}
                               value={values.F_MachineTypeMaster}
                             >
-                              <option value="">Select Machine Type</option>
+                              <option value="">{tr("Select Machine Type")}</option>
                               {state.FillArray.map((type) => (
                                 <option key={type.Id} value={type.Id}>
                                   {type.Name}
@@ -154,7 +157,7 @@ const AddEdit_MachineMaster = () => {
                       <div className="row mb-4">
                         <div className="col-md-6">
                           <div className="form-group">
-                            <label className="text-label d-block fw-bold">Machine Status</label>
+                            <label className="text-label d-block fw-bold">{tr("Machine Status")}</label>
                             <div className="form-check form-switch mt-2">
                               <input
                                 type="checkbox"
@@ -175,15 +178,13 @@ const AddEdit_MachineMaster = () => {
                               />
                               <label className="form-check-label fw-bold ms-3" htmlFor="isActiveSwitch" style={{ cursor: 'pointer', fontSize: '1rem' }}>
                                 {values.IsActive !== false && values.IsActive !== 0 && values.IsActive !== "0" ? (
-                                  <span className="text-success"><FaCheckCircle className="me-1" /> Active (Operational)</span>
+                                  <span className="text-success"><FaCheckCircle className="me-1" />{tr(" Active (Operational)")}</span>
                                 ) : (
-                                  <span className="text-danger"><FaBan className="me-1" /> Inactive (Band / Closed)</span>
+                                  <span className="text-danger"><FaBan className="me-1" />{tr(" Inactive (Band / Closed)")}</span>
                                 )}
                               </label>
                             </div>
-                            <small className="text-muted d-block mt-2">
-                              Band ya repair par chal rahi machine ko Inactive mark karein taki reporting aur assignments me alag show ho.
-                            </small>
+                            <small className="text-muted d-block mt-2">{tr("\n                              Band ya repair par chal rahi machine ko Inactive mark karein taki reporting aur assignments me alag show ho.\n                            ")}</small>
                           </div>
                         </div>
                       </div>
@@ -192,16 +193,12 @@ const AddEdit_MachineMaster = () => {
                         type="submit"
                         className="btn me-2 btn-primary"
                         disabled={isSubmitting}
-                      >
-                        Submit
-                      </button>
+                      >{tr("\n                        Submit\n                      ")}</button>
                       <button 
                         type="button" 
                         className="btn btn-danger light"
                         onClick={() => navigate('/MachineMaster')}
-                      >
-                        Cancel
-                      </button>
+                      >{tr("\n                        Cancel\n                      ")}</button>
                     </form>
                     );
                   }}

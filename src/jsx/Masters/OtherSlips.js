@@ -9,6 +9,8 @@ import html2canvas from 'html2canvas';
 import MetalJobCard from "./MetalJobCard";
 import MDFJobCard from "./MDFJobCard";
 import WoodJobCard from "./WoodJobCard";
+import { useTranslation } from "react-i18next";
+import { tr } from "../../i18n/phraseTranslator";
 
 // Helper function to format date
 const formatDate = (dateString) => {
@@ -21,6 +23,7 @@ const formatDate = (dateString) => {
 };
 
 const OtherSlips = ({otherSlipData}) => {
+  useTranslation();
   const [State, setState] = useState({
     id: 0,
     FillArray:      [],
@@ -117,7 +120,7 @@ const OtherSlips = ({otherSlipData}) => {
             }));
 
         if (batchCodeArray.length === 0) {
-            alert('No batch codes to update. Please enter at least one batch code.');
+            alert(tr("No batch codes to update. Please enter at least one batch code."));
             return;
         }
 
@@ -137,10 +140,10 @@ const OtherSlips = ({otherSlipData}) => {
         );
         window.location.reload();
         // window.location.reload();
-        alert('Batch codes saved successfully!');
+        alert(tr("Batch codes saved successfully!"));
     } catch (error) {
         console.error('Error saving batch codes:', error);
-        alert('Error saving batch codes. Please try again.');
+        alert(tr("Error saving batch codes. Please try again."));
     }
   };
 
@@ -232,7 +235,7 @@ const OtherSlips = ({otherSlipData}) => {
                 onClick={handlePrintPDF} 
                 disabled={isPdfGenerating}
               >
-                {isPdfGenerating ? 'Generating PDF...' : 'Print All Slips'}
+                {isPdfGenerating ? tr("Generating PDF...") : 'Print All Slips'}
               </Button>
               {isPdfGenerating && (
                 <div style={{ marginTop: '10px', width: '200px' }}>
@@ -241,7 +244,7 @@ const OtherSlips = ({otherSlipData}) => {
                     label={`${pdfProgress}%`} 
                     animated 
                   />
-                  <small>Processing slip {processedSlips} of {totalSlips}</small>
+                  <small>{tr("Processing slip ")}{processedSlips}{tr(" of ")}{totalSlips}</small>
                 </div>
               )}
             </Col>
@@ -250,12 +253,12 @@ const OtherSlips = ({otherSlipData}) => {
           <Row className="mb-3 align-items-center">
             <Col md={4}>
               <InputGroup>
-                <InputGroup.Text>Apply Batch Code to All:</InputGroup.Text>
+                <InputGroup.Text>{tr("Apply Batch Code to All:")}</InputGroup.Text>
                 <FormControl
                   type="text"
                   value={commonBatchCode}
                   onChange={handleCommonBatchCodeChange}
-                  aria-label="Common Batch Code"
+                  aria-label={tr("Common Batch Code")}
                   style={{ color: 'black' }}
                 />
               </InputGroup>
@@ -265,9 +268,7 @@ const OtherSlips = ({otherSlipData}) => {
                 variant="success" 
                 onClick={handleSaveBatchCodes}
                 // disabled={!onBatchCodeSave}
-              >
-                Save Batch Codes
-              </Button>
+              >{tr("\n                Save Batch Codes\n              ")}</Button>
             </Col>
           </Row>
         </>
@@ -304,9 +305,7 @@ const OtherSlips = ({otherSlipData}) => {
                           textAlign: 'center', 
                           fontWeight: 'bold',
                           fontSize: '20px'
-                        }}>
-                          AARA FURNITURE DESIGN LLP
-                        </td>
+                        }}>{tr("\n                          AARA FURNITURE DESIGN LLP\n                        ")}</td>
                       </tr>
                       
                       {/* Slip Name and Date Row */}
@@ -331,9 +330,7 @@ const OtherSlips = ({otherSlipData}) => {
                                   fontSize: '18px',
                                   width: '50%',
                                   textAlign: 'center'
-                                }}>
-                                  DATE
-                                </td>
+                                }}>{tr("\n                                  DATE\n                                ")}</td>
                                 <td style={{
                                   border: '1px solid black',
                                   padding: '10px',
@@ -356,9 +353,7 @@ const OtherSlips = ({otherSlipData}) => {
                           padding: '10px',
                           fontWeight: 'bold',
                           fontSize: '16px'
-                        }}>
-                          SHIPMENT NO.
-                        </td>
+                        }}>{tr("\n                          SHIPMENT NO.\n                        ")}</td>
                         <td style={{
                           border: '1px solid black',
                           padding: '10px',
@@ -375,9 +370,7 @@ const OtherSlips = ({otherSlipData}) => {
                           padding: '10px',
                           fontWeight: 'bold',
                           fontSize: '16px'
-                        }}>
-                          QUANTITY
-                        </td>
+                        }}>{tr("\n                          QUANTITY\n                        ")}</td>
                         <td style={{
                           border: '1px solid black',
                           padding: '10px',
@@ -394,9 +387,7 @@ const OtherSlips = ({otherSlipData}) => {
                           padding: '10px',
                           fontWeight: 'bold',
                           fontSize: '16px'
-                        }}>
-                          PRODUCT NAME
-                        </td>
+                        }}>{tr("\n                          PRODUCT NAME\n                        ")}</td>
                         <td style={{
                           border: '1px solid black',
                           padding: '10px',
@@ -414,9 +405,7 @@ const OtherSlips = ({otherSlipData}) => {
                           fontWeight: 'bold',
                           fontSize: '16px',
                           verticalAlign: 'top'
-                        }}>
-                          BATCH CODES
-                        </td>
+                        }}>{tr("\n                          BATCH CODES\n                        ")}</td>
                         <td style={{
                           border: '1px solid black',
                           padding: '10px',
@@ -429,7 +418,7 @@ const OtherSlips = ({otherSlipData}) => {
                               type="text"
                               value={batchCodes[item.Id] || ''}
                               onChange={(e) => handleBatchCodeChange(item.Id, e.target.value)}
-                              aria-label="Batch Code"
+                              aria-label={tr("Batch Code")}
                               style={{
                                 border: 'none',
                                 boxShadow: 'none',
@@ -448,7 +437,7 @@ const OtherSlips = ({otherSlipData}) => {
           })
         ) : (
           <Col>
-            <p>No slip data available.</p>
+            <p>{tr("No slip data available.")}</p>
           </Col>
         )}
       </Row>

@@ -3,8 +3,10 @@ import SideBar from "./SideBar";
 import NavHader from "./NavHader";
 import Header from "./Header";
 import ChatBox from "../ChatBox";
+import { useTranslation } from "react-i18next";
 
 const JobieNav = ({ title, onClick: ClickToAddEvent, onClick2, onClick3 }) => {
+  useTranslation();
   const [toggle, setToggle] = useState("");
   const onClick = (name) => setToggle(toggle === name ? "" : name);
   return (

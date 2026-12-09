@@ -1,9 +1,12 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Link } from "react-router-dom";
 import {Dropdown} from 'react-bootstrap';
+import { useTranslation } from "react-i18next";
+import { tr } from "../../../i18n/phraseTranslator";
 
 
 function DropdownBlog(){
+  useTranslation();
 	return(
 		<>
 			<Dropdown className="dropdown ml-auto">
@@ -16,11 +19,9 @@ function DropdownBlog(){
 				</Dropdown.Toggle>
 				<Dropdown.Menu className="dropdown-menu dropdown-menu-right">
 					<Dropdown.Item className="text-black">
-						<i className="far fa-check-circle me-1 text-success"></i> Accept order
-					</Dropdown.Item>
+						<i className="far fa-check-circle me-1 text-success"></i>{tr(" Accept order\n\t\t\t\t\t")}</Dropdown.Item>
 					<Dropdown.Item className="text-black" >
-						<i className="far fa-times-circle me-1 text-danger"></i> Reject order
-					</Dropdown.Item>
+						<i className="far fa-times-circle me-1 text-danger"></i>{tr(" Reject order\n\t\t\t\t\t")}</Dropdown.Item>
 				</Dropdown.Menu>
 			</Dropdown>
 		</>
@@ -28,6 +29,7 @@ function DropdownBlog(){
 }
 
 const OrderPage = () =>{
+  useTranslation();
 	const [data, setData] = useState(
 		document.querySelectorAll("#example2_wrapper tbody tr")
 	);
@@ -91,23 +93,23 @@ const OrderPage = () =>{
 	return(
 		<>
 			<div className="mb-sm-4 d-flex flex-wrap align-items-center text-head">
-				<h2 className="mb-3 me-auto">Order Page List</h2>
+				<h2 className="mb-3 me-auto">{tr("Order Page List")}</h2>
 				<div>
 					<ol className="breadcrumb">
-						<li className="breadcrumb-item active"><Link to={"#"}>Order</Link></li>
-						<li className="breadcrumb-item"><Link to={"#"}>Oder List</Link></li>
+						<li className="breadcrumb-item active"><Link to={"#"}>{tr("Order")}</Link></li>
+						<li className="breadcrumb-item"><Link to={"#"}>{tr("Oder List")}</Link></li>
 					</ol>
 				</div>
 			</div>
 			<div className="mb-4 d-flex justify-content-between align-items-center flex-wrap">
 				<div className="customer-search sm-mb-0 mb-3">
 					<div className="input-group search-area">
-						<input type="text" className="form-control" placeholder="Search here......" />
+						<input type="text" className="form-control" placeholder={tr("Search here......")} />
 						<span className="input-group-text"><Link to={"#"}><i className="flaticon-381-search-2"></i></Link></span>
 					</div>
 				</div>
 				<div>
-					<Link to={"#"} className="btn bg-white btn-rounded me-2 text-black shadow-sm"><i className="fas fa-calendar-times me-3 scale3 text-primary"></i>Filter<i className="fas fa-chevron-down ms-3 text-primary"></i></Link>
+					<Link to={"#"} className="btn bg-white btn-rounded me-2 text-black shadow-sm"><i className="fas fa-calendar-times me-3 scale3 text-primary"></i>{tr("Filter")}<i className="fas fa-chevron-down ms-3 text-primary"></i></Link>
 					<Link to={"#"} className="btn btn-primary btn-rounded"><i className="fas fa-sync"></i></Link>
 				</div>	
 			</div>
@@ -130,13 +132,13 @@ const OrderPage = () =>{
 											</div>
 											
 										</th>
-										<th>Order ID</th>
-										<th>Date</th>
-										<th>Customer</th>
-										<th>Location</th>
-										<th>Amount</th>
-										<th>Status Order</th>
-										<th>Action</th>
+										<th>{tr("Order ID")}</th>
+										<th>{tr("Date")}</th>
+										<th>{tr("Customer")}</th>
+										<th>{tr("Location")}</th>
+										<th>{tr("Amount")}</th>
+										<th>{tr("Status Order")}</th>
+										<th>{tr("Action")}</th>
 									</tr>
 								</thead>
 								<tbody>
@@ -150,12 +152,12 @@ const OrderPage = () =>{
 											</div>
 										</td>
 										<td>#0001234</td>
-										<td className="wspace-no">26 March 2020, 12:42 AM</td>
-										<td>Olivia Shine</td>
-										<td className="text-ov">35 Station Road London</td>
+										<td className="wspace-no">{tr("26 March 2020, 12:42 AM")}</td>
+										<td>{tr("Olivia Shine")}</td>
+										<td className="text-ov">{tr("35 Station Road London")}</td>
 										<td className="text-ov">$82.46</td>
 									
-										<td><span className="btn bgl-danger text-danger btn-rounded btn-sm">Pending</span></td>
+										<td><span className="btn bgl-danger text-danger btn-rounded btn-sm">{tr("Pending")}</span></td>
 										<td><DropdownBlog /></td>
 									</tr>
 									<tr role="row" className="even">
@@ -168,12 +170,12 @@ const OrderPage = () =>{
 											</div> 
 										</td>
 										<td>#0001234</td>
-										<td className="wspace-no">26 March 2020, 12:42 AM</td>
-										<td>James WItcwicky</td>
-										<td className="text-ov">Corner Street 5th London</td>
+										<td className="wspace-no">{tr("26 March 2020, 12:42 AM")}</td>
+										<td>{tr("James WItcwicky")}</td>
+										<td className="text-ov">{tr("Corner Street 5th London")}</td>
 										<td className="text-ov">$82.46</td>
 									
-										<td><span className="btn bgl-success text-success btn-rounded btn-sm">DELIVERED</span></td>
+										<td><span className="btn bgl-success text-success btn-rounded btn-sm">{tr("DELIVERED")}</span></td>
 										<td><DropdownBlog /></td>
 									</tr>
 									<tr role="row" className="odd">
@@ -186,12 +188,12 @@ const OrderPage = () =>{
 											</div> 
 										</td>
 										<td>#0001234</td>
-										<td className="wspace-no">26 March 2020, 12:42 AM</td>
-										<td>Veronica</td>
-										<td className="text-ov">21 King Street London</td>
+										<td className="wspace-no">{tr("26 March 2020, 12:42 AM")}</td>
+										<td>{tr("Veronica")}</td>
+										<td className="text-ov">{tr("21 King Street London")}</td>
 										<td className="text-ov">$82.46</td>
 									
-										<td><span className="btn bgl-danger text-danger btn-rounded btn-sm">PENDING</span></td>
+										<td><span className="btn bgl-danger text-danger btn-rounded btn-sm">{tr("PENDING")}</span></td>
 										<td><DropdownBlog /></td>
 									</tr>
 									<tr role="row" className="even">
@@ -204,12 +206,12 @@ const OrderPage = () =>{
 											</div> 
 										</td>
 										<td>#0001234</td>
-										<td className="wspace-no">26 March 2020, 12:42 AM</td>
-										<td>Emilia Johanson</td>
-										<td className="text-ov">67 St. John’s Road London</td>
+										<td className="wspace-no">{tr("26 March 2020, 12:42 AM")}</td>
+										<td>{tr("Emilia Johanson")}</td>
+										<td className="text-ov">{tr("67 St. John’s Road London")}</td>
 										<td className="text-ov">$82.46</td>
 									
-										<td><span className="btn bgl-success text-success btn-rounded btn-sm">DELIVERED</span></td>
+										<td><span className="btn bgl-success text-success btn-rounded btn-sm">{tr("DELIVERED")}</span></td>
 										<td><DropdownBlog /></td>
 									</tr>
 									<tr role="row" className="odd">	
@@ -222,12 +224,12 @@ const OrderPage = () =>{
 											</div> 
 										</td>
 										<td>#0001234</td>
-										<td className="wspace-no">26 March 2020, 12:42 AM</td>
-										<td>Emilia Johanson</td>
-										<td className="text-ov">67 St. John’s Road London</td>
+										<td className="wspace-no">{tr("26 March 2020, 12:42 AM")}</td>
+										<td>{tr("Emilia Johanson")}</td>
+										<td className="text-ov">{tr("67 St. John’s Road London")}</td>
 										<td className="text-ov">$82.46</td>
 									
-										<td><span className="btn bgl-success text-success btn-rounded btn-sm">DELIVERED</span></td>
+										<td><span className="btn bgl-success text-success btn-rounded btn-sm">{tr("DELIVERED")}</span></td>
 										<td><DropdownBlog /></td>
 									</tr>
 									<tr role="row" className="even">
@@ -240,12 +242,12 @@ const OrderPage = () =>{
 											</div> 
 										</td>
 										<td>#0001234</td>
-										<td className="wspace-no">26 March 2020, 12:42 AM</td>
-										<td>Emilia Johanson</td>
-										<td className="text-ov">67 St. John’s Road London</td>
+										<td className="wspace-no">{tr("26 March 2020, 12:42 AM")}</td>
+										<td>{tr("Emilia Johanson")}</td>
+										<td className="text-ov">{tr("67 St. John’s Road London")}</td>
 										<td className="text-ov">$82.46</td>
 									
-										<td><span className="btn bgl-success text-success btn-rounded btn-sm">DELIVERED</span></td>
+										<td><span className="btn bgl-success text-success btn-rounded btn-sm">{tr("DELIVERED")}</span></td>
 										<td><DropdownBlog /></td>
 									</tr>
 									<tr role="row" className="odd">
@@ -258,12 +260,12 @@ const OrderPage = () =>{
 											</div> 
 										</td>
 										<td>#0001234</td>
-										<td className="wspace-no">26 March 2020, 12:42 AM</td>
-										<td>Emilia Johanson</td>
-										<td className="text-ov">67 St. John’s Road London</td>
+										<td className="wspace-no">{tr("26 March 2020, 12:42 AM")}</td>
+										<td>{tr("Emilia Johanson")}</td>
+										<td className="text-ov">{tr("67 St. John’s Road London")}</td>
 										<td className="text-ov">$82.46</td>
 									
-										<td><span className="btn bgl-success text-success btn-rounded btn-sm">DELIVERED</span></td>
+										<td><span className="btn bgl-success text-success btn-rounded btn-sm">{tr("DELIVERED")}</span></td>
 										<td><DropdownBlog /></td>
 									</tr>	
 									<tr role="row" className="even">
@@ -276,12 +278,12 @@ const OrderPage = () =>{
 											</div> 
 										</td>
 										<td>#0001234</td>
-										<td className="wspace-no">26 March 2020, 12:42 AM</td>
-										<td>Jessica Wong</td>
-										<td className="text-ov">11 Church Road London</td>
+										<td className="wspace-no">{tr("26 March 2020, 12:42 AM")}</td>
+										<td>{tr("Jessica Wong")}</td>
+										<td className="text-ov">{tr("11 Church Road London")}</td>
 										<td className="text-ov">$82.46</td>
 									
-										<td><span className="btn bgl-danger text-danger btn-rounded btn-sm">PENDING</span></td>
+										<td><span className="btn bgl-danger text-danger btn-rounded btn-sm">{tr("PENDING")}</span></td>
 										<td><DropdownBlog /></td>
 									</tr>
 									<tr role="row" className="odd">
@@ -294,11 +296,11 @@ const OrderPage = () =>{
 											</div> 
 										</td>
 										<td>#0001234</td>
-										<td className="wspace-no">26 March 2020, 12:42 AM</td>
-										<td>Roberto Carlo</td>
-										<td className="text-ov">544 Manor Road London</td>
+										<td className="wspace-no">{tr("26 March 2020, 12:42 AM")}</td>
+										<td>{tr("Roberto Carlo")}</td>
+										<td className="text-ov">{tr("544 Manor Road London")}</td>
 										<td className="text-ov">$82.46</td>
-										<td><span className="btn bgl-danger text-danger btn-rounded btn-sm">PENDING</span></td>
+										<td><span className="btn bgl-danger text-danger btn-rounded btn-sm">{tr("PENDING")}</span></td>
 										<td><DropdownBlog /></td>
 									</tr>
 									<tr role="row" className="even">
@@ -311,11 +313,11 @@ const OrderPage = () =>{
 											</div> 
 										</td>
 										<td>#0001234</td>
-										<td className="wspace-no">26 March 2020, 12:42 AM</td>
-										<td>David Horison</td>
-										<td className="text-ov">981 St. John’s Road London</td>
+										<td className="wspace-no">{tr("26 March 2020, 12:42 AM")}</td>
+										<td>{tr("David Horison")}</td>
+										<td className="text-ov">{tr("981 St. John’s Road London")}</td>
 										<td className="text-ov">$82.46</td>
-										<td><span className="btn bgl-danger text-danger btn-rounded btn-sm">PENDING</span></td>
+										<td><span className="btn bgl-danger text-danger btn-rounded btn-sm">{tr("PENDING")}</span></td>
 										<td><DropdownBlog /></td>
 									</tr>
 									<tr role="row" className="odd">
@@ -328,23 +330,20 @@ const OrderPage = () =>{
 											</div> 
 										</td>
 										<td>#0001234</td>
-										<td className="wspace-no">26 March 2020, 12:42 AM</td>
-										<td>Franky Sihotang</td>
-										<td className="text-ov">6 The Avenue London</td>
+										<td className="wspace-no">{tr("26 March 2020, 12:42 AM")}</td>
+										<td>{tr("Franky Sihotang")}</td>
+										<td className="text-ov">{tr("6 The Avenue London")}</td>
 										<td className="text-ov">$82.46</td>
-										<td><span className="btn bgl-danger text-danger btn-rounded btn-sm">PENDING</span></td>
+										<td><span className="btn bgl-danger text-danger btn-rounded btn-sm">{tr("PENDING")}</span></td>
 										<td><DropdownBlog /></td>
 									</tr>
 								</tbody>
 							</table>
 							<div className="d-sm-flex text-center justify-content-between align-items-center mt-3">
-								<div className="dataTables_info">
-									Showing {activePag.current * sort + 1} to{" "}
+								<div className="dataTables_info">{tr("\n\t\t\t\t\t\t\t\t\tShowing ")}{activePag.current * sort + 1}{tr(" to")}{" "}
 									{data.length > (activePag.current + 1) * sort
 										? (activePag.current + 1) * sort
-										: data.length}{" "}
-									of {data.length} entries
-								</div>
+										: data.length}{" "}{tr("\n\t\t\t\t\t\t\t\t\tof ")}{data.length}{tr(" entries\n\t\t\t\t\t\t\t\t")}</div>
 								<div
 									className="dataTables_paginate paging_simple_numbers"
 									id="example2_paginate"

@@ -11,6 +11,8 @@ import { useNavigate } from "react-router-dom";
 import ComponentDrawing from "./ComponentDrawing";
 import { generateQRCodeSVG, getBarcodeValue } from "./BarcodeHelper";
 import { FaSave } from "react-icons/fa";
+import { useTranslation } from "react-i18next";
+import { tr } from "../../i18n/phraseTranslator";
 
 const WoodJobCard = ({
   F_ItemMaster,
@@ -18,6 +20,7 @@ const WoodJobCard = ({
   F_ContainerMaster,
   F_ContainerMasterL,
 }) => {
+  useTranslation();
   const [State, setState] = useState({
     id: 0,
     FillArray: [],
@@ -630,7 +633,7 @@ const WoodJobCard = ({
 
   const handlePrintJobCards = () => {
     if (selectedJobCardIds.length === 0) {
-      alert('Please select at least one job card to print');
+      alert(tr("Please select at least one job card to print"));
       return;
     }
 
@@ -724,13 +727,13 @@ const WoodJobCard = ({
       } else {
         // Add warning feedback
         alert(
-          "No batch codes to update. Please enter at least one batch code."
+          tr("No batch codes to update. Please enter at least one batch code.")
         );
       }
     } catch (error) {
       console.error("Error submitting bulk batch codes:", error);
       // Add error feedback
-      alert("Error updating batch codes. Please try again.");
+      alert(tr("Error updating batch codes. Please try again."));
     }
   };
 
@@ -787,9 +790,7 @@ const WoodJobCard = ({
               marginRight: "10px",
             }}
             disabled={selectedJobCardIds.length === 0}
-          >
-            Print
-          </Button>
+          >{tr("\n            Print\n          ")}</Button>
           <Button
             onClick={handleBulkBatchCodeSubmit}
             style={{
@@ -802,7 +803,7 @@ const WoodJobCard = ({
               gap: "0.5rem",
             }}
           >
-            <span>Save All Batch Codes</span>
+            <span>{tr("Save All Batch Codes")}</span>
             <FaSave />
           </Button>
         </Col>
@@ -823,12 +824,9 @@ const WoodJobCard = ({
             <label
               htmlFor="selectAllJobCards"
               style={{ fontWeight: 600, color: "#065f46", marginBottom: 0 }}
-            >
-              Select All Job Cards
-            </label>
+            >{tr("\n              Select All Job Cards\n            ")}</label>
             <span style={{ color: "#888", fontSize: "0.9rem" }}>
-              ({selectedJobCardIds.length} selected)
-            </span>
+              ({selectedJobCardIds.length}{tr(" selected)\n            ")}</span>
           </div>
         </Col>
       </Row>
@@ -904,9 +902,7 @@ const WoodJobCard = ({
                         fontSize: "1.25rem",
                         fontFamily: "Copperplate Gothic Light",
                       }}
-                    >
-                      AARA DESIGN
-                    </span>
+                    >{tr("\n                      AARA DESIGN\n                    ")}</span>
                   </div>
                 </Col>
                 <Col
@@ -941,9 +937,7 @@ const WoodJobCard = ({
                       color: "#065f46",
                       fontWeight: "700",
                     }}
-                  >
-                    WOOD MACHINE CENTRE
-                  </span>
+                  >{tr("\n                    WOOD MACHINE CENTRE\n                  ")}</span>
                 </Col>
                 <Col
                   xs={5}
@@ -958,8 +952,7 @@ const WoodJobCard = ({
                       color: "#065f46",
                       fontWeight: "700",
                     }}
-                  >
-                    JOB CARD NUMBER :{" "}
+                  >{tr("\n                    JOB CARD NUMBER :")}{" "}
                   </span>
                   <span
                     style={{
@@ -987,9 +980,7 @@ const WoodJobCard = ({
                         color: "#065f46",
                         fontWeight: "700",
                       }}
-                    >
-                      ORDER QTY
-                    </Col>
+                    >{tr("\n                      ORDER QTY\n                    ")}</Col>
                     <Col
                       style={{
                         textAlign: "center",
@@ -1017,9 +1008,7 @@ const WoodJobCard = ({
                       color: "#065f46",
                       fontWeight: "700",
                     }}
-                  >
-                    SHIPMENT NO
-                  </span>
+                  >{tr("\n                    SHIPMENT NO\n                  ")}</span>
                 </Col>
                 <Col
                   xs={5}
@@ -1042,9 +1031,7 @@ const WoodJobCard = ({
                     color: "#065f46",
                     fontWeight: "700",
                   }}
-                >
-                  INSPECTION DATE
-                </Col>
+                >{tr("\n                  INSPECTION DATE\n                ")}</Col>
                 <Col
                   xs={2}
                   style={{
@@ -1073,17 +1060,13 @@ const WoodJobCard = ({
                       color: "#065f46",
                       fontWeight: "700",
                     }}
-                  >
-                    PRODUCT
-                  </div>
+                  >{tr("\n                    PRODUCT\n                  ")}</div>
                   <div
                     style={{
                       color: "#065f46",
                       fontWeight: "700",
                     }}
-                  >
-                    CODE
-                  </div>
+                  >{tr("\n                    CODE\n                  ")}</div>
                 </Col>
                 <Col
                   xs={2}
@@ -1114,9 +1097,7 @@ const WoodJobCard = ({
                       color: "#065f46",
                       fontWeight: "700",
                     }}
-                  >
-                    ITEM
-                  </span>
+                  >{tr("\n                    ITEM\n                  ")}</span>
                 </Col>
                 <Col
                   xs={6}
@@ -1145,9 +1126,7 @@ const WoodJobCard = ({
                       fontWeight: "700",
                       marginRight: "0.5rem",
                     }}
-                  >
-                    BATCH CODE
-                  </span>
+                  >{tr("\n                    BATCH CODE\n                  ")}</span>
                   <input
                     type="text"
                     value={jobCard.BatchCode || ""}
@@ -1179,9 +1158,7 @@ const WoodJobCard = ({
                       color: "#065f46",
                       fontWeight: "700",
                     }}
-                  >
-                    COMPONENT
-                  </span>
+                  >{tr("\n                    COMPONENT\n                  ")}</span>
                 </Col>
                 <Col
                   xs={4}
@@ -1206,9 +1183,7 @@ const WoodJobCard = ({
                       color: "#065f46",
                       fontWeight: "700",
                     }}
-                  >
-                    COMPONENT QUANTITY
-                  </span>
+                  >{tr("\n                    COMPONENT QUANTITY\n                  ")}</span>
                 </Col>
                 <Col
                   xs={2}
@@ -1236,9 +1211,7 @@ const WoodJobCard = ({
                       color: "#065f46",
                       fontWeight: "700",
                     }}
-                  >
-                    WOOD ISSUE SIZE (inch)
-                  </span>
+                  >{tr("\n                    WOOD ISSUE SIZE (inch)\n                  ")}</span>
                 </Col>
                 <Col
                   xs={8}
@@ -1261,9 +1234,7 @@ const WoodJobCard = ({
                           padding: "0.75rem",
                           color: "#000000",
                         }}
-                      >
-                        Length (in inch)
-                      </div>
+                      >{tr("\n                        Length (in inch)\n                      ")}</div>
                       <div
                         style={{
                           padding: "0.75rem",
@@ -1291,9 +1262,7 @@ const WoodJobCard = ({
                           padding: "0.75rem",
                           color: "#000000",
                         }}
-                      >
-                        Width (in inch)
-                      </div>
+                      >{tr("\n                        Width (in inch)\n                      ")}</div>
                       <div
                         style={{
                           padding: "0.75rem",
@@ -1321,9 +1290,7 @@ const WoodJobCard = ({
                           padding: "0.75rem",
                           color: "#000000",
                         }}
-                      >
-                        Thickness (in inch)
-                      </div>
+                      >{tr("\n                        Thickness (in inch)\n                      ")}</div>
                       <div
                         style={{
                           padding: "0.75rem",
@@ -1350,9 +1317,7 @@ const WoodJobCard = ({
                           padding: "0.75rem",
                           color: "#000000",
                         }}
-                      >
-                        CFT
-                      </div>
+                      >{tr("\n                        CFT\n                      ")}</div>
                       <div
                         style={{
                           padding: "0.75rem",
@@ -1474,9 +1439,7 @@ const WoodJobCard = ({
                       color: "#065f46",
                       fontWeight: "700",
                     }}
-                  >
-                    Final Dimension (mm)
-                  </span>
+                  >{tr("\n                    Final Dimension (mm)\n                  ")}</span>
                 </Col>
                 <Col
                   xs={8}
@@ -1499,9 +1462,7 @@ const WoodJobCard = ({
                           padding: "0.75rem",
                           color: "#000000",
                         }}
-                      >
-                        Length (in mm)
-                      </div>
+                      >{tr("\n                        Length (in mm)\n                      ")}</div>
                       <div
                         style={{
                           padding: "0.75rem",
@@ -1529,9 +1490,7 @@ const WoodJobCard = ({
                           padding: "0.75rem",
                           color: "#000000",
                         }}
-                      >
-                        Width (in mm)
-                      </div>
+                      >{tr("\n                        Width (in mm)\n                      ")}</div>
                       <div
                         style={{
                           padding: "0.75rem",
@@ -1558,9 +1517,7 @@ const WoodJobCard = ({
                           padding: "0.75rem",
                           color: "#000000",
                         }}
-                      >
-                        Thickness (in mm)
-                      </div>
+                      >{tr("\n                        Thickness (in mm)\n                      ")}</div>
                       <div
                         style={{
                           padding: "0.75rem",
@@ -1593,9 +1550,7 @@ const WoodJobCard = ({
                     fontWeight: "700",
                     marginBottom: "0.5rem",
                   }}
-                >
-                  MACHINE SEQUENCING
-                </p>
+                >{tr("\n                  MACHINE SEQUENCING\n                ")}</p>
                 <div
                   style={{
                     width: "100%",
@@ -1623,9 +1578,7 @@ const WoodJobCard = ({
                             fontWeight: "700",
                             width: "80px",
                           }}
-                        >
-                          MACHINE NO
-                        </th>
+                        >{tr("\n                          MACHINE NO\n                        ")}</th>
                         <th
                           style={{
                             border: "2px solid #000000",
@@ -1634,9 +1587,7 @@ const WoodJobCard = ({
                             color: "#065f46",
                             fontWeight: "700",
                           }}
-                        >
-                          DATE
-                        </th>
+                        >{tr("\n                          DATE\n                        ")}</th>
                         <th
                           style={{
                             border: "2px solid #000000",
@@ -1645,9 +1596,7 @@ const WoodJobCard = ({
                             color: "#065f46",
                             fontWeight: "700",
                           }}
-                        >
-                          MACHINE NAME
-                        </th>
+                        >{tr("\n                          MACHINE NAME\n                        ")}</th>
                         <th
                           style={{
                             border: "2px solid #000000",
@@ -1656,9 +1605,7 @@ const WoodJobCard = ({
                             color: "#065f46",
                             fontWeight: "700",
                           }}
-                        >
-                          PROCESS
-                        </th>
+                        >{tr("\n                          PROCESS\n                        ")}</th>
                         <th
                           style={{
                             border: "2px solid #000000",
@@ -1667,9 +1614,7 @@ const WoodJobCard = ({
                             color: "#065f46",
                             fontWeight: "700",
                           }}
-                        >
-                          QUANTITY
-                        </th>
+                        >{tr("\n                          QUANTITY\n                        ")}</th>
                         <th
                           style={{
                             border: "2px solid #000000",
@@ -1678,9 +1623,7 @@ const WoodJobCard = ({
                             color: "#065f46",
                             fontWeight: "700",
                           }}
-                        >
-                          REJECTION
-                        </th>
+                        >{tr("\n                          REJECTION\n                        ")}</th>
                         <th
                           style={{
                             border: "2px solid #000000",
@@ -1689,9 +1632,7 @@ const WoodJobCard = ({
                             color: "#065f46",
                             fontWeight: "700",
                           }}
-                        >
-                          START TIME
-                        </th>
+                        >{tr("\n                          START TIME\n                        ")}</th>
                         <th
                           style={{
                             border: "2px solid #000000",
@@ -1700,9 +1641,7 @@ const WoodJobCard = ({
                             color: "#065f46",
                             fontWeight: "700",
                           }}
-                        >
-                          END TIME
-                        </th>
+                        >{tr("\n                          END TIME\n                        ")}</th>
                         <th
                           style={{
                             border: "2px solid #000000",
@@ -1711,9 +1650,7 @@ const WoodJobCard = ({
                             color: "#065f46",
                             fontWeight: "700",
                           }}
-                        >
-                          ALLOCATED TIME
-                        </th>
+                        >{tr("\n                          ALLOCATED TIME\n                        ")}</th>
                         <th
                           style={{
                             border: "2px solid #000000",
@@ -1723,9 +1660,7 @@ const WoodJobCard = ({
                             fontWeight: "700",
                             width: "200px",
                           }}
-                        >
-                          OPERATOR NAME
-                        </th>
+                        >{tr("\n                          OPERATOR NAME\n                        ")}</th>
 
                       </tr>
                     </thead>
@@ -1915,9 +1850,7 @@ const WoodJobCard = ({
                     marginBottom: "0.5rem",
                     height: "4cm",
                   }}
-                >
-                  NOTES
-                </p>
+                >{tr("\n                  NOTES\n                ")}</p>
                 <div
                   style={{
                     padding: "0.5rem",
@@ -1978,9 +1911,7 @@ const WoodJobCard = ({
                           fontSize: "1.25rem",
                           fontFamily: "Copperplate Gothic Light",
                         }}
-                      >
-                        AARA DESIGN
-                      </span>
+                      >{tr("\n                        AARA DESIGN\n                      ")}</span>
                     </div>
                   </Col>
                 </Row>
@@ -2025,9 +1956,7 @@ const WoodJobCard = ({
                             backgroundColor: "#f8f9fa",
                             color: "#065f46",
                             fontWeight: "700"
-                          }}>
-                            W (in mm)
-                          </th>
+                          }}>{tr("\n                            W (in mm)\n                          ")}</th>
                           <th style={{ 
                             border: "2px solid #2d3748", 
                             padding: "0.75rem", 
@@ -2035,9 +1964,7 @@ const WoodJobCard = ({
                             backgroundColor: "#f8f9fa",
                             color: "#065f46",
                             fontWeight: "700"
-                          }}>
-                            D (in mm)
-                          </th>
+                          }}>{tr("\n                            D (in mm)\n                          ")}</th>
                           <th style={{ 
                             border: "2px solid #2d3748", 
                             padding: "0.75rem", 
@@ -2045,9 +1972,7 @@ const WoodJobCard = ({
                             backgroundColor: "#f8f9fa",
                             color: "#065f46",
                             fontWeight: "700"
-                          }}>
-                            THK. (in mm)
-                          </th>
+                          }}>{tr("\n                            THK. (in mm)\n                          ")}</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -2120,9 +2045,7 @@ const WoodJobCard = ({
                       textAlign: "center",
                       fontSize: "1.1rem",
                     }}
-                  >
-                    COMPONENT DRAWING
-                  </div>
+                  >{tr("\n                    COMPONENT DRAWING\n                  ")}</div>
                   
                   {/* Images only format for drawings */}
                   <div
@@ -2148,9 +2071,7 @@ const WoodJobCard = ({
                         display: "flex",
                         alignItems: "center",
                         justifyContent: "center",
-                      }}>
-                        Loading drawings...
-                      </div>
+                      }}>{tr("\n                        Loading drawings...\n                      ")}</div>
                     ) : !drawings[jobCard.F_ComponentsMaster] || drawings[jobCard.F_ComponentsMaster].length === 0 ? (
                       <div style={{ 
                         textAlign: "center", 
@@ -2161,9 +2082,7 @@ const WoodJobCard = ({
                         display: "flex",
                         alignItems: "center",
                         justifyContent: "center",
-                      }}>
-                        No drawings available.
-                      </div>
+                      }}>{tr("\n                        No drawings available.\n                      ")}</div>
                     ) : (
                       <div style={{ 
                         display: "flex",

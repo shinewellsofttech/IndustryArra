@@ -9,8 +9,11 @@ import html2canvas from 'html2canvas';
 import MetalJobCard from "./MetalJobCard";
 import MDFJobCard from "./MDFJobCard";
 import WoodJobCard from "./WoodJobCard";
+import { useTranslation } from "react-i18next";
+import { tr } from "../../i18n/phraseTranslator";
 
 const ALSlip = () => {
+  useTranslation();
   const [State, setState] = useState({
     id: 0,
     FillArray: [],
@@ -213,7 +216,7 @@ const ALSlip = () => {
 
   const handleSaveALNumber =async () => {
     if (commonAL.trim() === "") {
-      alert("Please enter an AL Number before saving.");
+      alert(tr("Please enter an AL Number before saving."));
       return;
     }
     const newArray = ALSlipArray.map(
@@ -248,10 +251,10 @@ const ALSlip = () => {
 
   return (
     <div className="print-safe-page" style={{ fontFamily: 'Times New Roman' }}>
-      <h4 className="card-title mb-3 no-print" style={{ fontFamily: 'Times New Roman' }}>AL Slip</h4>
+      <h4 className="card-title mb-3 no-print" style={{ fontFamily: 'Times New Roman' }}>{tr("AL Slip")}</h4>
       <Row className="mb-3 no-print">
         <Col md={4}>
-          <label className="form-label" style={{ fontFamily: 'Times New Roman' }}>Select Shipment</label>
+          <label className="form-label" style={{ fontFamily: 'Times New Roman' }}>{tr("Select Shipment")}</label>
           <select
             className="form-control"
             name="F_ContainerMaster"
@@ -260,7 +263,7 @@ const ALSlip = () => {
             disabled={loading}
             style={{ fontFamily: 'Times New Roman' }}
           >
-            <option value="">Select Shipment</option>
+            <option value="">{tr("Select Shipment")}</option>
             {State.FillArray.length > 0 &&
               State.FillArray.map((option) => (
                 <option key={option.Id} value={option.Id}>
@@ -270,7 +273,7 @@ const ALSlip = () => {
           </select>
         </Col>
         <Col md={4}>
-          <label className="form-label" style={{ fontFamily: 'Times New Roman' }}>Select Item</label>
+          <label className="form-label" style={{ fontFamily: 'Times New Roman' }}>{tr("Select Item")}</label>
           <select
             className="form-control"
             name="F_ItemMaster"
@@ -278,7 +281,7 @@ const ALSlip = () => {
             value={selectedCML}
             style={{ fontFamily: 'Times New Roman' }}
           >
-            <option value="">Select Item</option>
+            <option value="">{tr("Select Item")}</option>
             {State.FillArray1.length > 0 &&
               State.FillArray1.map((option) => (
                 <option key={option.Id} value={option.F_ContainerMasterL}>
@@ -290,14 +293,14 @@ const ALSlip = () => {
         {ALSlipArray.length > 0 && (
           <>
             <Col md={2}>
-              <label className="form-label" style={{ fontFamily: 'Times New Roman' }}>Common AL Number</label>
+              <label className="form-label" style={{ fontFamily: 'Times New Roman' }}>{tr("Common AL Number")}</label>
               <div className="d-flex">
                 <input
                   type="text"
                   className="form-control"
                   value={commonAL}
                   onChange={(e) => handleCommonALChange(e.target.value)}
-                  placeholder = "Enter AL Number"
+                  placeholder = {tr("Enter AL Number")}
                   style={{ fontFamily: 'Times New Roman' }}
                 />
                 <Button 
@@ -309,9 +312,7 @@ const ALSlip = () => {
                     fontFamily: 'Times New Roman',
                     minWidth: '60px'
                   }}
-                >
-                  Save
-                </Button>
+                >{tr("\n                  Save\n                ")}</Button>
               </div>
             </Col>
             <Col md={2} className="d-flex flex-column align-items-end">
@@ -321,7 +322,7 @@ const ALSlip = () => {
                 disabled={isPdfGenerating}
                 style={{ marginBottom: '8px', fontFamily: 'Times New Roman' }}
               >
-                {isPdfGenerating ? 'Generating PDF...' : 'Download All Slips as PDF'}
+                {isPdfGenerating ? tr("Generating PDF...") : 'Download All Slips as PDF'}
               </Button>
               {isPdfGenerating && (
                 <div style={{ width: '100%' }}>
@@ -331,8 +332,7 @@ const ALSlip = () => {
                     animated
                     style={{ marginBottom: '4px' }}
                   />
-                  <div className="text-center" style={{ fontSize: '12px' }}>
-                    Processing slip {processedSlips} of {totalSlips}
+                  <div className="text-center" style={{ fontSize: '12px' }}>{tr("\n                    Processing slip ")}{processedSlips}{tr(" of ")}{totalSlips}
                   </div>
                 </div>
               )}
@@ -352,68 +352,48 @@ const ALSlip = () => {
             </colgroup>
             <tbody>
               <tr>
-                <td style={{ border: '1px solid black', padding: '8px 6px', fontWeight: 'bold', fontSize: '14px' }}>
-                  AL
-                </td>
+                <td style={{ border: '1px solid black', padding: '8px 6px', fontWeight: 'bold', fontSize: '14px' }}>{tr("\n                  AL\n                ")}</td>
                 <td style={{ border: '1px solid black', padding: '8px 6px', textAlign: 'center', fontSize: '14px' }}>
                   {item.AL || ''}
                 </td>
-                <td colSpan="2" style={{ border: '1px solid black', padding: '8px 6px', textAlign: 'center', fontWeight: 'bold', fontSize: '16px' }}>
-                  AARA FURNITURE DESIGN LLP
-                </td>
+                <td colSpan="2" style={{ border: '1px solid black', padding: '8px 6px', textAlign: 'center', fontWeight: 'bold', fontSize: '16px' }}>{tr("\n                  AARA FURNITURE DESIGN LLP\n                ")}</td>
               </tr>
               <tr>
-                <td style={{ border: '1px solid black', padding: '8px 6px', fontWeight: 'bold', fontSize: '14px' }}>
-                  CONTRACT NO.
-                </td>
+                <td style={{ border: '1px solid black', padding: '8px 6px', fontWeight: 'bold', fontSize: '14px' }}>{tr("\n                  CONTRACT NO.\n                ")}</td>
                 <td style={{ border: '1px solid black', padding: '8px 6px', fontSize: '14px' }}>
                   {item.ContractNo || ''}
                 </td>
-                <td style={{ border: '1px solid black', padding: '8px 6px', fontWeight: 'bold', fontSize: '14px' }}>
-                  BATCH CODE
-                </td>
+                <td style={{ border: '1px solid black', padding: '8px 6px', fontWeight: 'bold', fontSize: '14px' }}>{tr("\n                  BATCH CODE\n                ")}</td>
                 <td style={{ border: '1px solid black', padding: '8px 6px', fontSize: '14px' }}>
                   {item.BatchCode}
                 </td>
               </tr>
               <tr>
-                <td style={{ border: '1px solid black', padding: '8px 6px', fontWeight: 'bold', fontSize: '14px' }}>
-                  JOB CARD NUMBER
-                </td>
+                <td style={{ border: '1px solid black', padding: '8px 6px', fontWeight: 'bold', fontSize: '14px' }}>{tr("\n                  JOB CARD NUMBER\n                ")}</td>
                 <td style={{ border: '1px solid black', padding: '8px 6px', fontSize: '14px' }}>
                   {item.JobCardNo || ''}
                 </td>
-                <td style={{ border: '1px solid black', padding: '8px 6px', fontWeight: 'bold', fontSize: '14px' }}>
-                  DATE
-                </td>
+                <td style={{ border: '1px solid black', padding: '8px 6px', fontWeight: 'bold', fontSize: '14px' }}>{tr("\n                  DATE\n                ")}</td>
                 <td style={{ border: '1px solid black', padding: '8px 6px', fontSize: '14px' }}>
                   {/* {item.Date} */}
                 </td>
               </tr>
               <tr>
-                <td style={{ border: '1px solid black', padding: '8px 6px', fontWeight: 'bold', fontSize: '14px' }}>
-                  PRODUCT NAME
-                </td>
+                <td style={{ border: '1px solid black', padding: '8px 6px', fontWeight: 'bold', fontSize: '14px' }}>{tr("\n                  PRODUCT NAME\n                ")}</td>
                 <td style={{ border: '1px solid black', padding: '8px 6px', fontSize: '14px' }}>
                   {item.ItemName}
                 </td>
-                <td style={{ border: '1px solid black', padding: '8px 6px', fontWeight: 'bold', textAlign: 'left', fontSize: '14px' }}>
-                  COMPONENT NAME
-                </td>
+                <td style={{ border: '1px solid black', padding: '8px 6px', fontWeight: 'bold', textAlign: 'left', fontSize: '14px' }}>{tr("\n                  COMPONENT NAME\n                ")}</td>
                 <td style={{ border: '1px solid black', padding: '8px 6px', fontSize: '14px' }}>
                   {item.ComponentName}
                 </td>
               </tr>
               <tr>
-                <td style={{ border: '1px solid black', padding: '8px 6px', fontWeight: 'bold', fontSize: '14px' }}>
-                  QUANTITY
-                </td>
+                <td style={{ border: '1px solid black', padding: '8px 6px', fontWeight: 'bold', fontSize: '14px' }}>{tr("\n                  QUANTITY\n                ")}</td>
                 <td style={{ border: '1px solid black', padding: '8px 6px', fontSize: '14px' }}>
                   {item.Quantity}
                 </td>
-                <td style={{ border: '1px solid black', padding: '8px 6px', fontWeight: 'bold', fontSize: '14px' }}>
-                  SHIPMENT NO
-                </td>
+                <td style={{ border: '1px solid black', padding: '8px 6px', fontWeight: 'bold', fontSize: '14px' }}>{tr("\n                  SHIPMENT NO\n                ")}</td>
                 <td style={{ border: '1px solid black', padding: '8px 6px', fontSize: '14px' }}>
                   {item.ContainerNo}
                 </td>

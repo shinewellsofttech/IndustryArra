@@ -12,8 +12,11 @@ import { FaTimes, FaSearch, FaFilePdf, FaFileExcel } from "react-icons/fa";
 import MetalJobCard from "./MetalJobCard";
 import MDFJobCard from "./MDFJobCard";
 import WoodJobCard from "./WoodJobCard";
+import { useTranslation } from "react-i18next";
+import { tr } from "../../i18n/phraseTranslator";
 
 const PageList_ClosingReport = ({F_ContainerMasterL: propF_ContainerMasterL, F_ItemMaster: propF_ItemMaster}) => {
+  useTranslation();
   const [State, setState] = useState({
     id: 0,
     FillArray: [],
@@ -251,7 +254,7 @@ const PageList_ClosingReport = ({F_ContainerMasterL: propF_ContainerMasterL, F_I
   const handleCreateALSlip = async () => {
     try {
       if (selectedIds.length === 0) {
-        alert('Please select at least one job card');
+        alert(tr("Please select at least one job card"));
         return;
       }
 
@@ -281,7 +284,7 @@ const PageList_ClosingReport = ({F_ContainerMasterL: propF_ContainerMasterL, F_I
         // Clear selections after successful creation
         setSelectedIds([]);
         // Show success message
-        alert('AL Slip created successfully');
+        alert(tr("AL Slip created successfully"));
         // Refresh the job card list
         let vformData = new FormData();
         vformData.append("F_ContainerMasterL", F_ContainerMasterL);
@@ -300,14 +303,14 @@ const PageList_ClosingReport = ({F_ContainerMasterL: propF_ContainerMasterL, F_I
       }
     } catch (error) {
       console.error('Error creating AL Slip:', error);
-      alert('Error creating AL Slip. Please try again.');
+      alert(tr("Error creating AL Slip. Please try again."));
     }
   };
 
   // Export to PDF - All data excluding Status column
   const exportToPDF = () => {
     if (!filteredJobCards || filteredJobCards.length === 0) {
-      alert('No data available to export');
+      alert(tr("No data available to export"));
       return;
     }
 
@@ -394,7 +397,7 @@ const PageList_ClosingReport = ({F_ContainerMasterL: propF_ContainerMasterL, F_I
   // Export to Excel - All data excluding Status column
   const exportToExcel = async () => {
     if (!filteredJobCards || filteredJobCards.length === 0) {
-      alert('No data available to export');
+      alert(tr("No data available to export"));
       return;
     }
 
@@ -468,17 +471,17 @@ const PageList_ClosingReport = ({F_ContainerMasterL: propF_ContainerMasterL, F_I
       window.URL.revokeObjectURL(url);
     } catch (error) {
       console.error('Error exporting to Excel:', error);
-      alert('Error exporting to Excel. Please try again.');
+      alert(tr("Error exporting to Excel. Please try again."));
     }
   };
 
   return (
     <div>
-      <h4 className="card-title mb-3" style={{fontFamily:'Poppins'}}>Closing Report</h4>
+      <h4 className="card-title mb-3" style={{fontFamily:'Poppins'}}>{tr("Closing Report")}</h4>
             {!propF_ContainerMasterL && !propF_ItemMaster && (
         <Row className="mb-3">
           <Col md={6}>
-            <label className="form-label">Select Shipment</label>
+            <label className="form-label">{tr("Select Shipment")}</label>
             <select
               className="form-control"
               name="F_ContainerMaster"
@@ -486,7 +489,7 @@ const PageList_ClosingReport = ({F_ContainerMasterL: propF_ContainerMasterL, F_I
               value={F_ContainerMaster}
               disabled={loading}
             >
-              <option value="">Select Shipment</option>
+              <option value="">{tr("Select Shipment")}</option>
               {State.FillArray.length > 0 &&
                 State.FillArray.map((option) => (
                   <option key={option.Id} value={option.Id}>
@@ -496,14 +499,14 @@ const PageList_ClosingReport = ({F_ContainerMasterL: propF_ContainerMasterL, F_I
             </select>
           </Col>
           <Col md={6}>
-            <label className="form-label">Select Item</label>
+            <label className="form-label">{tr("Select Item")}</label>
             <select
               className="form-control"
               name="F_ItemMaster"
               onChange={(e) => handleItemChange(e.target.value)}
               value={F_ItemMaster}
             >
-              <option value="">Select Item</option>
+              <option value="">{tr("Select Item")}</option>
               {State.FillArray1.length > 0 &&
                 State.FillArray1.map((option) => (
                   <option key={option.Id} value={option.Id}>
@@ -518,14 +521,14 @@ const PageList_ClosingReport = ({F_ContainerMasterL: propF_ContainerMasterL, F_I
       <Row className="mb-3">
 
         <Col md={6}>
-          <label className="form-label">Select Category</label>
+          <label className="form-label">{tr("Select Category")}</label>
           <select
             className="form-control"
             name="F_CategoryMaster"
             onChange={(e) => handleCategoryChange(e.target.value)}
             value={F_CategoryMaster}
           >
-            <option value="">Select Category</option>
+            <option value="">{tr("Select Category")}</option>
             {State.FillArray2.length > 0 &&
               State.FillArray2.map((option) => (
                 <option key={option.Id} value={option.Id}>
@@ -536,12 +539,12 @@ const PageList_ClosingReport = ({F_ContainerMasterL: propF_ContainerMasterL, F_I
         </Col>
 
         <Col md={6}>
-          <label className="form-label">Search Component Name</label>
+          <label className="form-label">{tr("Search Component Name")}</label>
           <div className="input-group">
             <input
               type="text"
               className="form-control"
-              placeholder="Search by component name..."
+              placeholder={tr("Search by component name...")}
               value={searchTerm}
               onChange={handleSearchChange}
             />
@@ -550,7 +553,7 @@ const PageList_ClosingReport = ({F_ContainerMasterL: propF_ContainerMasterL, F_I
                 className="btn btn-outline-secondary"
                 type="button"
                 onClick={clearSearch}
-                title="Clear search"
+                title={tr("Clear search")}
               >
                 <FaTimes />
               </button>
@@ -561,8 +564,7 @@ const PageList_ClosingReport = ({F_ContainerMasterL: propF_ContainerMasterL, F_I
 
       {searchTerm && (
         <div className="alert alert-info mb-3">
-          <FaSearch className="me-2" />
-          Found {filteredJobCards.length} of {jobCardArray.length} components matching "{searchTerm}"
+          <FaSearch className="me-2" />{tr("\n          Found ")}{filteredJobCards.length}{tr(" of ")}{jobCardArray.length}{tr(" components matching \"")}{searchTerm}"
         </div>
       )}
       
@@ -574,15 +576,13 @@ const PageList_ClosingReport = ({F_ContainerMasterL: propF_ContainerMasterL, F_I
             className="me-2"
             style={{ backgroundColor: '#dc3545', borderColor: '#dc3545' }}
           >
-            <FaFilePdf className="me-2" />Export to PDF
-          </Button>
+            <FaFilePdf className="me-2" />{tr("Export to PDF\n          ")}</Button>
           <Button
             variant="success"
             onClick={exportToExcel}
             style={{ backgroundColor: '#28a745', borderColor: '#28a745' }}
           >
-            <FaFileExcel className="me-2" />Export to Excel
-          </Button>
+            <FaFileExcel className="me-2" />{tr("Export to Excel\n          ")}</Button>
         </div>
       )}
       
@@ -599,15 +599,15 @@ const PageList_ClosingReport = ({F_ContainerMasterL: propF_ContainerMasterL, F_I
                       checked={selectedIds.length === filteredJobCards.length && filteredJobCards.length > 0}
                     />
                   </th>
-                  <th style={tableStyles.tableHeader}>Job Card No</th>
-                  <th style={tableStyles.tableHeader}>ShipmentNo</th>
-                  <th style={tableStyles.tableHeader}>Item Name</th>
-                  <th style={tableStyles.tableHeader}>Component Name</th>
-                  <th style={tableStyles.tableHeader}>Length</th>
-                  <th style={tableStyles.tableHeader}>Width</th>
-                  <th style={tableStyles.tableHeader}>Thickness</th>
-                  <th style={tableStyles.tableHeader}>Component Qty</th>
-                  <th style={tableStyles.tableHeader}>Status</th>
+                  <th style={tableStyles.tableHeader}>{tr("Job Card No")}</th>
+                  <th style={tableStyles.tableHeader}>{tr("ShipmentNo")}</th>
+                  <th style={tableStyles.tableHeader}>{tr("Item Name")}</th>
+                  <th style={tableStyles.tableHeader}>{tr("Component Name")}</th>
+                  <th style={tableStyles.tableHeader}>{tr("Length")}</th>
+                  <th style={tableStyles.tableHeader}>{tr("Width")}</th>
+                  <th style={tableStyles.tableHeader}>{tr("Thickness")}</th>
+                  <th style={tableStyles.tableHeader}>{tr("Component Qty")}</th>
+                  <th style={tableStyles.tableHeader}>{tr("Status")}</th>
                 </tr>
               </thead>
               <tbody>

@@ -49,6 +49,8 @@ import autoTable from "jspdf-autotable";
 import { reportBuilderService } from "../../services/reportBuilderService";
 import FormulaBuilderModal from "./FormulaBuilderModal";
 import "./ReportBuilderStudio.css";
+import { useTranslation } from "react-i18next";
+import { tr } from "../../i18n/phraseTranslator";
 
 // ---------------------------------------------------------------------------
 // 1. Ready-Made One-Click ERP Templates (Instant Load & Run)
@@ -268,6 +270,7 @@ const AI_SAMPLE_PROMPTS = [
 ];
 
 const ReportBuilderStudio = () => {
+  useTranslation();
   const { editReportId } = useParams();
   const navigate = useNavigate();
 
@@ -1479,10 +1482,8 @@ const ReportBuilderStudio = () => {
       return (
         <div className="text-center py-5 text-muted">
           <FaTable size={36} color="#cbd5e1" className="mb-2" />
-          <div style={{ fontWeight: 600 }}>No records found for current selection.</div>
-          <div style={{ fontSize: "0.8rem", color: "#94a3b8" }}>
-            Select columns above or click a Ready-Made Template to load data.
-          </div>
+          <div style={{ fontWeight: 600 }}>{tr("No records found for current selection.")}</div>
+          <div style={{ fontSize: "0.8rem", color: "#94a3b8" }}>{tr("\n            Select columns above or click a Ready-Made Template to load data.\n          ")}</div>
         </div>
       );
     }
@@ -1611,8 +1612,7 @@ const ReportBuilderStudio = () => {
                                   {row[col] !== null && row[col] !== undefined ? String(row[col]) : "-"}
                                 </span>
                                 <div style={{ fontSize: "0.7rem", color: "#64748b", marginTop: "3px" }}>
-                                  ({group.itemCount} records)
-                                </div>
+                                  ({group.itemCount}{tr(" records)\n                                ")}</div>
                               </td>
                             );
                           }
@@ -1631,8 +1631,7 @@ const ReportBuilderStudio = () => {
                       {columnHeaders.map((col, cIdx) => {
                         if (cIdx === 0 || col === effectiveGroupByColumn) {
                           return (
-                            <td key={cIdx} style={{ fontWeight: 700, color: "#1e293b" }}>
-                              Total for {group.groupKey}:
+                            <td key={cIdx} style={{ fontWeight: 700, color: "#1e293b" }}>{tr("\n                              Total for ")}{group.groupKey}:
                             </td>
                           );
                         }
@@ -1685,7 +1684,7 @@ const ReportBuilderStudio = () => {
   // -------------------------------------------------------------------------
   const handleSaveReport = async () => {
     if (!reportTitle.trim()) {
-      alert("Please enter a Report Title.");
+      alert(tr("Please enter a Report Title."));
       return;
     }
 
@@ -1738,7 +1737,7 @@ const ReportBuilderStudio = () => {
   // -------------------------------------------------------------------------
   const handleExportExcel = () => {
     if (!previewData || previewData.length === 0) {
-      alert("No report data available to export. Please generate the report first.");
+      alert(tr("No report data available to export. Please generate the report first."));
       return;
     }
 
@@ -1800,7 +1799,7 @@ const ReportBuilderStudio = () => {
   // -------------------------------------------------------------------------
   const handleExportPDF = () => {
     if (!previewData || previewData.length === 0) {
-      alert("No report data available to export. Please generate the report first.");
+      alert(tr("No report data available to export. Please generate the report first."));
       return;
     }
 
@@ -1904,11 +1903,8 @@ const ReportBuilderStudio = () => {
 
     return (
       <div className="rb-pagination-bar">
-        <div className="rb-pagination-summary">
-          Showing <strong>{startRecord}</strong> to <strong>{endRecord}</strong> of{" "}
-          <strong>{totalRows}</strong> records
-          <span className="text-muted ms-2">
-            (Page {pageNumber} of {totalPages})
+        <div className="rb-pagination-summary">{tr("\n          Showing ")}<strong>{startRecord}</strong>{tr(" to ")}<strong>{endRecord}</strong>{tr(" of")}{" "}
+          <strong>{totalRows}</strong>{tr(" records\n          ")}<span className="text-muted ms-2">{tr("\n            (Page ")}{pageNumber}{tr(" of ")}{totalPages})
           </span>
         </div>
 
@@ -1917,7 +1913,7 @@ const ReportBuilderStudio = () => {
             className="rb-page-btn"
             onClick={() => setPageNumber(1)}
             disabled={pageNumber <= 1 || loadingQuery}
-            title="First Page"
+            title={tr("First Page")}
           >
             <FaAngleDoubleLeft size={11} />
           </button>
@@ -1925,10 +1921,9 @@ const ReportBuilderStudio = () => {
             className="rb-page-btn"
             onClick={() => setPageNumber((p) => Math.max(1, p - 1))}
             disabled={pageNumber <= 1 || loadingQuery}
-            title="Previous Page"
+            title={tr("Previous Page")}
           >
-            <FaChevronLeft size={10} /> Prev
-          </button>
+            <FaChevronLeft size={10} />{tr(" Prev\n          ")}</button>
 
           {startPage > 1 && (
             <>
@@ -1963,15 +1958,14 @@ const ReportBuilderStudio = () => {
             className="rb-page-btn"
             onClick={() => setPageNumber((p) => Math.min(totalPages, p + 1))}
             disabled={pageNumber >= totalPages || loadingQuery}
-            title="Next Page"
-          >
-            Next <FaChevronRight size={10} />
+            title={tr("Next Page")}
+          >{tr("\n            Next ")}<FaChevronRight size={10} />
           </button>
           <button
             className="rb-page-btn"
             onClick={() => setPageNumber(totalPages)}
             disabled={pageNumber >= totalPages || loadingQuery}
-            title="Last Page"
+            title={tr("Last Page")}
           >
             <FaAngleDoubleRight size={11} />
           </button>
@@ -1993,17 +1987,15 @@ const ReportBuilderStudio = () => {
             <button
               className={`rb-mode-btn ${uiMode === "simple" ? "active" : ""}`}
               onClick={() => setUiMode("simple")}
-              title="Easy 3-step guided report creator"
+              title={tr("Easy 3-step guided report creator")}
             >
-              <FaMagic color={uiMode === "simple" ? "#2563eb" : "#64748b"} /> Easy Guide Mode
-            </button>
+              <FaMagic color={uiMode === "simple" ? "#2563eb" : "#64748b"} />{tr(" Easy Guide Mode\n            ")}</button>
             <button
               className={`rb-mode-btn ${uiMode === "advanced" ? "active" : ""}`}
               onClick={() => setUiMode("advanced")}
-              title="Full studio workbench for power users"
+              title={tr("Full studio workbench for power users")}
             >
-              <FaCog color={uiMode === "advanced" ? "#2563eb" : "#64748b"} /> Advanced Studio
-            </button>
+              <FaCog color={uiMode === "advanced" ? "#2563eb" : "#64748b"} />{tr(" Advanced Studio\n            ")}</button>
           </div>
 
           <input
@@ -2011,21 +2003,20 @@ const ReportBuilderStudio = () => {
             className="rb-report-title-input"
             value={reportTitle}
             onChange={(e) => setReportTitle(e.target.value)}
-            placeholder="Report Title..."
+            placeholder={tr("Report Title...")}
           />
           <Badge bg="primary" style={{ fontSize: "0.75rem", padding: "6px 10px", borderRadius: "12px" }}>
             {category}
           </Badge>
           {joinPath.length > 0 && (
             <Badge bg="info" style={{ fontSize: "0.72rem", padding: "6px 10px", borderRadius: "12px" }}>
-              <FaLink /> {joinPath.length} Auto-Joins
-            </Badge>
+              <FaLink /> {joinPath.length}{tr(" Auto-Joins\n            ")}</Badge>
           )}
         </div>
 
         <div className="rb-topbar-actions">
           <button className="rb-btn rb-btn-outline" onClick={runLiveQuery} disabled={loadingQuery}>
-            <FaPlay color="#2563eb" /> {loadingQuery ? "Running..." : "Run Report"}
+            <FaPlay color="#2563eb" /> {loadingQuery ? tr("Running...") : "Run Report"}
           </button>
           <button
             className="rb-btn rb-btn-outline"
@@ -2033,9 +2024,9 @@ const ReportBuilderStudio = () => {
               fetchUserSavedReports();
               setShowReportsListModal(true);
             }}
-            title="Browse your saved reports"
+            title={tr("Browse your saved reports")}
           >
-            <FaFolderOpen color="#2563eb" /> My Reports ({savedReportsList.filter((r) => r.createdByUserId === currentUserId).length})
+            <FaFolderOpen color="#2563eb" />{tr(" My Reports (")}{savedReportsList.filter((r) => r.createdByUserId === currentUserId).length})
           </button>
           <button className="rb-btn rb-btn-primary" onClick={() => setShowSaveModal(true)}>
             <FaSave /> {savedReportId ? "Update Report" : "Save Report"}
@@ -2044,18 +2035,16 @@ const ReportBuilderStudio = () => {
             className="rb-btn rb-btn-success-export"
             onClick={handleExportExcel}
             disabled={previewData.length === 0}
-            title="Download formatted Excel spreadsheet (.xlsx)"
+            title={tr("Download formatted Excel spreadsheet (.xlsx)")}
           >
-            <FaFileExcel /> Export Excel
-          </button>
+            <FaFileExcel />{tr(" Export Excel\n          ")}</button>
           <button
             className="rb-btn rb-btn-danger-export"
             onClick={handleExportPDF}
             disabled={previewData.length === 0}
-            title="Download printable PDF report (.pdf)"
+            title={tr("Download printable PDF report (.pdf)")}
           >
-            <FaFilePdf /> Export PDF
-          </button>
+            <FaFilePdf />{tr(" Export PDF\n          ")}</button>
           <button
             className="rb-btn rb-btn-danger-outline"
             onClick={() => {
@@ -2067,8 +2056,7 @@ const ReportBuilderStudio = () => {
               }
             }}
           >
-            <FaTrash /> Reset
-          </button>
+            <FaTrash />{tr(" Reset\n          ")}</button>
         </div>
       </div>
 
@@ -2080,15 +2068,11 @@ const ReportBuilderStudio = () => {
           <div className="rb-ai-header">
             <div className="rb-ai-title-wrap">
               <span className="rb-ai-badge">
-                <FaMagic className="rb-ai-sparkle-icon" /> AI Reporting Assistant
-              </span>
-              <span className="rb-ai-subtitle">
-                Instantly create custom ERP reports using natural language commands
-              </span>
+                <FaMagic className="rb-ai-sparkle-icon" />{tr(" AI Reporting Assistant\n              ")}</span>
+              <span className="rb-ai-subtitle">{tr("\n                Instantly create custom ERP reports using natural language commands\n              ")}</span>
             </div>
             <div className="rb-ai-guardrail-tag">
-              <FaLock size={10} style={{ marginRight: 4 }} /> Factory & ERP Guardrails Active
-            </div>
+              <FaLock size={10} style={{ marginRight: 4 }} />{tr(" Factory & ERP Guardrails Active\n            ")}</div>
           </div>
 
           <div className="rb-ai-input-row">
@@ -2097,7 +2081,7 @@ const ReportBuilderStudio = () => {
               <input
                 type="text"
                 className="rb-ai-input"
-                placeholder='Enter a reporting command... E.g., "Show paused machines from last month with downtime > 15 mins" or "Container shipment tracking summary"'
+                placeholder={tr("Enter a reporting command... E.g., \"Show paused machines from last month with downtime > 15 mins\" or \"Container shipment tracking summary\"")}
                 value={aiPrompt}
                 onChange={(e) => setAiPrompt(e.target.value)}
                 onKeyDown={(e) => {
@@ -2112,7 +2096,7 @@ const ReportBuilderStudio = () => {
                   type="button"
                   className="rb-ai-clear-btn"
                   onClick={() => setAiPrompt("")}
-                  title="Clear text"
+                  title={tr("Clear text")}
                 >
                   <FaTimes size={12} />
                 </button>
@@ -2127,20 +2111,17 @@ const ReportBuilderStudio = () => {
             >
               {loadingAi ? (
                 <>
-                  <Spinner animation="border" size="sm" className="me-2" />
-                  Building Report...
-                </>
+                  <Spinner animation="border" size="sm" className="me-2" />{tr("\n                  Building Report...\n                ")}</>
               ) : (
                 <>
-                  <FaMagic className="me-2" /> Generate Report ✨
-                </>
+                  <FaMagic className="me-2" />{tr(" Generate Report ✨\n                ")}</>
               )}
             </button>
           </div>
 
           {/* Quick Prompt Suggestion Pills */}
           <div className="rb-ai-chips-row">
-            <span className="rb-ai-chips-label">Quick Prompts:</span>
+            <span className="rb-ai-chips-label">{tr("Quick Prompts:")}</span>
             {AI_SAMPLE_PROMPTS.map((item, idx) => (
               <button
                 key={idx}
@@ -2164,7 +2145,7 @@ const ReportBuilderStudio = () => {
                 <div className="d-flex align-items-center">
                   <span className="rb-ai-alert-icon">⚠️</span>
                   <div>
-                    <strong>ERP Reporting Scope Restriction:</strong>
+                    <strong>{tr("ERP Reporting Scope Restriction:")}</strong>
                     <div style={{ fontSize: "0.83rem", marginTop: 2 }}>{aiRejectionMsg}</div>
                   </div>
                 </div>
@@ -2172,7 +2153,7 @@ const ReportBuilderStudio = () => {
                   type="button"
                   className="btn btn-sm text-muted p-0"
                   onClick={() => setAiRejectionMsg("")}
-                  title="Dismiss"
+                  title={tr("Dismiss")}
                 >
                   <FaTimes />
                 </button>
@@ -2187,7 +2168,7 @@ const ReportBuilderStudio = () => {
                 <div className="d-flex align-items-center">
                   <span className="rb-ai-alert-icon">✨</span>
                   <div>
-                    <strong>AI Report Configured & Loaded:</strong>
+                    <strong>{tr("AI Report Configured & Loaded:")}</strong>
                     <div style={{ fontSize: "0.83rem", marginTop: 2 }}>{aiExplanation}</div>
                   </div>
                 </div>
@@ -2198,16 +2179,16 @@ const ReportBuilderStudio = () => {
                       className="btn btn-sm btn-success"
                       style={{ fontSize: "0.78rem", fontWeight: "600", padding: "5px 12px", borderRadius: "6px" }}
                       onClick={handleExportExcel}
-                      title="Download formatted Excel spreadsheet now"
+                      title={tr("Download formatted Excel spreadsheet now")}
                     >
-                      <FaFileExcel className="me-1" /> Download Excel ({totalRows || previewData.length} rows)
+                      <FaFileExcel className="me-1" />{tr(" Download Excel (")}{totalRows || previewData.length} rows)
                     </button>
                   )}
                   <button
                     type="button"
                     className="btn btn-sm text-muted p-0"
                     onClick={() => setAiExplanation("")}
-                    title="Dismiss"
+                    title={tr("Dismiss")}
                   >
                     <FaTimes />
                   </button>
@@ -2227,11 +2208,8 @@ const ReportBuilderStudio = () => {
           <div className="rb-templates-panel">
             <div className="d-flex justify-content-between align-items-center mb-2">
               <span className="rb-section-eyebrow">
-                <FaStar color="#f59e0b" /> READY-TO-USE POPULAR REPORTS (1-CLICK LOAD)
-              </span>
-              <span className="text-muted" style={{ fontSize: "0.78rem" }}>
-                Click any template below to immediately view live data
-              </span>
+                <FaStar color="#f59e0b" />{tr(" READY-TO-USE POPULAR REPORTS (1-CLICK LOAD)\n              ")}</span>
+              <span className="text-muted" style={{ fontSize: "0.78rem" }}>{tr("\n                Click any template below to immediately view live data\n              ")}</span>
             </div>
 
             <div className="rb-template-cards-grid">
@@ -2265,8 +2243,8 @@ const ReportBuilderStudio = () => {
               <div className="rb-step-header">
                 <div className="rb-step-num">1</div>
                 <div>
-                  <h6 className="rb-step-title">Choose Business Area / Module</h6>
-                  <p className="rb-step-subtitle">What part of the factory would you like to report on? Select multiple modules to link tables across departments.</p>
+                  <h6 className="rb-step-title">{tr("Choose Business Area / Module")}</h6>
+                  <p className="rb-step-subtitle">{tr("What part of the factory would you like to report on? Select multiple modules to link tables across departments.")}</p>
                 </div>
               </div>
 
@@ -2275,17 +2253,13 @@ const ReportBuilderStudio = () => {
                 <div className="d-flex justify-content-between align-items-center mb-2">
                   <div className="d-flex align-items-center gap-2">
                     <span className="rb-multi-table-title">
-                      <FaProjectDiagram color="#2563eb" /> Active Tables ({selectedEntityIds.length} Selected)
-                    </span>
+                      <FaProjectDiagram color="#2563eb" />{tr(" Active Tables (")}{selectedEntityIds.length}{tr(" Selected)\n                    ")}</span>
                     {bridgeEntities.length > 0 && (
-                      <span className="rb-bridge-table-pill" title="Intermediate join bridge table automatically discovered">
-                        ⚡ {bridgeEntities.map((b) => b.displayName).join(", ")} (Auto-Bridge)
-                      </span>
+                      <span className="rb-bridge-table-pill" title={tr("Intermediate join bridge table automatically discovered")}>
+                        ⚡ {bridgeEntities.map((b) => b.displayName).join(", ")}{tr(" (Auto-Bridge)\n                      ")}</span>
                     )}
                   </div>
-                  <span className="text-muted" style={{ fontSize: "0.76rem" }}>
-                    Tip: Click multiple module cards below to combine tables
-                  </span>
+                  <span className="text-muted" style={{ fontSize: "0.76rem" }}>{tr("\n                    Tip: Click multiple module cards below to combine tables\n                  ")}</span>
                 </div>
 
                 {/* Pills of currently selected tables */}
@@ -2304,7 +2278,7 @@ const ReportBuilderStudio = () => {
                               e.stopPropagation();
                               handleRemoveTableFromReport(id);
                             }}
-                            title="Remove table from report"
+                            title={tr("Remove table from report")}
                           >
                             ✕
                           </button>
@@ -2315,8 +2289,7 @@ const ReportBuilderStudio = () => {
 
                   {bridgeEntities.map((b) => (
                     <span key={`bridge_${b.entityId}`} className="rb-bridge-table-pill">
-                      ⚡ {b.displayName} (Auto-Bridge)
-                    </span>
+                      ⚡ {b.displayName}{tr(" (Auto-Bridge)\n                    ")}</span>
                   ))}
                 </div>
 
@@ -2334,9 +2307,7 @@ const ReportBuilderStudio = () => {
                         </span>
                       </React.Fragment>
                     ))}
-                    <span className="text-muted ms-auto" style={{ fontSize: "0.72rem" }}>
-                      Canonical Route ({joinPath.length} hops)
-                    </span>
+                    <span className="text-muted ms-auto" style={{ fontSize: "0.72rem" }}>{tr("\n                      Canonical Route (")}{joinPath.length}{tr(" hops)\n                    ")}</span>
                   </div>
                 )}
               </div>
@@ -2364,7 +2335,7 @@ const ReportBuilderStudio = () => {
                         <span style={{ fontSize: "1.4rem" }}>{mod.icon}</span>
                         <div className="d-flex align-items-center gap-1">
                           {selectedCountFromMod > 0 && (
-                            <span className="rb-mod-active-pill">{selectedCountFromMod} selected</span>
+                            <span className="rb-mod-active-pill">{selectedCountFromMod}{tr(" selected")}</span>
                           )}
                           {isSelected && <FaCheckCircle color="#2563eb" size={16} />}
                         </div>
@@ -2383,23 +2354,16 @@ const ReportBuilderStudio = () => {
                 <div className="d-flex align-items-center gap-3">
                   <div className="rb-step-num">2</div>
                   <div>
-                    <h6 className="rb-step-title">Select Columns to Show</h6>
-                    <p className="rb-step-subtitle">
-                      Click pills below to add or remove columns ({selectedColumns.length} Selected)
-                    </p>
+                    <h6 className="rb-step-title">{tr("Select Columns to Show")}</h6>
+                    <p className="rb-step-subtitle">{tr("\n                      Click pills below to add or remove columns (")}{selectedColumns.length}{tr(" Selected)\n                    ")}</p>
                   </div>
                 </div>
 
                 <div className="d-flex align-items-center gap-2">
                   <button className="rb-btn-xs" onClick={handleSelectRecommendedFields}>
-                    <FaStar color="#f59e0b" /> Recommended
-                  </button>
-                  <button className="rb-btn-xs" onClick={handleSelectAllFields}>
-                    Select All
-                  </button>
-                  <button className="rb-btn-xs text-danger" onClick={() => setSelectedColumns([])}>
-                    Clear
-                  </button>
+                    <FaStar color="#f59e0b" />{tr(" Recommended\n                  ")}</button>
+                  <button className="rb-btn-xs" onClick={handleSelectAllFields}>{tr("\n                    Select All\n                  ")}</button>
+                  <button className="rb-btn-xs text-danger" onClick={() => setSelectedColumns([])}>{tr("\n                    Clear\n                  ")}</button>
                 </div>
               </div>
 
@@ -2410,8 +2374,7 @@ const ReportBuilderStudio = () => {
                   className={`rb-table-tab-btn ${activeTableTab === "ALL" ? "active" : ""}`}
                   onClick={() => setActiveTableTab("ALL")}
                 >
-                  <FaLayerGroup /> All Selected Tables
-                  <span className="rb-table-tab-badge">{selectedColumns.length}</span>
+                  <FaLayerGroup />{tr(" All Selected Tables\n                  ")}<span className="rb-table-tab-badge">{selectedColumns.length}</span>
                 </button>
 
                 {activeEntities.map((ent) => {
@@ -2432,7 +2395,7 @@ const ReportBuilderStudio = () => {
                       }}
                     >
                       {isBridge ? "⚡ " : ""}{ent.displayName}
-                      {isBridge && <span style={{ fontSize: "0.68rem", opacity: 0.8 }}>(Bridge)</span>}
+                      {isBridge && <span style={{ fontSize: "0.68rem", opacity: 0.8 }}>{tr("(Bridge)")}</span>}
                       {colsInThisTable > 0 && (
                         <span className="rb-table-tab-badge">{colsInThisTable}</span>
                       )}
@@ -2445,17 +2408,13 @@ const ReportBuilderStudio = () => {
               {selectedColumns.length > 0 && (
                 <div className="rb-selected-summary-shelf">
                   <div className="d-flex justify-content-between align-items-center mb-2">
-                    <span className="rb-selected-summary-title">
-                      Selected Columns ({selectedColumns.length}) across{" "}
-                      {Array.from(new Set(selectedColumns.map((c) => c.physicalTable))).length} Module(s):
-                    </span>
+                    <span className="rb-selected-summary-title">{tr("\n                      Selected Columns (")}{selectedColumns.length}{tr(") across")}{" "}
+                      {Array.from(new Set(selectedColumns.map((c) => c.physicalTable))).length}{tr(" Module(s):\n                    ")}</span>
                     <button
                       className="btn btn-link btn-sm p-0 text-danger text-decoration-none"
                       style={{ fontSize: "0.78rem" }}
                       onClick={() => setSelectedColumns([])}
-                    >
-                      Clear All
-                    </button>
+                    >{tr("\n                      Clear All\n                    ")}</button>
                   </div>
                   <div className="rb-selected-chips-wrap">
                     {selectedColumns.map((col, idx) => {
@@ -2475,7 +2434,7 @@ const ReportBuilderStudio = () => {
                               e.stopPropagation();
                               handleRemoveColumn(idx);
                             }}
-                            title="Remove"
+                            title={tr("Remove")}
                           >
                             ✕
                           </button>
@@ -2488,8 +2447,7 @@ const ReportBuilderStudio = () => {
                   {Array.from(new Set(selectedColumns.map((c) => c.physicalTable))).length > 1 && (
                     <div className="rb-auto-join-indicator">
                       <span className="rb-join-badge">
-                        <FaCheckCircle /> Multi-Module Auto-Linked
-                      </span>
+                        <FaCheckCircle />{tr(" Multi-Module Auto-Linked\n                      ")}</span>
                       <span>
                         {joinPath && joinPath.length > 0
                           ? `Connected via ${joinPath.length} relation(s): ${joinPath.map((j) => `${j.fromTable} ➔ ${j.toTable}`).join(", ")}`
@@ -2545,63 +2503,48 @@ const ReportBuilderStudio = () => {
                 <div className="d-flex align-items-center gap-3">
                   <div className="rb-step-num">3</div>
                   <div>
-                    <h6 className="rb-step-title">Date Period & Filters</h6>
-                    <p className="rb-step-subtitle">Filter records by date or search keywords</p>
+                    <h6 className="rb-step-title">{tr("Date Period & Filters")}</h6>
+                    <p className="rb-step-subtitle">{tr("Filter records by date or search keywords")}</p>
                   </div>
                 </div>
 
                 <button className="rb-btn rb-btn-primary" onClick={runLiveQuery} style={{ padding: "8px 18px" }}>
-                  <FaPlay /> Generate Report
-                </button>
+                  <FaPlay />{tr(" Generate Report\n                ")}</button>
               </div>
 
               <div className="d-flex flex-wrap align-items-center gap-3">
                 <div className="d-flex align-items-center gap-2">
                   <span className="text-muted" style={{ fontSize: "0.82rem", fontWeight: 600 }}>
-                    <FaCalendarAlt /> Time Period:
-                  </span>
+                    <FaCalendarAlt />{tr(" Time Period:\n                  ")}</span>
                   <div className="rb-date-presets">
                     <button
                       className={`rb-preset-chip ${datePreset === "ALL" ? "active" : ""}`}
                       onClick={() => handleApplyDatePreset("ALL")}
-                    >
-                      All Time
-                    </button>
+                    >{tr("\n                      All Time\n                    ")}</button>
                     <button
                       className={`rb-preset-chip ${datePreset === "TODAY" ? "active" : ""}`}
                       onClick={() => handleApplyDatePreset("TODAY")}
-                    >
-                      Today
-                    </button>
+                    >{tr("\n                      Today\n                    ")}</button>
                     <button
                       className={`rb-preset-chip ${datePreset === "THIS_WEEK" ? "active" : ""}`}
                       onClick={() => handleApplyDatePreset("THIS_WEEK")}
-                    >
-                      This Week
-                    </button>
+                    >{tr("\n                      This Week\n                    ")}</button>
                     <button
                       className={`rb-preset-chip ${datePreset === "THIS_MONTH" ? "active" : ""}`}
                       onClick={() => handleApplyDatePreset("THIS_MONTH")}
-                    >
-                      This Month
-                    </button>
+                    >{tr("\n                      This Month\n                    ")}</button>
                     <button
                       className={`rb-preset-chip ${datePreset === "LAST_30" ? "active" : ""}`}
                       onClick={() => handleApplyDatePreset("LAST_30")}
-                    >
-                      Last 30 Days
-                    </button>
+                    >{tr("\n                      Last 30 Days\n                    ")}</button>
                   </div>
                 </div>
 
                 {filters.length > 0 && (
                   <div className="d-flex align-items-center gap-2 ms-auto">
                     <Badge bg="secondary" style={{ fontSize: "0.75rem" }}>
-                      {filters.length} Active Filters
-                    </Badge>
-                    <button className="rb-btn-xs text-danger" onClick={() => setFilters([])}>
-                      Clear Filters
-                    </button>
+                      {filters.length}{tr(" Active Filters\n                    ")}</Badge>
+                    <button className="rb-btn-xs text-danger" onClick={() => setFilters([])}>{tr("\n                      Clear Filters\n                    ")}</button>
                   </div>
                 )}
               </div>
@@ -2613,11 +2556,9 @@ const ReportBuilderStudio = () => {
             <div className="rb-results-header">
               <div className="d-flex align-items-center gap-3">
                 <span className="rb-results-count">
-                  ✅ <strong>{totalRows} Records Found</strong>
+                  ✅ <strong>{totalRows}{tr(" Records Found")}</strong>
                 </span>
-                <span className="text-muted" style={{ fontSize: "0.78rem" }}>
-                  (Generated in {executionTimeMs} ms)
-                </span>
+                <span className="text-muted" style={{ fontSize: "0.78rem" }}>{tr("\n                  (Generated in ")}{executionTimeMs}{tr(" ms)\n                ")}</span>
                 {loadingQuery && <Spinner animation="border" size="sm" variant="primary" />}
               </div>
 
@@ -2627,29 +2568,26 @@ const ReportBuilderStudio = () => {
                   <button
                     className={`rb-view-btn ${viewStyle === "tree" ? "active" : ""}`}
                     onClick={() => setViewStyle("tree")}
-                    title="Master-Detail Hierarchical Tree (e.g. 1 Container -> Multiple Job Cards)"
+                    title={tr("Master-Detail Hierarchical Tree (e.g. 1 Container -> Multiple Job Cards)")}
                   >
-                    <FaSitemap /> Tree View
-                  </button>
+                    <FaSitemap />{tr(" Tree View\n                  ")}</button>
                   <button
                     className={`rb-view-btn ${viewStyle === "smart" ? "active" : ""}`}
                     onClick={() => setViewStyle("smart")}
-                    title="Smart Row-Merged Table with Subtotals"
+                    title={tr("Smart Row-Merged Table with Subtotals")}
                   >
-                    <FaLayerGroup /> Merged Rows
-                  </button>
+                    <FaLayerGroup />{tr(" Merged Rows\n                  ")}</button>
                   <button
                     className={`rb-view-btn ${viewStyle === "flat" ? "active" : ""}`}
                     onClick={() => setViewStyle("flat")}
-                    title="Standard Flat Data Grid"
+                    title={tr("Standard Flat Data Grid")}
                   >
-                    <FaTable /> Flat Grid
-                  </button>
+                    <FaTable />{tr(" Flat Grid\n                  ")}</button>
                 </div>
 
                 {columnHeaders.length > 1 && (
                   <div className="d-flex align-items-center gap-1" style={{ fontSize: "0.78rem" }}>
-                    <span className="text-muted fw-semibold">Group By:</span>
+                    <span className="text-muted fw-semibold">{tr("Group By:")}</span>
                     <Form.Select
                       size="sm"
                       style={{ width: "160px", fontSize: "0.75rem", padding: "2px 6px" }}
@@ -2670,17 +2608,13 @@ const ReportBuilderStudio = () => {
                     <button
                       className="rb-btn-xs"
                       onClick={() => toggleAllGroups(true)}
-                      title="Expand All Master Groups"
-                    >
-                      Expand All
-                    </button>
+                      title={tr("Expand All Master Groups")}
+                    >{tr("\n                      Expand All\n                    ")}</button>
                     <button
                       className="rb-btn-xs"
                       onClick={() => toggleAllGroups(false)}
-                      title="Collapse All Master Groups"
-                    >
-                      Collapse All
-                    </button>
+                      title={tr("Collapse All Master Groups")}
+                    >{tr("\n                      Collapse All\n                    ")}</button>
                   </div>
                 )}
               </div>
@@ -2690,24 +2624,22 @@ const ReportBuilderStudio = () => {
                   className="rb-btn-export-pill excel"
                   onClick={handleExportExcel}
                   disabled={previewData.length === 0}
-                  title="Export live table to Excel (.xlsx)"
+                  title={tr("Export live table to Excel (.xlsx)")}
                 >
-                  <FaFileExcel /> Export Excel
-                </button>
+                  <FaFileExcel />{tr(" Export Excel\n                ")}</button>
                 <button
                   className="rb-btn-export-pill pdf"
                   onClick={handleExportPDF}
                   disabled={previewData.length === 0}
-                  title="Export live table to PDF (.pdf)"
+                  title={tr("Export live table to PDF (.pdf)")}
                 >
-                  <FaFilePdf /> Export PDF
-                </button>
+                  <FaFilePdf />{tr(" Export PDF\n                ")}</button>
 
                 <div className="rb-table-search-box">
                   <FaSearch className="rb-table-search-icon" />
                   <input
                     type="text"
-                    placeholder="Search inside table..."
+                    placeholder={tr("Search inside table...")}
                     value={tableSearch}
                     onChange={(e) => setTableSearch(e.target.value)}
                   />
@@ -2725,10 +2657,10 @@ const ReportBuilderStudio = () => {
                   value={pageSize}
                   onChange={(e) => handlePageSizeChange(parseInt(e.target.value))}
                 >
-                  <option value={25}>25 Rows</option>
-                  <option value={50}>50 Rows</option>
-                  <option value={100}>100 Rows</option>
-                  <option value={500}>500 Rows</option>
+                  <option value={25}>{tr("25 Rows")}</option>
+                  <option value={50}>{tr("50 Rows")}</option>
+                  <option value={100}>{tr("100 Rows")}</option>
+                  <option value={500}>{tr("500 Rows")}</option>
                 </Form.Select>
               </div>
             </div>
@@ -2755,15 +2687,10 @@ const ReportBuilderStudio = () => {
             <div className="rb-explorer-header">
               <div className="d-flex justify-content-between align-items-center mb-1">
                 <span style={{ fontSize: "0.82rem", fontWeight: 700, color: "#1e293b" }}>
-                  <FaLayerGroup color="#2563eb" /> ENTITY MODULES
-                </span>
+                  <FaLayerGroup color="#2563eb" />{tr(" ENTITY MODULES\n                ")}</span>
                 <div className="d-flex gap-1">
-                  <button className="rb-btn-micro" onClick={() => toggleAllDomains(true)} title="Expand all categories">
-                    Expand
-                  </button>
-                  <button className="rb-btn-micro" onClick={() => toggleAllDomains(false)} title="Collapse all categories">
-                    Collapse
-                  </button>
+                  <button className="rb-btn-micro" onClick={() => toggleAllDomains(true)} title={tr("Expand all categories")}>{tr("\n                    Expand\n                  ")}</button>
+                  <button className="rb-btn-micro" onClick={() => toggleAllDomains(false)} title={tr("Collapse all categories")}>{tr("\n                    Collapse\n                  ")}</button>
                 </div>
               </div>
 
@@ -2772,7 +2699,7 @@ const ReportBuilderStudio = () => {
                 <input
                   type="text"
                   className="rb-search-input"
-                  placeholder="Filter tables..."
+                  placeholder={tr("Filter tables...")}
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                 />
@@ -2817,11 +2744,11 @@ const ReportBuilderStudio = () => {
                               >
                                 <span style={{ fontSize: "0.8rem" }}>{ent.displayName}</span>
                                 {isDirect ? (
-                                  <span className="rb-entity-tag rb-tag-direct">🟢 Direct</span>
+                                  <span className="rb-entity-tag rb-tag-direct">{tr("🟢 Direct")}</span>
                                 ) : isExtended ? (
-                                  <span className="rb-entity-tag rb-tag-extended">🔗 Link</span>
+                                  <span className="rb-entity-tag rb-tag-extended">{tr("🔗 Link")}</span>
                                 ) : (
-                                  <span className="rb-entity-tag rb-tag-unconnected">{ent.fieldCount} cols</span>
+                                  <span className="rb-entity-tag rb-tag-unconnected">{ent.fieldCount}{tr(" cols")}</span>
                                 )}
                               </div>
                             );
@@ -2844,11 +2771,10 @@ const ReportBuilderStudio = () => {
                 >
                   <div className="d-flex align-items-center gap-2">
                     {showFieldsDrawer ? <FaChevronDown size={10} /> : <FaChevronRight size={10} />}
-                    <strong style={{ fontSize: "0.8rem", color: "#1e293b" }}>{selectedEntity.displayName} Fields</strong>
+                    <strong style={{ fontSize: "0.8rem", color: "#1e293b" }}>{selectedEntity.displayName}{tr(" Fields")}</strong>
                   </div>
                   <Badge bg="primary" style={{ fontSize: "0.68rem" }}>
-                    {fields.length} Active
-                  </Badge>
+                    {fields.length}{tr(" Active\n                  ")}</Badge>
                 </div>
 
                 {showFieldsDrawer && (
@@ -2884,21 +2810,16 @@ const ReportBuilderStudio = () => {
                   <div className="d-flex align-items-center gap-2">
                     {openSections.columns ? <FaChevronUp size={12} color="#64748b" /> : <FaChevronDown size={12} color="#64748b" />}
                     <span className="rb-adv-card-title">
-                      <FaTable color="#2563eb" /> Selected Columns & Metrics
-                    </span>
+                      <FaTable color="#2563eb" />{tr(" Selected Columns & Metrics\n                    ")}</span>
                     <Badge bg="primary" style={{ fontSize: "0.72rem" }}>
-                      {selectedColumns.length} Active
-                    </Badge>
+                      {selectedColumns.length}{tr(" Active\n                    ")}</Badge>
                   </div>
 
                   <div className="d-flex align-items-center gap-2" onClick={(e) => e.stopPropagation()}>
                     <button className="rb-btn-xs" onClick={() => setShowFormulaModal(true)}>
-                      <FaCalculator color="#2563eb" /> + Add Formula
-                    </button>
+                      <FaCalculator color="#2563eb" />{tr(" + Add Formula\n                    ")}</button>
                     {selectedColumns.length > 0 && (
-                      <button className="rb-btn-xs text-danger" onClick={() => setSelectedColumns([])}>
-                        Clear
-                      </button>
+                      <button className="rb-btn-xs text-danger" onClick={() => setSelectedColumns([])}>{tr("\n                        Clear\n                      ")}</button>
                     )}
                   </div>
                 </div>
@@ -2906,9 +2827,7 @@ const ReportBuilderStudio = () => {
                 {openSections.columns && (
                   <div className="rb-adv-card-body">
                     {selectedColumns.length === 0 ? (
-                      <div className="text-muted p-3 text-center" style={{ fontSize: "0.82rem" }}>
-                        👈 Click any fields from the left Entity Explorer to add columns to your report.
-                      </div>
+                      <div className="text-muted p-3 text-center" style={{ fontSize: "0.82rem" }}>{tr("\n                        👈 Click any fields from the left Entity Explorer to add columns to your report.\n                      ")}</div>
                     ) : (
                       <div className="rb-columns-row">
                         {selectedColumns.map((col, idx) => (
@@ -2928,12 +2847,12 @@ const ReportBuilderStudio = () => {
                                 value={col.aggregation || "NONE"}
                                 onChange={(e) => handleUpdateColumnAgg(idx, e.target.value)}
                               >
-                                <option value="NONE">- None -</option>
-                                <option value="SUM">Sum (∑)</option>
-                                <option value="AVG">Average (Avg)</option>
-                                <option value="COUNT">Count (Rows)</option>
-                                <option value="MIN">Min</option>
-                                <option value="MAX">Max</option>
+                                <option value="NONE">{tr("- None -")}</option>
+                                <option value="SUM">{tr("Sum (∑)")}</option>
+                                <option value="AVG">{tr("Average (Avg)")}</option>
+                                <option value="COUNT">{tr("Count (Rows)")}</option>
+                                <option value="MIN">{tr("Min")}</option>
+                                <option value="MAX">{tr("Max")}</option>
                               </select>
                             </div>
                           </div>
@@ -2950,15 +2869,12 @@ const ReportBuilderStudio = () => {
                   <div className="d-flex align-items-center gap-2">
                     {openSections.mapping ? <FaChevronUp size={12} color="#64748b" /> : <FaChevronDown size={12} color="#64748b" />}
                     <span className="rb-adv-card-title">
-                      <FaProjectDiagram color="#8b5cf6" /> Entity Relationship & Auto-Join Mapping
-                    </span>
+                      <FaProjectDiagram color="#8b5cf6" />{tr(" Entity Relationship & Auto-Join Mapping\n                    ")}</span>
                     <Badge bg="secondary" style={{ fontSize: "0.72rem" }}>
-                      {tablesInUse.length} Tables Connected
-                    </Badge>
+                      {tablesInUse.length}{tr(" Tables Connected\n                    ")}</Badge>
                     {joinPath.length > 0 && (
                       <Badge bg="info" style={{ fontSize: "0.72rem" }}>
-                        {joinPath.length} BFS Links
-                      </Badge>
+                        {joinPath.length}{tr(" BFS Links\n                      ")}</Badge>
                     )}
                   </div>
 
@@ -2972,10 +2888,8 @@ const ReportBuilderStudio = () => {
                       }}
                       defaultValue=""
                     >
-                      <option value="" disabled>
-                        + Link Related Table...
-                      </option>
-                      <optgroup label="Direct Connected Tables (1-Hop)">
+                      <option value="" disabled>{tr("\n                        + Link Related Table...\n                      ")}</option>
+                      <optgroup label={tr("Direct Connected Tables (1-Hop)")}>
                         {Array.from(relatedEntitiesMap.direct).map((id) => {
                           const ent = entities.find((e) => e.entityId === id);
                           return ent ? (
@@ -2985,7 +2899,7 @@ const ReportBuilderStudio = () => {
                           ) : null;
                         })}
                       </optgroup>
-                      <optgroup label="Extended Graph Links">
+                      <optgroup label={tr("Extended Graph Links")}>
                         {Array.from(relatedEntitiesMap.extended).map((id) => {
                           const ent = entities.find((e) => e.entityId === id);
                           return ent ? (
@@ -3005,19 +2919,17 @@ const ReportBuilderStudio = () => {
                       <div className="rb-mapping-single-alert">
                         <FaLink color="#3b82f6" />
                         <div>
-                          <strong>Single Entity Mode:</strong> Currently querying data directly from{" "}
+                          <strong>{tr("Single Entity Mode:")}</strong>{tr(" Currently querying data directly from")}{" "}
                           <u>{selectedEntity?.displayName || "Primary Table"}</u>.
-                          <div style={{ fontSize: "0.76rem", color: "#64748b", marginTop: "2px" }}>
-                            To join other factory departments or records, pick a table from the{" "}
-                            <strong>"+ Link Related Table"</strong> dropdown above or select fields from related tables on the left.
-                          </div>
+                          <div style={{ fontSize: "0.76rem", color: "#64748b", marginTop: "2px" }}>{tr("\n                            To join other factory departments or records, pick a table from the")}{" "}
+                            <strong>{tr("\"+ Link Related Table\"")}</strong>{tr(" dropdown above or select fields from related tables on the left.\n                          ")}</div>
                         </div>
                       </div>
                     ) : (
                       <div className="rb-mapping-trail-container">
                         <div className="rb-mapping-trail">
                           <div className="rb-mapping-node primary">
-                            <span className="rb-node-badge">Primary</span>
+                            <span className="rb-node-badge">{tr("Primary")}</span>
                             <span className="rb-node-title">{tablesInUse[0]}</span>
                           </div>
 
@@ -3032,16 +2944,14 @@ const ReportBuilderStudio = () => {
                               </div>
 
                               <div className="rb-mapping-node linked">
-                                <span className="rb-node-badge">Auto-Linked</span>
+                                <span className="rb-node-badge">{tr("Auto-Linked")}</span>
                                 <span className="rb-node-title">{step.toTable}</span>
                               </div>
                             </React.Fragment>
                           ))}
                         </div>
 
-                        <div className="rb-mapping-footer-note">
-                          ✅ BFS Pathfinding resolved shortest database join path automatically with Zero-Lock (WITH NOLOCK).
-                        </div>
+                        <div className="rb-mapping-footer-note">{tr("\n                          ✅ BFS Pathfinding resolved shortest database join path automatically with Zero-Lock (WITH NOLOCK).\n                        ")}</div>
                       </div>
                     )}
                   </div>
@@ -3054,21 +2964,16 @@ const ReportBuilderStudio = () => {
                   <div className="d-flex align-items-center gap-2">
                     {openSections.filters ? <FaChevronUp size={12} color="#64748b" /> : <FaChevronDown size={12} color="#64748b" />}
                     <span className="rb-adv-card-title">
-                      <FaFilter color="#f59e0b" /> Filter Rules & Criteria
-                    </span>
+                      <FaFilter color="#f59e0b" />{tr(" Filter Rules & Criteria\n                    ")}</span>
                     <Badge bg="secondary" style={{ fontSize: "0.72rem" }}>
-                      {filters.length} Rules Active
-                    </Badge>
+                      {filters.length}{tr(" Rules Active\n                    ")}</Badge>
                   </div>
 
                   <div className="d-flex align-items-center gap-2" onClick={(e) => e.stopPropagation()}>
                     <button className="rb-btn-xs" onClick={handleAddFilter}>
-                      <FaPlus /> Add Filter Rule
-                    </button>
+                      <FaPlus />{tr(" Add Filter Rule\n                    ")}</button>
                     {filters.length > 0 && (
-                      <button className="rb-btn-xs text-danger" onClick={() => setFilters([])}>
-                        Clear All
-                      </button>
+                      <button className="rb-btn-xs text-danger" onClick={() => setFilters([])}>{tr("\n                        Clear All\n                      ")}</button>
                     )}
                   </div>
                 </div>
@@ -3076,9 +2981,7 @@ const ReportBuilderStudio = () => {
                 {openSections.filters && (
                   <div className="rb-adv-card-body">
                     {filters.length === 0 ? (
-                      <div className="text-muted p-2 text-center" style={{ fontSize: "0.82rem" }}>
-                        No filters applied. Click <strong>"+ Add Filter Rule"</strong> above to filter by specific values or dates.
-                      </div>
+                      <div className="text-muted p-2 text-center" style={{ fontSize: "0.82rem" }}>{tr("\n                        No filters applied. Click ")}<strong>{tr("\"+ Add Filter Rule\"")}</strong>{tr(" above to filter by specific values or dates.\n                      ")}</div>
                     ) : (
                       <div className="rb-filters-grid">
                         {filters.map((flt, idx) => {
@@ -3107,13 +3010,13 @@ const ReportBuilderStudio = () => {
                                 value={flt.operator}
                                 onChange={(e) => handleUpdateFilter(idx, "operator", e.target.value)}
                               >
-                                <option value="EQ">Is Equal To (=)</option>
-                                <option value="NEQ">Does Not Equal (≠)</option>
-                                <option value="LIKE">Contains Text</option>
-                                <option value="GT">Greater Than (&gt;)</option>
-                                <option value="LT">Less Than (&lt;)</option>
-                                <option value="IS_NULL">Is Empty (Null)</option>
-                                <option value="IS_NOT_NULL">Is Not Empty</option>
+                                <option value="EQ">{tr("Is Equal To (=)")}</option>
+                                <option value="NEQ">{tr("Does Not Equal (≠)")}</option>
+                                <option value="LIKE">{tr("Contains Text")}</option>
+                                <option value="GT">{tr("Greater Than (>)")}</option>
+                                <option value="LT">{tr("Less Than (<)")}</option>
+                                <option value="IS_NULL">{tr("Is Empty (Null)")}</option>
+                                <option value="IS_NOT_NULL">{tr("Is Not Empty")}</option>
                               </Form.Select>
 
                               {/* 3. Value Input */}
@@ -3122,7 +3025,7 @@ const ReportBuilderStudio = () => {
                                   size="sm"
                                   className="rb-filter-input"
                                   type={flt.dataType === "DateTime" ? "date" : "text"}
-                                  placeholder="Enter value..."
+                                  placeholder={tr("Enter value...")}
                                   value={flt.value1 || ""}
                                   onChange={(e) => handleUpdateFilter(idx, "value1", e.target.value)}
                                 />
@@ -3144,11 +3047,9 @@ const ReportBuilderStudio = () => {
                   <div className="d-flex align-items-center gap-3">
                     {openSections.grid ? <FaChevronUp size={12} color="#64748b" /> : <FaChevronDown size={12} color="#64748b" />}
                     <span className="rb-adv-card-title">
-                      <FaChartBar color="#10b981" /> Live Results & Virtual Grid
-                    </span>
+                      <FaChartBar color="#10b981" />{tr(" Live Results & Virtual Grid\n                    ")}</span>
                     <span className="rb-preview-meta-pill">
-                      <strong>{totalRows}</strong> Records ({executionTimeMs} ms)
-                    </span>
+                      <strong>{totalRows}</strong>{tr(" Records (")}{executionTimeMs}{tr(" ms)\n                    ")}</span>
                     {loadingQuery && <Spinner animation="border" size="sm" variant="primary" />}
                   </div>
 
@@ -3157,24 +3058,22 @@ const ReportBuilderStudio = () => {
                       className="rb-btn-export-pill excel"
                       onClick={handleExportExcel}
                       disabled={previewData.length === 0}
-                      title="Export live table to Excel (.xlsx)"
+                      title={tr("Export live table to Excel (.xlsx)")}
                     >
-                      <FaFileExcel /> Excel
-                    </button>
+                      <FaFileExcel />{tr(" Excel\n                    ")}</button>
                     <button
                       className="rb-btn-export-pill pdf"
                       onClick={handleExportPDF}
                       disabled={previewData.length === 0}
-                      title="Export live table to PDF (.pdf)"
+                      title={tr("Export live table to PDF (.pdf)")}
                     >
-                      <FaFilePdf /> PDF
-                    </button>
+                      <FaFilePdf />{tr(" PDF\n                    ")}</button>
 
                     <div className="rb-table-search-box">
                       <FaSearch className="rb-table-search-icon" />
                       <input
                         type="text"
-                        placeholder="Search grid..."
+                        placeholder={tr("Search grid...")}
                         value={tableSearch}
                         onChange={(e) => setTableSearch(e.target.value)}
                       />
@@ -3185,24 +3084,21 @@ const ReportBuilderStudio = () => {
                         <button
                           className={`rb-view-btn ${viewStyle === "tree" ? "active" : ""}`}
                           onClick={() => setViewStyle("tree")}
-                          title="Master-Detail Tree"
+                          title={tr("Master-Detail Tree")}
                         >
-                          <FaSitemap /> Tree
-                        </button>
+                          <FaSitemap />{tr(" Tree\n                        ")}</button>
                         <button
                           className={`rb-view-btn ${viewStyle === "smart" ? "active" : ""}`}
                           onClick={() => setViewStyle("smart")}
-                          title="Merged Rows"
+                          title={tr("Merged Rows")}
                         >
-                          <FaLayerGroup /> Merged
-                        </button>
+                          <FaLayerGroup />{tr(" Merged\n                        ")}</button>
                         <button
                           className={`rb-view-btn ${viewStyle === "flat" ? "active" : ""}`}
                           onClick={() => setViewStyle("flat")}
-                          title="Flat Grid"
+                          title={tr("Flat Grid")}
                         >
-                          <FaTable /> Flat
-                        </button>
+                          <FaTable />{tr(" Flat\n                        ")}</button>
                       </div>
                     )}
 
@@ -3212,16 +3108,14 @@ const ReportBuilderStudio = () => {
                       style={{ fontSize: "0.75rem", padding: "4px 8px" }}
                       onClick={() => setViewMode("table")}
                     >
-                      <FaTable /> Table
-                    </Button>
+                      <FaTable />{tr(" Table\n                    ")}</Button>
                     <Button
                       variant={viewMode === "chart" ? "primary" : "outline-secondary"}
                       size="sm"
                       style={{ fontSize: "0.75rem", padding: "4px 8px" }}
                       onClick={() => setViewMode("chart")}
                     >
-                      <FaChartBar /> Chart
-                    </Button>
+                      <FaChartBar />{tr(" Chart\n                    ")}</Button>
 
                     <Form.Select
                       size="sm"
@@ -3229,10 +3123,10 @@ const ReportBuilderStudio = () => {
                       value={pageSize}
                       onChange={(e) => handlePageSizeChange(parseInt(e.target.value))}
                     >
-                      <option value={25}>25 Rows</option>
-                      <option value={50}>50 Rows</option>
-                      <option value={100}>100 Rows</option>
-                      <option value={500}>500 Rows</option>
+                      <option value={25}>{tr("25 Rows")}</option>
+                      <option value={50}>{tr("50 Rows")}</option>
+                      <option value={100}>{tr("100 Rows")}</option>
+                      <option value={500}>{tr("500 Rows")}</option>
                     </Form.Select>
                   </div>
                 </div>
@@ -3244,10 +3138,8 @@ const ReportBuilderStudio = () => {
                         renderPreviewContent()
                       ) : (
                         <div className="p-4 text-center">
-                          <h6 className="text-muted">Data Distribution Chart</h6>
-                          <p style={{ fontSize: "0.85rem", color: "#64748b" }}>
-                            Visual analytics rendered dynamically for numeric metric columns across {totalRows} records.
-                          </p>
+                          <h6 className="text-muted">{tr("Data Distribution Chart")}</h6>
+                          <p style={{ fontSize: "0.85rem", color: "#64748b" }}>{tr("\n                            Visual analytics rendered dynamically for numeric metric columns across ")}{totalRows}{tr(" records.\n                          ")}</p>
                           <div className="d-flex justify-content-center gap-3 mt-4">
                             {previewData.slice(0, 8).map((r, i) => (
                               <div key={i} className="d-flex flex-column align-items-center">
@@ -3323,47 +3215,40 @@ const ReportBuilderStudio = () => {
               <div className="alert alert-info py-2 px-3 d-flex align-items-center gap-2 mb-3" style={{ fontSize: "0.82rem" }}>
                 <FaLock color="#0284c7" />
                 <span>
-                  <strong>User Privacy:</strong> Yeh report aapke account (User #{currentUserId}) ke under save hogi aur sirf aapko hi dikhegi.
-                </span>
+                  <strong>{tr("User Privacy:")}</strong>{tr(" Yeh report aapke account (User #")}{currentUserId}{tr(") ke under save hogi aur sirf aapko hi dikhegi.\n                ")}</span>
               </div>
 
               <Form.Group className="mb-3">
-                <Form.Label className="fw-bold" style={{ fontSize: "0.85rem" }}>
-                  Report Title *
-                </Form.Label>
+                <Form.Label className="fw-bold" style={{ fontSize: "0.85rem" }}>{tr("\n                  Report Title *\n                ")}</Form.Label>
                 <Form.Control
                   type="text"
                   value={reportTitle}
                   onChange={(e) => setReportTitle(e.target.value)}
-                  placeholder="e.g. Daily Packaging Pending Summary"
+                  placeholder={tr("e.g. Daily Packaging Pending Summary")}
                 />
               </Form.Group>
 
               <Form.Group className="mb-3">
-                <Form.Label className="fw-bold" style={{ fontSize: "0.85rem" }}>
-                  Category *
-                </Form.Label>
+                <Form.Label className="fw-bold" style={{ fontSize: "0.85rem" }}>{tr("\n                  Category *\n                ")}</Form.Label>
                 <Form.Select value={category} onChange={(e) => setCategory(e.target.value)}>
-                  <option value="General">General</option>
-                  <option value="Shipping & Logistics">Shipping & Logistics</option>
-                  <option value="Raw Materials & Wood">Raw Materials & Wood</option>
-                  <option value="Production & Job Cards">Production & Job Cards</option>
-                  <option value="Machine Floor">Machine Floor</option>
-                  <option value="Stage Transfers">Stage Transfers</option>
-                  <option value="Quality & QC">Quality & QC</option>
+                  <option value="General">{tr("General")}</option>
+                  <option value="Shipping & Logistics">{tr("Shipping & Logistics")}</option>
+                  <option value="Raw Materials & Wood">{tr("Raw Materials & Wood")}</option>
+                  <option value="Production & Job Cards">{tr("Production & Job Cards")}</option>
+                  <option value="Machine Floor">{tr("Machine Floor")}</option>
+                  <option value="Stage Transfers">{tr("Stage Transfers")}</option>
+                  <option value="Quality & QC">{tr("Quality & QC")}</option>
                 </Form.Select>
               </Form.Group>
 
               <Form.Group className="mb-3">
-                <Form.Label className="fw-bold" style={{ fontSize: "0.85rem" }}>
-                  Description / Notes
-                </Form.Label>
+                <Form.Label className="fw-bold" style={{ fontSize: "0.85rem" }}>{tr("\n                  Description / Notes\n                ")}</Form.Label>
                 <Form.Control
                   as="textarea"
                   rows={2}
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
-                  placeholder="Optional notes regarding report logic..."
+                  placeholder={tr("Optional notes regarding report logic...")}
                 />
               </Form.Group>
 
@@ -3371,7 +3256,7 @@ const ReportBuilderStudio = () => {
                 <Form.Check
                   type="checkbox"
                   id="menu-check"
-                  label="Show directly in ERP Sidebar Navigation (Reports Menu)"
+                  label={tr("Show directly in ERP Sidebar Navigation (Reports Menu)")}
                   checked={showInMenu}
                   onChange={(e) => setShowInMenu(e.target.checked)}
                   style={{ fontSize: "0.85rem", fontWeight: 600 }}
@@ -3379,7 +3264,7 @@ const ReportBuilderStudio = () => {
                 <Form.Check
                   type="checkbox"
                   id="dashboard-check"
-                  label="Pin to User Dynamic Dashboard as a Live Widget"
+                  label={tr("Pin to User Dynamic Dashboard as a Live Widget")}
                   checked={pinToDashboard}
                   onChange={(e) => setPinToDashboard(e.target.checked)}
                   style={{ fontSize: "0.85rem", fontWeight: 600 }}
@@ -3389,11 +3274,9 @@ const ReportBuilderStudio = () => {
           )}
         </Modal.Body>
         <Modal.Footer>
-          <Button variant="secondary" size="sm" onClick={() => setShowSaveModal(false)}>
-            Close
-          </Button>
+          <Button variant="secondary" size="sm" onClick={() => setShowSaveModal(false)}>{tr("\n            Close\n          ")}</Button>
           <Button variant="primary" size="sm" onClick={handleSaveReport} style={{ background: "#2563eb" }}>
-            {savedReportId ? "Save Changes" : "Save as New Report"}
+            {savedReportId ? tr("Save Changes") : "Save as New Report"}
           </Button>
         </Modal.Footer>
       </Modal>
@@ -3406,11 +3289,8 @@ const ReportBuilderStudio = () => {
           <div className="d-flex align-items-center gap-2">
             <FaFolderOpen color="#38bdf8" size={18} />
             <div>
-              <Modal.Title style={{ fontSize: "1.05rem", fontWeight: 700, margin: 0 }}>
-                My Saved Reports
-              </Modal.Title>
-              <div style={{ fontSize: "0.75rem", color: "#94a3b8" }}>
-                Reports created by you or standard system templates (Logged in: User #{currentUserId})
+              <Modal.Title style={{ fontSize: "1.05rem", fontWeight: 700, margin: 0 }}>{tr("\n                My Saved Reports\n              ")}</Modal.Title>
+              <div style={{ fontSize: "0.75rem", color: "#94a3b8" }}>{tr("\n                Reports created by you or standard system templates (Logged in: User #")}{currentUserId})
               </div>
             </div>
           </div>
@@ -3422,7 +3302,7 @@ const ReportBuilderStudio = () => {
               <FaSearch className="rb-field-search-icon" />
               <input
                 type="text"
-                placeholder="Search saved reports by name or category..."
+                placeholder={tr("Search saved reports by name or category...")}
                 value={reportsListSearch}
                 onChange={(e) => setReportsListSearch(e.target.value)}
               />
@@ -3433,30 +3313,29 @@ const ReportBuilderStudio = () => {
               onClick={fetchUserSavedReports}
               disabled={loadingSavedReports}
             >
-              {loadingSavedReports ? "Refreshing..." : "↻ Refresh"}
+              {loadingSavedReports ? "Refreshing..." : tr("↻ Refresh")}
             </button>
           </div>
 
           {loadingSavedReports ? (
             <div className="text-center py-4 text-muted">
-              <Spinner animation="border" size="sm" /> Loading reports...
-            </div>
+              <Spinner animation="border" size="sm" />{tr(" Loading reports...\n            ")}</div>
           ) : filteredSavedReports.length === 0 ? (
             <div className="text-center py-5 text-muted">
               <FaFolderOpen size={36} color="#cbd5e1" className="mb-2" />
-              <p className="mb-1 fw-bold">No saved reports found.</p>
-              <small>Click "Save Report" in the top bar to save your customized report!</small>
+              <p className="mb-1 fw-bold">{tr("No saved reports found.")}</p>
+              <small>{tr("Click \"Save Report\" in the top bar to save your customized report!")}</small>
             </div>
           ) : (
             <div className="table-responsive" style={{ maxHeight: "400px", overflowY: "auto" }}>
               <Table hover className="align-middle mb-0" style={{ fontSize: "0.85rem" }}>
                 <thead style={{ background: "#f8fafc", position: "sticky", top: 0, zIndex: 1 }}>
                   <tr>
-                    <th>Report Title</th>
-                    <th>Category</th>
-                    <th>Access / Author</th>
-                    <th>Last Updated</th>
-                    <th className="text-end">Actions</th>
+                    <th>{tr("Report Title")}</th>
+                    <th>{tr("Category")}</th>
+                    <th>{tr("Access / Author")}</th>
+                    <th>{tr("Last Updated")}</th>
+                    <th className="text-end">{tr("Actions")}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -3482,12 +3361,9 @@ const ReportBuilderStudio = () => {
                         <td>
                           {isOwnReport ? (
                             <Badge bg="success" style={{ fontSize: "0.7rem" }}>
-                              <FaUser /> My Report
-                            </Badge>
+                              <FaUser />{tr(" My Report\n                            ")}</Badge>
                           ) : isSystem ? (
-                            <Badge bg="info" style={{ fontSize: "0.7rem" }}>
-                              🏢 System Template
-                            </Badge>
+                            <Badge bg="info" style={{ fontSize: "0.7rem" }}>{tr("\n                              🏢 System Template\n                            ")}</Badge>
                           ) : (
                             <Badge bg="secondary" style={{ fontSize: "0.7rem" }}>
                               {r.createdByName || `User #${r.createdByUserId}`}
@@ -3503,22 +3379,18 @@ const ReportBuilderStudio = () => {
                               className="rb-btn-xs"
                               style={{ background: "#2563eb", color: "#fff" }}
                               onClick={() => handleLoadSavedReport(r)}
-                              title="Load and edit in Report Builder"
-                            >
-                              Load
-                            </button>
+                              title={tr("Load and edit in Report Builder")}
+                            >{tr("\n                              Load\n                            ")}</button>
                             <button
                               className="rb-btn-xs"
                               onClick={() => window.open(`/CustomReport/${r.reportId}`, "_blank")}
-                              title="Open live report view"
-                            >
-                              View
-                            </button>
+                              title={tr("Open live report view")}
+                            >{tr("\n                              View\n                            ")}</button>
                             {isOwnReport && (
                               <button
                                 className="rb-btn-xs text-danger"
                                 onClick={(e) => handleDeleteSavedReport(r.reportId, e)}
-                                title="Delete this report"
+                                title={tr("Delete this report")}
                               >
                                 <FaTrash size={10} />
                               </button>
@@ -3534,9 +3406,7 @@ const ReportBuilderStudio = () => {
           )}
         </Modal.Body>
         <Modal.Footer>
-          <Button variant="secondary" size="sm" onClick={() => setShowReportsListModal(false)}>
-            Close
-          </Button>
+          <Button variant="secondary" size="sm" onClick={() => setShowReportsListModal(false)}>{tr("\n            Close\n          ")}</Button>
         </Modal.Footer>
       </Modal>
     </div>

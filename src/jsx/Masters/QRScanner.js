@@ -38,6 +38,9 @@ import {
   FaPowerOff,
   FaSyncAlt
 } from 'react-icons/fa';
+import { useTranslation } from "react-i18next";
+import { tr } from "../../i18n/phraseTranslator";
+import { translateMachineName } from "../../i18n/dynamicTranslator";
 
 // Play a physical scanner sound using the Web Audio API
 const playBeepSound = () => {
@@ -169,7 +172,7 @@ const computeSwitchPreviewForMachine = (masterMach, cardMachineList = []) => {
   const targetMasterId = String(masterMach.ID ?? masterMach.F_MachineMaster ?? "");
   if (!targetMasterId) return null;
 
-  const targetName = masterMach.Name || masterMach.MachineName || `Machine #${targetMasterId}`;
+  const targetName = translateMachineName(masterMach.Name || masterMach.MachineName || `Machine #${targetMasterId}`);
   const isRowBypassed = (m) =>
     !!(m?.IsBypassed === 1 || m?.IsBypassed === true || m?.IsBypassed === "1" || (m?.UserName && String(m.UserName).includes("BYPASS")));
   const isRowStarted = (m) => !!(m?.StartTime && String(m.StartTime).trim() !== "");
@@ -334,6 +337,7 @@ const MachineControlPanel = ({
   onOpenBypassModal = null,
   unstartedPrecedingCount = 0
 }) => {
+  useTranslation();
   if (!machine) return null;
 
   const isBypassed = !!(machine.IsBypassed === 1 || machine.IsBypassed === true || machine.IsBypassed === "1" || (machine.UserName && String(machine.UserName).includes("BYPASS")));
@@ -389,9 +393,7 @@ const MachineControlPanel = ({
       }}
     >
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "16px" }}>
-        <span style={{ fontSize: "12px", fontWeight: 700, color: "#475569" }}>
-          STATUS:
-        </span>
+        <span style={{ fontSize: "12px", fontWeight: 700, color: "#475569" }}>{tr("\n          STATUS:\n        ")}</span>
         <span
           style={{
             padding: "4px 10px",
@@ -421,11 +423,10 @@ const MachineControlPanel = ({
         }}>
           <div style={{ fontWeight: 600, display: "flex", alignItems: "center", gap: "6px" }}>
             <FaForward />
-            <span>Marked as Bypassed for Rejection Material</span>
+            <span>{tr("Marked as Bypassed for Rejection Material")}</span>
           </div>
           {machine.BypassReason && (
-            <div style={{ fontSize: "11.5px", color: "#0284c7" }}>
-              Reason: <em>{machine.BypassReason}</em>
+            <div style={{ fontSize: "11.5px", color: "#0284c7" }}>{tr("\n              Reason: ")}<em>{machine.BypassReason}</em>
             </div>
           )}
         </div>
@@ -446,31 +447,29 @@ const MachineControlPanel = ({
         }}>
           <div style={{ fontWeight: 700, display: "flex", alignItems: "center", gap: "6px", color: "#c2410c" }}>
             <FaPauseCircle style={{ fontSize: "14px" }} />
-            <span>Machine Operation Paused (Duty Off / Shift Ended)</span>
+            <span>{tr("Machine Operation Paused (Duty Off / Shift Ended)")}</span>
           </div>
           <div style={{ display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: "6px" }}>
-            <span><strong>Reason:</strong> {machine.CurrentPauseReason || "Shift End / Duty Off"}</span>
+            <span><strong>{tr("Reason:")}</strong> {machine.CurrentPauseReason || "Shift End / Duty Off"}</span>
             {machine.CurrentPauseStartTime && (
-              <span><strong>Paused At:</strong> {formatDateTime(machine.CurrentPauseStartTime)}</span>
+              <span><strong>{tr("Paused At:")}</strong> {formatDateTime(machine.CurrentPauseStartTime)}</span>
             )}
           </div>
           {Number(machine.TotalPauseTime) > 0 && (
-            <div style={{ fontSize: "11px", color: "#ea580c" }}>
-              Total Prior Pause Time: {Math.floor(Number(machine.TotalPauseTime) / 60)} hrs {Math.round(Number(machine.TotalPauseTime) % 60)} mins
-            </div>
+            <div style={{ fontSize: "11px", color: "#ea580c" }}>{tr("\n              Total Prior Pause Time: ")}{Math.floor(Number(machine.TotalPauseTime) / 60)}{tr(" hrs ")}{Math.round(Number(machine.TotalPauseTime) % 60)}{tr(" mins\n            ")}</div>
           )}
         </div>
       )}
 
       {hasStarted && !isBypassed && (
         <div style={{ display: "flex", justifyContent: "space-between", fontSize: "12px", color: "#475569", marginBottom: "8px" }}>
-          <span style={{ fontWeight: 600 }}>Start Time:</span>
+          <span style={{ fontWeight: 600 }}>{tr("Start Time:")}</span>
           <span style={{ fontFamily: "monospace", fontSize: "11.5px" }}>{formatDateTime(machine.StartTime)}</span>
         </div>
       )}
       {hasEnded && !isBypassed && (
         <div style={{ display: "flex", justifyContent: "space-between", fontSize: "12px", color: "#475569", marginBottom: "16px" }}>
-          <span style={{ fontWeight: 600 }}>End Time:</span>
+          <span style={{ fontWeight: 600 }}>{tr("End Time:")}</span>
           <span style={{ fontFamily: "monospace", fontSize: "11.5px" }}>{formatDateTime(machine.EndTime)}</span>
         </div>
       )}
@@ -502,9 +501,7 @@ const MachineControlPanel = ({
               <span className="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
             ) : (
               <FaPlay />
-            )}
-            ▶️ RESUME
-          </button>
+            )}{tr("\n            ▶️ RESUME\n          ")}</button>
 
           <button
             onClick={onStop}
@@ -530,9 +527,7 @@ const MachineControlPanel = ({
               <span className="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
             ) : (
               <FaStop />
-            )}
-            STOP
-          </button>
+            )}{tr("\n            STOP\n          ")}</button>
         </div>
       ) : (
         <div style={{ display: "flex", gap: "10px", marginTop: "12px" }}>
@@ -561,14 +556,12 @@ const MachineControlPanel = ({
               <span className="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
             ) : (
               <FaPlay />
-            )}
-            START
-          </button>
+            )}{tr("\n            START\n          ")}</button>
 
           <button
             onClick={onPause}
             disabled={actionLoading || !hasStarted || hasEnded || isBypassed || isPaused}
-            title="Pause machine operation at shift end / duty off"
+            title={tr("Pause machine operation at shift end / duty off")}
             style={{
               flex: 1,
               display: "flex",
@@ -588,9 +581,7 @@ const MachineControlPanel = ({
               opacity: actionLoading ? 0.7 : 1,
             }}
           >
-            <FaPause />
-            PAUSE
-          </button>
+            <FaPause />{tr("\n            PAUSE\n          ")}</button>
 
           <button
             onClick={onStop}
@@ -617,9 +608,7 @@ const MachineControlPanel = ({
               <span className="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
             ) : (
               <FaStop />
-            )}
-            STOP
-          </button>
+            )}{tr("\n            STOP\n          ")}</button>
         </div>
       )}
 
@@ -636,15 +625,11 @@ const MachineControlPanel = ({
         }}>
           <div style={{ color: "#b45309", fontSize: "12.5px", fontWeight: 600, textAlign: "left", display: "flex", alignItems: "center", gap: "6px" }}>
             <FaExclamationTriangle />
-            <span>
-              Sequence Skip Mode: Preceding step ({prevMachineName || "previous machine"}) not started — clicking START will auto-skip {unstartedPrecedingCount} step(s) &amp; log to Machine Switch Report.
-            </span>
+            <span>{tr("\n              Sequence Skip Mode: Preceding step (")}{prevMachineName || "previous machine"}{tr(") not started — clicking START will auto-skip ")}{unstartedPrecedingCount}{tr(" step(s) & log to Machine Switch Report.\n            ")}</span>
           </div>
           {onOpenBypassModal && unstartedPrecedingCount > 0 && (
             <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: "8px", paddingTop: "6px", borderTop: "1px dashed #fdba74" }}>
-              <span style={{ fontSize: "11.5px", color: "#9a3412", fontWeight: 500 }}>
-                Or mark rejection bypass with custom note before start:
-              </span>
+              <span style={{ fontSize: "11.5px", color: "#9a3412", fontWeight: 500 }}>{tr("\n                Or mark rejection bypass with custom note before start:\n              ")}</span>
               <button
                 type="button"
                 onClick={() => onOpenBypassModal && onOpenBypassModal(machine)}
@@ -663,8 +648,7 @@ const MachineControlPanel = ({
                   boxShadow: "0 1px 3px rgba(234, 88, 12, 0.3)"
                 }}
               >
-                <FaForward />
-                ⚡ Rejection Bypass ({unstartedPrecedingCount})
+                <FaForward />{tr("\n                ⚡ Rejection Bypass (")}{unstartedPrecedingCount})
               </button>
             </div>
           )}
@@ -674,7 +658,7 @@ const MachineControlPanel = ({
       {isEngagedElsewhere && (
         <div style={{ color: "#dc2626", fontSize: "12.5px", fontWeight: 600, marginTop: "12px", textAlign: "left", display: "flex", alignItems: "center", gap: "6px" }}>
           <FaExclamationTriangle />
-          <span>This machine is currently active on Job Card No: {machine.EngagedJobCardNo}. Please end that operation first.</span>
+          <span>{tr("This machine is currently active on Job Card No: ")}{machine.EngagedJobCardNo}{tr(". Please end that operation first.")}</span>
         </div>
       )}
     </div>
@@ -717,6 +701,7 @@ const WorkingMachineLockBar = ({
   onSelectWorkingMachine,
   isKioskLocked = false,
 }) => {
+  useTranslation();
   const woodCount = masterMachines.filter((m) => Number(m.F_MachineTypeMaster || 1) !== 4).length;
   const metalCount = masterMachines.filter((m) => Number(m.F_MachineTypeMaster || 1) === 4).length;
   const filtered = masterMachines.filter((m) => {
@@ -739,8 +724,7 @@ const WorkingMachineLockBar = ({
     }}>
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: "8px", marginBottom: "8px" }}>
         <div style={{ display: "flex", alignItems: "center", gap: "8px", fontSize: "12.5px", fontWeight: 700, letterSpacing: "0.4px", color: "#34d399" }}>
-          <FaDesktop /> STEP 1: SELECT YOUR WORKING MACHINE (SELECT ONCE)
-        </div>
+          <FaDesktop />{tr(" STEP 1: SELECT YOUR WORKING MACHINE (SELECT ONCE)\n        ")}</div>
         <div style={{ display: "flex", gap: "6px", flexWrap: "wrap" }}>
           {[
             { key: "ALL", label: `All (${masterMachines.length})` },
@@ -823,20 +807,17 @@ const WorkingMachineLockBar = ({
               cursor: "pointer",
               whiteSpace: "nowrap"
             }}
-            title="Clear locked working machine"
-          >
-            ✕ Change
-          </button>
+            title={tr("Clear locked working machine")}
+          >{tr("\n            ✕ Change\n          ")}</button>
         )}
       </div>
 
       {selected && (
         <div style={{ marginTop: "6px", fontSize: "11.5px", color: "#cbd5e1", display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
-          <span style={{ color: "#34d399", fontWeight: 700 }}>● LOCKED:</span>
+          <span style={{ color: "#34d399", fontWeight: 700 }}>{tr("● LOCKED:")}</span>
           <strong>{selected.Name}</strong>
           <span style={{ color: "#94a3b8" }}>
-            ({Number(selected.F_MachineTypeMaster || 1) === 4 ? "Metal Machine" : "Wood / Panel Machine"}) — Now scan 1 or more Job Cards and click Start / Start All.
-          </span>
+            ({Number(selected.F_MachineTypeMaster || 1) === 4 ? "Metal Machine" : "Wood / Panel Machine"}{tr(") — Now scan 1 or more Job Cards and click Start / Start All.\n          ")}</span>
         </div>
       )}
     </div>
@@ -863,6 +844,7 @@ const MachineSelectionAndControlBlock = ({
   masterMachines = [],
   workingMachineId = "",
 }) => {
+  useTranslation();
   const authUser = JSON.parse(localStorage.getItem("authUser") || "{}");
   const kioskMachineId = authUser?.machineMaster;
 
@@ -922,7 +904,7 @@ const MachineSelectionAndControlBlock = ({
                 type="button"
                 onClick={() => onOpenBypassModal(machineData)}
                 disabled={actionLoading}
-                title="Mark previous machines bypassed with custom rejection reason"
+                title={tr("Mark previous machines bypassed with custom rejection reason")}
                 style={{
                   padding: "3px 10px",
                   fontSize: "11.5px",
@@ -937,7 +919,7 @@ const MachineSelectionAndControlBlock = ({
                   gap: "4px"
                 }}
               >
-                <FaForward /> Bypass ({unstartedPrecedingCount})
+                <FaForward />{tr(" Bypass (")}{unstartedPrecedingCount})
               </button>
             )}
             <button
@@ -957,8 +939,7 @@ const MachineSelectionAndControlBlock = ({
                 gap: "4px"
               }}
             >
-              <FaHistory /> Logs
-            </button>
+              <FaHistory />{tr(" Logs\n            ")}</button>
           </div>
         </div>
 
@@ -981,14 +962,10 @@ const MachineSelectionAndControlBlock = ({
           }}>
             <span>{preview.label}</span>
             {preview.mode === "ALTERNATE_MACHINE" && (
-              <span style={{ fontSize: "11px", opacity: 0.9 }}>
-                (Auto-logs switch on Start)
-              </span>
+              <span style={{ fontSize: "11px", opacity: 0.9 }}>{tr("\n                (Auto-logs switch on Start)\n              ")}</span>
             )}
             {preview.mode === "SEQUENCE_SKIP" && (
-              <span style={{ fontSize: "11px", opacity: 0.9 }}>
-                (Auto-logs skipped steps on Start)
-              </span>
+              <span style={{ fontSize: "11px", opacity: 0.9 }}>{tr("\n                (Auto-logs skipped steps on Start)\n              ")}</span>
             )}
           </div>
         )}
@@ -1007,9 +984,7 @@ const MachineSelectionAndControlBlock = ({
               {getMachineOptionLabel(machineData, skipMachineIds)}
             </div>
           ) : (
-            <div className="alert alert-warning" style={{ margin: 0, fontSize: "13px" }}>
-              Kiosk machine does not match this Job Card category or is inactive.
-            </div>
+            <div className="alert alert-warning" style={{ margin: 0, fontSize: "13px" }}>{tr("\n              Kiosk machine does not match this Job Card category or is inactive.\n            ")}</div>
           )
         ) : (
           <select
@@ -1030,7 +1005,7 @@ const MachineSelectionAndControlBlock = ({
               fontFamily: "Poppins, sans-serif"
             }}
           >
-            <option value="">-- Choose {categoryLabel} Machine --</option>
+            <option value="">{tr("-- Choose ")}{categoryLabel}{tr(" Machine --")}</option>
             {machineList && machineList.length > 0 && (
               <optgroup label={`Planned Route Steps (${machineList.length})`}>
                 {machineList.map((m) => (
@@ -1085,6 +1060,7 @@ const MachineBypassModal = ({
   onSubmitBypass,
   submitLoading = false
 }) => {
+  useTranslation();
   const [reasonCategory, setReasonCategory] = useState("Rejection Material Re-use (Scrap / Offcut Wood)");
   const [customReason, setCustomReason] = useState("");
 
@@ -1143,11 +1119,8 @@ const MachineBypassModal = ({
         }}>
           <div>
             <h5 style={{ margin: 0, fontSize: "16px", fontWeight: 700, color: "#fff", display: "flex", alignItems: "center", gap: "8px" }}>
-              <FaForward />
-              Bypass Previous Machines (Rejection Material)
-            </h5>
-            <div style={{ color: "#ffedd5", fontSize: "12px", marginTop: "3px" }}>
-              Job Card: <strong style={{ color: "#fff" }}>{jcNo}</strong>
+              <FaForward />{tr("\n              Bypass Previous Machines (Rejection Material)\n            ")}</h5>
+            <div style={{ color: "#ffedd5", fontSize: "12px", marginTop: "3px" }}>{tr("\n              Job Card: ")}<strong style={{ color: "#fff" }}>{jcNo}</strong>
             </div>
           </div>
           <button
@@ -1179,15 +1152,11 @@ const MachineBypassModal = ({
             color: "#9a3412",
             lineHeight: 1.5
           }}>
-            <FaInfoCircle className="me-1" style={{ color: "#ea580c" }} />
-            Starting directly from <strong>{targetName} ({targetNo})</strong> using rejection or pre-sized offcut material.
-            The unstarted preceding machines below will be marked as bypassed so this machine unlocks immediately.
-          </div>
+            <FaInfoCircle className="me-1" style={{ color: "#ea580c" }} />{tr("\n            Starting directly from ")}<strong>{targetName} ({targetNo})</strong>{tr(" using rejection or pre-sized offcut material.\n            The unstarted preceding machines below will be marked as bypassed so this machine unlocks immediately.\n          ")}</div>
 
           {/* Preceding Machines List */}
           <div style={{ marginBottom: "16px" }}>
-            <label style={{ fontSize: "12px", fontWeight: 700, color: "#334155", display: "block", marginBottom: "6px" }}>
-              Preceding Machines to Bypass ({precedingMachines.length}):
+            <label style={{ fontSize: "12px", fontWeight: 700, color: "#334155", display: "block", marginBottom: "6px" }}>{tr("\n              Preceding Machines to Bypass (")}{precedingMachines.length}):
             </label>
             <div style={{
               border: "1px solid #e2e8f0",
@@ -1218,23 +1187,18 @@ const MachineBypassModal = ({
                       borderRadius: "4px",
                       fontSize: "10.5px",
                       fontWeight: 600
-                    }}>
-                      Will Bypass
-                    </span>
+                    }}>{tr("\n                      Will Bypass\n                    ")}</span>
                   </div>
                 ))
               ) : (
-                <div style={{ padding: "10px", color: "#64748b", fontSize: "12px", textAlign: "center" }}>
-                  All previous machines in sequence will be marked done.
-                </div>
+                <div style={{ padding: "10px", color: "#64748b", fontSize: "12px", textAlign: "center" }}>{tr("\n                  All previous machines in sequence will be marked done.\n                ")}</div>
               )}
             </div>
           </div>
 
           {/* Reason Selection */}
           <div style={{ marginBottom: "16px" }}>
-            <label style={{ fontSize: "12px", fontWeight: 700, color: "#334155", display: "block", marginBottom: "6px" }}>
-              Reason for Bypass <span style={{ color: "#ef4444" }}>*</span>
+            <label style={{ fontSize: "12px", fontWeight: 700, color: "#334155", display: "block", marginBottom: "6px" }}>{tr("\n              Reason for Bypass ")}<span style={{ color: "#ef4444" }}>*</span>
             </label>
             <select
               value={reasonCategory}
@@ -1250,22 +1214,20 @@ const MachineBypassModal = ({
                 outline: "none"
               }}
             >
-              <option value="Rejection Material Re-use (Scrap / Offcut Wood)">Rejection Material Re-use (Scrap / Offcut Wood)</option>
-              <option value="Pre-sized offcut stock used directly">Pre-sized offcut stock used directly</option>
-              <option value="Salvaged component from QC rejection">Salvaged component from QC rejection</option>
-              <option value="Pre-processed stock from previous job">Pre-processed stock from previous job</option>
-              <option value="Custom Reason">Custom Reason (Specify below)</option>
+              <option value="Rejection Material Re-use (Scrap / Offcut Wood)">{tr("Rejection Material Re-use (Scrap / Offcut Wood)")}</option>
+              <option value="Pre-sized offcut stock used directly">{tr("Pre-sized offcut stock used directly")}</option>
+              <option value="Salvaged component from QC rejection">{tr("Salvaged component from QC rejection")}</option>
+              <option value="Pre-processed stock from previous job">{tr("Pre-processed stock from previous job")}</option>
+              <option value="Custom Reason">{tr("Custom Reason (Specify below)")}</option>
             </select>
           </div>
 
           {/* Custom remarks */}
           <div style={{ marginBottom: "16px" }}>
-            <label style={{ fontSize: "12px", fontWeight: 600, color: "#475569", display: "block", marginBottom: "6px" }}>
-              Remarks / Specific Notes (Optional)
-            </label>
+            <label style={{ fontSize: "12px", fontWeight: 600, color: "#475569", display: "block", marginBottom: "6px" }}>{tr("\n              Remarks / Specific Notes (Optional)\n            ")}</label>
             <textarea
               rows="2"
-              placeholder="e.g. Using 2.5ft offcuts from JC-0045 directly on Rip Saw"
+              placeholder={tr("e.g. Using 2.5ft offcuts from JC-0045 directly on Rip Saw")}
               value={customReason}
               onChange={(e) => setCustomReason(e.target.value)}
               disabled={submitLoading}
@@ -1289,8 +1251,8 @@ const MachineBypassModal = ({
             fontSize: "11.5px",
             color: "#166534"
           }}>
-            <div>✔ <strong>Zero Dashboard Disturbance:</strong> Bypassed machines will not count as Running Machines.</div>
-            <div style={{ marginTop: "4px" }}>✔ <strong>Zero Delay Incurred:</strong> Runtime is recorded as 0 minutes (no false idle delays).</div>
+            <div>✔ <strong>{tr("Zero Dashboard Disturbance:")}</strong>{tr(" Bypassed machines will not count as Running Machines.")}</div>
+            <div style={{ marginTop: "4px" }}>✔ <strong>{tr("Zero Delay Incurred:")}</strong>{tr(" Runtime is recorded as 0 minutes (no false idle delays).")}</div>
           </div>
         </div>
 
@@ -1317,9 +1279,7 @@ const MachineBypassModal = ({
               fontWeight: 600,
               cursor: submitLoading ? "not-allowed" : "pointer"
             }}
-          >
-            Cancel
-          </button>
+          >{tr("\n            Cancel\n          ")}</button>
           <button
             type="button"
             onClick={handleConfirm}
@@ -1341,14 +1301,10 @@ const MachineBypassModal = ({
           >
             {submitLoading ? (
               <>
-                <span className="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
-                Bypassing Machines...
-              </>
+                <span className="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>{tr("\n                Bypassing Machines...\n              ")}</>
             ) : (
               <>
-                <FaForward />
-                Confirm & Bypass Machines
-              </>
+                <FaForward />{tr("\n                Confirm & Bypass Machines\n              ")}</>
             )}
           </button>
         </div>
@@ -1366,6 +1322,7 @@ const MachinePauseModal = ({
   onConfirmPause,
   submitLoading = false
 }) => {
+  useTranslation();
   const [reasonCategory, setReasonCategory] = useState("Shift End / Duty Off (Will resume next day / shift)");
   const [customReason, setCustomReason] = useState("");
 
@@ -1425,11 +1382,8 @@ const MachinePauseModal = ({
         }}>
           <div>
             <h5 style={{ margin: 0, fontSize: "16px", fontWeight: 700, color: "#fff", display: "flex", alignItems: "center", gap: "8px" }}>
-              <FaPauseCircle style={{ color: "#fef3c7" }} />
-              Pause Machine Operation
-            </h5>
-            <small style={{ color: "#fed7aa", fontSize: "12px" }}>
-              Job Card No: {jcNo} | Step: {processStr}
+              <FaPauseCircle style={{ color: "#fef3c7" }} />{tr("\n              Pause Machine Operation\n            ")}</h5>
+            <small style={{ color: "#fed7aa", fontSize: "12px" }}>{tr("\n              Job Card No: ")}{jcNo}{tr(" | Step: ")}{processStr}
             </small>
           </div>
           <button
@@ -1458,21 +1412,18 @@ const MachinePauseModal = ({
             padding: "12px 16px",
             marginBottom: "16px"
           }}>
-            <div style={{ fontSize: "11px", fontWeight: 700, color: "#b45309", textTransform: "uppercase" }}>
-              Active Machine Step
-            </div>
+            <div style={{ fontSize: "11px", fontWeight: 700, color: "#b45309", textTransform: "uppercase" }}>{tr("\n              Active Machine Step\n            ")}</div>
             <div style={{ fontSize: "15px", fontWeight: 700, color: "#78350f", marginTop: "2px" }}>
               {targetName} ({targetNo})
             </div>
             <div style={{ fontSize: "12px", color: "#92400e", marginTop: "3px" }}>
-              <strong>Process:</strong> {processStr}
+              <strong>{tr("Process:")}</strong> {processStr}
             </div>
           </div>
 
           {/* Reason Selection */}
           <div style={{ marginBottom: "16px" }}>
-            <label style={{ fontSize: "12px", fontWeight: 700, color: "#334155", display: "block", marginBottom: "6px" }}>
-              Select Pause Reason <span style={{ color: "#ef4444" }}>*</span>
+            <label style={{ fontSize: "12px", fontWeight: 700, color: "#334155", display: "block", marginBottom: "6px" }}>{tr("\n              Select Pause Reason ")}<span style={{ color: "#ef4444" }}>*</span>
             </label>
             <select
               value={reasonCategory}
@@ -1488,35 +1439,21 @@ const MachinePauseModal = ({
                 backgroundColor: "#fff"
               }}
             >
-              <option value="Shift End / Duty Off (Will resume next day / shift)">
-                🌙 Shift End / Duty Off (Will resume next day / shift)
-              </option>
-              <option value="Lunch / Tea Break">
-                ☕ Lunch / Tea Break
-              </option>
-              <option value="Material Waiting / Tooling Change">
-                📦 Material Waiting / Tooling Change
-              </option>
-              <option value="Maintenance / Machine Inspection">
-                🔧 Maintenance / Machine Inspection
-              </option>
-              <option value="Quality Inspection / Approval Hold">
-                🔍 Quality Inspection / Approval Hold
-              </option>
-              <option value="Other">
-                ✏️ Other / Custom Reason
-              </option>
+              <option value="Shift End / Duty Off (Will resume next day / shift)">{tr("\n                🌙 Shift End / Duty Off (Will resume next day / shift)\n              ")}</option>
+              <option value="Lunch / Tea Break">{tr("\n                ☕ Lunch / Tea Break\n              ")}</option>
+              <option value="Material Waiting / Tooling Change">{tr("\n                📦 Material Waiting / Tooling Change\n              ")}</option>
+              <option value="Maintenance / Machine Inspection">{tr("\n                🔧 Maintenance / Machine Inspection\n              ")}</option>
+              <option value="Quality Inspection / Approval Hold">{tr("\n                🔍 Quality Inspection / Approval Hold\n              ")}</option>
+              <option value="Other">{tr("\n                ✏️ Other / Custom Reason\n              ")}</option>
             </select>
           </div>
 
           {/* Additional Notes */}
           <div style={{ marginBottom: "14px" }}>
-            <label style={{ fontSize: "12px", fontWeight: 600, color: "#475569", display: "block", marginBottom: "6px" }}>
-              Remarks / Specific Notes (Optional)
-            </label>
+            <label style={{ fontSize: "12px", fontWeight: 600, color: "#475569", display: "block", marginBottom: "6px" }}>{tr("\n              Remarks / Specific Notes (Optional)\n            ")}</label>
             <textarea
               rows="2"
-              placeholder="e.g. 50 pcs completed, balance 50 pcs will be cut tomorrow morning..."
+              placeholder={tr("e.g. 50 pcs completed, balance 50 pcs will be cut tomorrow morning...")}
               value={customReason}
               onChange={(e) => setCustomReason(e.target.value)}
               disabled={submitLoading}
@@ -1540,8 +1477,8 @@ const MachinePauseModal = ({
             fontSize: "11.5px",
             color: "#166534"
           }}>
-            <div>✔ <strong>Overnight Safety:</strong> Machine will NOT count as running on dashboard while factory is closed.</div>
-            <div style={{ marginTop: "4px" }}>✔ <strong>Timer Freezes:</strong> Pause interval will be deducted from total cycle time upon completion.</div>
+            <div>✔ <strong>{tr("Overnight Safety:")}</strong>{tr(" Machine will NOT count as running on dashboard while factory is closed.")}</div>
+            <div style={{ marginTop: "4px" }}>✔ <strong>{tr("Timer Freezes:")}</strong>{tr(" Pause interval will be deducted from total cycle time upon completion.")}</div>
           </div>
         </div>
 
@@ -1568,9 +1505,7 @@ const MachinePauseModal = ({
               fontWeight: 600,
               cursor: submitLoading ? "not-allowed" : "pointer"
             }}
-          >
-            Cancel
-          </button>
+          >{tr("\n            Cancel\n          ")}</button>
           <button
             type="button"
             onClick={handleConfirm}
@@ -1592,14 +1527,10 @@ const MachinePauseModal = ({
           >
             {submitLoading ? (
               <>
-                <span className="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
-                Pausing Machine...
-              </>
+                <span className="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>{tr("\n                Pausing Machine...\n              ")}</>
             ) : (
               <>
-                <FaPause />
-                Confirm & Pause Machine
-              </>
+                <FaPause />{tr("\n                Confirm & Pause Machine\n              ")}</>
             )}
           </button>
         </div>
@@ -1616,6 +1547,7 @@ const MachineLogsModal = ({
   logsList,
   loading
 }) => {
+  useTranslation();
   if (!isOpen) return null;
 
   return (
@@ -1653,11 +1585,8 @@ const MachineLogsModal = ({
         }}>
           <div>
             <h5 style={{ margin: 0, fontSize: "16px", fontWeight: 700, color: "#fff", display: "flex", alignItems: "center", gap: "8px" }}>
-              <FaHistory style={{ color: "#38bdf8" }} />
-              Machine Change Audit Logs
-            </h5>
-            <small style={{ color: "#94a3b8", fontSize: "12px" }}>
-              Job Card No: {jobCard?.JobCardNo || "N/A"}
+              <FaHistory style={{ color: "#38bdf8" }} />{tr("\n              Machine Change Audit Logs\n            ")}</h5>
+            <small style={{ color: "#94a3b8", fontSize: "12px" }}>{tr("\n              Job Card No: ")}{jobCard?.JobCardNo || "N/A"}
             </small>
           </div>
           <button
@@ -1679,8 +1608,7 @@ const MachineLogsModal = ({
         <div style={{ padding: "20px", maxHeight: "70vh", overflowY: "auto" }}>
           {loading ? (
             <div style={{ textAlign: "center", padding: "40px", color: "#64748b" }}>
-              <span className="spinner-border spinner-border-sm mr-2"></span> Loading audit logs...
-            </div>
+              <span className="spinner-border spinner-border-sm mr-2"></span>{tr(" Loading audit logs...\n            ")}</div>
           ) : (!logsList || logsList.length === 0) ? (
             <div style={{
               textAlign: "center",
@@ -1691,10 +1619,8 @@ const MachineLogsModal = ({
               color: "#64748b"
             }}>
               <FaClipboardCheck className="fs-30 mb-2" style={{ color: "#94a3b8" }} />
-              <div style={{ fontWeight: 600, fontSize: "14px", color: "#475569" }}>No Machine Changes Recorded</div>
-              <div style={{ fontSize: "12px", marginTop: "4px" }}>
-                All operations on this Job Card are running on their originally allocated machines.
-              </div>
+              <div style={{ fontWeight: 600, fontSize: "14px", color: "#475569" }}>{tr("No Machine Changes Recorded")}</div>
+              <div style={{ fontSize: "12px", marginTop: "4px" }}>{tr("\n                All operations on this Job Card are running on their originally allocated machines.\n              ")}</div>
             </div>
           ) : (
             <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
@@ -1761,12 +1687,12 @@ const MachineLogsModal = ({
                     </div>
 
                     <div style={{ fontSize: "12.5px", color: "#334155", marginTop: "6px" }}>
-                      <span style={{ fontWeight: 600, color: "#475569" }}>Reason: </span>
+                      <span style={{ fontWeight: 600, color: "#475569" }}>{tr("Reason: ")}</span>
                       {reason}
                     </div>
 
                     <div style={{ fontSize: "11.5px", color: "#64748b", marginTop: "4px" }}>
-                      <span style={{ fontWeight: 600 }}>Changed By: </span>
+                      <span style={{ fontWeight: 600 }}>{tr("Changed By: ")}</span>
                       {changedBy}
                     </div>
                   </div>
@@ -1797,9 +1723,7 @@ const MachineLogsModal = ({
               fontWeight: 600,
               cursor: "pointer"
             }}
-          >
-            Close
-          </button>
+          >{tr("\n            Close\n          ")}</button>
         </div>
       </div>
     </div>
@@ -1826,6 +1750,7 @@ const ScannedWoodJobCard = ({
   masterMachines = [],
   workingMachineId = ""
 }) => {
+  useTranslation();
   console.log("ScannedWoodJobCard received skipMachineIds prop:", skipMachineIds);
   const cell = (label, value, labelStyle = {}, valueStyle = {}) => (
     <div className="responsive-cell" style={{ display: "flex", borderBottom: "1px solid #e2e8f0" }}>
@@ -1876,9 +1801,7 @@ const ScannedWoodJobCard = ({
       >
         <div>
           <div style={{ color: "#a7f3d0", fontSize: 12, fontWeight: 600, letterSpacing: 1 }}>
-            <FaCheckCircle style={{ marginRight: 6 }} />
-            WOOD JOB CARD — SCAN SUCCESSFUL
-          </div>
+            <FaCheckCircle style={{ marginRight: 6 }} />{tr("\n            WOOD JOB CARD — SCAN SUCCESSFUL\n          ")}</div>
           <div style={{ color: "#fff", fontSize: 22, fontWeight: 700, marginTop: 4 }}>
             {jobCard.JobCardNo || "Job Card"}
           </div>
@@ -1899,8 +1822,7 @@ const ScannedWoodJobCard = ({
           }}
           onClick={onRescan}
         >
-          <FaQrcode /> Scan Again
-        </button>
+          <FaQrcode />{tr(" Scan Again\n        ")}</button>
       </div>
 
       {/* Details Container */}
@@ -1963,6 +1885,7 @@ const ScannedMetalJobCard = ({
   masterMachines = [],
   workingMachineId = ""
 }) => {
+  useTranslation();
   const cell = (label, value, labelStyle = {}, valueStyle = {}) => (
     <div className="responsive-cell" style={{ display: "flex", borderBottom: "1px solid #e2e8f0" }}>
       <div
@@ -2012,9 +1935,7 @@ const ScannedMetalJobCard = ({
       >
         <div>
           <div style={{ color: "#dbeafe", fontSize: 12, fontWeight: 600, letterSpacing: 1 }}>
-            <FaCheckCircle style={{ marginRight: 6 }} />
-            METAL JOB CARD — SCAN SUCCESSFUL
-          </div>
+            <FaCheckCircle style={{ marginRight: 6 }} />{tr("\n            METAL JOB CARD — SCAN SUCCESSFUL\n          ")}</div>
           <div style={{ color: "#fff", fontSize: 22, fontWeight: 700, marginTop: 4 }}>
             {jobCard.JobCardNo || "Job Card"}
           </div>
@@ -2035,8 +1956,7 @@ const ScannedMetalJobCard = ({
           }}
           onClick={onRescan}
         >
-          <FaQrcode /> Scan Again
-        </button>
+          <FaQrcode />{tr(" Scan Again\n        ")}</button>
       </div>
 
       {/* Details Container */}
@@ -2099,6 +2019,7 @@ const ScannedMDFJobCard = ({
   masterMachines = [],
   workingMachineId = ""
 }) => {
+  useTranslation();
   const cell = (label, value, labelStyle = {}, valueStyle = {}) => (
     <div className="responsive-cell" style={{ display: "flex", borderBottom: "1px solid #e2e8f0" }}>
       <div
@@ -2148,9 +2069,7 @@ const ScannedMDFJobCard = ({
       >
         <div>
           <div style={{ color: "#ffedd5", fontSize: 12, fontWeight: 600, letterSpacing: 1 }}>
-            <FaCheckCircle style={{ marginRight: 6 }} />
-            MDF JOB CARD — SCAN SUCCESSFUL
-          </div>
+            <FaCheckCircle style={{ marginRight: 6 }} />{tr("\n            MDF JOB CARD — SCAN SUCCESSFUL\n          ")}</div>
           <div style={{ color: "#fff", fontSize: 22, fontWeight: 700, marginTop: 4 }}>
             {jobCard.JobCardNo || "Job Card"}
           </div>
@@ -2171,8 +2090,7 @@ const ScannedMDFJobCard = ({
           }}
           onClick={onRescan}
         >
-          <FaQrcode /> Scan Again
-        </button>
+          <FaQrcode />{tr(" Scan Again\n        ")}</button>
       </div>
 
       {/* Details Container */}
@@ -2238,6 +2156,7 @@ const ScannedJobCardView = ({
   masterMachines = [],
   workingMachineId = ""
 }) => {
+  useTranslation();
   const cat = String(jobCard?.F_CategoryMaster || parsedIds?.F_CategoryMaster || "");
   
   const responsiveStyles = (
@@ -2366,8 +2285,7 @@ const ScannedJobCardView = ({
           gap: "10px"
         }}>
           <span style={{ color: "#94a3b8", fontSize: "12px", fontWeight: 600 }}>
-            📋 {sessionCount} session{sessionCount !== 1 ? "s" : ""} queued — minimize to scan another
-          </span>
+            📋 {sessionCount}{tr(" session")}{sessionCount !== 1 ? "s" : ""}{tr(" queued — minimize to scan another\n          ")}</span>
           <button
             onClick={onMinimize}
             style={{
@@ -2385,9 +2303,7 @@ const ScannedJobCardView = ({
               boxShadow: "0 2px 8px rgba(52,211,153,0.3)"
             }}
           >
-            <FaMinusSquare />
-            Minimize &amp; Scan Another
-          </button>
+            <FaMinusSquare />{tr("\n            Minimize & Scan Another\n          ")}</button>
         </div>
       )}
 
@@ -2398,6 +2314,7 @@ const ScannedJobCardView = ({
 
 // ─── Main QR Scanner Component ─────────────────────────────────────────────────
 const QRScanner = () => {
+  useTranslation();
   const [lastScanned, setLastScanned] = useState(null);
   const [isCameraActive, setIsCameraActive] = useState(false);
   const [isTransitioning, setIsTransitioning] = useState(false);
@@ -2506,7 +2423,7 @@ const QRScanner = () => {
     workingMachineIdRef.current = cleanId;
 
     if (!cleanId) {
-      toast.info("Working machine lock cleared. You can pick any machine per Job Card or lock another.");
+      toast.info(tr("Working machine lock cleared. You can pick any machine per Job Card or lock another."));
       return;
     }
 
@@ -2515,7 +2432,7 @@ const QRScanner = () => {
 
     const lockedType = Number(lockedMach.F_MachineTypeMaster || 1);
     const typeLabel = lockedType === 4 ? "Metal" : "Wood";
-    toast.info(`Working machine set to ${lockedMach.Name} (${typeLabel}). Scan 1 or more Job Cards!`);
+    toast.info(tr(`Working machine set to ${lockedMach.Name} (${typeLabel}). Scan 1 or more Job Cards!`));
 
     // Auto-bind any currently UNSTARTED queued sessions that match this machine's Category Type
     setScannedSessions((prev) =>
@@ -2596,7 +2513,7 @@ const QRScanner = () => {
   const handleSubmitMachineBypass = async (reason) => {
     const mach = bypassTargetMachine || machineData || activeSession?.machineData;
     if (!mach) {
-      alert("Target machine is not selected.");
+      alert(tr("Target machine is not selected."));
       return;
     }
 
@@ -2608,11 +2525,11 @@ const QRScanner = () => {
     const parsedMachId = parseInt(targetMachMasterId, 10);
 
     if (!parsedJcId || isNaN(parsedJcId) || parsedJcId <= 0) {
-      alert("❌ Error: Valid Job Card ID could not be identified.");
+      alert(tr("❌ Error: Valid Job Card ID could not be identified."));
       return;
     }
     if (!parsedMachId || isNaN(parsedMachId) || parsedMachId <= 0) {
-      alert("❌ Error: Valid Target Machine ID could not be identified.");
+      alert(tr("❌ Error: Valid Target Machine ID could not be identified."));
       return;
     }
 
@@ -2737,7 +2654,7 @@ const QRScanner = () => {
   const handleConfirmPauseMachine = async (reason) => {
     const mach = pauseTargetMachine || machineData || activeSession?.machineData;
     if (!mach) {
-      alert("No machine selected to pause.");
+      alert(tr("No machine selected to pause."));
       return;
     }
     const jc = jobCardData || activeSession?.jobCardData;
@@ -2748,11 +2665,11 @@ const QRScanner = () => {
     const parsedMachId = parseInt(machMasterId, 10);
 
     if (!parsedJcId || isNaN(parsedJcId) || parsedJcId <= 0) {
-      alert("❌ Error: Valid Job Card ID could not be identified.");
+      alert(tr("❌ Error: Valid Job Card ID could not be identified."));
       return;
     }
     if (!parsedMachId || isNaN(parsedMachId) || parsedMachId <= 0) {
-      alert("❌ Error: Valid Machine ID could not be identified.");
+      alert(tr("❌ Error: Valid Machine ID could not be identified."));
       return;
     }
 
@@ -2812,7 +2729,7 @@ const QRScanner = () => {
         }
 
         handleClosePauseModal();
-        alert("Machine operation paused successfully! It will not count as running overnight.");
+        alert(tr("Machine operation paused successfully! It will not count as running overnight."));
       } else {
         alert(res?.data?.Message || res?.data?.message || "Failed to pause machine.");
       }
@@ -2838,11 +2755,11 @@ const QRScanner = () => {
     const parsedMachId = parseInt(machMasterId, 10);
 
     if (!parsedJcId || isNaN(parsedJcId) || parsedJcId <= 0) {
-      alert("❌ Error: Valid Job Card ID could not be identified.");
+      alert(tr("❌ Error: Valid Job Card ID could not be identified."));
       return;
     }
     if (!parsedMachId || isNaN(parsedMachId) || parsedMachId <= 0) {
-      alert("❌ Error: Valid Machine ID could not be identified.");
+      alert(tr("❌ Error: Valid Machine ID could not be identified."));
       return;
     }
 
@@ -2906,7 +2823,7 @@ const QRScanner = () => {
           }));
         }
 
-        alert("Machine resumed successfully! Active runtime timer restarted.");
+        alert(tr("Machine resumed successfully! Active runtime timer restarted."));
       } else {
         alert(res?.data?.Message || res?.data?.message || "Failed to resume machine.");
       }
@@ -3015,7 +2932,7 @@ const QRScanner = () => {
       "0";
 
     if (!jcId || String(jcId).trim() === "0" || String(jcId).trim() === "") {
-      alert("Job Card details not found.");
+      alert(tr("Job Card details not found."));
       return;
     }
 
@@ -3186,7 +3103,7 @@ const QRScanner = () => {
     );
 
     if (pendingSessions.length === 0) {
-      toast.warning("No pending Job Cards to start.");
+      toast.warning(tr("No pending Job Cards to start."));
       return;
     }
 
@@ -3198,7 +3115,7 @@ const QRScanner = () => {
     );
 
     if (!firstTargetMasterId) {
-      toast.error("Please select a Working Machine before starting.");
+      toast.error(tr("Please select a Working Machine before starting."));
       return;
     }
 
@@ -3208,7 +3125,7 @@ const QRScanner = () => {
     });
 
     if (!allTargetSameMachine) {
-      toast.error("All queued Job Cards must share the same Working Machine to Start All together.");
+      toast.error(tr("All queued Job Cards must share the same Working Machine to Start All together."));
       return;
     }
 
@@ -3282,9 +3199,9 @@ const QRScanner = () => {
 
       const summaryText = res?.data?.Message || `Started ${startedCount} Job Card(s).`;
       if (failedCount > 0 || altCount > 0 || skipCount > 0) {
-        toast.warning(summaryText, { autoClose: 5500 });
+        toast.warning(tr(summaryText), { autoClose: 5500 });
       } else {
-        toast.success(summaryText);
+        toast.success(tr(summaryText));
       }
     } catch (err) {
       console.error("Batch Start With Auto-Switch error:", err);
@@ -3293,7 +3210,7 @@ const QRScanner = () => {
         err?.response?.data?.message ||
         err?.message ||
         "Failed to start queued Job Cards.";
-      toast.error(errMsg, { autoClose: 5500 });
+      toast.error(tr(errMsg), { autoClose: 5500 });
     } finally {
       setBulkStartLoading(false);
     }
@@ -3309,7 +3226,7 @@ const QRScanner = () => {
     });
 
     if (runningSessions.length === 0) {
-      toast.warning("No running machines to stop.");
+      toast.warning(tr("No running machines to stop."));
       return;
     }
 
@@ -3360,9 +3277,9 @@ const QRScanner = () => {
     fetchMasterMachines();
 
     if (failedLabels.length > 0) {
-      toast.warning(`Stopped ${stoppedCount} machine(s); failed: ${failedLabels.join(", ")}`);
+      toast.warning(tr(`Stopped ${stoppedCount} machine(s); failed: ${failedLabels.join(", ")}`));
     } else {
-      toast.success(`Stopped ${stoppedCount} machine(s).`);
+      toast.success(tr(`Stopped ${stoppedCount} machine(s).`));
     }
   };
 
@@ -3392,7 +3309,7 @@ const QRScanner = () => {
     );
 
     if (!jcMasterId || !targetMachMasterId) {
-      toast.error("Valid Job Card and Target Machine are required.");
+      toast.error(tr("Valid Job Card and Target Machine are required."));
       return;
     }
 
@@ -3438,9 +3355,9 @@ const QRScanner = () => {
       fetchMasterMachines();
 
       if (switchType === "ALTERNATE_MACHINE" || switchType === "SEQUENCE_SKIP") {
-        toast.warning(serverMsg, { autoClose: 5000 });
+        toast.warning(tr(serverMsg), { autoClose: 5000 });
       } else {
-        toast.success(serverMsg);
+        toast.success(tr(serverMsg));
       }
     } catch (err) {
       console.error("Error starting machine:", err);
@@ -3449,7 +3366,7 @@ const QRScanner = () => {
         err?.response?.data?.message ||
         err?.message ||
         "Failed to start machine. Please try again.";
-      toast.error(errMsg, { autoClose: 5000 });
+      toast.error(tr(errMsg), { autoClose: 5000 });
     } finally {
       setActionLoading(false);
     }
@@ -3499,7 +3416,7 @@ const QRScanner = () => {
       }
 
       fetchMasterMachines();
-      toast.success("Machine stopped successfully!");
+      toast.success(tr("Machine stopped successfully!"));
     } catch (err) {
       console.error("Error stopping machine:", err);
       const errMsg =
@@ -3507,7 +3424,7 @@ const QRScanner = () => {
         err?.response?.data?.message ||
         err?.message ||
         "Failed to stop machine. Please try again.";
-      toast.error(errMsg);
+      toast.error(tr(errMsg));
     } finally {
       setActionLoading(false);
     }
@@ -3673,8 +3590,8 @@ const QRScanner = () => {
           const catLabel = getCardCategoryLabel(matchingCard, updatedParsedIds);
           const machTypeLabel = lockedMachineType === 4 ? "Metal" : "Wood";
           const mismatchMsg = `Category mismatch: Job Card ${matchingCard.JobCardNo} (${catLabel}) cannot run on ${machTypeLabel} machine "${lockedMasterObj.Name}".`;
-          setFetchError(mismatchMsg);
-          toast.error(mismatchMsg, { autoClose: 5500 });
+          setFetchError(tr(mismatchMsg));
+          toast.error(tr(mismatchMsg), { autoClose: 5500 });
           setJobCardData(null);
           return;
         }
@@ -3686,7 +3603,7 @@ const QRScanner = () => {
           (s) => String(s.jobCardData?.ID) === String(matchingCard.ID)
         );
         if (existingSession) {
-          toast.info(`Job Card ${matchingCard.JobCardNo} is already queued in your session bar.`);
+          toast.info(tr(`Job Card ${matchingCard.JobCardNo} is already queued in your session bar.`));
           setScannedSessions((prev) =>
             prev.map((s) => (s.id === existingSession.id ? { ...s, isMinimized: false } : s))
           );
@@ -4225,13 +4142,13 @@ const QRScanner = () => {
       isScanningRef.current = false;
       const errMsg = typeof err === "string" ? err : (err?.message || String(err));
       if (/NotAllowedError|Permission denied|denied/i.test(errMsg)) {
-        alert("Camera permission denied. Please allow camera access in browser/app settings and try again.");
+        alert(tr("Camera permission denied. Please allow camera access in browser/app settings and try again."));
       } else if (/NotReadableError|TrackStartError|in use/i.test(errMsg)) {
-        alert("Camera is currently in use by another app or tab. Please close it and try again.");
+        alert(tr("Camera is currently in use by another app or tab. Please close it and try again."));
       } else if (/NotFoundError|no camera|DevicesNotFound/i.test(errMsg)) {
-        alert("No camera found on this device.");
+        alert(tr("No camera found on this device."));
       } else if (!window.isSecureContext) {
-        alert("Camera requires a secure HTTPS connection.");
+        alert(tr("Camera requires a secure HTTPS connection."));
       } else {
         alert(`Could not access camera: ${errMsg}`);
       }
@@ -4382,9 +4299,7 @@ const QRScanner = () => {
         flexWrap: "wrap",
         boxShadow: "0 -4px 20px rgba(0,0,0,0.3)"
       }}>
-        <span style={{ color: "#94a3b8", fontSize: "12px", fontWeight: 700, whiteSpace: "nowrap", marginRight: 4 }}>
-          📋 SESSIONS:
-        </span>
+        <span style={{ color: "#94a3b8", fontSize: "12px", fontWeight: 700, whiteSpace: "nowrap", marginRight: 4 }}>{tr("\n          📋 SESSIONS:\n        ")}</span>
 
         {scannedSessions.map((session, idx) => {
           const hasMachine = !!session.machineData;
@@ -4434,7 +4349,7 @@ const QRScanner = () => {
               >
                 #{idx + 1} {session.label}
                 {!hasMachine
-                  ? " ⚠️ Select machine"
+                  ? tr(" ⚠️ Select machine")
                   : isStopped
                     ? " 🛑 Done"
                     : isPaused
@@ -4456,7 +4371,7 @@ const QRScanner = () => {
                   lineHeight: 1,
                   fontWeight: 700
                 }}
-                title="Remove session"
+                title={tr("Remove session")}
               >×</button>
             </div>
           );
@@ -4497,9 +4412,9 @@ const QRScanner = () => {
               }}
             >
               {bulkStartLoading ? (
-                <><span className="spinner-border spinner-border-sm" role="status"></span> Starting...</>
+                <><span className="spinner-border spinner-border-sm" role="status"></span>{tr(" Starting...")}</>
               ) : (
-                <><FaPlayCircle /> Start All ({scannedSessions.length})</>
+                <><FaPlayCircle />{tr(" Start All (")}{scannedSessions.length})</>
               )}
             </button>
           </div>
@@ -4529,9 +4444,9 @@ const QRScanner = () => {
                 }}
               >
                 {bulkPauseLoading ? (
-                  <><span className="spinner-border spinner-border-sm" role="status"></span> Pausing...</>
+                  <><span className="spinner-border spinner-border-sm" role="status"></span>{tr(" Pausing...")}</>
                 ) : (
-                  <><FaPauseCircle /> Pause All ({activeUnpausedRunningSessions.length})</>
+                  <><FaPauseCircle />{tr(" Pause All (")}{activeUnpausedRunningSessions.length})</>
                 )}
               </button>
             </div>
@@ -4569,9 +4484,9 @@ const QRScanner = () => {
               }}
             >
               {bulkStopLoading ? (
-                <><span className="spinner-border spinner-border-sm" role="status"></span> Stopping...</>
+                <><span className="spinner-border spinner-border-sm" role="status"></span>{tr(" Stopping...")}</>
               ) : (
-                <><FaStopCircle /> Stop All ({runningSessions.length})</>
+                <><FaStopCircle />{tr(" Stop All (")}{runningSessions.length})</>
               )}
             </button>
           </div>
@@ -4711,10 +4626,9 @@ const QRScanner = () => {
             <div className="card-header" style={{ backgroundColor: "#065f46", padding: "18px 20px" }}>
               <div className="d-flex justify-content-between align-items-center w-100">
                 <h4 className="card-title text-white mb-0 font-w700" style={{ fontSize: "1.1rem" }}>
-                  <FaQrcode className="mr-2" /> QR Code Scanner
-                </h4>
+                  <FaQrcode className="mr-2" />{tr(" QR Code Scanner\n                ")}</h4>
                 <span className={`badge px-3 py-1.5 fs-12 font-w600 ${isCameraActive ? "badge-success" : "badge-light"}`} style={isCameraActive ? { backgroundColor: "#34d399", color: "#065f46" } : {}}>
-                  {isCameraActive ? "● SCANNING ACTIVE" : "● OFFLINE"}
+                  {isCameraActive ? "● SCANNING ACTIVE" : tr("● OFFLINE")}
                 </span>
               </div>
             </div>
@@ -4722,8 +4636,8 @@ const QRScanner = () => {
               {fetchError && (
                 <div className="alert alert-danger w-100 mb-3 alert-dismissible fade show" role="alert" style={{ fontSize: "13px", borderRadius: "8px", textAlign: "left" }}>
                   <FaExclamationTriangle className="mr-2" />
-                  <strong>Error:</strong> {fetchError}
-                  <button type="button" className="btn-close" style={{ float: "right", background: "none", border: "none", color: "#721c24", fontWeight: "bold", fontSize: "16px", cursor: "pointer", padding: "0 5px" }} onClick={() => setFetchError(null)} aria-label="Close">
+                  <strong>{tr("Error:")}</strong> {fetchError}
+                  <button type="button" className="btn-close" style={{ float: "right", background: "none", border: "none", color: "#721c24", fontWeight: "bold", fontSize: "16px", cursor: "pointer", padding: "0 5px" }} onClick={() => setFetchError(null)} aria-label={tr("Close")}>
                     &times;
                   </button>
                 </div>
@@ -4746,13 +4660,11 @@ const QRScanner = () => {
                   borderRadius: "12px"
                 }}>
                   <div className="spinner-border" role="status" style={{ color: "#065f46", width: "56px", height: "56px", borderWidth: "5px" }}>
-                    <span className="sr-only">Loading...</span>
+                    <span className="sr-only">{tr("Loading...")}</span>
                   </div>
                   <div>
-                    <h5 className="font-w700 text-dark mb-1" style={{ fontSize: "1.1rem" }}>Processing Scan</h5>
-                    <p className="text-muted fs-13 text-center mb-0" style={{ maxWidth: "280px" }}>
-                      Retrieving Job Card and assigned machine details. Please wait...
-                    </p>
+                    <h5 className="font-w700 text-dark mb-1" style={{ fontSize: "1.1rem" }}>{tr("Processing Scan")}</h5>
+                    <p className="text-muted fs-13 text-center mb-0" style={{ maxWidth: "280px" }}>{tr("\n                      Retrieving Job Card and assigned machine details. Please wait...\n                    ")}</p>
                   </div>
                 </div>
               )}
@@ -4784,9 +4696,7 @@ const QRScanner = () => {
                   }}
                   onClick={() => handleModeChange("camera")}
                 >
-                  <FaCamera style={{ marginRight: 6 }} />
-                  Live Camera
-                </button>
+                  <FaCamera style={{ marginRight: 6 }} />{tr("\n                  Live Camera\n                ")}</button>
                 <button
                   style={{
                     flex: 1,
@@ -4802,9 +4712,7 @@ const QRScanner = () => {
                   }}
                   onClick={() => handleModeChange("file")}
                 >
-                  <FaUpload style={{ marginRight: 6 }} />
-                  Upload Image
-                </button>
+                  <FaUpload style={{ marginRight: 6 }} />{tr("\n                  Upload Image\n                ")}</button>
               </div>
 
               {/* Camera Facing Selector (Front / Back) — visible in Live Camera mode */}
@@ -4824,8 +4732,7 @@ const QRScanner = () => {
                   }}
                 >
                   <span style={{ fontSize: "12px", fontWeight: 700, color: "#334155" }}>
-                    <FaVideo className="mr-1.5" style={{ color: "#065f46" }} />
-                    Camera: <span style={{ color: "#065f46" }}>{cameraFacingMode === "user" ? "Front (Selfie)" : "Back (Rear)"}</span>
+                    <FaVideo className="mr-1.5" style={{ color: "#065f46" }} />{tr("\n                    Camera: ")}<span style={{ color: "#065f46" }}>{cameraFacingMode === "user" ? "Front (Selfie)" : "Back (Rear)"}</span>
                   </span>
 
                   <div style={{ display: "flex", gap: "4px" }}>
@@ -4844,10 +4751,9 @@ const QRScanner = () => {
                         cursor: isTransitioning ? "not-allowed" : "pointer",
                         transition: "all 0.2s"
                       }}
-                      title="Select Front Camera"
+                      title={tr("Select Front Camera")}
                     >
-                      <FaUser className="mr-1" /> Front
-                    </button>
+                      <FaUser className="mr-1" />{tr(" Front\n                    ")}</button>
                     <button
                       type="button"
                       onClick={() => handleSwitchFacingMode("environment")}
@@ -4863,10 +4769,9 @@ const QRScanner = () => {
                         cursor: isTransitioning ? "not-allowed" : "pointer",
                         transition: "all 0.2s"
                       }}
-                      title="Select Back Camera"
+                      title={tr("Select Back Camera")}
                     >
-                      <FaCamera className="mr-1" /> Back
-                    </button>
+                      <FaCamera className="mr-1" />{tr(" Back\n                    ")}</button>
                   </div>
                 </div>
               )}
@@ -4929,10 +4834,8 @@ const QRScanner = () => {
                     <div className="mb-3 d-flex justify-content-center align-items-center" style={{ width: "70px", height: "70px", borderRadius: "50%", backgroundColor: "#e6f4ea" }}>
                       <FaCamera style={{ fontSize: "2rem", color: "#065f46" }} />
                     </div>
-                    <h5 className="font-w700 text-dark mb-1" style={{ fontSize: "1.1rem" }}>Camera is Offline</h5>
-                    <p className="text-muted fs-13 text-center mb-0" style={{ maxWidth: "260px" }}>
-                      Tap the button below to turn on the camera and scan a QR Code.
-                    </p>
+                    <h5 className="font-w700 text-dark mb-1" style={{ fontSize: "1.1rem" }}>{tr("Camera is Offline")}</h5>
+                    <p className="text-muted fs-13 text-center mb-0" style={{ maxWidth: "260px" }}>{tr("\n                      Tap the button below to turn on the camera and scan a QR Code.\n                    ")}</p>
                   </div>
                 )}
               </div>
@@ -4968,10 +4871,8 @@ const QRScanner = () => {
                   <div className="mb-3 d-flex justify-content-center align-items-center" style={{ width: "70px", height: "70px", borderRadius: "50%", backgroundColor: "#e0f2fe" }}>
                     <FaCloudUploadAlt style={{ fontSize: "2rem", color: "#0284c7" }} />
                   </div>
-                  <h5 className="font-w700 text-dark mb-1" style={{ fontSize: "1.1rem" }}>Upload QR Image</h5>
-                  <p className="text-muted fs-13 text-center mb-0" style={{ maxWidth: "260px" }}>
-                    Click here to select an image from your device containing the QR Code.
-                  </p>
+                  <h5 className="font-w700 text-dark mb-1" style={{ fontSize: "1.1rem" }}>{tr("Upload QR Image")}</h5>
+                  <p className="text-muted fs-13 text-center mb-0" style={{ maxWidth: "260px" }}>{tr("\n                    Click here to select an image from your device containing the QR Code.\n                  ")}</p>
                 </div>
               )}
 
@@ -4982,8 +4883,7 @@ const QRScanner = () => {
                     style={{ backgroundColor: "#0284c7", borderColor: "#0284c7", borderRadius: "6px", transition: "all 0.2s" }}
                     onClick={() => fileInputRef.current && fileInputRef.current.click()}
                   >
-                    <FaImage className="mr-2" /> SELECT IMAGE FILE
-                  </button>
+                    <FaImage className="mr-2" />{tr(" SELECT IMAGE FILE\n                  ")}</button>
                 ) : !isCameraActive ? (
                   <button
                     className="btn btn-primary btn-block py-2.5 font-w700 fs-16 shadow-sm"
@@ -4993,13 +4893,10 @@ const QRScanner = () => {
                   >
                     {isTransitioning ? (
                       <>
-                        <span className="spinner-border spinner-border-sm mr-2" role="status" aria-hidden="true"></span>
-                        Starting Camera...
-                      </>
+                        <span className="spinner-border spinner-border-sm mr-2" role="status" aria-hidden="true"></span>{tr("\n                        Starting Camera...\n                      ")}</>
                     ) : (
                       <>
-                        <FaPowerOff className="mr-2" /> TURN ON CAMERA
-                      </>
+                        <FaPowerOff className="mr-2" />{tr(" TURN ON CAMERA\n                      ")}</>
                     )}
                   </button>
                 ) : (
@@ -5020,9 +4917,7 @@ const QRScanner = () => {
                     >
                       {isTransitioning ? (
                         <>
-                          <span className="spinner-border spinner-border-sm mr-1.5" role="status" aria-hidden="true"></span>
-                          Switching...
-                        </>
+                          <span className="spinner-border spinner-border-sm mr-1.5" role="status" aria-hidden="true"></span>{tr("\n                          Switching...\n                        ")}</>
                       ) : (
                         <>
                           <FaSyncAlt className="mr-1.5" />
@@ -5039,13 +4934,10 @@ const QRScanner = () => {
                     >
                       {isTransitioning ? (
                         <>
-                          <span className="spinner-border spinner-border-sm mr-2" role="status" aria-hidden="true"></span>
-                          Stopping...
-                        </>
+                          <span className="spinner-border spinner-border-sm mr-2" role="status" aria-hidden="true"></span>{tr("\n                          Stopping...\n                        ")}</>
                       ) : (
                         <>
-                          <FaStop className="mr-2" /> TURN OFF
-                        </>
+                          <FaStop className="mr-2" />{tr(" TURN OFF\n                        ")}</>
                       )}
                     </button>
                   </div>
@@ -5064,7 +4956,7 @@ const QRScanner = () => {
                     <input
                       type="text"
                       className="form-control form-control-sm"
-                      placeholder="Type Job Card No (or scan with gun)..."
+                      placeholder={tr("Type Job Card No (or scan with gun)...")}
                       value={manualInputVal}
                       onChange={(e) => setManualInputVal(e.target.value)}
                       style={{ fontSize: "12px", borderRadius: "6px" }}
@@ -5075,13 +4967,9 @@ const QRScanner = () => {
                       className="btn btn-sm btn-dark px-3"
                       style={{ borderRadius: "6px", fontSize: "12px", whiteSpace: "nowrap" }}
                       disabled={!manualInputVal.trim() || isTransitioning}
-                    >
-                      Find
-                    </button>
+                    >{tr("\n                      Find\n                    ")}</button>
                   </form>
-                  <div className="mt-1 text-muted" style={{ fontSize: "11px", textAlign: "center" }}>
-                    💡 USB / Bluetooth barcode guns scan directly into this screen automatically.
-                  </div>
+                  <div className="mt-1 text-muted" style={{ fontSize: "11px", textAlign: "center" }}>{tr("\n                    💡 USB / Bluetooth barcode guns scan directly into this screen automatically.\n                  ")}</div>
                 </div>
               </div>
             </div>

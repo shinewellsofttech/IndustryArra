@@ -9,6 +9,7 @@ import {
   FaSync, FaArrowUp, FaArrowDown, FaCogs, FaBoxes, 
   FaFolderOpen, FaCheckCircle, FaExclamationTriangle 
 } from "react-icons/fa";
+import { tr } from "../../i18n/phraseTranslator";
 
 const STAGE_KEY_OPTIONS = [
   { value: "", label: "-- Not Mapped --" },
@@ -294,18 +295,13 @@ export const PageList_DepartmentMaster = () => {
         <Card.Header className="d-flex justify-content-between align-items-center">
           <div>
             <Card.Title className="mb-0">
-              <FaSitemap className="me-2 text-primary" />
-              Department Workflow & Ordering Master
-            </Card.Title>
-            <small className="text-muted">
-              Configure manufacturing departments, their sequence flow order, and tracking mode (Machine vs Batch).
-            </small>
+              <FaSitemap className="me-2 text-primary" />{tr("\n              Department Workflow & Ordering Master\n            ")}</Card.Title>
+            <small className="text-muted">{tr("\n              Configure manufacturing departments, their sequence flow order, and tracking mode (Machine vs Batch).\n            ")}</small>
           </div>
           <div>
             {canAdd && (
               <Button variant="primary" size="sm" onClick={handleOpenAdd}>
-                <FaPlus className="me-1" /> Add Department
-              </Button>
+                <FaPlus className="me-1" />{tr(" Add Department\n              ")}</Button>
             )}
             <Button variant="outline-secondary" size="sm" className="ms-2" onClick={fetchDepartments}>
               <FaSync />
@@ -317,27 +313,27 @@ export const PageList_DepartmentMaster = () => {
           {loading ? (
             <div className="text-center py-5">
               <Spinner animation="border" variant="primary" />
-              <p className="mt-2 text-muted">Loading departments...</p>
+              <p className="mt-2 text-muted">{tr("Loading departments...")}</p>
             </div>
           ) : departments.length === 0 ? (
             <div className="text-center py-5">
               <FaFolderOpen className="fa-3x text-muted mb-3" />
-              <h5>No Departments Found</h5>
-              <p className="text-muted">Click "Add Department" to create your first department.</p>
+              <h5>{tr("No Departments Found")}</h5>
+              <p className="text-muted">{tr("Click \"Add Department\" to create your first department.")}</p>
             </div>
           ) : (
             <div className="table-responsive">
               <Table striped hover bordered className="align-middle">
                 <thead className="table-dark">
                   <tr>
-                    <th style={{ width: "120px", textAlign: "center" }}>Order / Move</th>
-                    <th style={{ width: "60px", textAlign: "center" }}>Seq</th>
-                    <th>Department Name</th>
-                    <th style={{ width: "120px" }}>Code</th>
-                    <th>Stage Key &amp; Flags</th>
-                    <th>Tracking Type</th>
-                    <th style={{ width: "100px", textAlign: "center" }}>Status</th>
-                    <th style={{ width: "150px", textAlign: "center" }}>Actions</th>
+                    <th style={{ width: "120px", textAlign: "center" }}>{tr("Order / Move")}</th>
+                    <th style={{ width: "60px", textAlign: "center" }}>{tr("Seq")}</th>
+                    <th>{tr("Department Name")}</th>
+                    <th style={{ width: "120px" }}>{tr("Code")}</th>
+                    <th>{tr("Stage Key & Flags")}</th>
+                    <th>{tr("Tracking Type")}</th>
+                    <th style={{ width: "100px", textAlign: "center" }}>{tr("Status")}</th>
+                    <th style={{ width: "150px", textAlign: "center" }}>{tr("Actions")}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -355,7 +351,7 @@ export const PageList_DepartmentMaster = () => {
                             className="p-1 px-2 me-1"
                             disabled={isFirst || saving}
                             onClick={() => handleMove(index, "up")}
-                            title="Move Up"
+                            title={tr("Move Up")}
                           >
                             <FaArrowUp />
                           </Button>
@@ -365,7 +361,7 @@ export const PageList_DepartmentMaster = () => {
                             className="p-1 px-2"
                             disabled={isLast || saving}
                             onClick={() => handleMove(index, "down")}
-                            title="Move Down"
+                            title={tr("Move Down")}
                           >
                             <FaArrowDown />
                           </Button>
@@ -398,34 +394,31 @@ export const PageList_DepartmentMaster = () => {
                           {dept.PlanningStageKey ? (
                             <Badge bg="dark" className="me-1">{dept.PlanningStageKey}</Badge>
                           ) : (
-                            <span className="text-muted small me-1">Unmapped</span>
+                            <span className="text-muted small me-1">{tr("Unmapped")}</span>
                           )}
-                          {!!dept.IsParallel && <Badge bg="primary" className="me-1">Parallel</Badge>}
-                          {!!dept.RequiresConvergence && <Badge bg="warning" text="dark" className="me-1">Convergence</Badge>}
+                          {!!dept.IsParallel && <Badge bg="primary" className="me-1">{tr("Parallel")}</Badge>}
+                          {!!dept.RequiresConvergence && <Badge bg="warning" text="dark" className="me-1">{tr("Convergence")}</Badge>}
                           {(dept.IsReportable === false || dept.IsReportable === 0) && (
-                            <Badge bg="secondary">Excluded</Badge>
+                            <Badge bg="secondary">{tr("Excluded")}</Badge>
                           )}
                         </td>
                         <td>
                           {dept.IsMachineTracking ? (
                             <Badge bg="info" className="px-2 py-1">
-                              <FaCogs className="me-1" /> Machine Level (Components)
-                            </Badge>
+                              <FaCogs className="me-1" />{tr(" Machine Level (Components)\n                            ")}</Badge>
                           ) : (dept.IsParallel || dept.TrackingModeId === 3) ? (
                             <Badge bg="primary" className="px-2 py-1">
-                              <FaBoxes className="me-1" /> Parallel Sub-Assembly
-                            </Badge>
+                              <FaBoxes className="me-1" />{tr(" Parallel Sub-Assembly\n                            ")}</Badge>
                           ) : (
                             <Badge bg="secondary" className="px-2 py-1">
-                              <FaBoxes className="me-1" /> Batch Transfer (Container)
-                            </Badge>
+                              <FaBoxes className="me-1" />{tr(" Batch Transfer (Container)\n                            ")}</Badge>
                           )}
                         </td>
                         <td style={{ textAlign: "center" }}>
                           {isActive ? (
-                            <Badge bg="success">Active</Badge>
+                            <Badge bg="success">{tr("Active")}</Badge>
                           ) : (
-                            <Badge bg="danger">Inactive</Badge>
+                            <Badge bg="danger">{tr("Inactive")}</Badge>
                           )}
                         </td>
                         <td style={{ textAlign: "center" }}>
@@ -435,16 +428,15 @@ export const PageList_DepartmentMaster = () => {
                               size="sm"
                               className="me-2"
                               onClick={() => handleOpenEdit(dept)}
-                              title="Edit Department"
+                              title={tr("Edit Department")}
                             >
-                              <FaEdit className="me-1" /> Edit
-                            </Button>
+                              <FaEdit className="me-1" />{tr(" Edit\n                            ")}</Button>
                           )}
                           <Button
                             variant="outline-danger"
                             size="sm"
                             onClick={() => handleDelete(dept)}
-                            title="Delete / Deactivate"
+                            title={tr("Delete / Deactivate")}
                           >
                             <FaTrash />
                           </Button>
@@ -466,23 +458,20 @@ export const PageList_DepartmentMaster = () => {
             <Modal.Title>
               {modalMode === "add" ? (
                 <>
-                  <FaPlusCircle className="me-2 text-primary" /> Add New Department
-                </>
+                  <FaPlusCircle className="me-2 text-primary" />{tr(" Add New Department\n                ")}</>
               ) : (
                 <>
-                  <FaEdit className="me-2 text-warning" /> Edit Department
-                </>
+                  <FaEdit className="me-2 text-warning" />{tr(" Edit Department\n                ")}</>
               )}
             </Modal.Title>
           </Modal.Header>
           <Modal.Body>
             <Form.Group className="mb-3">
-              <Form.Label>
-                Department Name <span className="text-danger">*</span>
+              <Form.Label>{tr("\n                Department Name ")}<span className="text-danger">*</span>
               </Form.Label>
               <Form.Control
                 type="text"
-                placeholder="e.g. ASSEMBLY, SANDING, BUFFING"
+                placeholder={tr("e.g. ASSEMBLY, SANDING, BUFFING")}
                 value={formData.name}
                 onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                 required
@@ -492,20 +481,20 @@ export const PageList_DepartmentMaster = () => {
             <Row>
               <Col md={6}>
                 <Form.Group className="mb-3">
-                  <Form.Label>Department Code</Form.Label>
+                  <Form.Label>{tr("Department Code")}</Form.Label>
                   <Form.Control
                     type="text"
-                    placeholder="e.g. ASSY, BUFF"
+                    placeholder={tr("e.g. ASSY, BUFF")}
                     value={formData.code}
                     onChange={(e) => setFormData({ ...formData, code: e.target.value.toUpperCase() })}
                     maxLength={10}
                   />
-                  <Form.Text className="text-muted">Short identifier</Form.Text>
+                  <Form.Text className="text-muted">{tr("Short identifier")}</Form.Text>
                 </Form.Group>
               </Col>
               <Col md={6}>
                 <Form.Group className="mb-3">
-                  <Form.Label>Flow Sequence</Form.Label>
+                  <Form.Label>{tr("Flow Sequence")}</Form.Label>
                   <Form.Control
                     type="number"
                     min={1}
@@ -513,13 +502,13 @@ export const PageList_DepartmentMaster = () => {
                     onChange={(e) => setFormData({ ...formData, sequence: Number(e.target.value) })}
                     required
                   />
-                  <Form.Text className="text-muted">Display order in reports</Form.Text>
+                  <Form.Text className="text-muted">{tr("Display order in reports")}</Form.Text>
                 </Form.Group>
               </Col>
             </Row>
 
             <Form.Group className="mb-3">
-              <Form.Label>Tracking Type</Form.Label>
+              <Form.Label>{tr("Tracking Type")}</Form.Label>
               <Form.Select
                 value={formData.isMachineTracking ? "machine" : formData.isParallel ? "parallel" : "transfer"}
                 onChange={(e) => {
@@ -532,9 +521,9 @@ export const PageList_DepartmentMaster = () => {
                   });
                 }}
               >
-                <option value="transfer">Batch / Container Transfer (Pre Cutting, Assembly, Sanding, Polish, Fitting, QC, Final QC, Pack)</option>
-                <option value="machine">Machine Level / Components (Machining QR)</option>
-                <option value="parallel">Parallel Sub-Assembly (Metal, Upholstery)</option>
+                <option value="transfer">{tr("Batch / Container Transfer (Pre Cutting, Assembly, Sanding, Polish, Fitting, QC, Final QC, Pack)")}</option>
+                <option value="machine">{tr("Machine Level / Components (Machining QR)")}</option>
+                <option value="parallel">{tr("Parallel Sub-Assembly (Metal, Upholstery)")}</option>
               </Form.Select>
               <Form.Text className="text-muted">
                 {formData.isMachineTracking
@@ -548,7 +537,7 @@ export const PageList_DepartmentMaster = () => {
             <Row>
               <Col md={6}>
                 <Form.Group className="mb-3">
-                  <Form.Label>Target Plan Stage Key</Form.Label>
+                  <Form.Label>{tr("Target Plan Stage Key")}</Form.Label>
                   <Form.Select
                     value={formData.planningStageKey}
                     onChange={(e) => setFormData({ ...formData, planningStageKey: e.target.value })}
@@ -561,26 +550,26 @@ export const PageList_DepartmentMaster = () => {
               </Col>
               <Col md={6}>
                 <Form.Group className="mb-3">
-                  <Form.Label>Intake Flags</Form.Label>
+                  <Form.Label>{tr("Intake Flags")}</Form.Label>
                   <div className="d-flex flex-column gap-1 mt-1">
                     <Form.Check
                       type="switch"
                       id="department-reportable-switch"
-                      label="Include in Floor Reporting"
+                      label={tr("Include in Floor Reporting")}
                       checked={formData.isReportable}
                       onChange={(e) => setFormData({ ...formData, isReportable: e.target.checked })}
                     />
                     <Form.Check
                       type="switch"
                       id="department-parallel-switch"
-                      label="Parallel Sub-Assembly"
+                      label={tr("Parallel Sub-Assembly")}
                       checked={formData.isParallel}
                       onChange={(e) => setFormData({ ...formData, isParallel: e.target.checked })}
                     />
                     <Form.Check
                       type="switch"
                       id="department-convergence-switch"
-                      label="Convergence Gate (Fitting)"
+                      label={tr("Convergence Gate (Fitting)")}
                       checked={formData.requiresConvergence}
                       onChange={(e) => setFormData({ ...formData, requiresConvergence: e.target.checked })}
                     />
@@ -592,7 +581,7 @@ export const PageList_DepartmentMaster = () => {
             <Row>
               <Col md={6}>
                 <Form.Group className="mb-3">
-                  <Form.Label>Badge / Tag Color</Form.Label>
+                  <Form.Label>{tr("Badge / Tag Color")}</Form.Label>
                   <div className="d-flex align-items-center">
                     <Form.Control
                       type="color"
@@ -612,7 +601,7 @@ export const PageList_DepartmentMaster = () => {
               </Col>
               <Col md={6}>
                 <Form.Group className="mb-3">
-                  <Form.Label>Status</Form.Label>
+                  <Form.Label>{tr("Status")}</Form.Label>
                   <div className="mt-2">
                     <Form.Check
                       type="switch"
@@ -627,25 +616,22 @@ export const PageList_DepartmentMaster = () => {
             </Row>
 
             <Form.Group className="mb-3">
-              <Form.Label>Description (Optional)</Form.Label>
+              <Form.Label>{tr("Description (Optional)")}</Form.Label>
               <Form.Control
                 as="textarea"
                 rows={2}
-                placeholder="Operational notes or workstation description"
+                placeholder={tr("Operational notes or workstation description")}
                 value={formData.description}
                 onChange={(e) => setFormData({ ...formData, description: e.target.value })}
               />
             </Form.Group>
           </Modal.Body>
           <Modal.Footer>
-            <Button variant="secondary" onClick={() => setShowModal(false)} disabled={saving}>
-              Cancel
-            </Button>
+            <Button variant="secondary" onClick={() => setShowModal(false)} disabled={saving}>{tr("\n              Cancel\n            ")}</Button>
             <Button variant="primary" type="submit" disabled={saving}>
               {saving ? (
                 <>
-                  <Spinner animation="border" size="sm" className="me-1" /> Saving...
-                </>
+                  <Spinner animation="border" size="sm" className="me-1" />{tr(" Saving...\n                ")}</>
               ) : (
                 "Save Department"
               )}

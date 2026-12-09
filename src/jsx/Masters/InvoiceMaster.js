@@ -1,4 +1,6 @@
 import React from 'react';
+import { useTranslation } from "react-i18next";
+import { tr } from "../../i18n/phraseTranslator";
 
 function getValue(data, key) {
   const found = data.find((d) => d.key === key);
@@ -13,6 +15,7 @@ function InvoiceMaster({
   bankData = [],
   gstRate = 12,
 }) {
+  useTranslation();
   // Calculate totals
   const subTotal = itemsData.reduce((sum, item) => sum + (item.amount || 0), 0);
   const gstAmount = (subTotal * gstRate) / 100;
@@ -23,42 +26,42 @@ function InvoiceMaster({
       <h2 style={{ textAlign: 'center', marginBottom: 0 }}>{getValue(companyData, 'name')}</h2>
       <div style={{ textAlign: 'center', fontSize: 14 }}>{getValue(companyData, 'address')}</div>
       <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, margin: '8px 0' }}>
-        <div>GSTIN: {getValue(companyData, 'gstin')}</div>
-        <div>Mobile: {getValue(companyData, 'mobile')}</div>
+        <div>{tr("GSTIN: ")}{getValue(companyData, 'gstin')}</div>
+        <div>{tr("Mobile: ")}{getValue(companyData, 'mobile')}</div>
       </div>
       <hr />
       <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13 }}>
         <div>
-          <b>BUYER</b><br />
+          <b>{tr("BUYER")}</b><br />
           {getValue(buyerData, 'name')}<br />
           {getValue(buyerData, 'address')}
         </div>
         <div>
-          <div>Invoice No.: {getValue(invoiceData, 'number')}</div>
-          <div>Invoice Date: {getValue(invoiceData, 'date')}</div>
-          <div>Challan No.: {getValue(invoiceData, 'challanNo')}</div>
-          <div>Challan Date: {getValue(invoiceData, 'challanDate')}</div>
-          <div>VEHICLES: {getValue(invoiceData, 'vehicle')}</div>
-          <div>P.O. No.: {getValue(invoiceData, 'poNo')}</div>
-          <div>GST No: {getValue(invoiceData, 'gstNo')}</div>
+          <div>{tr("Invoice No.: ")}{getValue(invoiceData, 'number')}</div>
+          <div>{tr("Invoice Date: ")}{getValue(invoiceData, 'date')}</div>
+          <div>{tr("Challan No.: ")}{getValue(invoiceData, 'challanNo')}</div>
+          <div>{tr("Challan Date: ")}{getValue(invoiceData, 'challanDate')}</div>
+          <div>{tr("VEHICLES: ")}{getValue(invoiceData, 'vehicle')}</div>
+          <div>{tr("P.O. No.: ")}{getValue(invoiceData, 'poNo')}</div>
+          <div>{tr("GST No: ")}{getValue(invoiceData, 'gstNo')}</div>
         </div>
       </div>
       <table style={{ width: '100%', borderCollapse: 'collapse', marginTop: 16, fontSize: 13 }} border="1">
         <thead>
           <tr>
-            <th>SN</th>
-            <th>Style</th>
-            <th>Description</th>
-            <th>Ply</th>
-            <th>Calc</th>
-            <th>Qty</th>
-            <th>Rate</th>
-            <th>Amount</th>
+            <th>{tr("SN")}</th>
+            <th>{tr("Style")}</th>
+            <th>{tr("Description")}</th>
+            <th>{tr("Ply")}</th>
+            <th>{tr("Calc")}</th>
+            <th>{tr("Qty")}</th>
+            <th>{tr("Rate")}</th>
+            <th>{tr("Amount")}</th>
           </tr>
         </thead>
         <tbody>
           {itemsData.length === 0 ? (
-            <tr><td colSpan="8" style={{ textAlign: 'center' }}>No items</td></tr>
+            <tr><td colSpan="8" style={{ textAlign: 'center' }}>{tr("No items")}</td></tr>
           ) : (
             itemsData.map((item, idx) => (
               <tr key={idx}>
@@ -79,29 +82,29 @@ function InvoiceMaster({
         <table style={{ minWidth: 250, fontSize: 13 }}>
           <tbody>
             <tr>
-              <td>Sub Total</td>
+              <td>{tr("Sub Total")}</td>
               <td style={{ textAlign: 'right' }}>{subTotal.toFixed(2)}</td>
             </tr>
             <tr>
-              <td>GST @{gstRate}%</td>
+              <td>{tr("GST @")}{gstRate}%</td>
               <td style={{ textAlign: 'right' }}>{gstAmount.toFixed(2)}</td>
             </tr>
             <tr>
-              <td><b>Grand Total</b></td>
+              <td><b>{tr("Grand Total")}</b></td>
               <td style={{ textAlign: 'right' }}><b>{total.toFixed(2)}</b></td>
             </tr>
           </tbody>
         </table>
       </div>
       <div style={{ marginTop: 24, fontSize: 12 }}>
-        <b>Bank Details:</b><br />
-        {getValue(bankData, 'name') && <>Bank: {getValue(bankData, 'name')}<br /></>}
-        {getValue(bankData, 'account') && <>A/C No.: {getValue(bankData, 'account')}<br /></>}
-        {getValue(bankData, 'ifsc') && <>IFSC: {getValue(bankData, 'ifsc')}<br /></>}
+        <b>{tr("Bank Details:")}</b><br />
+        {getValue(bankData, 'name') && <>{tr("Bank: ")}{getValue(bankData, 'name')}<br /></>}
+        {getValue(bankData, 'account') && <>{tr("A/C No.: ")}{getValue(bankData, 'account')}<br /></>}
+        {getValue(bankData, 'ifsc') && <>{tr("IFSC: ")}{getValue(bankData, 'ifsc')}<br /></>}
       </div>
       <div style={{ marginTop: 16, fontSize: 12 }}>
-        <b>Note:</b> This is a system generated invoice.<br />
-        <b>For:</b> {getValue(companyData, 'name')}
+        <b>{tr("Note:")}</b>{tr(" This is a system generated invoice.")}<br />
+        <b>{tr("For:")}</b> {getValue(companyData, 'name')}
       </div>
     </div>
   );

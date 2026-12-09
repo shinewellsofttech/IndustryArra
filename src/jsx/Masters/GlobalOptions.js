@@ -4,8 +4,11 @@ import { useDispatch } from "react-redux";
 import { API_WEB_URLS } from "../../constants/constAPI";
 import { Fn_FillListData, Fn_AddEditData } from "../../store/Functions";
 import { FaExclamationTriangle, FaRedo, FaCheckCircle, FaExclamationCircle, FaSave } from "react-icons/fa";
+import { useTranslation } from "react-i18next";
+import { tr } from "../../i18n/phraseTranslator";
 
 const GlobalOptions = () => {
+  useTranslation();
   const [options, setOptions] = useState([]);
   const [machines, setMachines] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -98,7 +101,7 @@ const GlobalOptions = () => {
   const handleSave = async (e) => {
     e.preventDefault();
     if (String(thresholdValue).trim() === "") {
-      alert("Threshold value cannot be empty.");
+      alert(tr("Threshold value cannot be empty."));
       return;
     }
     setActionLoading(true);
@@ -146,11 +149,9 @@ const GlobalOptions = () => {
       <Card className="mt-4 border-danger">
         <Card.Body className="text-center">
           <FaExclamationTriangle className="text-danger fs-3 mb-3" />
-          <h4 className="text-danger">Error Loading Global Options</h4>
+          <h4 className="text-danger">{tr("Error Loading Global Options")}</h4>
           <p>{error}</p>
-          <Button variant="outline-danger" onClick={fetchOptions}>
-            Retry
-          </Button>
+          <Button variant="outline-danger" onClick={fetchOptions}>{tr("\n            Retry\n          ")}</Button>
         </Card.Body>
       </Card>
     );
@@ -160,12 +161,11 @@ const GlobalOptions = () => {
     <div className="container-fluid py-4" style={{ fontFamily: "Poppins, sans-serif" }}>
       <div className="d-flex justify-content-between align-items-center mb-4">
         <div>
-          <h2 className="font-w600 mb-1 text-primary">Global Configuration Options</h2>
-          <p className="text-muted mb-0">Manage system-wide configuration variables and machine exclusions</p>
+          <h2 className="font-w600 mb-1 text-primary">{tr("Global Configuration Options")}</h2>
+          <p className="text-muted mb-0">{tr("Manage system-wide configuration variables and machine exclusions")}</p>
         </div>
         <Button variant="outline-primary" className="btn-sm" onClick={fetchOptions}>
-          <FaRedo className="me-1" /> Refresh
-        </Button>
+          <FaRedo className="me-1" />{tr(" Refresh\n        ")}</Button>
       </div>
 
       {successMessage && (
@@ -177,16 +177,14 @@ const GlobalOptions = () => {
 
       <Card className="shadow-sm border-0">
         <Card.Header className="bg-white border-bottom py-3">
-          <h5 className="mb-0 text-dark fw-bold">System Variables Configuration Form</h5>
+          <h5 className="mb-0 text-dark fw-bold">{tr("System Variables Configuration Form")}</h5>
         </Card.Header>
         <Card.Body className="p-4">
           <Form onSubmit={handleSave}>
             <Row className="mb-4">
               <Col md="6">
                 <Form.Group className="mb-3">
-                  <Form.Label className="fw-bold text-dark fs-14">
-                    Machine Delay Highlight Threshold (Hours)
-                  </Form.Label>
+                  <Form.Label className="fw-bold text-dark fs-14">{tr("\n                    Machine Delay Highlight Threshold (Hours)\n                  ")}</Form.Label>
                   <Form.Control
                     type="number"
                     value={thresholdValue}
@@ -194,9 +192,7 @@ const GlobalOptions = () => {
                     placeholder="e.g. 4"
                     className="form-control-lg text-primary fw-bold"
                   />
-                  <Form.Text className="text-muted">
-                    Specify the threshold in hours. Transitions between machines taking longer than this value will be flagged as delays in the dashboard.
-                  </Form.Text>
+                  <Form.Text className="text-muted">{tr("\n                    Specify the threshold in hours. Transitions between machines taking longer than this value will be flagged as delays in the dashboard.\n                  ")}</Form.Text>
                 </Form.Group>
               </Col>
             </Row>
@@ -204,12 +200,8 @@ const GlobalOptions = () => {
             <Row className="mb-4">
               <Col md="12">
                 <Form.Group>
-                  <Form.Label className="fw-bold text-dark fs-14 d-block mb-1">
-                    Exclude Machines from Multiple Job Cards Check
-                  </Form.Label>
-                  <Form.Text className="text-muted d-block mb-3">
-                    Select which machines are allowed to run multiple job cards simultaneously. Programmatic validation will be bypassed for the selected machines.
-                  </Form.Text>
+                  <Form.Label className="fw-bold text-dark fs-14 d-block mb-1">{tr("\n                    Exclude Machines from Multiple Job Cards Check\n                  ")}</Form.Label>
+                  <Form.Text className="text-muted d-block mb-3">{tr("\n                    Select which machines are allowed to run multiple job cards simultaneously. Programmatic validation will be bypassed for the selected machines.\n                  ")}</Form.Text>
                   <div 
                     className="border rounded p-3 bg-light shadow-inner" 
                     style={{ 
@@ -223,15 +215,13 @@ const GlobalOptions = () => {
                     {machineLoading ? (
                       <div className="text-center py-4 col-span-full">
                         <Spinner animation="border" size="sm" className="me-2" />
-                        <span>Loading machines list...</span>
+                        <span>{tr("Loading machines list...")}</span>
                       </div>
                     ) : machineError ? (
                       <div className="text-center py-4 col-span-full text-danger">
                         <FaExclamationCircle className="me-2" />
                         <span>{machineError}</span>
-                        <Button variant="link" size="sm" className="ms-2 p-0 text-danger text-decoration-underline" onClick={fetchMachines}>
-                          Retry
-                        </Button>
+                        <Button variant="link" size="sm" className="ms-2 p-0 text-danger text-decoration-underline" onClick={fetchMachines}>{tr("\n                          Retry\n                        ")}</Button>
                       </div>
                     ) : machines && machines.length > 0 ? (
                       machines.map((m) => {
@@ -256,9 +246,7 @@ const GlobalOptions = () => {
                         );
                       })
                     ) : (
-                      <div className="text-center py-4 col-span-full text-muted">
-                        No machines found.
-                      </div>
+                      <div className="text-center py-4 col-span-full text-muted">{tr("\n                        No machines found.\n                      ")}</div>
                     )}
                   </div>
                 </Form.Group>
@@ -274,13 +262,10 @@ const GlobalOptions = () => {
               >
                 {actionLoading ? (
                   <>
-                    <Spinner animation="border" size="sm" className="me-2" />
-                    Saving Options...
-                  </>
+                    <Spinner animation="border" size="sm" className="me-2" />{tr("\n                    Saving Options...\n                  ")}</>
                 ) : (
                   <>
-                    <FaSave className="me-2" /> Update Global Options
-                  </>
+                    <FaSave className="me-2" />{tr(" Update Global Options\n                  ")}</>
                 )}
               </Button>
             </div>

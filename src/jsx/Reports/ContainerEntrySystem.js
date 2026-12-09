@@ -20,8 +20,11 @@ import {
   Col,
 } from "reactstrap";
 import PageList_ClosingReport from "../Masters/PageList_ClosingReport";
+import { useTranslation } from "react-i18next";
+import { tr } from "../../i18n/phraseTranslator";
 
 function ContainerEntrySystem() {
+  useTranslation();
   const [state, setState] = useState({
     id: 0,
     FillArray: [],
@@ -456,7 +459,7 @@ function ContainerEntrySystem() {
         setDepartmentStatusModalOpen(true);
       } catch (error) {
         console.error("Error fetching department quantity:", error);
-        toast.error("Failed to fetch department quantity details.");
+        toast.error(tr("Failed to fetch department quantity details."));
       }
     }
   }, [componentsModalLoading, dispatch, activeDepartments, API_URL2]);
@@ -494,19 +497,19 @@ function ContainerEntrySystem() {
       eDate = endWipDate;
       effectiveAction = "END";
       if (curWip <= 0) {
-        toast.info("No running WIP quantity to complete.");
+        toast.info(tr("No running WIP quantity to complete."));
         return;
       }
       if (!Number.isFinite(qty) || qty <= 0) {
-        toast.warning("Please enter End Quantity greater than 0.");
+        toast.warning(tr("Please enter End Quantity greater than 0."));
         return;
       }
       if (qty > curWip) {
-        toast.error(`Blocked: Cannot end ${qty} pcs. Only ${curWip} pcs are currently running.`);
+        toast.error(tr(`Blocked: Cannot end ${qty} pcs. Only ${curWip} pcs are currently running.`));
         return;
       }
       if (!eDate) {
-        toast.warning("Please select End Date to complete running batch.");
+        toast.warning(tr("Please select End Date to complete running batch."));
         return;
       }
     } else {
@@ -515,23 +518,23 @@ function ContainerEntrySystem() {
       eDate = endDate;
       effectiveAction = eDate ? "START_AND_END" : "START";
       if (availStart <= 0) {
-        toast.error(handoverBalance?.BlockingReason || `Blocked: 0 pcs available to start in ${selectedDepartmentName}. Complete previous stage first.`);
+        toast.error(tr(handoverBalance?.BlockingReason || `Blocked: 0 pcs available to start in ${selectedDepartmentName}. Complete previous stage first.`));
         return;
       }
       if (!Number.isFinite(qty) || qty <= 0) {
-        toast.warning("Please enter Start Quantity greater than 0.");
+        toast.warning(tr("Please enter Start Quantity greater than 0."));
         return;
       }
       if (qty > availStart) {
-        toast.error(`Blocked: Only ${availStart} pcs available in ${selectedDepartmentName}. ${handoverBalance?.PrevDepartmentName ? `${handoverBalance.PrevDepartmentName} ended: ${handoverBalance.PrevEndedQty || 0} (${handoverBalance.PrevWipQty || 0} running).` : ""}`);
+        toast.error(tr(`Blocked: Only ${availStart} pcs available in ${selectedDepartmentName}. ${handoverBalance?.PrevDepartmentName ? `${handoverBalance.PrevDepartmentName} ended: ${handoverBalance.PrevEndedQty || 0} (${handoverBalance.PrevWipQty || 0} running).` : ""}`));
         return;
       }
       if (!sDate) {
-        toast.warning("Please select Start Date.");
+        toast.warning(tr("Please select Start Date."));
         return;
       }
       if (eDate && eDate < sDate) {
-        toast.error("Invalid dates: End Date cannot be earlier than Start Date.");
+        toast.error(tr("Invalid dates: End Date cannot be earlier than Start Date."));
         return;
       }
     }
@@ -554,7 +557,7 @@ function ContainerEntrySystem() {
         { headers: tok ? { Authorization: `Bearer ${tok}` } : {} }
       );
 
-      toast.success(res?.data?.message || "Saved successfully!");
+      toast.success(tr(res?.data?.message || "Saved successfully!"));
       setDepartmentStatusModalOpen(false);
 
       let vformData2 = new FormData();
@@ -569,7 +572,7 @@ function ContainerEntrySystem() {
       );
     } catch (error) {
       const errMsg = error?.response?.data?.message || error?.message || "Failed to save department transfer.";
-      toast.error(errMsg);
+      toast.error(tr(errMsg));
     } finally {
       setDepartmentStatusLoading(false);
     }
@@ -864,7 +867,7 @@ function ContainerEntrySystem() {
       const startTime = Date.parse(startToSend.replace(' ', 'T'));
       const endTime = Date.parse(endToSend.replace(' ', 'T'));
       if (!Number.isNaN(startTime) && !Number.isNaN(endTime) && startTime >= endTime) {
-        alert('Start Date must be before End Date');
+        alert(tr("Start Date must be before End Date"));
         // Revert the local edit to previous value for UI consistency
         const previousValue = field === 'StartDate' ? currentStartRaw : currentEndRaw;
         handleMachineSequenceInputChange(seqRow.Id, field, toDatetimeLocal(previousValue));
@@ -1426,10 +1429,8 @@ function ContainerEntrySystem() {
         <Col lg="12">
           <Card>
             <CardHeader>
-              <h4 className="card-title">Shipment Machining Status Report</h4>
-              <p className="card-text">
-                Click on any status box to view detailed container list
-              </p>
+              <h4 className="card-title">{tr("Shipment Machining Status Report")}</h4>
+              <p className="card-text">{tr("\n                Click on any status box to view detailed container list\n              ")}</p>
             </CardHeader>
             <CardBody>
               <div className="status-boxes-container">
@@ -1457,16 +1458,15 @@ function ContainerEntrySystem() {
       {/* Modal for showing container list */}
       <Modal isOpen={modalOpen} toggle={toggleModal} size="lg" centered>
         <ModalHeader toggle={toggleModal}>
-          {selectedStatus || "Unknown"} Containers (
-          {state.FillArray1 ? state.FillArray1.length : 0})
+          {selectedStatus || "Unknown"}{tr(" Containers (\n          ")}{state.FillArray1 ? state.FillArray1.length : 0})
         </ModalHeader>
         <ModalBody>
           {modalLoading ? (
             <div className="text-center">
               <div className="spinner-border" role="status">
-                <span className="sr-only">Loading containers...</span>
+                <span className="sr-only">{tr("Loading containers...")}</span>
               </div>
-              <p className="mt-2">Loading containers...</p>
+              <p className="mt-2">{tr("Loading containers...")}</p>
             </div>
           ) : state.FillArray1 && state.FillArray1.length > 0 ? (
             <>
@@ -1479,7 +1479,7 @@ function ContainerEntrySystem() {
                   <input
                     type="text"
                     className="form-control"
-                    placeholder="Search by container name..."
+                    placeholder={tr("Search by container name...")}
                     value={searchTerm}
                     onChange={handleSearchChange}
                   />
@@ -1499,8 +1499,8 @@ function ContainerEntrySystem() {
                 <thead>
                   <tr>
                     <th>#</th>
-                    <th>Shipment Name</th>
-                    <th>Status</th>
+                    <th>{tr("Shipment Name")}</th>
+                    <th>{tr("Status")}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -1544,8 +1544,7 @@ function ContainerEntrySystem() {
               {searchTerm && getFilteredItems().length === 0 && (
                 <div className="text-center mt-3">
                   <p className="text-muted">
-                    <i className="fas fa-search me-2"></i>
-                    No containers found matching "{searchTerm || ""}"
+                    <i className="fas fa-search me-2"></i>{tr("\n                    No containers found matching \"")}{searchTerm || ""}"
                   </p>
                 </div>
               )}
@@ -1573,12 +1572,10 @@ function ContainerEntrySystem() {
                       return `Showing ${startItem} to ${endItem} of ${totalItems} containers`;
                     })()}
                     {searchTerm && state.FillArray1 && (
-                      <span className="ms-2 text-info">
-                        (filtered from {state.FillArray1.length} total)
-                      </span>
+                      <span className="ms-2 text-info">{tr("\n                        (filtered from ")}{state.FillArray1.length}{tr(" total)\n                      ")}</span>
                     )}
                   </div>
-                  <nav aria-label="Container pagination">
+                  <nav aria-label={tr("Container pagination")}>
                     <ul className="pagination pagination-sm mb-0">
                       {/* Previous button */}
                       <li
@@ -1655,14 +1652,12 @@ function ContainerEntrySystem() {
             </>
           ) : (
             <div className="text-center">
-              <p>No containers found for this status.</p>
+              <p>{tr("No containers found for this status.")}</p>
             </div>
           )}
         </ModalBody>
         <ModalFooter>
-          <Button color="secondary" onClick={toggleModal}>
-            Close
-          </Button>
+          <Button color="secondary" onClick={toggleModal}>{tr("\n            Close\n          ")}</Button>
         </ModalFooter>
       </Modal>
 
@@ -1675,8 +1670,7 @@ function ContainerEntrySystem() {
       >
         <ModalHeader toggle={toggleDepartmentModal}>
           <div>
-            <h5 className="mb-0">
-            Shipment: - {selectedContainer?.Name || "Shipment"}
+            <h5 className="mb-0">{tr("\n            Shipment: - ")}{selectedContainer?.Name || "Shipment"}
             </h5>
            
           </div>
@@ -1685,9 +1679,9 @@ function ContainerEntrySystem() {
           {departmentModalLoading ? (
             <div className="text-center">
               <div className="spinner-border" role="status">
-                <span className="sr-only">Loading department status...</span>
+                <span className="sr-only">{tr("Loading department status...")}</span>
               </div>
-              <p className="mt-2">Loading department status...</p>
+              <p className="mt-2">{tr("Loading department status...")}</p>
             </div>
           ) : getFilteredDepartmentItems().length > 0 ? (
             <div className="table-responsive">
@@ -1695,9 +1689,9 @@ function ContainerEntrySystem() {
                 <thead className="table-dark">
                   <tr>
                     <th style={{ verticalAlign: 'middle', textAlign: 'center' }}>#</th>
-                    <th style={{ verticalAlign: 'middle' }}>Item Name</th>
-                    <th style={{ verticalAlign: 'middle' }}>Contract No</th>
-                    <th style={{ verticalAlign: 'middle', textAlign: 'center' }}>Quantity</th>
+                    <th style={{ verticalAlign: 'middle' }}>{tr("Item Name")}</th>
+                    <th style={{ verticalAlign: 'middle' }}>{tr("Contract No")}</th>
+                    <th style={{ verticalAlign: 'middle', textAlign: 'center' }}>{tr("Quantity")}</th>
                     {activeDepartments && activeDepartments.length > 0 ? (
                       activeDepartments.map((dept) => (
                         <th key={dept.Id} style={{ verticalAlign: 'middle', textAlign: 'center' }}>
@@ -1706,13 +1700,13 @@ function ContainerEntrySystem() {
                       ))
                     ) : (
                       <>
-                        <th style={{ verticalAlign: 'middle', textAlign: 'center' }}>Components</th>
-                        <th style={{ verticalAlign: 'middle', textAlign: 'center' }}>Assembly</th>
-                        <th style={{ verticalAlign: 'middle', textAlign: 'center' }}>Sanding</th>
-                        <th style={{ verticalAlign: 'middle', textAlign: 'center' }}>Polish</th>
-                        <th style={{ verticalAlign: 'middle', textAlign: 'center' }}>Fitting</th>
-                        <th style={{ verticalAlign: 'middle', textAlign: 'center' }}>QC</th>
-                        <th style={{ verticalAlign: 'middle', textAlign: 'center' }}>Packaging</th>
+                        <th style={{ verticalAlign: 'middle', textAlign: 'center' }}>{tr("Components")}</th>
+                        <th style={{ verticalAlign: 'middle', textAlign: 'center' }}>{tr("Assembly")}</th>
+                        <th style={{ verticalAlign: 'middle', textAlign: 'center' }}>{tr("Sanding")}</th>
+                        <th style={{ verticalAlign: 'middle', textAlign: 'center' }}>{tr("Polish")}</th>
+                        <th style={{ verticalAlign: 'middle', textAlign: 'center' }}>{tr("Fitting")}</th>
+                        <th style={{ verticalAlign: 'middle', textAlign: 'center' }}>{tr("QC")}</th>
+                        <th style={{ verticalAlign: 'middle', textAlign: 'center' }}>{tr("Packaging")}</th>
                       </>
                     )}
                   </tr>
@@ -1756,17 +1750,13 @@ function ContainerEntrySystem() {
           ) : (
             <div className="no-search-results">
               <i className="fas fa-search"></i>
-              <h5>No Items Found</h5>
-              <p>
-                No items match your search criteria. Try a different search term.
-              </p>
+              <h5>{tr("No Items Found")}</h5>
+              <p>{tr("\n                No items match your search criteria. Try a different search term.\n              ")}</p>
             </div>
           )}
         </ModalBody>
         <ModalFooter>
-          <Button color="secondary" onClick={toggleDepartmentModal}>
-            Close
-          </Button>
+          <Button color="secondary" onClick={toggleDepartmentModal}>{tr("\n            Close\n          ")}</Button>
         </ModalFooter>
       </Modal>
 
@@ -1778,7 +1768,7 @@ function ContainerEntrySystem() {
         centered
       >
         <ModalHeader toggle={() => setDepartmentStatusModalOpen(false)}>
-          {selectedDepartmentName || 'Department Status'} (Ended: {doneQty})
+          {selectedDepartmentName || 'Department Status'}{tr(" (Ended: ")}{doneQty})
         </ModalHeader>
         <ModalBody style={{ padding: '16px 20px' }}>
           {departmentStatusData && (() => {
@@ -1792,19 +1782,14 @@ function ContainerEntrySystem() {
               {/* Handover & WIP Summary */}
               <div style={{ backgroundColor: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: '6px', padding: '10px', marginBottom: '12px', fontSize: '12px' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '4px' }}>
-                  <span>Order: <strong>{orderQty}</strong></span>
-                  <span style={{ fontWeight: 700, color: availStart > 0 ? '#15803d' : '#dc2626' }}>
-                    Available to Start: {availStart} pcs
-                  </span>
+                  <span>{tr("Order: ")}<strong>{orderQty}</strong></span>
+                  <span style={{ fontWeight: 700, color: availStart > 0 ? '#15803d' : '#dc2626' }}>{tr("\n                    Available to Start: ")}{availStart}{tr(" pcs\n                  ")}</span>
                 </div>
-                <div style={{ color: '#475569', fontSize: '11.5px' }}>
-                  Started: <strong>{curStarted}</strong> | Ended: <strong className="text-success">{doneQty}</strong>
-                  {curWip > 0 && <span style={{ color: '#d97706', fontWeight: 700 }}> | Running WIP: {curWip}</span>}
+                <div style={{ color: '#475569', fontSize: '11.5px' }}>{tr("\n                  Started: ")}<strong>{curStarted}</strong>{tr(" | Ended: ")}<strong className="text-success">{doneQty}</strong>
+                  {curWip > 0 && <span style={{ color: '#d97706', fontWeight: 700 }}>{tr(" | Running WIP: ")}{curWip}</span>}
                 </div>
                 {handoverBalance && !handoverBalance.IsParallelStage && handoverBalance.PrevDepartmentName && (
-                  <div style={{ marginTop: '4px', paddingTop: '4px', borderTop: '1px dashed #cbd5e1', fontSize: '11.5px', color: '#475569' }}>
-                    Prev (<strong>{handoverBalance.PrevDepartmentName}</strong>): <strong>{Number(handoverBalance.PrevEndedQty || 0)}</strong> Ended
-                    {Number(handoverBalance.PrevWipQty || 0) > 0 && <span style={{ color: '#d97706', fontWeight: 600 }}> • {Number(handoverBalance.PrevWipQty)} running</span>}
+                  <div style={{ marginTop: '4px', paddingTop: '4px', borderTop: '1px dashed #cbd5e1', fontSize: '11.5px', color: '#475569' }}>{tr("\n                    Prev (")}<strong>{handoverBalance.PrevDepartmentName}</strong>): <strong>{Number(handoverBalance.PrevEndedQty || 0)}</strong>{tr(" Ended\n                    ")}{Number(handoverBalance.PrevWipQty || 0) > 0 && <span style={{ color: '#d97706', fontWeight: 600 }}> • {Number(handoverBalance.PrevWipQty)}{tr(" running")}</span>}
                   </div>
                 )}
                 {handoverBalance?.BlockingReason && availStart <= 0 && curStarted < orderQty && (
@@ -1816,11 +1801,9 @@ function ContainerEntrySystem() {
 
               {curStarted < orderQty && (
                 <div style={{ marginBottom: curWip > 0 ? '14px' : '0' }}>
-                  <div style={{ fontSize: '12px', fontWeight: 700, color: '#1e40af', marginBottom: '8px' }}>
-                    Start Batch (Max: {availStart} pcs)
-                  </div>
+                  <div style={{ fontSize: '12px', fontWeight: 700, color: '#1e40af', marginBottom: '8px' }}>{tr("\n                    Start Batch (Max: ")}{availStart}{tr(" pcs)\n                  ")}</div>
                   <div style={{ marginBottom: '10px' }}>
-                    <label style={{ fontSize: '11.5px', fontWeight: '600', display: 'block', marginBottom: '4px' }}>START DATE</label>
+                    <label style={{ fontSize: '11.5px', fontWeight: '600', display: 'block', marginBottom: '4px' }}>{tr("START DATE")}</label>
                     <input
                       type="date"
                       disabled={availStart <= 0}
@@ -1830,7 +1813,7 @@ function ContainerEntrySystem() {
                     />
                   </div>
                   <div style={{ marginBottom: '10px' }}>
-                    <label style={{ fontSize: '11.5px', fontWeight: '600', display: 'block', marginBottom: '4px' }}>END DATE (Optional — leave blank to start WIP)</label>
+                    <label style={{ fontSize: '11.5px', fontWeight: '600', display: 'block', marginBottom: '4px' }}>{tr("END DATE (Optional — leave blank to start WIP)")}</label>
                     <input
                       type="date"
                       disabled={availStart <= 0}
@@ -1840,7 +1823,7 @@ function ContainerEntrySystem() {
                     />
                   </div>
                   <div style={{ marginBottom: '10px' }}>
-                    <label style={{ fontSize: '11.5px', fontWeight: '600', display: 'block', marginBottom: '4px' }}>QUANTITY (Max Available: {availStart})</label>
+                    <label style={{ fontSize: '11.5px', fontWeight: '600', display: 'block', marginBottom: '4px' }}>{tr("QUANTITY (Max Available: ")}{availStart})</label>
                     <div style={{ display: 'flex', alignItems: 'center', border: '1px solid #ccc', padding: '5px' }}>
                       <input
                         type="number"
@@ -1854,8 +1837,7 @@ function ContainerEntrySystem() {
                       />
                       <span style={{ margin: '0 5px', fontSize: '12px', fontWeight: '600' }}>/</span>
                       <span style={{ flex: 1, fontSize: '12px', fontWeight: '600', textAlign: 'center' }}>
-                        {availStart} avail
-                      </span>
+                        {availStart}{tr(" avail\n                      ")}</span>
                     </div>
                   </div>
                   <Button
@@ -1872,11 +1854,9 @@ function ContainerEntrySystem() {
 
               {curWip > 0 && (
                 <div style={{ backgroundColor: '#fffbeb', border: '1px solid #fcd34d', borderRadius: '6px', padding: '10px' }}>
-                  <div style={{ fontSize: '12px', fontWeight: 700, color: '#b45309', marginBottom: '8px' }}>
-                    Complete Running WIP ({curWip} pcs running)
-                  </div>
+                  <div style={{ fontSize: '12px', fontWeight: 700, color: '#b45309', marginBottom: '8px' }}>{tr("\n                    Complete Running WIP (")}{curWip}{tr(" pcs running)\n                  ")}</div>
                   <div style={{ marginBottom: '8px' }}>
-                    <label style={{ fontSize: '11.5px', fontWeight: '600', display: 'block', marginBottom: '4px' }}>END QTY (Max {curWip})</label>
+                    <label style={{ fontSize: '11.5px', fontWeight: '600', display: 'block', marginBottom: '4px' }}>{tr("END QTY (Max ")}{curWip})</label>
                     <input
                       type="number"
                       min="1"
@@ -1887,7 +1867,7 @@ function ContainerEntrySystem() {
                     />
                   </div>
                   <div style={{ marginBottom: '8px' }}>
-                    <label style={{ fontSize: '11.5px', fontWeight: '600', display: 'block', marginBottom: '4px' }}>END DATE</label>
+                    <label style={{ fontSize: '11.5px', fontWeight: '600', display: 'block', marginBottom: '4px' }}>{tr("END DATE")}</label>
                     <input
                       type="date"
                       value={endWipDate}
@@ -1901,9 +1881,7 @@ function ContainerEntrySystem() {
                     className="w-100"
                     onClick={() => submitDepartmentTransfer("END")}
                     disabled={departmentStatusLoading}
-                  >
-                    Complete / End Running WIP
-                  </Button>
+                  >{tr("\n                    Complete / End Running WIP\n                  ")}</Button>
                 </div>
               )}
             </div>
@@ -1911,9 +1889,7 @@ function ContainerEntrySystem() {
           })()}
         </ModalBody>
         <ModalFooter style={{ padding: '10px' }}>
-          <Button color="secondary" size="sm" onClick={() => setDepartmentStatusModalOpen(false)}>
-            Close
-          </Button>
+          <Button color="secondary" size="sm" onClick={() => setDepartmentStatusModalOpen(false)}>{tr("\n            Close\n          ")}</Button>
         </ModalFooter>
       </Modal>
 
@@ -1927,31 +1903,27 @@ function ContainerEntrySystem() {
       >
         <ModalHeader toggle={toggleComponentsModal}>
           <h4 className="mb-0">
-            <i className="fas fa-cogs me-2"></i>
-            Components Department Details
-          </h4>
+            <i className="fas fa-cogs me-2"></i>{tr("\n            Components Department Details\n          ")}</h4>
         </ModalHeader>
         <ModalBody style={{ background: '#f8f9fb' }}>
           {componentsModalLoading ? (
             <div className="text-center" style={{ padding: '60px 20px' }}>
               <div className="spinner-border text-primary" role="status" style={{ width: '3rem', height: '3rem' }}>
-                <span className="sr-only">Loading...</span>
+                <span className="sr-only">{tr("Loading...")}</span>
               </div>
-              <p className="mt-3" style={{ fontSize: '16px', color: '#495057', fontWeight: '500' }}>
-                Loading components data...
-              </p>
+              <p className="mt-3" style={{ fontSize: '16px', color: '#495057', fontWeight: '500' }}>{tr("\n                Loading components data...\n              ")}</p>
             </div>
           ) : (
             <>
               {/* Search Section */}
               <div style={{ marginBottom: 20, padding: '15px', background: '#fff', borderRadius: 8, boxShadow: '0 2px 4px rgba(0,0,0,0.05)' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                  <label style={{ fontWeight: 600, fontSize: 14, color: '#495057', minWidth: 120 }}>Search Component:</label>
+                  <label style={{ fontWeight: 600, fontSize: 14, color: '#495057', minWidth: 120 }}>{tr("Search Component:")}</label>
                   <input
                     type="text"
                     value={componentsSearchTerm}
                     onChange={(e) => setComponentsSearchTerm(e.target.value)}
-                    placeholder="Enter component name..."
+                    placeholder={tr("Enter component name...")}
                     style={{
                       flex: 1,
                       padding: '8px 12px',
@@ -1971,9 +1943,7 @@ function ContainerEntrySystem() {
                         borderRadius: 6,
                         cursor: 'pointer'
                       }}
-                    >
-                      Clear
-                    </button>
+                    >{tr("\n                      Clear\n                    ")}</button>
                   )}
                 </div>
               </div>
@@ -1981,16 +1951,16 @@ function ContainerEntrySystem() {
               {/* Status Legend */}
               <div style={{ display: 'flex', gap: 24, marginBottom: 18, justifyContent: 'center', alignItems: 'center' }}>
                 <span style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                  <span style={{ width: 18, height: 18, background: '#dc3545', borderRadius: 4, border: '2px solid #495057', display: 'inline-block', marginRight: 4 }} title="Not Started"></span>
-                  <span style={{ fontSize: 13, color: '#dc3545', fontWeight: 600 }}>Not Started</span>
+                  <span style={{ width: 18, height: 18, background: '#dc3545', borderRadius: 4, border: '2px solid #495057', display: 'inline-block', marginRight: 4 }} title={tr("Not Started")}></span>
+                  <span style={{ fontSize: 13, color: '#dc3545', fontWeight: 600 }}>{tr("Not Started")}</span>
                 </span>
                 <span style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                  <span style={{ width: 18, height: 18, background: '#ffc107', borderRadius: 4, border: '2px solid #495057', display: 'inline-block', marginRight: 4 }} title="In Progress"></span>
-                  <span style={{ fontSize: 13, color: '#ffc107', fontWeight: 600 }}>In Progress</span>
+                  <span style={{ width: 18, height: 18, background: '#ffc107', borderRadius: 4, border: '2px solid #495057', display: 'inline-block', marginRight: 4 }} title={tr("In Progress")}></span>
+                  <span style={{ fontSize: 13, color: '#ffc107', fontWeight: 600 }}>{tr("In Progress")}</span>
                 </span>
                 <span style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                  <span style={{ width: 18, height: 18, background: '#28a745', borderRadius: 4, border: '2px solid #495057', display: 'inline-block', marginRight: 4 }} title="Completed"></span>
-                  <span style={{ fontSize: 13, color: '#28a745', fontWeight: 600 }}>Completed</span>
+                  <span style={{ width: 18, height: 18, background: '#28a745', borderRadius: 4, border: '2px solid #495057', display: 'inline-block', marginRight: 4 }} title={tr("Completed")}></span>
+                  <span style={{ fontSize: 13, color: '#28a745', fontWeight: 600 }}>{tr("Completed")}</span>
                 </span>
               </div>
               {/* Table Section */}
@@ -1998,17 +1968,17 @@ function ContainerEntrySystem() {
                 <table className="table align-middle text-center" style={{ marginBottom: 0, borderCollapse: 'collapse', width: '100%' }}>
                   <thead style={{ background: '#343a40', color: '#fff' }}>
                     <tr>
-                      <th style={{ verticalAlign: 'middle', fontSize: 14, fontWeight: 700, border: '2px solid #adb5bd' }}>Component Name</th>
-                      <th style={{ verticalAlign: 'middle', fontSize: 14, fontWeight: 700, border: '2px solid #adb5bd' }}>Size</th>
-                      <th style={{ verticalAlign: 'middle', fontSize: 14, fontWeight: 700, border: '2px solid #adb5bd' }}>Image</th>
-                      <th style={{ verticalAlign: 'middle', fontSize: 14, fontWeight: 700, border: '2px solid #adb5bd' }}>Wood Issue</th>
-                      <th style={{ verticalAlign: 'middle', fontSize: 14, fontWeight: 700, border: '2px solid #adb5bd' }}>Machine</th>
-                      <th style={{ verticalAlign: 'middle', fontSize: 14, fontWeight: 700, border: '2px solid #adb5bd' }}>Storage</th>
-                      <th style={{ verticalAlign: 'middle', fontSize: 14, fontWeight: 700, border: '2px solid #adb5bd' }}>Sanding</th>
+                      <th style={{ verticalAlign: 'middle', fontSize: 14, fontWeight: 700, border: '2px solid #adb5bd' }}>{tr("Component Name")}</th>
+                      <th style={{ verticalAlign: 'middle', fontSize: 14, fontWeight: 700, border: '2px solid #adb5bd' }}>{tr("Size")}</th>
+                      <th style={{ verticalAlign: 'middle', fontSize: 14, fontWeight: 700, border: '2px solid #adb5bd' }}>{tr("Image")}</th>
+                      <th style={{ verticalAlign: 'middle', fontSize: 14, fontWeight: 700, border: '2px solid #adb5bd' }}>{tr("Wood Issue")}</th>
+                      <th style={{ verticalAlign: 'middle', fontSize: 14, fontWeight: 700, border: '2px solid #adb5bd' }}>{tr("Machine")}</th>
+                      <th style={{ verticalAlign: 'middle', fontSize: 14, fontWeight: 700, border: '2px solid #adb5bd' }}>{tr("Storage")}</th>
+                      <th style={{ verticalAlign: 'middle', fontSize: 14, fontWeight: 700, border: '2px solid #adb5bd' }}>{tr("Sanding")}</th>
                     </tr>
                     {/* Overall Status Row */}
                     <tr style={{ background: '#e9ecef' }}>
-                      <td style={{ verticalAlign: 'middle', fontWeight: 700, border: '2px solid #adb5bd', fontSize: 13, color: '#495057' }}>Overall Status</td>
+                      <td style={{ verticalAlign: 'middle', fontWeight: 700, border: '2px solid #adb5bd', fontSize: 13, color: '#495057' }}>{tr("Overall Status")}</td>
                       <td style={{ verticalAlign: 'middle', border: '2px solid #adb5bd' }}>-</td>
                       <td style={{ verticalAlign: 'middle', border: '2px solid #adb5bd' }}>-</td>
                       <td style={{ verticalAlign: 'middle', border: '2px solid #adb5bd', textAlign: 'center' }}>
@@ -2041,22 +2011,22 @@ function ContainerEntrySystem() {
                                 />
                               </div>
                             ) : (
-                              <span style={{ color: '#adb5bd', fontSize: 12 }}>No Image</span>
+                              <span style={{ color: '#adb5bd', fontSize: 12 }}>{tr("No Image")}</span>
                             )}
                           </td>
                           {/* WOOD ISSUE */}
                           <td style={{ minWidth: 180, border: '2px solid #adb5bd' }}>
                             <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6 }}>
                               <div style={{ display: 'flex', alignItems: 'center', gap: 8, margin: '4px 0' }}>
-                                <label style={{ fontWeight: 600, fontSize: 15, minWidth: 90 }}>Start Date</label>
+                                <label style={{ fontWeight: 600, fontSize: 15, minWidth: 90 }}>{tr("Start Date")}</label>
                                 <input
                                   type="date"
                                   value={componentEditData[idx]?.WoodIssueStartDate ?? (row.WoodIssueStartDate ? row.WoodIssueStartDate.split('T')[0] : '')}
                                   onChange={e => handleComponentDateChange(idx, 'WoodIssueStartDate', e.target.value, row)}
                                   onKeyDown={handleDateKeyDown}
                                   style={{ width: 130, fontSize: 15, borderRadius: 6, border: '1px solid #ced4da', padding: '2px 8px' }}
-                                  placeholder="Start Date"
-                                  title="Wood Issue Start Date"
+                                  placeholder={tr("Start Date")}
+                                  title={tr("Wood Issue Start Date")}
                                 />
                                 <button
                                   onClick={() => handleComponentDateChange(idx, 'WoodIssueStartDate', '', row)}
@@ -2070,21 +2040,19 @@ function ContainerEntrySystem() {
                                     fontSize: 12,
                                     fontWeight: 600
                                   }}
-                                  title="Clear Start Date"
-                                >
-                                  Clear
-                                </button>
+                                  title={tr("Clear Start Date")}
+                                >{tr("\n                                  Clear\n                                ")}</button>
                               </div>
                               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                                <label style={{ fontWeight: 600, fontSize: 15, minWidth: 90 }}>End Date</label>
+                                <label style={{ fontWeight: 600, fontSize: 15, minWidth: 90 }}>{tr("End Date")}</label>
                                 <input
                                   type="date"
                                   value={componentEditData[idx]?.WoodIssueEndDate ?? (row.WoodIssueEndDate ? row.WoodIssueEndDate.split('T')[0] : '')}
                                   onChange={e => handleComponentDateChange(idx, 'WoodIssueEndDate', e.target.value, row)}
                                   onKeyDown={handleDateKeyDown}
                                   style={{ width: 130, fontSize: 15, borderRadius: 6, border: '1px solid #ced4da', padding: '2px 8px' }}
-                                  placeholder="End Date"
-                                  title="Wood Issue End Date"
+                                  placeholder={tr("End Date")}
+                                  title={tr("Wood Issue End Date")}
                                 />
                                 <button
                                   onClick={() => handleComponentDateChange(idx, 'WoodIssueEndDate', '', row)}
@@ -2098,10 +2066,8 @@ function ContainerEntrySystem() {
                                     fontSize: 12,
                                     fontWeight: 600
                                   }}
-                                  title="Clear End Date"
-                                >
-                                  Clear
-                                </button>
+                                  title={tr("Clear End Date")}
+                                >{tr("\n                                  Clear\n                                ")}</button>
                               </div>
                             </div>
                           </td>
@@ -2109,13 +2075,13 @@ function ContainerEntrySystem() {
                           <td style={{ minWidth: 200, border: '2px solid #adb5bd' }}>
                             <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6 }}>
                               <div style={{ display: 'flex', alignItems: 'center', gap: 8, margin: '4px 0' }}>
-                                <label style={{ fontWeight: 600, fontSize: 15, minWidth: 90 }}>Start Date</label>
+                                <label style={{ fontWeight: 600, fontSize: 15, minWidth: 90 }}>{tr("Start Date")}</label>
                                 <span style={{ fontSize: 15, fontWeight: 600, color: '#343a40' }}>
                                   {row.MachineStartDate ? toDatetimeLocal(row.MachineStartDate).replace('T', ' ') : '-'}
                                 </span>
                               </div>
                               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                                <label style={{ fontWeight: 600, fontSize: 15, minWidth: 90 }}>End Date</label>
+                                <label style={{ fontWeight: 600, fontSize: 15, minWidth: 90 }}>{tr("End Date")}</label>
                                 <span style={{ fontSize: 15, fontWeight: 600, color: '#343a40' }}>
                                   {row.MachineEndDate ? toDatetimeLocal(row.MachineEndDate).replace('T', ' ') : '-'}
                                 </span>
@@ -2134,10 +2100,8 @@ function ContainerEntrySystem() {
                                     fontWeight: 700,
                                     minWidth: 120
                                   }}
-                                  title="Sequence"
-                                >
-                                  Sequence
-                                </button>
+                                  title={tr("Sequence")}
+                                >{tr("\n                                  Sequence\n                                ")}</button>
                               </div>
                             </div>
                           </td>
@@ -2145,15 +2109,15 @@ function ContainerEntrySystem() {
                           <td style={{ minWidth: 180, border: '2px solid #adb5bd' }}>
                             <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6 }}>
                               <div style={{ display: 'flex', alignItems: 'center', gap: 8, margin: '4px 0' }}>
-                                <label style={{ fontWeight: 600, fontSize: 15, minWidth: 90 }}>Start Date</label>
+                                <label style={{ fontWeight: 600, fontSize: 15, minWidth: 90 }}>{tr("Start Date")}</label>
                                 <input
                                   type="date"
                                   value={componentEditData[idx]?.ComponentStorageStartDate ?? (row.ComponentStorageStartDate ? row.ComponentStorageStartDate.split('T')[0] : '')}
                                   onChange={e => handleComponentDateChange(idx, 'ComponentStorageStartDate', e.target.value, row)}
                                   onKeyDown={handleDateKeyDown}
                                   style={{ width: 130, fontSize: 15, borderRadius: 6, border: '1px solid #ced4da', padding: '2px 8px' }}
-                                  placeholder="Start Date"
-                                  title="Storage Start Date"
+                                  placeholder={tr("Start Date")}
+                                  title={tr("Storage Start Date")}
                                 />
                                 <button
                                   onClick={() => handleComponentDateChange(idx, 'ComponentStorageStartDate', '', row)}
@@ -2167,21 +2131,19 @@ function ContainerEntrySystem() {
                                     fontSize: 12,
                                     fontWeight: 600
                                   }}
-                                  title="Clear Start Date"
-                                >
-                                  Clear
-                                </button>
+                                  title={tr("Clear Start Date")}
+                                >{tr("\n                                  Clear\n                                ")}</button>
                               </div>
                               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                                <label style={{ fontWeight: 600, fontSize: 15, minWidth: 90 }}>End Date</label>
+                                <label style={{ fontWeight: 600, fontSize: 15, minWidth: 90 }}>{tr("End Date")}</label>
                                 <input
                                   type="date"
                                   value={componentEditData[idx]?.ComponentStorageEndDate ?? (row.ComponentStorageEndDate ? row.ComponentStorageEndDate.split('T')[0] : '')}
                                   onChange={e => handleComponentDateChange(idx, 'ComponentStorageEndDate', e.target.value, row)}
                                   onKeyDown={handleDateKeyDown}
                                   style={{ width: 130, fontSize: 15, borderRadius: 6, border: '1px solid #ced4da', padding: '2px 8px' }}
-                                  placeholder="End Date"
-                                  title="Storage End Date"
+                                  placeholder={tr("End Date")}
+                                  title={tr("Storage End Date")}
                                 />
                                 <button
                                   onClick={() => handleComponentDateChange(idx, 'ComponentStorageEndDate', '', row)}
@@ -2195,10 +2157,8 @@ function ContainerEntrySystem() {
                                     fontSize: 12,
                                     fontWeight: 600
                                   }}
-                                  title="Clear End Date"
-                                >
-                                  Clear
-                                </button>
+                                  title={tr("Clear End Date")}
+                                >{tr("\n                                  Clear\n                                ")}</button>
                               </div>
                             </div>
                           </td>
@@ -2206,15 +2166,15 @@ function ContainerEntrySystem() {
                           <td style={{ minWidth: 180, border: '2px solid #adb5bd' }}>
                             <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6 }}>
                               <div style={{ display: 'flex', alignItems: 'center', gap: 8, margin: '4px 0' }}>
-                                <label style={{ fontWeight: 600, fontSize: 15, minWidth: 90 }}>Start Date</label>
+                                <label style={{ fontWeight: 600, fontSize: 15, minWidth: 90 }}>{tr("Start Date")}</label>
                                 <input
                                   type="date"
                                   value={componentEditData[idx]?.ComponentSandingStartDate ?? (row.ComponentSandingStartDate ? row.ComponentSandingStartDate.split('T')[0] : '')}
                                   onChange={e => handleComponentDateChange(idx, 'ComponentSandingStartDate', e.target.value, row)}
                                   onKeyDown={handleDateKeyDown}
                                   style={{ width: 130, fontSize: 15, borderRadius: 6, border: '1px solid #ced4da', padding: '2px 8px' }}
-                                  placeholder="Start Date"
-                                  title="Sanding Start Date"
+                                  placeholder={tr("Start Date")}
+                                  title={tr("Sanding Start Date")}
                                 />
                                 <button
                                   onClick={() => handleComponentDateChange(idx, 'ComponentSandingStartDate', '', row)}
@@ -2228,21 +2188,19 @@ function ContainerEntrySystem() {
                                     fontSize: 12,
                                     fontWeight: 600
                                   }}
-                                  title="Clear Start Date"
-                                >
-                                  Clear
-                                </button>
+                                  title={tr("Clear Start Date")}
+                                >{tr("\n                                  Clear\n                                ")}</button>
                               </div>
                               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                                <label style={{ fontWeight: 600, fontSize: 15, minWidth: 90 }}>End Date</label>
+                                <label style={{ fontWeight: 600, fontSize: 15, minWidth: 90 }}>{tr("End Date")}</label>
                                 <input
                                   type="date"
                                   value={componentEditData[idx]?.ComponentSandingEndDate ?? (row.ComponentSandingEndDate ? row.ComponentSandingEndDate.split('T')[0] : '')}
                                   onChange={e => handleComponentDateChange(idx, 'ComponentSandingEndDate', e.target.value, row)}
                                   onKeyDown={handleDateKeyDown}
                                   style={{ width: 130, fontSize: 15, borderRadius: 6, border: '1px solid #ced4da', padding: '2px 8px' }}
-                                  placeholder="End Date"
-                                  title="Sanding End Date"
+                                  placeholder={tr("End Date")}
+                                  title={tr("Sanding End Date")}
                                 />
                                 <button
                                   onClick={() => handleComponentDateChange(idx, 'ComponentSandingEndDate', '', row)}
@@ -2256,10 +2214,8 @@ function ContainerEntrySystem() {
                                     fontSize: 12,
                                     fontWeight: 600
                                   }}
-                                  title="Clear End Date"
-                                >
-                                  Clear
-                                </button>
+                                  title={tr("Clear End Date")}
+                                >{tr("\n                                  Clear\n                                ")}</button>
                               </div>
                             </div>
                           </td>
@@ -2267,7 +2223,7 @@ function ContainerEntrySystem() {
                       ))
                     ) : (
                       <tr>
-                        <td colSpan={7} className="text-center" style={{ color: '#adb5bd', fontSize: 15 }}>No data found</td>
+                        <td colSpan={7} className="text-center" style={{ color: '#adb5bd', fontSize: 15 }}>{tr("No data found")}</td>
                       </tr>
                     )}
                   </tbody>
@@ -2278,8 +2234,7 @@ function ContainerEntrySystem() {
         </ModalBody>
         <ModalFooter style={{ background: '#f8f9fb', borderTop: '1px solid #e9ecef' }}>
           <Button color="secondary" onClick={toggleComponentsModal} style={{ minWidth: 100, fontWeight: 600, fontSize: 15 }}>
-            <i className="fas fa-times me-2"></i>Cancel
-          </Button>
+            <i className="fas fa-times me-2"></i>{tr("Cancel\n          ")}</Button>
         </ModalFooter>
       </Modal>
       {/* Machine Sequence Modal */}
@@ -2296,7 +2251,7 @@ function ContainerEntrySystem() {
           {machineSequenceLoading ? (
             <div className="text-center">
               <div className="spinner-border" role="status">
-                <span className="sr-only">Loading...</span>
+                <span className="sr-only">{tr("Loading...")}</span>
               </div>
             </div>
           ) : (
@@ -2305,10 +2260,10 @@ function ContainerEntrySystem() {
                 <thead className="table-dark">
                   <tr>
                     <th style={{ verticalAlign: 'middle', textAlign: 'center' }}>#</th>
-                    <th style={{ verticalAlign: 'middle' }}>Machine Name</th>
-                    <th style={{ verticalAlign: 'middle', textAlign: 'center' }}>Series</th>
-                    <th style={{ verticalAlign: 'middle' }}>Start Date & Time</th>
-                    <th style={{ verticalAlign: 'middle' }}>End Date & Time</th>
+                    <th style={{ verticalAlign: 'middle' }}>{tr("Machine Name")}</th>
+                    <th style={{ verticalAlign: 'middle', textAlign: 'center' }}>{tr("Series")}</th>
+                    <th style={{ verticalAlign: 'middle' }}>{tr("Start Date & Time")}</th>
+                    <th style={{ verticalAlign: 'middle' }}>{tr("End Date & Time")}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -2328,10 +2283,8 @@ function ContainerEntrySystem() {
                           <button
                             onClick={() => handleMachineSequenceDateChange(seq, 'StartDate', '')}
                             style={{ padding: '4px 8px', background: '#dc3545', color: '#fff', border: 'none', borderRadius: 4, cursor: 'pointer', fontSize: 12, fontWeight: 600 }}
-                            title="Clear Start Date"
-                          >
-                            Clear
-                          </button>
+                            title={tr("Clear Start Date")}
+                          >{tr("\n                            Clear\n                          ")}</button>
                         </div>
                       </td>
                       <td style={{ verticalAlign: 'middle' }}>
@@ -2345,17 +2298,15 @@ function ContainerEntrySystem() {
                           <button
                             onClick={() => handleMachineSequenceDateChange(seq, 'EndDate', '')}
                             style={{ padding: '4px 8px', background: '#dc3545', color: '#fff', border: 'none', borderRadius: 4, cursor: 'pointer', fontSize: 12, fontWeight: 600 }}
-                            title="Clear End Date"
-                          >
-                            Clear
-                          </button>
+                            title={tr("Clear End Date")}
+                          >{tr("\n                            Clear\n                          ")}</button>
                         </div>
                       </td>
                     </tr>
                   ))}
                   {(!state.MachineSequenceData || state.MachineSequenceData.length === 0) && (
                     <tr>
-                      <td colSpan={5} className="text-center">No machine sequence data</td>
+                      <td colSpan={5} className="text-center">{tr("No machine sequence data")}</td>
                     </tr>
                   )}
                 </tbody>
@@ -2364,7 +2315,7 @@ function ContainerEntrySystem() {
           )}
         </ModalBody>
         <ModalFooter>
-          <Button color="secondary" onClick={toggleMachineSequenceModal}>Close</Button>
+          <Button color="secondary" onClick={toggleMachineSequenceModal}>{tr("Close")}</Button>
         </ModalFooter>
       </Modal>
       <ToastContainer position="top-right" autoClose={3500} />

@@ -1,5 +1,7 @@
 import React, { Component } from "react";
 import { FaArrowsAlt, FaEyeSlash, FaTimes, FaExclamationTriangle } from "react-icons/fa";
+import { useTranslation } from "react-i18next";
+import { tr } from "../../../i18n/phraseTranslator";
 
 class WidgetErrorBoundary extends Component {
   constructor(props) {
@@ -20,7 +22,7 @@ class WidgetErrorBoundary extends Component {
       return (
         <div className="card h-100 border-danger p-3 text-center d-flex flex-column align-items-center justify-content-center">
           <FaExclamationTriangle className="text-danger mb-2" size={24} />
-          <h6 className="text-danger fw-bold mb-1">Widget Failed to Render</h6>
+          <h6 className="text-danger fw-bold mb-1">{tr("Widget Failed to Render")}</h6>
           <p className="text-muted small mb-0">{this.state.error?.message || "An unexpected error occurred."}</p>
         </div>
       );
@@ -37,6 +39,7 @@ const WidgetWrapper = ({
   onRemoveWidget,
   children
 }) => {
+  useTranslation();
   return (
     <div 
       className={`h-100 position-relative d-flex flex-column ${isEditMode ? "edit-mode-active" : ""}`}
@@ -56,8 +59,7 @@ const WidgetWrapper = ({
           <div className="d-flex align-items-center gap-2">
             <FaArrowsAlt className="text-primary" size={13} />
             <span className="fw-bold text-primary small text-truncate" style={{ fontSize: "0.78rem" }}>
-              {title} (Drag to move)
-            </span>
+              {title}{tr(" (Drag to move)\n            ")}</span>
           </div>
           <div className="d-flex align-items-center gap-1">
             {onHideWidget && (
@@ -69,10 +71,9 @@ const WidgetWrapper = ({
                   e.stopPropagation();
                   onHideWidget(widgetKey);
                 }}
-                title="Hide Widget"
+                title={tr("Hide Widget")}
               >
-                <FaEyeSlash size={10} className="me-1" /> Hide
-              </button>
+                <FaEyeSlash size={10} className="me-1" />{tr(" Hide\n              ")}</button>
             )}
             {onRemoveWidget && (
               <button
@@ -83,7 +84,7 @@ const WidgetWrapper = ({
                   e.stopPropagation();
                   onRemoveWidget(widgetKey);
                 }}
-                title="Remove Widget"
+                title={tr("Remove Widget")}
               >
                 <FaTimes size={11} />
               </button>

@@ -7,8 +7,11 @@ import { API_WEB_URLS } from '../../constants/constAPI';
 import { Fn_AddEditData, Fn_FillListData } from '../../store/Functions';
 import { Button, Table, FormControl } from "react-bootstrap";
 import { FaPlus, FaInfoCircle } from 'react-icons/fa';
+import { useTranslation } from "react-i18next";
+import { tr } from "../../i18n/phraseTranslator";
 
 const AddMultiple_ComponentMaster = () => {
+  useTranslation();
   const [state, setState] = useState({
     FillArray: [],
     FillArray2: [],
@@ -134,7 +137,7 @@ const AddMultiple_ComponentMaster = () => {
   const handleImageChange = (index, e) => {
     const files = Array.from(e.target.files);
     if (files.length > 5) {
-      alert("Maximum 5 images allowed per row");
+      alert(tr("Maximum 5 images allowed per row"));
       e.target.value = "";
       return;
     }
@@ -154,7 +157,7 @@ const AddMultiple_ComponentMaster = () => {
 
   const validateRows = () => {
     if (!selectedItemMaster) {
-      alert("Please select Item Master");
+      alert(tr("Please select Item Master"));
       return false;
     }
     
@@ -255,11 +258,11 @@ const AddMultiple_ComponentMaster = () => {
         alert(`Successfully saved ${successCount} component(s).${failCount > 0 ? ` ${failCount} component(s) failed.` : ''}`);
         navigate('/ComponentMaster');
       } else {
-        alert('Failed to save components. Please try again.');
+        alert(tr("Failed to save components. Please try again."));
       }
     } catch (error) {
       console.error("Error submitting form:", error);
-      alert("An error occurred while submitting the form. Please try again.");
+      alert(tr("An error occurred while submitting the form. Please try again."));
     } finally {
       setIsSubmitting(false);
     }
@@ -285,7 +288,7 @@ const AddMultiple_ComponentMaster = () => {
         <div className="col-lg-12">
           <div className="card">
             <div className="card-header">
-              <h4 className="card-title">Add Multiple Components</h4>
+              <h4 className="card-title">{tr("Add Multiple Components")}</h4>
             </div>
             <div className="card-body">
               <div className="basic-form">
@@ -293,7 +296,7 @@ const AddMultiple_ComponentMaster = () => {
                 <div className="row mb-4">
                   <div className="col-md-6">
                     <div className="form-group">
-                      <label className="text-label">Item Master *</label>
+                      <label className="text-label">{tr("Item Master *")}</label>
                       <Select
                         isSearchable
                         options={itemMasterOptions}
@@ -307,7 +310,7 @@ const AddMultiple_ComponentMaster = () => {
                             focusField(0, "F_CategoryMaster");
                           }
                         }}
-                        placeholder="Select Item Master"
+                        placeholder={tr("Select Item Master")}
                         styles={{
                           control: (base) => ({
                             ...base,
@@ -328,8 +331,7 @@ const AddMultiple_ComponentMaster = () => {
                       onClick={handleAddRow}
                       className="me-2"
                     >
-                      <FaPlus className="me-1" />Add Row
-                    </Button>
+                      <FaPlus className="me-1" />{tr("Add Row\n                    ")}</Button>
                     <Button
                       variant="primary"
                       onClick={handleSubmit}
@@ -337,9 +339,7 @@ const AddMultiple_ComponentMaster = () => {
                     >
                       {isSubmitting ? (
                         <>
-                          <span className="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>
-                          Saving...
-                        </>
+                          <span className="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>{tr("\n                          Saving...\n                        ")}</>
                       ) : (
                         'Submit All'
                       )}
@@ -350,13 +350,11 @@ const AddMultiple_ComponentMaster = () => {
                 {/* Dimension Units Guidance Banner */}
                 <div className="alert alert-info py-2 px-3 mb-3 d-flex align-items-center justify-content-between" style={{ fontSize: '0.85rem' }}>
                   <div>
-                    <strong><FaInfoCircle className="me-1" /> Dimension Units Guide:</strong>
+                    <strong><FaInfoCircle className="me-1" />{tr(" Dimension Units Guide:")}</strong>
                     <span className="ms-2">
-                      <span className="badge bg-primary me-1">L1, W1, T1</span> = Final Finished Size in <strong>Centimeters (cm)</strong> (Drawings & Assembly)
-                    </span>
+                      <span className="badge bg-primary me-1">L1, W1, T1</span>{tr(" = Final Finished Size in ")}<strong>{tr("Centimeters (cm)")}</strong>{tr(" (Drawings & Assembly)\n                    ")}</span>
                     <span className="ms-3">
-                      <span className="badge bg-success me-1">L2, W2, T2</span> = Wood Issue Size in <strong>Inches (inch)</strong> (Lumber CFT Calculation)
-                    </span>
+                      <span className="badge bg-success me-1">L2, W2, T2</span>{tr(" = Wood Issue Size in ")}<strong>{tr("Inches (inch)")}</strong>{tr(" (Lumber CFT Calculation)\n                    ")}</span>
                   </div>
                 </div>
 
@@ -366,23 +364,23 @@ const AddMultiple_ComponentMaster = () => {
                     <thead>
                       <tr>
                         <th style={{ width: '50px' }}>#</th>
-                        <th style={{ minWidth: '150px' }}>Category *</th>
-                        <th style={{ minWidth: '150px' }}>Name *</th>
-                        <th className="bg-primary text-white" title="Final Finished Length (cm)">L1 (cm)</th>
-                        <th className="bg-primary text-white" title="Final Finished Width (cm)">W1 (cm)</th>
-                        <th className="bg-primary text-white" title="Final Finished Thickness (cm)">T1 (cm)</th>
-                        <th className="bg-primary text-white" title="Component Quantity">Qty1</th>
-                        <th className="bg-success text-white" title="Wood Issue Length (inch)">L2 (inch)</th>
-                        <th className="bg-success text-white" title="Wood Issue Width (inch)">W2 (inch)</th>
-                        <th className="bg-success text-white" title="Wood Issue Thickness (inch)">T2 (inch)</th>
-                        <th className="bg-success text-white" title="Issue Quantity or Required Sheets">{rows[0]?.F_CategoryMaster == 5 ? "Req_Sheet (MDF)" : "Qty2"}</th>
-                        <th title="Alternate Length">L3</th>
-                        <th title="Alternate Width">W3</th>
-                        <th title="Alternate Thickness">T3</th>
-                        <th title="Alternate Quantity">Qty3</th>
-                        <th>Is Active</th>
-                        <th style={{ minWidth: '200px' }}>Images (Max 5)</th>
-                        <th style={{ width: '80px' }}>Action</th>
+                        <th style={{ minWidth: '150px' }}>{tr("Category *")}</th>
+                        <th style={{ minWidth: '150px' }}>{tr("Name *")}</th>
+                        <th className="bg-primary text-white" title={tr("Final Finished Length (cm)")}>{tr("L1 (cm)")}</th>
+                        <th className="bg-primary text-white" title={tr("Final Finished Width (cm)")}>{tr("W1 (cm)")}</th>
+                        <th className="bg-primary text-white" title={tr("Final Finished Thickness (cm)")}>{tr("T1 (cm)")}</th>
+                        <th className="bg-primary text-white" title={tr("Component Quantity")}>{tr("Qty1")}</th>
+                        <th className="bg-success text-white" title={tr("Wood Issue Length (inch)")}>{tr("L2 (inch)")}</th>
+                        <th className="bg-success text-white" title={tr("Wood Issue Width (inch)")}>{tr("W2 (inch)")}</th>
+                        <th className="bg-success text-white" title={tr("Wood Issue Thickness (inch)")}>{tr("T2 (inch)")}</th>
+                        <th className="bg-success text-white" title={tr("Issue Quantity or Required Sheets")}>{rows[0]?.F_CategoryMaster == 5 ? "Req_Sheet (MDF)" : tr("Qty2")}</th>
+                        <th title={tr("Alternate Length")}>L3</th>
+                        <th title={tr("Alternate Width")}>W3</th>
+                        <th title={tr("Alternate Thickness")}>T3</th>
+                        <th title={tr("Alternate Quantity")}>{tr("Qty3")}</th>
+                        <th>{tr("Is Active")}</th>
+                        <th style={{ minWidth: '200px' }}>{tr("Images (Max 5)")}</th>
+                        <th style={{ width: '80px' }}>{tr("Action")}</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -403,7 +401,7 @@ const AddMultiple_ComponentMaster = () => {
                                 }
                               }}
                             >
-                              <option value="">Select</option>
+                              <option value="">{tr("Select")}</option>
                               {state.FillArray2 && state.FillArray2.length > 0 &&
                                 state.FillArray2.map((option) => (
                                   <option key={option.Id} value={option.Id}>
@@ -419,7 +417,7 @@ const AddMultiple_ComponentMaster = () => {
                               size="sm"
                               value={row.Name}
                               onChange={(e) => handleRowChange(index, 'Name', e.target.value)}
-                              placeholder="Name"
+                              placeholder={tr("Name")}
                               onKeyDown={(e) => {
                                 if (e.key === "Enter") {
                                   e.preventDefault();
@@ -647,8 +645,8 @@ const AddMultiple_ComponentMaster = () => {
                                 }
                               }}
                             >
-                              <option value="true">Yes</option>
-                              <option value="false">No</option>
+                              <option value="true">{tr("Yes")}</option>
+                              <option value="false">{tr("No")}</option>
                             </FormControl>
                           </td>
                           <td>
@@ -695,8 +693,7 @@ const AddMultiple_ComponentMaster = () => {
                               )}
                               {row.images && row.images.length > 0 && (
                                 <small className="text-muted d-block mt-1" style={{ fontSize: '10px' }}>
-                                  {row.images.length} image(s) selected
-                                </small>
+                                  {row.images.length}{tr(" image(s) selected\n                                ")}</small>
                               )}
                             </div>
                           </td>
@@ -707,7 +704,7 @@ const AddMultiple_ComponentMaster = () => {
                                 variant="success"
                                 size="sm"
                                 onClick={() => handleAddRowAtIndex(index)}
-                                title="Add row below"
+                                title={tr("Add row below")}
                               >
                                 +
                               </Button>
@@ -716,7 +713,7 @@ const AddMultiple_ComponentMaster = () => {
                                 size="sm"
                                 onClick={() => handleRemoveRow(index)}
                                 disabled={rows.length === 1}
-                                title="Remove row"
+                                title={tr("Remove row")}
                               >
                                 ×
                               </Button>
@@ -732,9 +729,7 @@ const AddMultiple_ComponentMaster = () => {
                   <Button
                     variant="danger"
                     onClick={() => navigate('/ComponentMaster')}
-                  >
-                    Cancel
-                  </Button>
+                  >{tr("\n                    Cancel\n                  ")}</Button>
                 </div>
               </div>
             </div>

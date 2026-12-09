@@ -2,6 +2,8 @@ import React, { useState } from "react";
 import { Modal, Button, Form, Badge } from "react-bootstrap";
 import { FaSlidersH, FaEye, FaEyeSlash, FaPlus, FaCheck, FaSearch } from "react-icons/fa";
 import { WIDGET_REGISTRY } from "../WidgetRegistry";
+import { useTranslation } from "react-i18next";
+import { tr } from "../../../../i18n/phraseTranslator";
 
 const CustomizeDashboardDrawer = ({
   show,
@@ -10,6 +12,7 @@ const CustomizeDashboardDrawer = ({
   onToggleVisibility,
   onAddWidget
 }) => {
+  useTranslation();
   const [searchTerm, setSearchTerm] = useState("");
 
   const allRegistryKeys = Object.keys(WIDGET_REGISTRY);
@@ -27,15 +30,11 @@ const CustomizeDashboardDrawer = ({
     <Modal show={show} onHide={onHide} size="lg" centered contentClassName="dynamic-modal-content">
       <Modal.Header closeButton className="dynamic-modal-header">
         <Modal.Title className="h5 fw-bold d-flex align-items-center dynamic-title">
-          <FaSlidersH className="text-primary me-2" />
-          Customize Dashboard Widgets
-        </Modal.Title>
+          <FaSlidersH className="text-primary me-2" />{tr("\n          Customize Dashboard Widgets\n        ")}</Modal.Title>
       </Modal.Header>
 
       <Modal.Body className="p-4" style={{ maxHeight: "70vh", overflowY: "auto" }}>
-        <p className="dynamic-muted small mb-3">
-          Configure which widgets to display on your personal dashboard. Toggle visibility or add new cards.
-        </p>
+        <p className="dynamic-muted small mb-3">{tr("\n          Configure which widgets to display on your personal dashboard. Toggle visibility or add new cards.\n        ")}</p>
 
         {/* Search Bar */}
         <div className="input-group mb-4">
@@ -45,7 +44,7 @@ const CustomizeDashboardDrawer = ({
           <input
             type="text"
             className="form-control dynamic-input border-start-0 ps-0"
-            placeholder="Search widgets by name or category..."
+            placeholder={tr("Search widgets by name or category...")}
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
           />
@@ -70,16 +69,12 @@ const CustomizeDashboardDrawer = ({
                       </span>
                       {isVisible ? (
                         <Badge bg="success" className="px-2 py-1 small">
-                          <FaCheck className="me-1" size={9} /> Visible
-                        </Badge>
+                          <FaCheck className="me-1" size={9} />{tr(" Visible\n                        ")}</Badge>
                       ) : isInstalled ? (
                         <Badge bg="warning" text="dark" className="px-2 py-1 small">
-                          <FaEyeSlash className="me-1" size={9} /> Hidden
-                        </Badge>
+                          <FaEyeSlash className="me-1" size={9} />{tr(" Hidden\n                        ")}</Badge>
                       ) : (
-                        <Badge bg="secondary" className="px-2 py-1 small">
-                          Not Added
-                        </Badge>
+                        <Badge bg="secondary" className="px-2 py-1 small">{tr("\n                          Not Added\n                        ")}</Badge>
                       )}
                     </div>
 
@@ -92,13 +87,13 @@ const CustomizeDashboardDrawer = ({
                   <div className="d-flex align-items-center justify-content-between pt-2 border-top">
                     {isInstalled ? (
                       <div className="d-flex align-items-center justify-content-between w-100">
-                        <span className="small fw-semibold dynamic-title">Show on Screen:</span>
+                        <span className="small fw-semibold dynamic-title">{tr("Show on Screen:")}</span>
                         <Form.Check 
                           type="switch"
                           id={`switch-${key}`}
                           checked={isVisible}
                           onChange={() => onToggleVisibility(activeItem.i)}
-                          label={<span style={{ color: isVisible ? "#22c55e" : "#f59e0b", fontWeight: "600" }}>{isVisible ? "Active" : "Hidden"}</span>}
+                          label={<span style={{ color: isVisible ? "#22c55e" : "#f59e0b", fontWeight: "600" }}>{isVisible ? tr("Active") : tr("Hidden")}</span>}
                           className="ms-2 fw-semibold"
                         />
                       </div>
@@ -111,8 +106,7 @@ const CustomizeDashboardDrawer = ({
                           style={{ borderRadius: "16px", fontSize: "0.75rem" }}
                           onClick={() => onAddWidget(key)}
                         >
-                          <FaPlus size={10} /> Add to Dashboard
-                        </Button>
+                          <FaPlus size={10} />{tr(" Add to Dashboard\n                        ")}</Button>
                       </div>
                     )}
                   </div>
@@ -124,9 +118,7 @@ const CustomizeDashboardDrawer = ({
       </Modal.Body>
 
       <Modal.Footer className="dynamic-modal-footer">
-        <Button variant="primary" size="sm" onClick={onHide} className="px-4">
-          Done
-        </Button>
+        <Button variant="primary" size="sm" onClick={onHide} className="px-4">{tr("\n          Done\n        ")}</Button>
       </Modal.Footer>
     </Modal>
   );

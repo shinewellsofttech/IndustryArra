@@ -19,8 +19,11 @@ import {
     FaInfoCircle, 
     FaSpinner 
 } from "react-icons/fa";
+import { useTranslation } from "react-i18next";
+import { tr } from "../../i18n/phraseTranslator";
 
 const PermissionMetrixs = () => {
+  useTranslation();
     const dispatch = useDispatch();
     const navigate = useNavigate();
 
@@ -204,7 +207,7 @@ const PermissionMetrixs = () => {
     const handleAddRow = () => {
         const lastRow = permissions[permissions.length - 1];
         if (lastRow && isRowEmpty(lastRow)) {
-            alert("Please fill the current row before adding a new one.");
+            alert(tr("Please fill the current row before adding a new one."));
             return;
         }
 
@@ -244,14 +247,14 @@ const PermissionMetrixs = () => {
 
     const handleSavePermissions = async () => {
         if (!selectedRole) {
-            alert("Please select a role first.");
+            alert(tr("Please select a role first."));
             return;
         }
 
         const selectedPermissions = permissions.filter(p => p.ModuleId > 0);
 
         if (selectedPermissions.length === 0) {
-            alert("Please add at least one module permission.");
+            alert(tr("Please add at least one module permission."));
             return;
         }
 
@@ -297,17 +300,17 @@ const PermissionMetrixs = () => {
 
     const handleCopyPermissions = async () => {
         if (!sourceRole) {
-            alert("Please select a source role.");
+            alert(tr("Please select a source role."));
             return;
         }
 
         if (!selectedRole) {
-            alert("Please select a destination role first.");
+            alert(tr("Please select a destination role first."));
             return;
         }
 
         if (sourceRole === selectedRole) {
-            alert("Source and destination roles must be different.");
+            alert(tr("Source and destination roles must be different."));
             return;
         }
 
@@ -320,7 +323,7 @@ const PermissionMetrixs = () => {
             const list = Array.isArray(data) ? data : (data?.Data || []);
 
             if (list.length === 0) {
-                alert("Source role has no permissions to copy.");
+                alert(tr("Source role has no permissions to copy."));
                 setIsCopying(false);
                 return;
             }
@@ -344,7 +347,7 @@ const PermissionMetrixs = () => {
             alert(`Permissions copied from source role! Found ${mappedPermissions.length} modules.`);
         } catch (error) {
             console.error("Failed to copy permissions:", error);
-            alert("Failed to copy permissions. Please try again.");
+            alert(tr("Failed to copy permissions. Please try again."));
         } finally {
             setIsCopying(false);
         }
@@ -364,8 +367,7 @@ const PermissionMetrixs = () => {
                             <div className="row mb-4">
                                 <div className="col-md-4">
                                     <div className="form-group mb-3">
-                                        <label className="text-label fw-bold">
-                                            Select Role <span className="text-danger">*</span>
+                                        <label className="text-label fw-bold">{tr("\n                                            Select Role ")}<span className="text-danger">*</span>
                                         </label>
                                         <select
                                             value={selectedRole}
@@ -373,7 +375,7 @@ const PermissionMetrixs = () => {
                                             className="form-control"
                                             ref={roleSelectRef}
                                         >
-                                            <option value="">-- Select Role --</option>
+                                            <option value="">{tr("-- Select Role --")}</option>
                                             {dropdowns.roles.map(role => (
                                                 <option key={role.Id} value={role.Id}>{role.Name || `Role ${role.Id}`}</option>
                                             ))}
@@ -387,27 +389,19 @@ const PermissionMetrixs = () => {
                                     <table className="table table-bordered table-striped mb-0 table-hover align-middle">
                                         <thead style={{ position: "sticky", top: 0, zIndex: 1 }}>
                                             <tr style={{ backgroundColor: "#1e3d73", color: "white" }}>
-                                                <th className="py-3 px-3 shadow-none border-0" style={{ backgroundColor: "#1e3d73", color: "white", minWidth: "250px" }}>
-                                                    Module Name
-                                                </th>
+                                                <th className="py-3 px-3 shadow-none border-0" style={{ backgroundColor: "#1e3d73", color: "white", minWidth: "250px" }}>{tr("\n                                                    Module Name\n                                                ")}</th>
                                                 <th className="text-center py-3 border-0" style={{ backgroundColor: "#1e3d73", color: "white", width: "100px" }}>
-                                                    <FaCheckSquare className="me-1" /> Select All
-                                                </th>
+                                                    <FaCheckSquare className="me-1" />{tr(" Select All\n                                                ")}</th>
                                                 <th className="text-center py-3 border-0" style={{ backgroundColor: "#1e3d73", color: "white", width: "80px" }}>
-                                                    <FaEye className="text-white-50 me-1" /> View
-                                                </th>
+                                                    <FaEye className="text-white-50 me-1" />{tr(" View\n                                                ")}</th>
                                                 <th className="text-center py-3 border-0" style={{ backgroundColor: "#1e3d73", color: "white", width: "80px" }}>
-                                                    <FaPlus className="text-primary-light me-1" style={{ color: "#8bb6ff" }} /> Add
-                                                </th>
+                                                    <FaPlus className="text-primary-light me-1" style={{ color: "#8bb6ff" }} />{tr(" Add\n                                                ")}</th>
                                                 <th className="text-center py-3 border-0" style={{ backgroundColor: "#1e3d73", color: "white", width: "80px" }}>
-                                                    <FaEdit className="text-warning me-1" /> Edit
-                                                </th>
+                                                    <FaEdit className="text-warning me-1" />{tr(" Edit\n                                                ")}</th>
                                                 <th className="text-center py-3 border-0" style={{ backgroundColor: "#1e3d73", color: "white", width: "80px" }}>
-                                                    <FaTrash className="text-white-50 me-1" /> Delete
-                                                </th>
+                                                    <FaTrash className="text-white-50 me-1" />{tr(" Delete\n                                                ")}</th>
                                                 <th className="text-center py-3 border-0" style={{ backgroundColor: "#1e3d73", color: "white", width: "120px" }}>
-                                                    <FaCogs className="me-1" /> Actions
-                                                </th>
+                                                    <FaCogs className="me-1" />{tr(" Actions\n                                                ")}</th>
                                             </tr>
                                         </thead>
                                         <tbody>
@@ -425,7 +419,7 @@ const PermissionMetrixs = () => {
                                                                 }
                                                             }}
                                                         >
-                                                            <option value="0">-- Select Module --</option>
+                                                            <option value="0">{tr("-- Select Module --")}</option>
                                                             {dropdowns.modules.map(module => {
                                                                 const displayName = (module.Name?.toLowerCase() === "user master crud" || module.Name?.toLowerCase() === "user_master_crud") ? "USER MASTER" : module.Name;
                                                                 return (
@@ -442,7 +436,7 @@ const PermissionMetrixs = () => {
                                                             className="form-check-input"
                                                             checked={perm.CanView && perm.CanAdd && perm.CanEdit && perm.CanDelete}
                                                             onChange={() => handleSelectAllToggle(perm.Id)}
-                                                            title="Select/Deselect All Permissions"
+                                                            title={tr("Select/Deselect All Permissions")}
                                                         />
                                                     </td>
                                                     <td className="text-center bg-white">
@@ -495,7 +489,7 @@ const PermissionMetrixs = () => {
                                                                 className="btn btn-success btn-sm px-2"
                                                                 onClick={handleAddRow}
                                                                 onKeyDown={handleAddButtonKeyDown}
-                                                                title="Add Row"
+                                                                title={tr("Add Row")}
                                                                 ref={(el) => {
                                                                     addButtonRefs.current[perm.Id] = el;
                                                                 }}
@@ -505,7 +499,7 @@ const PermissionMetrixs = () => {
                                                             <button
                                                                 className="btn btn-danger btn-sm px-2"
                                                                 onClick={() => handleRemoveRow(perm.Id)}
-                                                                title="Remove Row"
+                                                                title={tr("Remove Row")}
                                                                 disabled={permissions.length === 1}
                                                             >
                                                                 <FaMinus />
@@ -516,9 +510,7 @@ const PermissionMetrixs = () => {
                                             ))}
                                             {permissions.length === 0 && (
                                                 <tr>
-                                                    <td colSpan={7} className="text-center text-muted py-4 bg-white">
-                                                        No permissions added yet.
-                                                    </td>
+                                                    <td colSpan={7} className="text-center text-muted py-4 bg-white">{tr("\n                                                        No permissions added yet.\n                                                    ")}</td>
                                                 </tr>
                                             )}
                                         </tbody>
@@ -528,17 +520,15 @@ const PermissionMetrixs = () => {
 
                             <div className="d-flex align-items-center gap-3 mt-4 pt-3 border-top">
                                 <button className="btn btn-primary" onClick={handleSavePermissions} disabled={!isEditingOpen}>
-                                    <FaSave className="me-2" /> Save Permissions
-                                </button>
+                                    <FaSave className="me-2" />{tr(" Save Permissions\n                                ")}</button>
                                 <button className="btn btn-info" onClick={() => setShowCopyModal(true)} disabled={!isEditingOpen || !selectedRole}>
-                                    <FaCopy className="me-2" /> Copy from another Role
-                                </button>
+                                    <FaCopy className="me-2" />{tr(" Copy from another Role\n                                ")}</button>
                                 <button
                                     className="btn btn-light text-dark border"
                                     onClick={() => setIsEditingOpen(!isEditingOpen)}
                                 >
                                     {isEditingOpen ? <FaLock className="me-2" /> : <FaEdit className="me-2" />}
-                                    {isEditingOpen ? "Lock" : "Edit"}
+                                    {isEditingOpen ? "Lock" : tr("Edit")}
                                 </button>
                             </div>
                         </div>
@@ -553,46 +543,40 @@ const PermissionMetrixs = () => {
                         <div className="modal-content">
                             <div className="modal-header">
                                 <h5 className="modal-title">
-                                    <FaCopy className="me-2" /> Copy Permissions from Another Role
-                                </h5>
+                                    <FaCopy className="me-2" />{tr(" Copy Permissions from Another Role\n                                ")}</h5>
                                 <button type="button" className="btn-close" onClick={() => setShowCopyModal(false)}></button>
                             </div>
                             <div className="modal-body">
                                 <div className="form-group mb-3">
-                                    <label className="text-label fw-bold">
-                                        Source Role <span className="text-danger">*</span>
+                                    <label className="text-label fw-bold">{tr("\n                                        Source Role ")}<span className="text-danger">*</span>
                                     </label>
                                     <select
                                         value={sourceRole}
                                         onChange={(e) => setSourceRole(e.target.value)}
                                         className="form-control"
                                     >
-                                        <option value="">-- Select Source Role --</option>
+                                        <option value="">{tr("-- Select Source Role --")}</option>
                                         {dropdowns.roles.map(role => (
                                             <option key={role.Id} value={role.Id}>{role.Name || `Role ${role.Id}`}</option>
                                         ))}
                                     </select>
-                                    <small className="text-muted d-block mt-1">Select the role from which you want to copy permissions</small>
+                                    <small className="text-muted d-block mt-1">{tr("Select the role from which you want to copy permissions")}</small>
                                 </div>
 
                                 <div className="alert alert-info" role="alert">
                                     <FaInfoCircle className="me-2" />
-                                    <strong>Target Role:</strong> {dropdowns.roles.find(r => r.Id == parseInt(selectedRole))?.Name || `Role ${selectedRole}`}
+                                    <strong>{tr("Target Role:")}</strong> {dropdowns.roles.find(r => r.Id == parseInt(selectedRole))?.Name || `Role ${selectedRole}`}
                                 </div>
                             </div>
                             <div className="modal-footer">
-                                <button type="button" className="btn btn-secondary" onClick={() => setShowCopyModal(false)}>
-                                    Cancel
-                                </button>
+                                <button type="button" className="btn btn-secondary" onClick={() => setShowCopyModal(false)}>{tr("\n                                    Cancel\n                                ")}</button>
                                 <button type="button" className="btn btn-primary" onClick={handleCopyPermissions} disabled={isCopying || !sourceRole}>
                                     {isCopying ? (
                                         <>
-                                            <FaSpinner className="fa-spin me-2" /> Copying...
-                                        </>
+                                            <FaSpinner className="fa-spin me-2" />{tr(" Copying...\n                                        ")}</>
                                     ) : (
                                         <>
-                                            <FaCopy className="me-2" /> Copy Permissions
-                                        </>
+                                            <FaCopy className="me-2" />{tr(" Copy Permissions\n                                        ")}</>
                                     )}
                                 </button>
                             </div>

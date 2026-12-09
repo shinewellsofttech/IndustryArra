@@ -9,8 +9,11 @@ import html2canvas from 'html2canvas';
 import MetalJobCard from "./MetalJobCard";
 import MDFJobCard from "./MDFJobCard";
 import WoodJobCard from "./WoodJobCard";
+import { useTranslation } from "react-i18next";
+import { tr } from "../../i18n/phraseTranslator";
 
 const JobCardForm = () => {
+  useTranslation();
   const [State, setState] = useState({
     id: 0,
     FillArray: [],
@@ -187,7 +190,7 @@ const JobCardForm = () => {
   const handleCreateALSlip = async () => {
     try {
       if (selectedIds.length === 0) {
-        alert('Please select at least one job card');
+        alert(tr("Please select at least one job card"));
         return;
       }
       // Use selectedCML (F_ContainerMasterL) to uniquely identify the selected item
@@ -220,7 +223,7 @@ const JobCardForm = () => {
         // Clear selections after successful creation
         setSelectedIds([]);
         // Show success message
-        alert('AL Slip created successfully');
+        alert(tr("AL Slip created successfully"));
         // Refresh the job card list
 
         let vformData = new FormData();
@@ -242,16 +245,16 @@ const JobCardForm = () => {
       }
     } catch (error) {
       console.error('Error creating AL Slip:', error);
-      alert('Error creating AL Slip. Please try again.');
+      alert(tr("Error creating AL Slip. Please try again."));
     }
   };
 
   return (
     <div className="print-safe-page">
-      <h4 className="card-title mb-3 no-print" style={{ fontFamily: 'Poppins' }}>Create AL Slip</h4>
+      <h4 className="card-title mb-3 no-print" style={{ fontFamily: 'Poppins' }}>{tr("Create AL Slip")}</h4>
       <Row className="mb-3 no-print">
         <Col md={6}>
-          <label className="form-label">Select Shipment</label>
+          <label className="form-label">{tr("Select Shipment")}</label>
           <select
             className="form-control"
             name="F_ContainerMaster"
@@ -259,7 +262,7 @@ const JobCardForm = () => {
             value={F_ContainerMaster}
             disabled={loading}
           >
-            <option value="">Select Shipment</option>
+            <option value="">{tr("Select Shipment")}</option>
             {State.FillArray.length > 0 &&
               State.FillArray.map((option) => (
                 <option key={option.Id} value={option.Id}>
@@ -269,14 +272,14 @@ const JobCardForm = () => {
           </select>
         </Col>
         <Col md={6}>
-          <label className="form-label">Select Item</label>
+          <label className="form-label">{tr("Select Item")}</label>
           <select
             className="form-control"
             name="F_ItemMaster"
             onChange={(e) => handleItemChange(e.target.value)}
             value={selectedCML}
           >
-            <option value="">Select Item</option>
+            <option value="">{tr("Select Item")}</option>
             {State.FillArray1.length > 0 &&
               State.FillArray1.map((option) => (
                 // Use F_ContainerMasterL as value so duplicate-Id items are treated as distinct
@@ -301,21 +304,21 @@ const JobCardForm = () => {
                       checked={selectedIds.length === jobCardArray.length && jobCardArray.length > 0}
                     />
                   </th>
-                  <th style={tableStyles.tableHeader}>Job Card No</th>
-                  <th style={tableStyles.tableHeader}>Inspection Date</th>
-                  <th style={tableStyles.tableHeader}>ShipmentNo</th>
-                  <th style={tableStyles.tableHeader}>Latest ShipmentNo</th>
-                  <th style={tableStyles.tableHeader}>Item Name</th>
-                  <th style={tableStyles.tableHeader}>Product Code</th>
-                  <th style={tableStyles.tableHeader}>Batch Code</th>
-                  <th style={tableStyles.tableHeader}>Component Name</th>
-                  <th style={tableStyles.tableHeader}>Order Qty</th>
-                  <th style={tableStyles.tableHeader}>Latest Quantity</th>
-                  <th style={tableStyles.tableHeader}>Component Qty</th>
-                  <th style={tableStyles.tableHeader}>Dimensions (W)</th>
-                  <th style={tableStyles.tableHeader}>Dimensions (F)</th>
-                  <th style={tableStyles.tableHeader}>CFT</th>
-                  <th style={tableStyles.tableHeader}>Qty2</th>
+                  <th style={tableStyles.tableHeader}>{tr("Job Card No")}</th>
+                  <th style={tableStyles.tableHeader}>{tr("Inspection Date")}</th>
+                  <th style={tableStyles.tableHeader}>{tr("ShipmentNo")}</th>
+                  <th style={tableStyles.tableHeader}>{tr("Latest ShipmentNo")}</th>
+                  <th style={tableStyles.tableHeader}>{tr("Item Name")}</th>
+                  <th style={tableStyles.tableHeader}>{tr("Product Code")}</th>
+                  <th style={tableStyles.tableHeader}>{tr("Batch Code")}</th>
+                  <th style={tableStyles.tableHeader}>{tr("Component Name")}</th>
+                  <th style={tableStyles.tableHeader}>{tr("Order Qty")}</th>
+                  <th style={tableStyles.tableHeader}>{tr("Latest Quantity")}</th>
+                  <th style={tableStyles.tableHeader}>{tr("Component Qty")}</th>
+                  <th style={tableStyles.tableHeader}>{tr("Dimensions (W)")}</th>
+                  <th style={tableStyles.tableHeader}>{tr("Dimensions (F)")}</th>
+                  <th style={tableStyles.tableHeader}>{tr("CFT")}</th>
+                  <th style={tableStyles.tableHeader}>{tr("Qty2")}</th>
                 </tr>
               </thead>
               <tbody>
@@ -392,11 +395,8 @@ const JobCardForm = () => {
         <button
           style={tableStyles.selectedCountButton}
           onClick={handleCreateALSlip}
-        >
-          Create AL Slip
-          <span style={tableStyles.selectedCountBadge}>
-            {selectedIds.length} {selectedIds.length === 1 ? 'Job Card' : 'Job Cards'} Selected
-          </span>
+        >{tr("\n          Create AL Slip\n          ")}<span style={tableStyles.selectedCountBadge}>
+            {selectedIds.length} {selectedIds.length === 1 ? tr("Job Card") : tr("Job Cards")}{tr(" Selected\n          ")}</span>
         </button>
       )}
     </div>

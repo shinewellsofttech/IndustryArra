@@ -9,7 +9,10 @@ import demo2 from "../../images/demo/pic2.jpg";
 import demo3 from "../../images/demo/pic3.jpg";
 import demo4 from "../../images/demo/pic4.jpg";
 import demo5 from "../../images/demo/pic5.jpg";
+import { useTranslation } from "react-i18next";
+import { tr } from "../../i18n/phraseTranslator";
 const Setting = () => {
+  useTranslation();
   const [settingToggle, setSettingToggle] = useState(false);
   const [demoToggle, setDemoToggle] = useState(false);
   const {
@@ -73,7 +76,7 @@ const Setting = () => {
               role="tabpanel"
             >
               <div className="admin-settings">
-                <h4>Pick your style</h4>
+                <h4>{tr("Pick your style")}</h4>
                 <Tab.Container defaultActiveKey="Theme">
                   <div className="card-action card-tabs mt-3 mt-sm-0">
                     <Nav as="ul" className="nav nav-tabs" role="tablist">
@@ -85,8 +88,7 @@ const Setting = () => {
                           eventKey="Theme"
                           role="tab"
                         >
-                          {" "}
-                          Theme{" "}
+                          {" "}{tr("\n                          Theme")}{" "}
                         </Nav.Link>
                       </Nav.Item>
                       <Nav.Item as="li" className="nav-item">
@@ -97,8 +99,7 @@ const Setting = () => {
                           eventKey="Header"
                           role="tab"
                         >
-                          {" "}
-                          Header{" "}
+                          {" "}{tr("\n                          Header")}{" "}
                         </Nav.Link>
                       </Nav.Item>
                       <Nav.Item as="li" className="nav-item">
@@ -108,9 +109,7 @@ const Setting = () => {
                           data-toggle="tab"
                           eventKey="Content"
                           role="tab"
-                        >
-                          Content
-                        </Nav.Link>
+                        >{tr("\n                          Content\n                        ")}</Nav.Link>
                       </Nav.Item>
                     </Nav>
                   </div>
@@ -119,7 +118,7 @@ const Setting = () => {
                       <div className="admin-settings">
                         <div className="row">
                           <div className="col-sm-12">
-                            <p>Background</p>{" "}
+                            <p>{tr("Background")}</p>{" "}
                             <Select
                               defaultValue={background}
                               onChange={(e) => changeBackground(e)}
@@ -132,7 +131,7 @@ const Setting = () => {
                             />
                           </div>
                           <div className="col-sm-6">
-                            <p>Primary Color</p>
+                            <p>{tr("Primary Color")}</p>
                             <div>
                               {colors.map((color, i) => (
                                 <span key={i}>
@@ -150,7 +149,7 @@ const Setting = () => {
                             </div>
                           </div>
                           <div className="col-sm-6">
-                            <p>Navigation Header</p>
+                            <p>{tr("Navigation Header")}</p>
                             <div>
                               {colors.map((color, i) => (
                                 <span key={i}>
@@ -168,7 +167,7 @@ const Setting = () => {
                             </div>
                           </div>
                           <div className="col-sm-6">
-                            <p>Header</p>
+                            <p>{tr("Header")}</p>
                             <div>
                               {colors.map((color, i) => (
                                 <span key={i}>
@@ -186,7 +185,7 @@ const Setting = () => {
                             </div>
                           </div>
                           <div className="col-sm-6">
-                            <p>Sidebar</p>
+                            <p>{tr("Sidebar")}</p>
                             <div>
                               {colors.map((color, i) => (
                                 <span key={i}>
@@ -210,7 +209,7 @@ const Setting = () => {
                       <div className="admin-settings">
                         <div className="row">
                           <div className="col-sm-6">
-                            <p>Layout</p>{" "}
+                            <p>{tr("Layout")}</p>{" "}
                             <Select
                               defaultValue={sidebarLayout}
                               onChange={(e) => changeSideBarLayout(e)}
@@ -223,7 +222,7 @@ const Setting = () => {
                             />
                           </div>
                           <div className="col-sm-6">
-                            <p>Header position</p>{" "}
+                            <p>{tr("Header position")}</p>{" "}
                             <Select
                               defaultValue={headerposition}
                               onChange={(e) => changeHeaderPostion(e)}
@@ -236,7 +235,7 @@ const Setting = () => {
                             />
                           </div>
                           <div className="col-sm-6">
-                            <p>Sidebar</p>{" "}
+                            <p>{tr("Sidebar")}</p>{" "}
                             <Select
                               defaultValue={sideBarStyle}
                               onChange={(e) => changeSideBarStyle(e)}
@@ -249,7 +248,7 @@ const Setting = () => {
                             />
                           </div>
                           <div className="col-sm-6">
-                            <p>Sidebar position</p>{" "}
+                            <p>{tr("Sidebar position")}</p>{" "}
                             <Select
                               defaultValue={sidebarposition}
                               onChange={(e) => changeSideBarPostion(e)}
@@ -268,7 +267,7 @@ const Setting = () => {
                       <div className="admin-settings">
                         <div className="row">
                           <div className="col-sm-6">
-                            <p>Shipment</p>{" "}
+                            <p>{tr("Shipment")}</p>{" "}
                             <Select
                               defaultValue={containerPosition_}
                               onChange={(e) => changeContainerPosition(e)}
@@ -281,7 +280,7 @@ const Setting = () => {
                             />
                           </div>
                           <div className="col-sm-6">
-                            <p>Body Font</p>{" "}
+                            <p>{tr("Body Font")}</p>{" "}
                             <Select
                               defaultValue={fontFamily[1]}
                               onChange={(e) =>
@@ -326,7 +325,7 @@ const Setting = () => {
         </Link> */}
         <div className="dz-demo-inner">
           <div className="dz-demo-header">
-            <h4>Select A Demo</h4>
+            <h4>{tr("Select A Demo")}</h4>
             <Link
               to={"#"}
               className="dz-demo-close"
@@ -349,12 +348,10 @@ const Setting = () => {
                     onClick={() => setDemoTheme(1, "ltr")}
                     data-theme="1"
                     className="btn dz_theme_demo btn-secondary btn-sm mr-2"
-                  >
-                    Try It ->
-                  </Link>
+                  >{tr("\n                    Try It ->\n                  ")}</Link>
                 </div>
               </div>
-              <h5 className="text-black">Demo 1</h5>
+              <h5 className="text-black">{tr("Demo 1")}</h5>
               <hr />
               <div className="overlay-bx rounded-lg dz-demo-bx ">
                 <div className="overlay-wrapper rounded-lg">
@@ -366,12 +363,10 @@ const Setting = () => {
                     onClick={() => setDemoTheme(2, "ltr")}
                     data-theme="2"
                     className="btn dz_theme_demo btn-secondary btn-sm mr-2"
-                  >
-                    Try It ->
-                  </Link>
+                  >{tr("\n                    Try It ->\n                  ")}</Link>
                 </div>
               </div>
-              <h5 className="text-black">Demo 2</h5>
+              <h5 className="text-black">{tr("Demo 2")}</h5>
               <hr />
               <div className="overlay-bx rounded-lg dz-demo-bx ">
                 <div className="overlay-wrapper rounded-lg">
@@ -383,12 +378,10 @@ const Setting = () => {
                     onClick={() => setDemoTheme(3, "ltr")}
                     data-theme="3"
                     className="btn dz_theme_demo btn-secondary btn-sm mr-2"
-                  >
-                    Try It ->
-                  </Link>
+                  >{tr("\n                    Try It ->\n                  ")}</Link>
                 </div>
               </div>
-              <h5 className="text-black">Demo 3</h5>
+              <h5 className="text-black">{tr("Demo 3")}</h5>
               <hr />
               <div className="overlay-bx rounded-lg dz-demo-bx ">
                 <div className="overlay-wrapper rounded-lg">
@@ -400,12 +393,10 @@ const Setting = () => {
                     onClick={() => setDemoTheme(4, "ltr")}
                     data-theme="4"
                     className="btn dz_theme_demo btn-secondary btn-sm mr-2"
-                  >
-                    Try It ->
-                  </Link>
+                  >{tr("\n                    Try It ->\n                  ")}</Link>
                 </div>
               </div>
-              <h5 className="text-black">Demo 4</h5>
+              <h5 className="text-black">{tr("Demo 4")}</h5>
               <hr />
               <div className="overlay-bx rounded-lg dz-demo-bx ">
                 <div className="overlay-wrapper rounded-lg">
@@ -417,23 +408,16 @@ const Setting = () => {
                     onClick={() => setDemoTheme(5, "ltr")}
                     data-theme="5"
                     className="btn dz_theme_demo btn-secondary btn-sm mr-2"
-                  >
-                    Try It ->
-                  </Link>
+                  >{tr("\n                    Try It ->\n                  ")}</Link>
                 </div>
               </div>
-              <h5 className="text-black">Demo 5</h5>
+              <h5 className="text-black">{tr("Demo 5")}</h5>
               <hr />
             </div>
           </PerfectScrollbar>
           <div className="fs-12 pt-3">
-            <span className="text-danger">*Note :</span>
-            This theme switcher is not part of product. It is only for demo. you
-            will get all guideline in documentation. please check
-            <Link to={"#"} className="text-primary">
-              {" "}
-              documentation.
-            </Link>
+            <span className="text-danger">{tr("*Note :")}</span>{tr("\n            This theme switcher is not part of product. It is only for demo. you\n            will get all guideline in documentation. please check\n            ")}<Link to={"#"} className="text-primary">
+              {" "}{tr("\n              documentation.\n            ")}</Link>
           </div>
         </div>
       </div>

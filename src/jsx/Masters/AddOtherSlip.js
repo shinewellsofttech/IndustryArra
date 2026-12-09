@@ -11,8 +11,11 @@ import MDFJobCard from "./MDFJobCard";
 import WoodJobCard from "./WoodJobCard";
 import WoodIssue from "./WoodIssue";
 import OtherSlips from "./OtherSlips";
+import { useTranslation } from "react-i18next";
+import { tr } from "../../i18n/phraseTranslator";
 
 const AddOtherSlip = () => {
+  useTranslation();
   const [State, setState] = useState({
     id: 0,
     FillArray: [],
@@ -159,10 +162,10 @@ const AddOtherSlip = () => {
 
   return (
     <div>
-      <h4 className="card-title mb-3" style={{ fontFamily: 'Poppins' }}>Add Other Slips</h4>
+      <h4 className="card-title mb-3" style={{ fontFamily: 'Poppins' }}>{tr("Add Other Slips")}</h4>
       <Row className="mb-3">
         <Col md={4}>
-          <label className="form-label">Select Shipment</label>
+          <label className="form-label">{tr("Select Shipment")}</label>
           <select
             className="form-control"
             name="F_ContainerMaster"
@@ -170,7 +173,7 @@ const AddOtherSlip = () => {
             value={F_ContainerMaster}
             disabled={loading}
           >
-            <option value="">Select Shipment</option>
+            <option value="">{tr("Select Shipment")}</option>
             {State.FillArray.length > 0 &&
               State.FillArray.map((option) => (
                 <option key={option.Id} value={option.Id}>
@@ -180,7 +183,7 @@ const AddOtherSlip = () => {
           </select>
         </Col>
         <Col md={4}>
-          <label className="form-label">Select Item</label>
+          <label className="form-label">{tr("Select Item")}</label>
           <select
             className="form-control"
             name="F_ItemMaster"
@@ -188,7 +191,7 @@ const AddOtherSlip = () => {
             value={selectedCML}
             disabled={loading || !F_ContainerMaster || buttonLoading}
           >
-            <option value="">Select Item</option>
+            <option value="">{tr("Select Item")}</option>
             {State.FillArray1.length > 0 &&
               State.FillArray1.map((option) => (
                 // Use F_ContainerMasterL as value so duplicate-Id items are treated as distinct
@@ -208,7 +211,7 @@ const AddOtherSlip = () => {
             style={{ width: '200px', fontWeight: 'bold' }}
             disabled={buttonLoading || !F_ItemMaster}
           >
-            {buttonLoading ? 'Loading...' : 'View Other Slip'}
+            {buttonLoading ? tr("Loading...") : 'View Other Slip'}
           </Button>
         ) : (
           <Button
@@ -225,7 +228,7 @@ const AddOtherSlip = () => {
         {otherSlipData && otherSlipData.length > 0 && !buttonLoading ? (
           <OtherSlips otherSlipData={otherSlipData} />
         ) : null}
-        {buttonLoading && showViewButton && <p>Loading slip data...</p>}
+        {buttonLoading && showViewButton && <p>{tr("Loading slip data...")}</p>}
       </div>
     </div>
   );

@@ -7,6 +7,8 @@ import { Fn_AddEditData, Fn_DisplayData, Fn_FillListData } from "../../store/Fun
 import { useDispatch } from "react-redux";
 import { API_WEB_URLS } from "../../constants/constAPI";
 import swal from "sweetalert";
+import { useTranslation } from "react-i18next";
+import { tr } from "../../i18n/phraseTranslator";
 
 const ValidationSchema = Yup.object().shape({
   Name: Yup.string().required("Name is required"),
@@ -15,6 +17,7 @@ const ValidationSchema = Yup.object().shape({
 });
 
 const AddEdit_UserRole = () => {
+  useTranslation();
   const [state, setState] = useState({
     id: 0,
     formData: {
@@ -77,7 +80,7 @@ const AddEdit_UserRole = () => {
       });
     } catch (error) {
       console.error("Error submitting form:", error);
-      alert("An error occurred while submitting the form. Please try again.");
+      alert(tr("An error occurred while submitting the form. Please try again."));
     }
   };
 
@@ -118,7 +121,7 @@ const AddEdit_UserRole = () => {
                   }) => (
                     <form onSubmit={handleSubmit}>
                       <div className="form-group mb-3">
-                        <label className="text-label">Name *</label>
+                        <label className="text-label">{tr("Name *")}</label>
                         <input
                           type="text"
                           className="form-control"
@@ -132,7 +135,7 @@ const AddEdit_UserRole = () => {
                         )}
                       </div>
                       <div className="form-group mb-3">
-                        <label className="text-label">Code *</label>
+                        <label className="text-label">{tr("Code *")}</label>
                         <input
                           type="text"
                           className="form-control"
@@ -146,7 +149,7 @@ const AddEdit_UserRole = () => {
                         )}
                       </div>
                       <div className="form-group mb-3">
-                        <label className="text-label">Description</label>
+                        <label className="text-label">{tr("Description")}</label>
                         <input
                           type="text"
                           className="form-control"
@@ -171,9 +174,7 @@ const AddEdit_UserRole = () => {
                             onBlur={handleBlur}
                             checked={!!values.IsActive}
                           />
-                          <label className="form-check-label" htmlFor="IsActive">
-                            Is Active
-                          </label>
+                          <label className="form-check-label" htmlFor="IsActive">{tr("\n                            Is Active\n                          ")}</label>
                         </div>
                       </div>
 
@@ -181,12 +182,8 @@ const AddEdit_UserRole = () => {
                         type="submit"
                         className="btn me-2 btn-primary"
                         disabled={isSubmitting}
-                      >
-                        Submit
-                      </button>
-                      <button type="button" className="btn btn-danger light" onClick={() => navigate("/UserRole")}>
-                        Cancel
-                      </button>
+                      >{tr("\n                        Submit\n                      ")}</button>
+                      <button type="button" className="btn btn-danger light" onClick={() => navigate("/UserRole")}>{tr("\n                        Cancel\n                      ")}</button>
                     </form>
                   )}
                 </Formik>

@@ -8,6 +8,8 @@ import {
     FaBoxes, FaIndustry, FaListUl, FaLayerGroup, FaTimes
 } from "react-icons/fa";
 import { API_WEB_URLS } from "../../constants/constAPI";
+import { useTranslation } from "react-i18next";
+import { tr } from "../../i18n/phraseTranslator";
 
 // Format hours nicely (e.g. 12.5 hrs or 0.8 hrs)
 const formatHours = (val) => {
@@ -57,6 +59,7 @@ const formatDateToISO = (d) => {
 };
 
 const ItemMachiningTimeReport = () => {
+  useTranslation();
     // Filters state - Default to ALL so data loads immediately
     const [fromDate, setFromDate] = useState("");
     const [toDate, setToDate] = useState("");
@@ -381,11 +384,9 @@ const ItemMachiningTimeReport = () => {
                 <div>
                     <h4 className="mb-0 fw-bold text-dark d-flex align-items-center gap-2">
                         <FaIndustry className="text-primary" />
-                        <span>Item Machining Lead Time & Breakdown</span>
+                        <span>{tr("Item Machining Lead Time & Breakdown")}</span>
                     </h4>
-                    <span className="text-muted small">
-                        Real-time machine cycle times, active work hours, and component lead time progression
-                    </span>
+                    <span className="text-muted small">{tr("\n                        Real-time machine cycle times, active work hours, and component lead time progression\n                    ")}</span>
                 </div>
 
                 <div className="d-flex align-items-center gap-2 flex-wrap">
@@ -404,8 +405,7 @@ const ItemMachiningTimeReport = () => {
                         onClick={fetchReport}
                         disabled={loading}
                     >
-                        <FaSync className={loading ? "fa-spin" : ""} /> Refresh
-                    </Button>
+                        <FaSync className={loading ? "fa-spin" : ""} />{tr(" Refresh\n                    ")}</Button>
                     <Button
                         variant="outline-success"
                         size="sm"
@@ -413,8 +413,7 @@ const ItemMachiningTimeReport = () => {
                         onClick={handleExportExcel}
                         disabled={filteredRows.length === 0}
                     >
-                        <FaFileExcel /> Export Excel
-                    </Button>
+                        <FaFileExcel />{tr(" Export Excel\n                    ")}</Button>
                     <Button
                         variant="dark"
                         size="sm"
@@ -422,8 +421,7 @@ const ItemMachiningTimeReport = () => {
                         onClick={() => window.print()}
                         disabled={filteredRows.length === 0}
                     >
-                        <FaPrint /> Print Report
-                    </Button>
+                        <FaPrint />{tr(" Print Report\n                    ")}</Button>
                 </div>
             </div>
 
@@ -434,9 +432,7 @@ const ItemMachiningTimeReport = () => {
                         {/* From Date */}
                         <Col lg={2} md={4} sm={6}>
                             <Form.Group className="mb-0">
-                                <Form.Label className="fw-bold mb-1 text-dark" style={{ fontSize: "0.85rem" }}>
-                                    📅 From Date
-                                </Form.Label>
+                                <Form.Label className="fw-bold mb-1 text-dark" style={{ fontSize: "0.85rem" }}>{tr("\n                                    📅 From Date\n                                ")}</Form.Label>
                                 <Form.Control
                                     type="date"
                                     size="sm"
@@ -453,9 +449,7 @@ const ItemMachiningTimeReport = () => {
                         {/* To Date */}
                         <Col lg={2} md={4} sm={6}>
                             <Form.Group className="mb-0">
-                                <Form.Label className="fw-bold mb-1 text-dark" style={{ fontSize: "0.85rem" }}>
-                                    📅 To Date
-                                </Form.Label>
+                                <Form.Label className="fw-bold mb-1 text-dark" style={{ fontSize: "0.85rem" }}>{tr("\n                                    📅 To Date\n                                ")}</Form.Label>
                                 <Form.Control
                                     type="date"
                                     size="sm"
@@ -472,16 +466,14 @@ const ItemMachiningTimeReport = () => {
                         {/* Container / Shipment */}
                         <Col lg={2} md={4} sm={6}>
                             <Form.Group className="mb-0">
-                                <Form.Label className="fw-bold mb-1 text-dark" style={{ fontSize: "0.85rem" }}>
-                                    📦 Shipment / Container
-                                </Form.Label>
+                                <Form.Label className="fw-bold mb-1 text-dark" style={{ fontSize: "0.85rem" }}>{tr("\n                                    📦 Shipment / Container\n                                ")}</Form.Label>
                                 <Form.Select
                                     size="sm"
                                     value={selectedContainerId}
                                     onChange={(e) => setSelectedContainerId(e.target.value)}
                                     className="form-select-sm"
                                 >
-                                    <option value="">All Shipments</option>
+                                    <option value="">{tr("All Shipments")}</option>
                                     {containersList.map((c) => (
                                         <option key={c.Id} value={c.Id}>
                                             {c.ContainerNumber}
@@ -494,16 +486,14 @@ const ItemMachiningTimeReport = () => {
                         {/* Machine Type */}
                         <Col lg={2} md={4} sm={6}>
                             <Form.Group className="mb-0">
-                                <Form.Label className="fw-bold mb-1 text-dark" style={{ fontSize: "0.85rem" }}>
-                                    🏭 Machine Type
-                                </Form.Label>
+                                <Form.Label className="fw-bold mb-1 text-dark" style={{ fontSize: "0.85rem" }}>{tr("\n                                    🏭 Machine Type\n                                ")}</Form.Label>
                                 <Form.Select
                                     size="sm"
                                     value={machineTypeId}
                                     onChange={(e) => setMachineTypeId(e.target.value)}
                                     className="form-select-sm"
                                 >
-                                    <option value="">All Types (Wood & Metal)</option>
+                                    <option value="">{tr("All Types (Wood & Metal)")}</option>
                                     {categoriesList.map((cat) => (
                                         <option key={cat.Id} value={cat.Id}>
                                             {cat.FullName || cat.Name}
@@ -516,18 +506,16 @@ const ItemMachiningTimeReport = () => {
                         {/* Status */}
                         <Col lg={2} md={4} sm={6}>
                             <Form.Group className="mb-0">
-                                <Form.Label className="fw-bold mb-1 text-dark" style={{ fontSize: "0.85rem" }}>
-                                    ⚡ Status
-                                </Form.Label>
+                                <Form.Label className="fw-bold mb-1 text-dark" style={{ fontSize: "0.85rem" }}>{tr("\n                                    ⚡ Status\n                                ")}</Form.Label>
                                 <Form.Select
                                     size="sm"
                                     value={statusFilter}
                                     onChange={(e) => setStatusFilter(e.target.value)}
                                     className="form-select-sm"
                                 >
-                                    <option value="ALL">All Status</option>
-                                    <option value="COMPLETED">Completed Only</option>
-                                    <option value="IN_PROGRESS">In Progress Only</option>
+                                    <option value="ALL">{tr("All Status")}</option>
+                                    <option value="COMPLETED">{tr("Completed Only")}</option>
+                                    <option value="IN_PROGRESS">{tr("In Progress Only")}</option>
                                 </Form.Select>
                             </Form.Group>
                         </Col>
@@ -535,21 +523,17 @@ const ItemMachiningTimeReport = () => {
                         {/* Contract No */}
                         <Col lg={2} md={4} sm={6}>
                             <Form.Group className="mb-0">
-                                <Form.Label className="fw-bold mb-1 text-dark" style={{ fontSize: "0.85rem" }}>
-                                    Contract #
-                                </Form.Label>
+                                <Form.Label className="fw-bold mb-1 text-dark" style={{ fontSize: "0.85rem" }}>{tr("\n                                    Contract #\n                                ")}</Form.Label>
                                 <div className="input-group input-group-sm">
                                     <Form.Control
                                         type="text"
-                                        placeholder="Filter contract..."
+                                        placeholder={tr("Filter contract...")}
                                         value={contractNoQuery}
                                         onChange={(e) => setContractNoQuery(e.target.value)}
                                         onKeyDown={(e) => e.key === "Enter" && fetchReport()}
                                         className="form-control-sm"
                                     />
-                                    <Button variant="outline-primary" size="sm" onClick={fetchReport}>
-                                        Apply
-                                    </Button>
+                                    <Button variant="outline-primary" size="sm" onClick={fetchReport}>{tr("\n                                        Apply\n                                    ")}</Button>
                                 </div>
                             </Form.Group>
                         </Col>
@@ -564,7 +548,7 @@ const ItemMachiningTimeReport = () => {
                                 </span>
                                 <Form.Control
                                     type="text"
-                                    placeholder="Search Item Code, Name, Shipment, Contract..."
+                                    placeholder={tr("Search Item Code, Name, Shipment, Contract...")}
                                     value={searchQuery}
                                     onChange={(e) => setSearchQuery(e.target.value)}
                                     className="border-start-0"
@@ -579,43 +563,35 @@ const ItemMachiningTimeReport = () => {
 
                         <Col lg={5} md={6} sm={12}>
                             <div className="d-flex gap-1 align-items-center">
-                                <span className="text-muted small fw-bold">Date:</span>
+                                <span className="text-muted small fw-bold">{tr("Date:")}</span>
                                 <Button
                                     variant={quickRange === "TODAY" ? "primary" : "outline-secondary"}
                                     size="sm"
                                     className="py-1 px-2 text-nowrap"
                                     style={{ fontSize: "0.75rem" }}
                                     onClick={() => handleQuickRange("TODAY")}
-                                >
-                                    Today
-                                </Button>
+                                >{tr("\n                                    Today\n                                ")}</Button>
                                 <Button
                                     variant={quickRange === "LAST7" ? "primary" : "outline-secondary"}
                                     size="sm"
                                     className="py-1 px-2 text-nowrap"
                                     style={{ fontSize: "0.75rem" }}
                                     onClick={() => handleQuickRange("LAST7")}
-                                >
-                                    7 Days
-                                </Button>
+                                >{tr("\n                                    7 Days\n                                ")}</Button>
                                 <Button
                                     variant={quickRange === "LAST30" ? "primary" : "outline-secondary"}
                                     size="sm"
                                     className="py-1 px-2 text-nowrap"
                                     style={{ fontSize: "0.75rem" }}
                                     onClick={() => handleQuickRange("LAST30")}
-                                >
-                                    30 Days
-                                </Button>
+                                >{tr("\n                                    30 Days\n                                ")}</Button>
                                 <Button
                                     variant={quickRange === "ALL" ? "primary" : "outline-secondary"}
                                     size="sm"
                                     className="py-1 px-2 text-nowrap"
                                     style={{ fontSize: "0.75rem" }}
                                     onClick={() => handleQuickRange("ALL")}
-                                >
-                                    All Data
-                                </Button>
+                                >{tr("\n                                    All Data\n                                ")}</Button>
                             </div>
                         </Col>
 
@@ -626,9 +602,7 @@ const ItemMachiningTimeReport = () => {
                                     size="sm"
                                     className="text-danger p-0 fw-bold text-decoration-none"
                                     onClick={handleResetAllFilters}
-                                >
-                                    ✕ Clear Filters
-                                </Button>
+                                >{tr("\n                                    ✕ Clear Filters\n                                ")}</Button>
                             )}
                         </Col>
                     </Row>
@@ -639,59 +613,57 @@ const ItemMachiningTimeReport = () => {
             <Row className="no-print mb-4 g-2">
                 <Col xl={2} md={4} sm={6}>
                     <Card className="border-0 shadow-sm text-center py-2 bg-light">
-                        <div className="text-muted text-uppercase fw-bold" style={{ fontSize: "0.75rem" }}>Total Batches</div>
+                        <div className="text-muted text-uppercase fw-bold" style={{ fontSize: "0.75rem" }}>{tr("Total Batches")}</div>
                         <h3 className="mb-0 fw-bold text-dark">{kpiSummary.totalBatches}</h3>
-                        <div className="text-muted" style={{ fontSize: "0.75rem" }}>{kpiSummary.totalUnits} Units Total</div>
+                        <div className="text-muted" style={{ fontSize: "0.75rem" }}>{kpiSummary.totalUnits}{tr(" Units Total")}</div>
                     </Card>
                 </Col>
                 <Col xl={2} md={4} sm={6}>
                     <Card className="border-0 shadow-sm text-center py-2" style={{ backgroundColor: "#d4edda", color: "#155724" }}>
-                        <div className="text-uppercase fw-bold" style={{ fontSize: "0.75rem" }}>Total Machining</div>
-                        <h3 className="mb-0 fw-bold">{kpiSummary.totalActiveHours} <span style={{ fontSize: "0.85rem" }}>hrs</span></h3>
-                        <div style={{ fontSize: "0.75rem" }}>Actual Machine Runtime</div>
+                        <div className="text-uppercase fw-bold" style={{ fontSize: "0.75rem" }}>{tr("Total Machining")}</div>
+                        <h3 className="mb-0 fw-bold">{kpiSummary.totalActiveHours} <span style={{ fontSize: "0.85rem" }}>{tr("hrs")}</span></h3>
+                        <div style={{ fontSize: "0.75rem" }}>{tr("Actual Machine Runtime")}</div>
                     </Card>
                 </Col>
                 <Col xl={2} md={4} sm={6}>
                     <Card className="border-0 shadow-sm text-center py-2" style={{ backgroundColor: "#d1ecf1", color: "#0c5460" }}>
-                        <div className="text-uppercase fw-bold" style={{ fontSize: "0.75rem" }}>Avg Time / Batch</div>
-                        <h3 className="mb-0 fw-bold">{kpiSummary.avgHoursPerBatch} <span style={{ fontSize: "0.85rem" }}>hrs</span></h3>
-                        <div style={{ fontSize: "0.75rem" }}>Mean Batch Duration</div>
+                        <div className="text-uppercase fw-bold" style={{ fontSize: "0.75rem" }}>{tr("Avg Time / Batch")}</div>
+                        <h3 className="mb-0 fw-bold">{kpiSummary.avgHoursPerBatch} <span style={{ fontSize: "0.85rem" }}>{tr("hrs")}</span></h3>
+                        <div style={{ fontSize: "0.75rem" }}>{tr("Mean Batch Duration")}</div>
                     </Card>
                 </Col>
                 <Col xl={2} md={4} sm={6}>
                     <Card className="border-0 shadow-sm text-center py-2" style={{ backgroundColor: "#fff3cd", color: "#856404" }}>
-                        <div className="text-uppercase fw-bold" style={{ fontSize: "0.75rem" }}>In Progress</div>
+                        <div className="text-uppercase fw-bold" style={{ fontSize: "0.75rem" }}>{tr("In Progress")}</div>
                         <h3 className="mb-0 fw-bold text-dark">{kpiSummary.inProgressBatches}</h3>
-                        <div style={{ fontSize: "0.75rem" }}>Active Batches</div>
+                        <div style={{ fontSize: "0.75rem" }}>{tr("Active Batches")}</div>
                     </Card>
                 </Col>
                 <Col xl={2} md={4} sm={6}>
                     <Card className="border-0 shadow-sm text-center py-2" style={{ backgroundColor: "#e2e3e5", color: "#383d41" }}>
-                        <div className="text-uppercase fw-bold" style={{ fontSize: "0.75rem" }}>Completed</div>
+                        <div className="text-uppercase fw-bold" style={{ fontSize: "0.75rem" }}>{tr("Completed")}</div>
                         <h3 className="mb-0 fw-bold">{kpiSummary.completedBatches}</h3>
-                        <div style={{ fontSize: "0.75rem" }}>Finished Batches</div>
+                        <div style={{ fontSize: "0.75rem" }}>{tr("Finished Batches")}</div>
                     </Card>
                 </Col>
                 <Col xl={2} md={4} sm={6}>
                     <Card className="border-0 shadow-sm text-center py-2 bg-dark text-white">
-                        <div className="text-uppercase fw-bold text-muted" style={{ fontSize: "0.75rem" }}>Cycle Time / Unit</div>
-                        <h3 className="mb-0 fw-bold text-warning">{kpiSummary.avgCycleMinutesPerUnit} <span style={{ fontSize: "0.85rem" }}>min</span></h3>
-                        <div className="text-warning-50 fw-bold" style={{ fontSize: "0.75rem" }}>Per Item Piece</div>
+                        <div className="text-uppercase fw-bold text-muted" style={{ fontSize: "0.75rem" }}>{tr("Cycle Time / Unit")}</div>
+                        <h3 className="mb-0 fw-bold text-warning">{kpiSummary.avgCycleMinutesPerUnit} <span style={{ fontSize: "0.85rem" }}>{tr("min")}</span></h3>
+                        <div className="text-warning-50 fw-bold" style={{ fontSize: "0.75rem" }}>{tr("Per Item Piece")}</div>
                     </Card>
                 </Col>
             </Row>
 
             {/* Print Header (Visible ONLY on Paper Print, Hidden on screen) */}
             <div className="d-none d-print-block mb-3 p-3 bg-light rounded border text-center">
-                <h3 className="fw-bold mb-1 text-dark text-uppercase">
-                    ITEM MACHINING LEAD TIME & MACHINE BREAKDOWN REPORT
-                </h3>
+                <h3 className="fw-bold mb-1 text-dark text-uppercase">{tr("\n                    ITEM MACHINING LEAD TIME & MACHINE BREAKDOWN REPORT\n                ")}</h3>
                 <div className="d-flex justify-content-center gap-3 text-muted fw-bold" style={{ fontSize: "0.85rem" }}>
-                    <span>DATE RANGE: {fromDate || "Earliest"} TO {toDate || "Latest"}</span>
+                    <span>{tr("DATE RANGE: ")}{fromDate || "Earliest"}{tr(" TO ")}{toDate || "Latest"}</span>
                     <span>•</span>
-                    <span>ITEMS DISPLAYED: {filteredRows.length}</span>
+                    <span>{tr("ITEMS DISPLAYED: ")}{filteredRows.length}</span>
                     <span>•</span>
-                    <span>TOTAL ACTIVE MACHINING: {kpiSummary.totalActiveHours} HRS</span>
+                    <span>{tr("TOTAL ACTIVE MACHINING: ")}{kpiSummary.totalActiveHours}{tr(" HRS")}</span>
                 </div>
             </div>
 
@@ -702,33 +674,27 @@ const ItemMachiningTimeReport = () => {
                         <h6 className="mb-0 text-dark fw-bold d-flex align-items-center gap-2">
                             <FaBoxes className="text-primary" />
                             <span>{groupByItem ? "Grouped By Item Summary" : "Production Batches Machining Lead Times"}</span>
-                            <Badge bg="secondary" className="ms-1">{filteredRows.length} Records</Badge>
+                            <Badge bg="secondary" className="ms-1">{filteredRows.length}{tr(" Records")}</Badge>
                         </h6>
-                        <span className="text-muted small">
-                            Showing {filteredRows.length} of {rows.length} total batches
-                        </span>
+                        <span className="text-muted small">{tr("\n                            Showing ")}{filteredRows.length}{tr(" of ")}{rows.length}{tr(" total batches\n                        ")}</span>
                     </Card.Header>
                     <Card.Body className="p-0">
                         {loading ? (
                             <div className="text-center py-5">
                                 <Spinner animation="border" variant="primary" />
-                                <p className="mt-2 text-muted fw-bold">Loading machining lead times and machine durations...</p>
+                                <p className="mt-2 text-muted fw-bold">{tr("Loading machining lead times and machine durations...")}</p>
                             </div>
                         ) : filteredRows.length === 0 ? (
                             <div className="text-center py-5 px-3">
                                 <FaBoxes size={36} className="text-muted mb-2 opacity-50" />
-                                <h5 className="text-dark fw-bold">No Matching Records Found</h5>
-                                <p className="text-muted small mb-3">
-                                    No production batches match the selected date range or filter criteria.
-                                </p>
+                                <h5 className="text-dark fw-bold">{tr("No Matching Records Found")}</h5>
+                                <p className="text-muted small mb-3">{tr("\n                                    No production batches match the selected date range or filter criteria.\n                                ")}</p>
                                 <Button
                                     variant="primary"
                                     size="sm"
                                     style={{ fontSize: "0.8rem", fontWeight: 600 }}
                                     onClick={handleResetAllFilters}
-                                >
-                                    Reset Filters to View All Batches
-                                </Button>
+                                >{tr("\n                                    Reset Filters to View All Batches\n                                ")}</Button>
                             </div>
                         ) : groupByItem ? (
                             /* Grouped By Item View */
@@ -736,14 +702,14 @@ const ItemMachiningTimeReport = () => {
                                 <Table bordered hover className="align-middle mb-0 text-center" style={{ borderCollapse: "collapse", fontSize: "0.85rem" }}>
                                     <thead>
                                         <tr style={{ backgroundColor: "#f8f9fa", borderBottom: "2px solid #333" }}>
-                                            <th style={{ width: "130px", fontWeight: "800", verticalAlign: "middle" }}>ITEM CODE</th>
-                                            <th style={{ textAlign: "left", fontWeight: "800", verticalAlign: "middle" }}>ITEM NAME</th>
-                                            <th style={{ width: "90px", fontWeight: "800", verticalAlign: "middle" }}>BATCHES</th>
-                                            <th style={{ width: "100px", fontWeight: "800", verticalAlign: "middle" }}>TOTAL QTY</th>
-                                            <th style={{ width: "90px", fontWeight: "800", verticalAlign: "middle" }}>JOB CARDS</th>
-                                            <th style={{ width: "140px", fontWeight: "800", verticalAlign: "middle", backgroundColor: "#eaecef" }}>TOTAL ACTIVE TIME</th>
-                                            <th style={{ width: "130px", fontWeight: "800", verticalAlign: "middle" }}>AVG TIME / BATCH</th>
-                                            <th style={{ width: "130px", fontWeight: "800", verticalAlign: "middle" }}>CYCLE TIME / UNIT</th>
+                                            <th style={{ width: "130px", fontWeight: "800", verticalAlign: "middle" }}>{tr("ITEM CODE")}</th>
+                                            <th style={{ textAlign: "left", fontWeight: "800", verticalAlign: "middle" }}>{tr("ITEM NAME")}</th>
+                                            <th style={{ width: "90px", fontWeight: "800", verticalAlign: "middle" }}>{tr("BATCHES")}</th>
+                                            <th style={{ width: "100px", fontWeight: "800", verticalAlign: "middle" }}>{tr("TOTAL QTY")}</th>
+                                            <th style={{ width: "90px", fontWeight: "800", verticalAlign: "middle" }}>{tr("JOB CARDS")}</th>
+                                            <th style={{ width: "140px", fontWeight: "800", verticalAlign: "middle", backgroundColor: "#eaecef" }}>{tr("TOTAL ACTIVE TIME")}</th>
+                                            <th style={{ width: "130px", fontWeight: "800", verticalAlign: "middle" }}>{tr("AVG TIME / BATCH")}</th>
+                                            <th style={{ width: "130px", fontWeight: "800", verticalAlign: "middle" }}>{tr("CYCLE TIME / UNIT")}</th>
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -762,15 +728,12 @@ const ItemMachiningTimeReport = () => {
                                                 <td>{item.TotalJobCards}</td>
                                                 <td style={{ backgroundColor: "#f0f4f8" }}>
                                                     <span className="badge bg-light text-primary border border-primary px-2 py-1 fw-bold" style={{ fontSize: "0.85rem" }}>
-                                                        {formatHours(item.TotalActiveHours)} hrs
-                                                    </span>
+                                                        {formatHours(item.TotalActiveHours)}{tr(" hrs\n                                                    ")}</span>
                                                 </td>
                                                 <td className="fw-bold text-secondary">
-                                                    {formatHours(item.AvgMachiningHoursPerBatch)} hrs
-                                                </td>
+                                                    {formatHours(item.AvgMachiningHoursPerBatch)}{tr(" hrs\n                                                ")}</td>
                                                 <td className="fw-bold text-muted">
-                                                    {formatHours(item.AvgMinutesPerUnit)} min
-                                                </td>
+                                                    {formatHours(item.AvgMinutesPerUnit)}{tr(" min\n                                                ")}</td>
                                             </tr>
                                         ))}
                                     </tbody>
@@ -782,20 +745,20 @@ const ItemMachiningTimeReport = () => {
                                 <Table bordered hover className="align-middle mb-0 text-center" style={{ borderCollapse: "collapse", fontSize: "0.85rem" }}>
                                     <thead>
                                         <tr style={{ backgroundColor: "#f8f9fa", borderBottom: "2px solid #333" }}>
-                                            <th style={{ width: "40px", verticalAlign: "middle" }} className="no-print">EXP</th>
-                                            <th style={{ width: "120px", fontWeight: "800", verticalAlign: "middle" }}>ITEM CODE</th>
-                                            <th style={{ textAlign: "left", fontWeight: "800", verticalAlign: "middle" }}>ITEM NAME</th>
-                                            <th style={{ width: "110px", fontWeight: "800", verticalAlign: "middle" }}>SHIPMENT</th>
-                                            <th style={{ width: "105px", fontWeight: "800", verticalAlign: "middle" }}>CONTRACT #</th>
-                                            <th style={{ width: "75px", fontWeight: "800", verticalAlign: "middle" }}>QTY</th>
-                                            <th style={{ width: "65px", fontWeight: "800", verticalAlign: "middle" }}>JOBS</th>
+                                            <th style={{ width: "40px", verticalAlign: "middle" }} className="no-print">{tr("EXP")}</th>
+                                            <th style={{ width: "120px", fontWeight: "800", verticalAlign: "middle" }}>{tr("ITEM CODE")}</th>
+                                            <th style={{ textAlign: "left", fontWeight: "800", verticalAlign: "middle" }}>{tr("ITEM NAME")}</th>
+                                            <th style={{ width: "110px", fontWeight: "800", verticalAlign: "middle" }}>{tr("SHIPMENT")}</th>
+                                            <th style={{ width: "105px", fontWeight: "800", verticalAlign: "middle" }}>{tr("CONTRACT #")}</th>
+                                            <th style={{ width: "75px", fontWeight: "800", verticalAlign: "middle" }}>{tr("QTY")}</th>
+                                            <th style={{ width: "65px", fontWeight: "800", verticalAlign: "middle" }}>{tr("JOBS")}</th>
                                             <th style={{ width: "65px", fontWeight: "800", verticalAlign: "middle" }}>M/C</th>
-                                            <th style={{ width: "130px", fontWeight: "800", verticalAlign: "middle" }}>FIRST START</th>
-                                            <th style={{ width: "130px", fontWeight: "800", verticalAlign: "middle" }}>LAST END</th>
-                                            <th style={{ width: "110px", fontWeight: "800", verticalAlign: "middle" }}>LEAD TIME</th>
-                                            <th style={{ width: "120px", fontWeight: "800", verticalAlign: "middle", backgroundColor: "#eaecef" }}>MACHINING HRS</th>
-                                            <th style={{ width: "95px", fontWeight: "800", verticalAlign: "middle" }}>PER UNIT</th>
-                                            <th style={{ width: "110px", fontWeight: "800", verticalAlign: "middle" }}>STATUS</th>
+                                            <th style={{ width: "130px", fontWeight: "800", verticalAlign: "middle" }}>{tr("FIRST START")}</th>
+                                            <th style={{ width: "130px", fontWeight: "800", verticalAlign: "middle" }}>{tr("LAST END")}</th>
+                                            <th style={{ width: "110px", fontWeight: "800", verticalAlign: "middle" }}>{tr("LEAD TIME")}</th>
+                                            <th style={{ width: "120px", fontWeight: "800", verticalAlign: "middle", backgroundColor: "#eaecef" }}>{tr("MACHINING HRS")}</th>
+                                            <th style={{ width: "95px", fontWeight: "800", verticalAlign: "middle" }}>{tr("PER UNIT")}</th>
+                                            <th style={{ width: "110px", fontWeight: "800", verticalAlign: "middle" }}>{tr("STATUS")}</th>
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -866,8 +829,7 @@ const ItemMachiningTimeReport = () => {
                                                                 formatDateTime(r.LastEndTime)
                                                             ) : (
                                                                 <Badge bg="warning" text="dark" className="px-2 py-1 d-inline-flex align-items-center gap-1">
-                                                                    <FaClock size={9} /> In Progress
-                                                                </Badge>
+                                                                    <FaClock size={9} />{tr(" In Progress\n                                                                ")}</Badge>
                                                             )}
                                                         </td>
 
@@ -879,8 +841,7 @@ const ItemMachiningTimeReport = () => {
                                                         {/* Active Machining Time */}
                                                         <td style={{ backgroundColor: "#f0f4f8" }}>
                                                             <span className="badge bg-light text-primary border border-primary px-2 py-1 fw-bold" style={{ fontSize: "0.85rem" }}>
-                                                                {formatHours(r.ActiveMachiningHours)} hrs
-                                                            </span>
+                                                                {formatHours(r.ActiveMachiningHours)}{tr(" hrs\n                                                            ")}</span>
                                                         </td>
 
                                                         {/* Minutes Per Unit */}
@@ -892,12 +853,10 @@ const ItemMachiningTimeReport = () => {
                                                         <td>
                                                             {isCompleted ? (
                                                                 <Badge bg="success" className="px-2 py-1 d-inline-flex align-items-center gap-1">
-                                                                    <FaCheckCircle size={9} /> Completed
-                                                                </Badge>
+                                                                    <FaCheckCircle size={9} />{tr(" Completed\n                                                                ")}</Badge>
                                                             ) : (
                                                                 <Badge bg="warning" text="dark" className="px-2 py-1 d-inline-flex align-items-center gap-1">
-                                                                    <FaSpinner className="fa-spin" size={9} /> In Progress
-                                                                </Badge>
+                                                                    <FaSpinner className="fa-spin" size={9} />{tr(" In Progress\n                                                                ")}</Badge>
                                                             )}
                                                         </td>
                                                     </tr>
@@ -910,12 +869,9 @@ const ItemMachiningTimeReport = () => {
                                                                     <Card.Header className="bg-white py-2 px-3 border-bottom d-flex flex-wrap justify-content-between align-items-center gap-2">
                                                                         <div>
                                                                             <strong className="text-dark d-flex align-items-center gap-2" style={{ fontSize: "0.9rem" }}>
-                                                                                <FaCogs className="text-primary" />
-                                                                                Machine Breakdown: Item {r.ItemCode} ({r.ItemName})
+                                                                                <FaCogs className="text-primary" />{tr("\n                                                                                Machine Breakdown: Item ")}{r.ItemCode} ({r.ItemName})
                                                                             </strong>
-                                                                            <small className="text-muted d-block" style={{ fontSize: "0.78rem" }}>
-                                                                                Total Machining: <strong>{formatHours(r.ActiveMachiningHours)} hrs</strong> ({formatDuration(r.ActiveMachiningMinutes)}) across {r.MachineCount} machines and {r.JobCardCount} job cards.
-                                                                            </small>
+                                                                            <small className="text-muted d-block" style={{ fontSize: "0.78rem" }}>{tr("\n                                                                                Total Machining: ")}<strong>{formatHours(r.ActiveMachiningHours)}{tr(" hrs")}</strong> ({formatDuration(r.ActiveMachiningMinutes)}{tr(") across ")}{r.MachineCount}{tr(" machines and ")}{r.JobCardCount}{tr(" job cards.\n                                                                            ")}</small>
                                                                         </div>
 
                                                                         <Nav variant="pills" activeKey={rowDetail?.activeTab || "machines"} onSelect={(k) => {
@@ -926,12 +882,11 @@ const ItemMachiningTimeReport = () => {
                                                                         }}>
                                                                             <Nav.Item>
                                                                                 <Nav.Link eventKey="machines" style={{ padding: "4px 12px", fontSize: "0.78rem" }}>
-                                                                                    <FaIndustry className="me-1" /> Machines Summary
-                                                                                </Nav.Link>
+                                                                                    <FaIndustry className="me-1" />{tr(" Machines Summary\n                                                                                ")}</Nav.Link>
                                                                             </Nav.Item>
                                                                             <Nav.Item>
                                                                                 <Nav.Link eventKey="steps" style={{ padding: "4px 12px", fontSize: "0.78rem" }}>
-                                                                                    <FaListUl className="me-1" /> Job Card Steps ({rowDetail?.data?.steps?.length || 0})
+                                                                                    <FaListUl className="me-1" />{tr(" Job Card Steps (")}{rowDetail?.data?.steps?.length || 0})
                                                                                 </Nav.Link>
                                                                             </Nav.Item>
                                                                         </Nav>
@@ -941,9 +896,7 @@ const ItemMachiningTimeReport = () => {
                                                                         {rowDetail?.loading ? (
                                                                             <div className="text-center py-4">
                                                                                 <Spinner animation="border" size="sm" variant="primary" />
-                                                                                <span className="ms-2 text-muted fw-bold" style={{ fontSize: "0.82rem" }}>
-                                                                                    Loading machine breakdown details...
-                                                                                </span>
+                                                                                <span className="ms-2 text-muted fw-bold" style={{ fontSize: "0.82rem" }}>{tr("\n                                                                                    Loading machine breakdown details...\n                                                                                ")}</span>
                                                                             </div>
                                                                         ) : rowDetail?.activeTab === "steps" ? (
                                                                             /* Steps Table */
@@ -952,16 +905,16 @@ const ItemMachiningTimeReport = () => {
                                                                                     <thead className="thead-light" style={{ backgroundColor: "#f8f9fa" }}>
                                                                                         <tr>
                                                                                             <th style={{ width: "35px" }}>#</th>
-                                                                                            <th>Job Card No</th>
-                                                                                            <th>Series</th>
-                                                                                            <th style={{ textAlign: "left" }}>Process</th>
-                                                                                            <th style={{ textAlign: "left" }}>Machine</th>
-                                                                                            <th>Operator</th>
-                                                                                            <th>Start Time</th>
-                                                                                            <th>End Time</th>
-                                                                                            <th>Pause (Min)</th>
-                                                                                            <th style={{ backgroundColor: "#eaecef" }}>Duration</th>
-                                                                                            <th>Status</th>
+                                                                                            <th>{tr("Job Card No")}</th>
+                                                                                            <th>{tr("Series")}</th>
+                                                                                            <th style={{ textAlign: "left" }}>{tr("Process")}</th>
+                                                                                            <th style={{ textAlign: "left" }}>{tr("Machine")}</th>
+                                                                                            <th>{tr("Operator")}</th>
+                                                                                            <th>{tr("Start Time")}</th>
+                                                                                            <th>{tr("End Time")}</th>
+                                                                                            <th>{tr("Pause (Min)")}</th>
+                                                                                            <th style={{ backgroundColor: "#eaecef" }}>{tr("Duration")}</th>
+                                                                                            <th>{tr("Status")}</th>
                                                                                         </tr>
                                                                                     </thead>
                                                                                     <tbody>
@@ -979,21 +932,18 @@ const ItemMachiningTimeReport = () => {
                                                                                                         formatDateTime(step.EndTime)
                                                                                                     ) : (
                                                                                                         <Badge bg="warning" text="dark" className="px-2 py-1">
-                                                                                                            <FaSpinner className="fa-spin me-1" size={8} /> Running
-                                                                                                        </Badge>
+                                                                                                            <FaSpinner className="fa-spin me-1" size={8} />{tr(" Running\n                                                                                                        ")}</Badge>
                                                                                                     )}
                                                                                                 </td>
                                                                                                 <td className="text-muted">{step.PauseMinutes || 0}</td>
-                                                                                                <td className="fw-bold text-primary">{formatHours(step.ActiveHours)} hrs</td>
+                                                                                                <td className="fw-bold text-primary">{formatHours(step.ActiveHours)}{tr(" hrs")}</td>
                                                                                                 <td>
                                                                                                     {step.IsCompleted ? (
                                                                                                         <Badge bg="success" className="px-2 py-1">
-                                                                                                            <FaCheckCircle size={8} className="me-1" /> Completed
-                                                                                                        </Badge>
+                                                                                                            <FaCheckCircle size={8} className="me-1" />{tr(" Completed\n                                                                                                        ")}</Badge>
                                                                                                     ) : (
                                                                                                         <Badge bg="warning" text="dark" className="px-2 py-1">
-                                                                                                            <FaSpinner className="fa-spin me-1" size={8} /> In Progress
-                                                                                                        </Badge>
+                                                                                                            <FaSpinner className="fa-spin me-1" size={8} />{tr(" In Progress\n                                                                                                        ")}</Badge>
                                                                                                     )}
                                                                                                 </td>
                                                                                             </tr>
@@ -1007,16 +957,16 @@ const ItemMachiningTimeReport = () => {
                                                                                 <Table size="sm" bordered hover className="mb-0 text-center align-middle" style={{ fontSize: "0.78rem" }}>
                                                                                     <thead className="thead-light" style={{ backgroundColor: "#f8f9fa" }}>
                                                                                         <tr>
-                                                                                            <th style={{ width: "90px" }}>M/C NO</th>
-                                                                                            <th style={{ textAlign: "left" }}>MACHINE NAME</th>
-                                                                                            <th>TYPE</th>
-                                                                                            <th>STEPS</th>
-                                                                                            <th>FIRST START</th>
-                                                                                            <th>LAST END</th>
-                                                                                            <th>PAUSE (MIN)</th>
-                                                                                            <th style={{ backgroundColor: "#eaecef" }}>ACTIVE TIME</th>
-                                                                                            <th style={{ width: "160px" }}>% TIME SHARE</th>
-                                                                                            <th>STATUS</th>
+                                                                                            <th style={{ width: "90px" }}>{tr("M/C NO")}</th>
+                                                                                            <th style={{ textAlign: "left" }}>{tr("MACHINE NAME")}</th>
+                                                                                            <th>{tr("TYPE")}</th>
+                                                                                            <th>{tr("STEPS")}</th>
+                                                                                            <th>{tr("FIRST START")}</th>
+                                                                                            <th>{tr("LAST END")}</th>
+                                                                                            <th>{tr("PAUSE (MIN)")}</th>
+                                                                                            <th style={{ backgroundColor: "#eaecef" }}>{tr("ACTIVE TIME")}</th>
+                                                                                            <th style={{ width: "160px" }}>{tr("% TIME SHARE")}</th>
+                                                                                            <th>{tr("STATUS")}</th>
                                                                                         </tr>
                                                                                     </thead>
                                                                                     <tbody>
@@ -1028,7 +978,7 @@ const ItemMachiningTimeReport = () => {
                                                                                                     <td className="text-start fw-bold text-dark">{m.MachineName}</td>
                                                                                                     <td>
                                                                                                         <span className="badge bg-light text-dark border">
-                                                                                                            {m.CategoryName === "W" ? "Wood" : (m.CategoryName === "M" ? "Metal" : m.CategoryName)}
+                                                                                                            {m.CategoryName === "W" ? tr("Wood") : (m.CategoryName === "M" ? "Metal" : m.CategoryName)}
                                                                                                         </span>
                                                                                                     </td>
                                                                                                     <td>{m.CompletedStepCount} / {m.StepCount}</td>
@@ -1036,8 +986,7 @@ const ItemMachiningTimeReport = () => {
                                                                                                     <td>{formatDateTime(m.LastEndTime)}</td>
                                                                                                     <td className="text-muted">{m.TotalPauseMinutes}</td>
                                                                                                     <td className="fw-bold text-primary">
-                                                                                                        {formatHours(m.ActiveMachiningHours)} hrs
-                                                                                                    </td>
+                                                                                                        {formatHours(m.ActiveMachiningHours)}{tr(" hrs\n                                                                                                    ")}</td>
                                                                                                     <td>
                                                                                                         <div className="d-flex align-items-center gap-1 justify-content-center">
                                                                                                             <ProgressBar now={pct} variant="primary" style={{ height: "6px", width: "90px" }} />
@@ -1047,12 +996,10 @@ const ItemMachiningTimeReport = () => {
                                                                                                     <td>
                                                                                                         {m.Status === "COMPLETED" ? (
                                                                                                             <Badge bg="success" className="px-2 py-1">
-                                                                                                                <FaCheckCircle size={8} className="me-1" /> Completed
-                                                                                                            </Badge>
+                                                                                                                <FaCheckCircle size={8} className="me-1" />{tr(" Completed\n                                                                                                            ")}</Badge>
                                                                                                         ) : (
                                                                                                             <Badge bg="warning" text="dark" className="px-2 py-1">
-                                                                                                                <FaSpinner className="fa-spin me-1" size={8} /> In Progress
-                                                                                                            </Badge>
+                                                                                                                <FaSpinner className="fa-spin me-1" size={8} />{tr(" In Progress\n                                                                                                            ")}</Badge>
                                                                                                         )}
                                                                                                     </td>
                                                                                                 </tr>
@@ -1073,10 +1020,10 @@ const ItemMachiningTimeReport = () => {
                                     </tbody>
                                     <tfoot className="table-light border-top">
                                         <tr style={{ fontWeight: 700, fontSize: "0.82rem" }}>
-                                            <td colSpan={5} className="text-end pe-3">TOTAL SUMMARY:</td>
+                                            <td colSpan={5} className="text-end pe-3">{tr("TOTAL SUMMARY:")}</td>
                                             <td>{kpiSummary.totalUnits}</td>
                                             <td colSpan={5}></td>
-                                            <td className="text-primary">{kpiSummary.totalActiveHours} hrs</td>
+                                            <td className="text-primary">{kpiSummary.totalActiveHours}{tr(" hrs")}</td>
                                             <td colSpan={2}></td>
                                         </tr>
                                     </tfoot>

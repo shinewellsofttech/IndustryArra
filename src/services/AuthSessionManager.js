@@ -1,4 +1,5 @@
 import swal from "sweetalert";
+import i18n from "../i18n";
 import { getAuthToken, isJwtExpired, isAuthEndpoint } from "./jwtHelper";
 
 const LOGOUT_ACTION = '[Logout action] logout action';
@@ -48,11 +49,11 @@ export const handleSessionExpired = (reason = "Session Expired") => {
 
   // 3. User feedback via SweetAlert
   swal({
-    title: "Session Expired",
-    text: "Aapka session expire ho chuka hai ya authentication invalid hai. Kripya dobara login karein.",
+    title: i18n.t("auth:sessionExpiredTitle"),
+    text: i18n.t("auth:sessionExpiredText"),
     icon: "warning",
     button: {
-      text: "Login Karein",
+      text: i18n.t("auth:loginAgainBtn"),
       closeModal: true,
     },
     closeOnClickOutside: false,

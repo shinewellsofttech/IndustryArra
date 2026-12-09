@@ -8,6 +8,8 @@ import Select from "react-select";
 import { API_WEB_URLS } from "../../constants/constAPI";
 import { Fn_AddEditData, Fn_DisplayData, Fn_FillListData } from "../../store/Functions";
 import { Button, FormControl } from "react-bootstrap";
+import { useTranslation } from "react-i18next";
+import { tr } from "../../i18n/phraseTranslator";
 
 const ContainerMasterSchema = Yup.object().shape({
   InspectionDate: Yup.date().required("Inspection Date is required"),
@@ -19,6 +21,7 @@ const ContainerMasterSchema = Yup.object().shape({
 });
 
 const AddEdit_ContainerMaster = () => {
+  useTranslation();
   const [state, setState] = useState({
     id: 0,
     FillArray: [],
@@ -351,7 +354,7 @@ const AddEdit_ContainerMaster = () => {
 
   const handleSubmit = async () => {
     if (!validateAllRows()) {
-      alert("Please fix validation errors before submitting.");
+      alert(tr("Please fix validation errors before submitting."));
       return;
     }
 
@@ -394,12 +397,12 @@ const AddEdit_ContainerMaster = () => {
 			"/ContainerMaster"
 		  );
       
-      alert("All records saved successfully!");
+      alert(tr("All records saved successfully!"));
       navigate("/ContainerMaster");
       
     } catch (error) {
       console.error("Error submitting form:", error);
-      alert("An error occurred while submitting the form. Please try again.");
+      alert(tr("An error occurred while submitting the form. Please try again."));
     }
   };
 
@@ -446,7 +449,7 @@ const AddEdit_ContainerMaster = () => {
                 accentColor: '#374151'
               }}
             />
-            <span>IsTikamoon</span>
+            <span>{tr("IsTikamoon")}</span>
           </label>
           {isTikamoon && (
             <div style={{ 
@@ -455,9 +458,7 @@ const AddEdit_ContainerMaster = () => {
               color: '#6b7280',
               fontStyle: 'italic',
               paddingLeft: '30px'
-            }}>
-              ℹ️ IsTikamoon mode: Contract No is not mandatory.
-            </div>
+            }}>{tr("\n              ℹ️ IsTikamoon mode: Contract No is not mandatory.\n            ")}</div>
           )}
         </div>
 
@@ -473,7 +474,7 @@ const AddEdit_ContainerMaster = () => {
                 <button
                   onClick={addGridRow}
                   style={{...styles.button, ...styles.addButton}}
-                  title="Add New Row (Enter to auto-add)"
+                  title={tr("Add New Row (Enter to auto-add)")}
                 >
                   +
                 </button>
@@ -484,30 +485,16 @@ const AddEdit_ContainerMaster = () => {
                   <table className="table mb-0" style={{ fontSize: '14px' }}>
                     <thead>
                       <tr>
-                        <th style={{...styles.tableHeader, minWidth: '160px'}}>
-                          📅 Inspection Date {isSampleContainer ? '' : '*'}
+                        <th style={{...styles.tableHeader, minWidth: '160px'}}>{tr("\n                          📅 Inspection Date ")}{isSampleContainer ? '' : '*'}
                         </th>
-                        <th style={{...styles.tableHeader, minWidth: '180px'}}>
-                          📦 ShipmentNo *
+                        <th style={{...styles.tableHeader, minWidth: '180px'}}>{tr("\n                          📦 ShipmentNo *\n                        ")}</th>
+                        <th style={{...styles.tableHeader, minWidth: '180px'}}>{tr("\n                          🏷️ Item Name *\n                        ")}</th>
+                        <th style={{...styles.tableHeader, minWidth: '120px'}}>{tr("\n                          📊 Shipment Qty\n                        ")}</th>
+                        <th style={{...styles.tableHeader, minWidth: '120px'}}>{tr("\n                          🔢 Quantity *\n                        ")}</th>
+                        <th style={{...styles.tableHeader, minWidth: '160px'}}>{tr("\n                          📋 Job Card Initial\n                        ")}</th>
+                        <th style={{...styles.tableHeader, minWidth: '160px'}}>{tr("\n                          📄 Contract No ")}{isSampleContainer || isTikamoon ? '' : '*'}
                         </th>
-                        <th style={{...styles.tableHeader, minWidth: '180px'}}>
-                          🏷️ Item Name *
-                        </th>
-                        <th style={{...styles.tableHeader, minWidth: '120px'}}>
-                          📊 Shipment Qty
-                        </th>
-                        <th style={{...styles.tableHeader, minWidth: '120px'}}>
-                          🔢 Quantity *
-                        </th>
-                        <th style={{...styles.tableHeader, minWidth: '160px'}}>
-                          📋 Job Card Initial
-                        </th>
-                        <th style={{...styles.tableHeader, minWidth: '160px'}}>
-                          📄 Contract No {isSampleContainer || isTikamoon ? '' : '*'}
-                        </th>
-                        <th style={{...styles.tableHeader, minWidth: '100px'}}>
-                          ⚡ Actions
-                        </th>
+                        <th style={{...styles.tableHeader, minWidth: '100px'}}>{tr("\n                          ⚡ Actions\n                        ")}</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -545,7 +532,7 @@ const AddEdit_ContainerMaster = () => {
                                 ...(errors[index]?.ContainerNumber ? styles.inputError : {}),
                                 ...(focusedCell.row === index && focusedCell.col === 1 ? styles.inputFocused : {})
                               }}
-                              placeholder="Enter shipment no"
+                              placeholder={tr("Enter shipment no")}
                             />
                             {errors[index]?.ContainerNumber && (
                               <small style={{ color: '#ef4444', fontSize: '12px', marginTop: '4px', display: 'block' }}>
@@ -567,7 +554,7 @@ const AddEdit_ContainerMaster = () => {
                               }
                               onKeyDown={(e) => handleKeyDown(e, index, 2)}
                               options={itemOptions}
-                              placeholder="Select Item Name"
+                              placeholder={tr("Select Item Name")}
                               isSearchable
                               isClearable
                               menuPortalTarget={typeof document !== "undefined" ? document.body : null}
@@ -611,7 +598,7 @@ const AddEdit_ContainerMaster = () => {
                                 ...(errors[index]?.ShipmentQty ? styles.inputError : {}),
                                 ...(focusedCell.row === index && focusedCell.col === 3 ? styles.inputFocused : {})
                               }}
-                              placeholder="Enter shipment quantity"
+                              placeholder={tr("Enter shipment quantity")}
                             />
                             {errors[index]?.ShipmentQty && (
                               <small style={{ color: '#ef4444', fontSize: '12px', marginTop: '4px', display: 'block' }}>
@@ -632,7 +619,7 @@ const AddEdit_ContainerMaster = () => {
                                 ...(errors[index]?.Quantity ? styles.inputError : {}),
                                 ...(focusedCell.row === index && focusedCell.col === 4 ? styles.inputFocused : {})
                               }}
-                              placeholder="Enter quantity"
+                              placeholder={tr("Enter quantity")}
                             />
                             {errors[index]?.Quantity && (
                               <small style={{ color: '#ef4444', fontSize: '12px', marginTop: '4px', display: 'block' }}>
@@ -653,7 +640,7 @@ const AddEdit_ContainerMaster = () => {
                                 ...(errors[index]?.JobCardInitial ? styles.inputError : {}),
                                 ...(focusedCell.row === index && focusedCell.col === 4 ? styles.inputFocused : {})
                               }}
-                              placeholder="Enter initials"
+                              placeholder={tr("Enter initials")}
                             />
                             {errors[index]?.JobCardInitial && (
                               <small style={{ color: '#ef4444', fontSize: '12px', marginTop: '4px', display: 'block' }}>
@@ -674,7 +661,7 @@ const AddEdit_ContainerMaster = () => {
                                 ...(errors[index]?.ContractNo ? styles.inputError : {}),
                                 ...(focusedCell.row === index && focusedCell.col === 5 ? styles.inputFocused : {})
                               }}
-                              placeholder="Enter contract number"
+                              placeholder={tr("Enter contract number")}
                             />
                             {errors[index]?.ContractNo && (
                               <small style={{ color: '#ef4444', fontSize: '12px', marginTop: '4px', display: 'block' }}>
@@ -688,7 +675,7 @@ const AddEdit_ContainerMaster = () => {
                               <button
                                 onClick={addGridRow}
                                 style={{...styles.button, ...styles.addButton}}
-                                title="Add New Row"
+                                title={tr("Add New Row")}
                               >
                                 +
                               </button>
@@ -701,7 +688,7 @@ const AddEdit_ContainerMaster = () => {
                                   opacity: gridData.length === 1 ? 0.5 : 1,
                                   cursor: gridData.length === 1 ? 'not-allowed' : 'pointer'
                                 }}
-                                title="Delete Row"
+                                title={tr("Delete Row")}
                               >
                                 🗑️
                               </button>
@@ -745,7 +732,7 @@ const AddEdit_ContainerMaster = () => {
                         accentColor: '#374151'
                       }}
                     />
-                    <span>Sample Container</span>
+                    <span>{tr("Sample Container")}</span>
                   </label>
                   {isSampleContainer && (
                     <div style={{ 
@@ -754,9 +741,7 @@ const AddEdit_ContainerMaster = () => {
                       color: '#6b7280',
                       fontStyle: 'italic',
                       paddingLeft: '28px'
-                    }}>
-                      ℹ️ Sample Container mode: Only Container Number, Item Name, and Quantity are required.
-                    </div>
+                    }}>{tr("\n                      ℹ️ Sample Container mode: Only Container Number, Item Name, and Quantity are required.\n                    ")}</div>
                   )}
                 </div>
                 
@@ -769,15 +754,11 @@ const AddEdit_ContainerMaster = () => {
                     <button
                       onClick={handleSubmit}
                       style={{...styles.button, ...styles.submitButton}}
-                    >
-                      💾 Submit All Records
-                    </button>
+                    >{tr("\n                      💾 Submit All Records\n                    ")}</button>
                     <button
                       onClick={() => navigate("/ContainerMaster")}
                       style={{...styles.button, ...styles.cancelButton}}
-                    >
-                      ❌ Cancel
-                    </button>
+                    >{tr("\n                      ❌ Cancel\n                    ")}</button>
                   </div>
                   
                                       <div style={{ 
@@ -787,8 +768,7 @@ const AddEdit_ContainerMaster = () => {
                       color: '#6b7280',
                       fontStyle: 'italic'
                     }}>
-                    💡 <strong>Pro Tip:</strong> Use Enter to move to next field, Arrow keys to navigate, Enter at last field auto-adds new row
-                  </div>
+                    💡 <strong>{tr("Pro Tip:")}</strong>{tr(" Use Enter to move to next field, Arrow keys to navigate, Enter at last field auto-adds new row\n                  ")}</div>
                 </div>
               </div>
             </div>

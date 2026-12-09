@@ -6,6 +6,8 @@ import * as Yup from "yup";
 import { Fn_AddEditData, Fn_DisplayData, Fn_FillListData } from "../../store/Functions";
 import { useDispatch } from "react-redux";
 import { API_WEB_URLS } from "../../constants/constAPI";
+import { useTranslation } from "react-i18next";
+import { tr } from "../../i18n/phraseTranslator";
 
 
 
@@ -15,6 +17,7 @@ const ValidationSchema = Yup.object().shape({
 });
 
 const AddEdit_CategoryMaster = () => {
+  useTranslation();
   const [state, setState] = useState({
     id: 0,
     formData: {
@@ -67,7 +70,7 @@ const AddEdit_CategoryMaster = () => {
       )
     } catch (error) {
       console.error("Error submitting form:", error);
-      alert("An error occurred while submitting the form. Please try again.");
+      alert(tr("An error occurred while submitting the form. Please try again."));
     }
   };
 
@@ -108,7 +111,7 @@ const AddEdit_CategoryMaster = () => {
                   }) => (
                     <form onSubmit={handleSubmit}>
                       <div className="form-group mb-3">
-                        <label className="text-label">Full Name *</label>
+                        <label className="text-label">{tr("Full Name *")}</label>
                         <input
                           type="text"
                           className="form-control"
@@ -122,7 +125,7 @@ const AddEdit_CategoryMaster = () => {
                         )}
                       </div>
                       <div className="form-group mb-3">
-                        <label className="text-label">Name *</label>
+                        <label className="text-label">{tr("Name *")}</label>
                         <input
                           type="text"
                           className="form-control"
@@ -140,12 +143,8 @@ const AddEdit_CategoryMaster = () => {
                         type="submit"
                         className="btn me-2 btn-primary"
                         disabled={isSubmitting}
-                      >
-                        Submit
-                      </button>
-                      <button type="button" className="btn btn-danger light">
-                        Cancel
-                      </button>
+                      >{tr("\n                        Submit\n                      ")}</button>
+                      <button type="button" className="btn btn-danger light">{tr("\n                        Cancel\n                      ")}</button>
                     </form>
                   )}
                 </Formik>

@@ -20,6 +20,9 @@ import {
 import { API_WEB_URLS } from "../../constants/constAPI";
 import { ThemeContext } from "../../context/ThemeContext";
 import usePagePermissions from "../../helpers/usePagePermissions";
+import { useTranslation } from "react-i18next";
+import { tr } from "../../i18n/phraseTranslator";
+import { translateMachineName, translateCategory } from "../../i18n/dynamicTranslator";
 
 const toDateInputStr = (d) => {
   if (!d) return "";
@@ -49,6 +52,8 @@ const SWITCH_TYPE_META = {
 };
 
 const MachineSwitchReport = () => {
+  const { i18n } = useTranslation();
+  const lang = i18n.language;
   const { background } = useContext(ThemeContext) || {};
   const isDark = background?.value === "dark" || document.body?.getAttribute("data-theme-version") === "dark";
   const { canExport } = usePagePermissions("MachineSwitchReport");
@@ -222,11 +227,11 @@ const MachineSwitchReport = () => {
     const activeMachines = (machineBreakdown || []).filter(
       (m) => (m.ReplacedCount || 0) + (m.StartedInsteadCount || 0) + (m.SkippedCount || 0) > 0
     );
-    const categories = activeMachines.map((m) => m.MachineName);
+    const categories = activeMachines.map((m) => translateMachineName(m.MachineName, lang));
     const series = [
-      { name: "Auto-Switch Started Here", data: activeMachines.map((m) => Number(m.StartedInsteadCount || 0)) },
-      { name: "Planned Replaced", data: activeMachines.map((m) => Number(m.ReplacedCount || 0)) },
-      { name: "Skipped in Sequence", data: activeMachines.map((m) => Number(m.SkippedCount || 0)) },
+      { name: tr("Auto-Switch Started Here", lang), data: activeMachines.map((m) => Number(m.StartedInsteadCount || 0)) },
+      { name: tr("Planned Replaced", lang), data: activeMachines.map((m) => Number(m.ReplacedCount || 0)) },
+      { name: tr("Skipped in Sequence", lang), data: activeMachines.map((m) => Number(m.SkippedCount || 0)) },
     ];
     const options = {
       chart: { type: "bar", toolbar: { show: false }, background: "transparent", foreColor: palette.axisText, animations: { enabled: false } },
@@ -247,7 +252,7 @@ const MachineSwitchReport = () => {
         labels: { rotate: -22, trim: true, style: { colors: palette.axisText, fontSize: "11px", fontWeight: 600 } },
       },
       yaxis: {
-        title: { text: "Deviation Count", style: { color: palette.axisText, fontSize: "11px", fontWeight: 700 } },
+        title: { text: tr("Deviation Count", lang), style: { color: palette.axisText, fontSize: "11px", fontWeight: 700 } },
         axisBorder: { show: true, color: palette.axisLine, width: 1.5 },
         axisTicks: { show: true, color: palette.axisLine },
         labels: { style: { colors: palette.axisText, fontSize: "11px" }, formatter: (v) => Math.round(v) },
@@ -263,15 +268,15 @@ const MachineSwitchReport = () => {
       tooltip: { theme: isDark ? "dark" : "light" },
     };
     return { series, options, hasData: activeMachines.length > 0 };
-  }, [machineBreakdown, palette, isDark]);
+  }, [machineBreakdown, palette, isDark, lang]);
 
   // Sharp Theme-Aware Chart 2: Switch Type & Missed Steps Breakdown (Horizontal Bar)
   const switchTypeChartConfig = useMemo(() => {
     const items = (switchTypeBreakdown || []).filter((s) => Number(s.EventCount || 0) > 0);
-    const categories = items.map((s) => SWITCH_TYPE_META[s.SwitchType]?.short || s.SwitchType);
+    const categories = items.map((s) => tr(SWITCH_TYPE_META[s.SwitchType]?.short || s.SwitchType, lang));
     const series = [
-      { name: "Switch / Skip Events", data: items.map((s) => Number(s.EventCount || 0)) },
-      { name: "Skipped Sequence Steps", data: items.map((s) => Number(s.MissedSteps || 0)) },
+      { name: tr("Switch / Skip Events", lang), data: items.map((s) => Number(s.EventCount || 0)) },
+      { name: tr("Skipped Sequence Steps", lang), data: items.map((s) => Number(s.MissedSteps || 0)) },
     ];
     const options = {
       chart: { type: "bar", toolbar: { show: false }, background: "transparent", foreColor: palette.axisText, animations: { enabled: false } },
@@ -286,7 +291,7 @@ const MachineSwitchReport = () => {
       },
       xaxis: {
         categories,
-        title: { text: "Count", style: { color: palette.axisText, fontSize: "11px", fontWeight: 700 } },
+        title: { text: tr("Count", lang), style: { color: palette.axisText, fontSize: "11px", fontWeight: 700 } },
         axisBorder: { show: true, color: palette.axisLine },
         axisTicks: { show: true, color: palette.axisLine },
         labels: { style: { colors: palette.axisText, fontSize: "11px" }, formatter: (v) => Math.round(v) },
@@ -306,7 +311,7 @@ const MachineSwitchReport = () => {
       tooltip: { theme: isDark ? "dark" : "light" },
     };
     return { series, options, hasData: items.length > 0 };
-  }, [switchTypeBreakdown, palette, isDark]);
+  }, [switchTypeBreakdown, palette, isDark, lang]);
 
   const inputStyle = {
     backgroundColor: palette.inputBg,
@@ -322,25 +327,20 @@ const MachineSwitchReport = () => {
       <div className="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
         <div>
           <h4 className="mb-0 d-flex align-items-center gap-2" style={{ color: palette.text, fontWeight: 800, fontSize: "1.1rem" }}>
-            <FaExchangeAlt style={{ color: "#f59e0b" }} />
-            Machine Switch &amp; Sequence Deviation Report
-          </h4>
-          <div style={{ fontSize: "11.5px", color: palette.subText }}>
-            Tracks direct alternate-machine starts, skipped sequence steps, runtime duration &amp; historical manual swaps
-          </div>
+            <FaExchangeAlt style={{ color: "#f59e0b" }} />{tr("\n            Machine Switch & Sequence Deviation Report\n          ")}</h4>
+          <div style={{ fontSize: "11.5px", color: palette.subText }}>{tr("\n            Tracks direct alternate-machine starts, skipped sequence steps, runtime duration & historical manual swaps\n          ")}</div>
         </div>
         <div className="d-flex align-items-center gap-2 flex-wrap">
           {["TODAY", "7D", "30D", "ALL"].map((p) => (
             <Button key={p} size="sm" variant="outline-secondary" onClick={() => applyQuickRange(p)} style={{ fontSize: "11px", fontWeight: 700, borderRadius: "4px", color: palette.text, borderColor: palette.border }}>
-              {p === "ALL" ? "All Time" : p}
+              {p === "ALL" ? tr("All Time") : p}
             </Button>
           ))}
           <Button size="sm" variant="primary" onClick={() => fetchReport()} disabled={loading} style={{ fontSize: "11.5px", fontWeight: 700, borderRadius: "4px" }}>
-            <FaSync className={loading ? "fa-spin mr-1" : "mr-1"} /> Refresh
-          </Button>
+            <FaSync className={loading ? "fa-spin mr-1" : "mr-1"} />{tr(" Refresh\n          ")}</Button>
           {canExport !== false && (
             <Button size="sm" variant="success" onClick={handleExportExcel} disabled={rows.length === 0} style={{ fontSize: "11.5px", fontWeight: 700, borderRadius: "4px" }}>
-              <FaFileExcel className="mr-1" /> Excel ({rows.length})
+              <FaFileExcel className="mr-1" />{tr(" Excel (")}{rows.length})
             </Button>
           )}
         </div>
@@ -377,7 +377,7 @@ const MachineSwitchReport = () => {
             }}
           >
             <span style={{ fontSize: "11px", fontWeight: 700, color: palette.subText, textTransform: "uppercase" }}>
-              {kpi.label}
+              {tr(kpi.label)}
             </span>
             <span style={{ fontSize: "16px", fontWeight: 800, color: palette.text }}>
               {kpi.value}
@@ -391,53 +391,53 @@ const MachineSwitchReport = () => {
         <Card.Body style={{ padding: "10px 12px" }}>
           <div className="row g-2 align-items-end">
             <div className="col-6 col-md-2">
-              <Form.Label style={{ fontSize: "10.5px", fontWeight: 700, color: palette.subText, marginBottom: 2 }}>From Date</Form.Label>
+              <Form.Label style={{ fontSize: "10.5px", fontWeight: 700, color: palette.subText, marginBottom: 2 }}>{tr("From Date")}</Form.Label>
               <Form.Control type="date" size="sm" style={inputStyle} value={fromDate} onChange={(e) => setFromDate(e.target.value)} />
             </div>
             <div className="col-6 col-md-2">
-              <Form.Label style={{ fontSize: "10.5px", fontWeight: 700, color: palette.subText, marginBottom: 2 }}>To Date</Form.Label>
+              <Form.Label style={{ fontSize: "10.5px", fontWeight: 700, color: palette.subText, marginBottom: 2 }}>{tr("To Date")}</Form.Label>
               <Form.Control type="date" size="sm" style={inputStyle} value={toDate} onChange={(e) => setToDate(e.target.value)} />
             </div>
             <div className="col-6 col-md-2">
-              <Form.Label style={{ fontSize: "10.5px", fontWeight: 700, color: palette.subText, marginBottom: 2 }}>Switch Type</Form.Label>
+              <Form.Label style={{ fontSize: "10.5px", fontWeight: 700, color: palette.subText, marginBottom: 2 }}>{tr("Switch Type")}</Form.Label>
               <Form.Select size="sm" style={inputStyle} value={switchType} onChange={(e) => setSwitchType(e.target.value)}>
-                <option value="">All Switch Types</option>
-                <option value="ALTERNATE_MACHINE">Auto-Switch (Alt M/C)</option>
-                <option value="SEQUENCE_SKIP">Sequence Skip</option>
-                <option value="MANUAL_SWAP">Manual Swap (Legacy)</option>
+                <option value="">{tr("All Switch Types")}</option>
+                <option value="ALTERNATE_MACHINE">{tr("Auto-Switch (Alt M/C)")}</option>
+                <option value="SEQUENCE_SKIP">{tr("Sequence Skip")}</option>
+                <option value="MANUAL_SWAP">{tr("Manual Swap (Legacy)")}</option>
               </Form.Select>
             </div>
             <div className="col-6 col-md-2">
-              <Form.Label style={{ fontSize: "10.5px", fontWeight: 700, color: palette.subText, marginBottom: 2 }}>Container</Form.Label>
+              <Form.Label style={{ fontSize: "10.5px", fontWeight: 700, color: palette.subText, marginBottom: 2 }}>{tr("Container")}</Form.Label>
               <Form.Select size="sm" style={inputStyle} value={containerId} onChange={(e) => setContainerId(e.target.value)}>
-                <option value="">All Containers</option>
+                <option value="">{tr("All Containers")}</option>
                 {(filterOptions.Containers || []).map((c) => (
                   <option key={c.Id} value={c.Id}>{c.ContainerNumber}</option>
                 ))}
               </Form.Select>
             </div>
             <div className="col-6 col-md-2">
-              <Form.Label style={{ fontSize: "10.5px", fontWeight: 700, color: palette.subText, marginBottom: 2 }}>Category</Form.Label>
+              <Form.Label style={{ fontSize: "10.5px", fontWeight: 700, color: palette.subText, marginBottom: 2 }}>{tr("Category")}</Form.Label>
               <Form.Select size="sm" style={inputStyle} value={categoryId} onChange={(e) => setCategoryId(e.target.value)}>
-                <option value="">All Categories</option>
+                <option value="">{tr("All Categories")}</option>
                 {(filterOptions.Categories || []).map((c) => (
                   <option key={c.Id} value={c.Id}>{c.FullName || c.Name}</option>
                 ))}
               </Form.Select>
             </div>
             <div className="col-6 col-md-2">
-              <Form.Label style={{ fontSize: "10.5px", fontWeight: 700, color: palette.subText, marginBottom: 2 }}>Planned Machine</Form.Label>
+              <Form.Label style={{ fontSize: "10.5px", fontWeight: 700, color: palette.subText, marginBottom: 2 }}>{tr("Planned Machine")}</Form.Label>
               <Form.Select size="sm" style={inputStyle} value={oldMachineId} onChange={(e) => setOldMachineId(e.target.value)}>
-                <option value="">All Planned M/C</option>
+                <option value="">{tr("All Planned M/C")}</option>
                 {(filterOptions.Machines || []).map((m) => (
                   <option key={m.Id} value={m.Id}>{m.Name}</option>
                 ))}
               </Form.Select>
             </div>
             <div className="col-6 col-md-2 mt-2">
-              <Form.Label style={{ fontSize: "10.5px", fontWeight: 700, color: palette.subText, marginBottom: 2 }}>Actual Started M/C</Form.Label>
+              <Form.Label style={{ fontSize: "10.5px", fontWeight: 700, color: palette.subText, marginBottom: 2 }}>{tr("Actual Started M/C")}</Form.Label>
               <Form.Select size="sm" style={inputStyle} value={newMachineId} onChange={(e) => setNewMachineId(e.target.value)}>
-                <option value="">All Actual M/C</option>
+                <option value="">{tr("All Actual M/C")}</option>
                 {(filterOptions.Machines || []).map((m) => (
                   <option key={m.Id} value={m.Id}>{m.Name}</option>
                 ))}
@@ -445,12 +445,11 @@ const MachineSwitchReport = () => {
             </div>
             <div className="col-8 col-md-8 mt-2">
               <Form.Label style={{ fontSize: "10.5px", fontWeight: 700, color: palette.subText, marginBottom: 2 }}>
-                <FaSearch className="mr-1" /> Search (Job Card / Container / Item / Component / Skipped Machine)
-              </Form.Label>
+                <FaSearch className="mr-1" />{tr(" Search (Job Card / Container / Item / Component / Skipped Machine)\n              ")}</Form.Label>
               <Form.Control
                 type="text"
                 size="sm"
-                placeholder="Type Job Card (e.g. B731/W14), component, or machine..."
+                placeholder={tr("Type Job Card (e.g. B731/W14), component, or machine...")}
                 style={inputStyle}
                 value={searchText}
                 onChange={(e) => setSearchText(e.target.value)}
@@ -458,9 +457,8 @@ const MachineSwitchReport = () => {
             </div>
             <div className="col-4 col-md-2 mt-2 d-flex gap-1">
               <Button size="sm" variant="info" className="w-100" onClick={() => fetchReport()} style={{ fontSize: "11.5px", fontWeight: 700, borderRadius: "4px" }}>
-                <FaFilter className="mr-1" /> Apply
-              </Button>
-              <Button size="sm" variant="outline-secondary" onClick={handleReset} style={{ fontSize: "11.5px", fontWeight: 700, borderRadius: "4px", color: palette.text, borderColor: palette.border }} title="Reset all filters">
+                <FaFilter className="mr-1" />{tr(" Apply\n              ")}</Button>
+              <Button size="sm" variant="outline-secondary" onClick={handleReset} style={{ fontSize: "11.5px", fontWeight: 700, borderRadius: "4px", color: palette.text, borderColor: palette.border }} title={tr("Reset all filters")}>
                 <FaUndo />
               </Button>
             </div>
@@ -479,17 +477,13 @@ const MachineSwitchReport = () => {
         <div className="col-12 col-lg-7">
           <Card style={{ backgroundColor: palette.cardBg, border: `1px solid ${palette.border}`, borderRadius: "4px" }}>
             <Card.Header style={{ backgroundColor: "transparent", borderBottom: `1px solid ${palette.border}`, padding: "8px 12px" }}>
-              <span style={{ fontSize: "12px", fontWeight: 800, color: palette.text }}>
-                Machine Deviation Impact (Started Instead vs Planned Replaced vs Skipped)
-              </span>
+              <span style={{ fontSize: "12px", fontWeight: 800, color: palette.text }}>{tr("\n                Machine Deviation Impact (Started Instead vs Planned Replaced vs Skipped)\n              ")}</span>
             </Card.Header>
             <Card.Body style={{ padding: "6px 10px" }}>
               {machineChartConfig.hasData ? (
                 <ReactApexChart options={machineChartConfig.options} series={machineChartConfig.series} type="bar" height={240} />
               ) : (
-                <div style={{ height: 240, display: "flex", alignItems: "center", justifyContent: "center", color: palette.subText, fontSize: "12px" }}>
-                  No machine deviations in selected filter range
-                </div>
+                <div style={{ height: 240, display: "flex", alignItems: "center", justifyContent: "center", color: palette.subText, fontSize: "12px" }}>{tr("\n                  No machine deviations in selected filter range\n                ")}</div>
               )}
             </Card.Body>
           </Card>
@@ -498,17 +492,13 @@ const MachineSwitchReport = () => {
         <div className="col-12 col-lg-5">
           <Card style={{ backgroundColor: palette.cardBg, border: `1px solid ${palette.border}`, borderRadius: "4px" }}>
             <Card.Header style={{ backgroundColor: "transparent", borderBottom: `1px solid ${palette.border}`, padding: "8px 12px" }}>
-              <span style={{ fontSize: "12px", fontWeight: 800, color: palette.text }}>
-                Switch Type Distribution &amp; Skipped Steps
-              </span>
+              <span style={{ fontSize: "12px", fontWeight: 800, color: palette.text }}>{tr("\n                Switch Type Distribution & Skipped Steps\n              ")}</span>
             </Card.Header>
             <Card.Body style={{ padding: "6px 10px" }}>
               {switchTypeChartConfig.hasData ? (
                 <ReactApexChart options={switchTypeChartConfig.options} series={switchTypeChartConfig.series} type="bar" height={240} />
               ) : (
-                <div style={{ height: 240, display: "flex", alignItems: "center", justifyContent: "center", color: palette.subText, fontSize: "12px" }}>
-                  No switch type data in selected filter range
-                </div>
+                <div style={{ height: 240, display: "flex", alignItems: "center", justifyContent: "center", color: palette.subText, fontSize: "12px" }}>{tr("\n                  No switch type data in selected filter range\n                ")}</div>
               )}
             </Card.Body>
           </Card>
@@ -518,8 +508,7 @@ const MachineSwitchReport = () => {
       {/* Dense Deviation Audit Table */}
       <Card style={{ backgroundColor: palette.cardBg, border: `1px solid ${palette.border}`, borderRadius: "4px" }}>
         <Card.Header className="d-flex justify-content-between align-items-center" style={{ backgroundColor: "transparent", borderBottom: `1px solid ${palette.border}`, padding: "8px 12px" }}>
-          <span style={{ fontSize: "12.5px", fontWeight: 800, color: palette.text }}>
-            Deviation Audit Trail ({rows.length} record{rows.length !== 1 ? "s" : ""})
+          <span style={{ fontSize: "12.5px", fontWeight: 800, color: palette.text }}>{tr("\n            Deviation Audit Trail (")}{rows.length}{tr(" record")}{rows.length !== 1 ? "s" : ""})
           </span>
           {loading && <Spinner animation="border" size="sm" />}
         </Card.Header>
@@ -527,22 +516,20 @@ const MachineSwitchReport = () => {
           <Table responsive size="sm" className="mb-0" style={{ color: palette.text, fontSize: "12px", borderColor: palette.border }}>
             <thead style={{ position: "sticky", top: 0, zIndex: 2, backgroundColor: isDark ? "#0f172a" : "#f1f5f9", borderBottom: `2px solid ${palette.border}` }}>
               <tr style={{ fontSize: "11px", textTransform: "uppercase", color: palette.subText }}>
-                <th style={{ padding: "8px 10px" }}>Date / Time</th>
-                <th style={{ padding: "8px 10px" }}>Job Card</th>
-                <th style={{ padding: "8px 10px" }}>Container &amp; Component</th>
-                <th style={{ padding: "8px 10px" }}>Switch Type</th>
-                <th style={{ padding: "8px 10px" }}>Planned → Actual Machine</th>
-                <th style={{ padding: "8px 10px" }}>Missed Sequence Steps</th>
-                <th style={{ padding: "8px 10px" }}>Status / Runtime</th>
-                <th style={{ padding: "8px 10px" }}>Operator</th>
+                <th style={{ padding: "8px 10px" }}>{tr("Date / Time")}</th>
+                <th style={{ padding: "8px 10px" }}>{tr("Job Card")}</th>
+                <th style={{ padding: "8px 10px" }}>{tr("Container & Component")}</th>
+                <th style={{ padding: "8px 10px" }}>{tr("Switch Type")}</th>
+                <th style={{ padding: "8px 10px" }}>{tr("Planned → Actual Machine")}</th>
+                <th style={{ padding: "8px 10px" }}>{tr("Missed Sequence Steps")}</th>
+                <th style={{ padding: "8px 10px" }}>{tr("Status / Runtime")}</th>
+                <th style={{ padding: "8px 10px" }}>{tr("Operator")}</th>
               </tr>
             </thead>
             <tbody>
               {!loading && rows.length === 0 ? (
                 <tr>
-                  <td colSpan={8} className="text-center py-4" style={{ color: palette.subText }}>
-                    No switch or sequence skip records match the current filters. Try clicking "All Time".
-                  </td>
+                  <td colSpan={8} className="text-center py-4" style={{ color: palette.subText }}>{tr("\n                    No switch or sequence skip records match the current filters. Try clicking \"All Time\".\n                  ")}</td>
                 </tr>
               ) : (
                 rows.map((r) => {
@@ -555,7 +542,7 @@ const MachineSwitchReport = () => {
                       <td style={{ padding: "7px 10px" }}>
                         <div style={{ fontWeight: 800, color: palette.text }}>{r.JobCardNo}</div>
                         <Badge bg="secondary" style={{ fontSize: "10px", fontWeight: 600 }}>
-                          {r.CategoryCode || r.CategoryName || "N/A"}
+                          {translateCategory(r.CategoryCode || r.CategoryName || "N/A")}
                         </Badge>
                       </td>
                       <td style={{ padding: "7px 10px" }}>
@@ -577,7 +564,7 @@ const MachineSwitchReport = () => {
                             border: `1px solid ${meta.color}44`,
                           }}
                         >
-                          {meta.short}
+                          {tr(meta.short)}
                         </span>
                         {r.SourceMode && r.SourceMode !== "LEGACY" && (
                           <div style={{ fontSize: "10px", color: palette.subText, marginTop: 2 }}>{r.SourceMode}</div>
@@ -586,11 +573,11 @@ const MachineSwitchReport = () => {
                       <td style={{ padding: "7px 10px" }}>
                         <div className="d-flex align-items-center gap-1 flex-wrap">
                           <span style={{ color: "#ef4444", fontWeight: 600 }}>
-                            {r.PlannedSeries ? `#${r.PlannedSeries} ` : ""}{r.OldMachineName}
+                            {r.PlannedSeries ? `#${r.PlannedSeries} ` : ""}{translateMachineName(r.OldMachineName)}
                           </span>
                           <FaArrowRight style={{ fontSize: "10px", color: palette.subText }} />
                           <span style={{ color: "#10b981", fontWeight: 700 }}>
-                            {r.ActualSeries ? `#${r.ActualSeries} ` : ""}{r.NewMachineName}
+                            {r.ActualSeries ? `#${r.ActualSeries} ` : ""}{translateMachineName(r.NewMachineName)}
                           </span>
                         </div>
                         {r.Reason && <div style={{ fontSize: "10.5px", color: palette.subText }}>{r.Reason}</div>}
@@ -599,26 +586,25 @@ const MachineSwitchReport = () => {
                         {Number(r.MissedCount || 0) > 0 ? (
                           <div>
                             <span style={{ color: "#dc2626", fontWeight: 700, fontSize: "11px" }}>
-                              <FaForward className="mr-1" /> {r.MissedCount} skipped:
-                            </span>
+                              <FaForward className="mr-1" /> {r.MissedCount}{tr(" skipped:\n                            ")}</span>
                             <div style={{ fontSize: "11px", color: palette.axisText }}>{r.MissedMachinesCsv}</div>
                           </div>
                         ) : (
-                          <span style={{ color: palette.subText, fontSize: "11px" }}>None</span>
+                          <span style={{ color: palette.subText, fontSize: "11px" }}>{tr("None")}</span>
                         )}
                       </td>
                       <td style={{ padding: "7px 10px", whiteSpace: "nowrap" }}>
                         {r.ExecutionStatus === "Completed" ? (
-                          <span style={{ color: "#16a34a", fontWeight: 700 }}><FaCheckCircle className="mr-1" /> Done</span>
+                          <span style={{ color: "#16a34a", fontWeight: 700 }}><FaCheckCircle className="mr-1" />{tr(" Done")}</span>
                         ) : r.ExecutionStatus === "Running" ? (
-                          <span style={{ color: "#d97706", fontWeight: 700 }}><FaPlayCircle className="mr-1" /> Running</span>
+                          <span style={{ color: "#d97706", fontWeight: 700 }}><FaPlayCircle className="mr-1" />{tr(" Running")}</span>
                         ) : r.ExecutionStatus === "Paused" ? (
-                          <span style={{ color: "#ea580c", fontWeight: 700 }}><FaPauseCircle className="mr-1" /> Paused</span>
+                          <span style={{ color: "#ea580c", fontWeight: 700 }}><FaPauseCircle className="mr-1" />{tr(" Paused")}</span>
                         ) : (
-                          <span style={{ color: palette.subText }}><FaClock className="mr-1" /> Planned</span>
+                          <span style={{ color: palette.subText }}><FaClock className="mr-1" />{tr(" Planned")}</span>
                         )}
                         {r.DurationMins != null && (
-                          <div style={{ fontSize: "10.5px", color: palette.subText }}>{r.DurationMins} min</div>
+                          <div style={{ fontSize: "10.5px", color: palette.subText }}>{r.DurationMins}{tr(" min")}</div>
                         )}
                       </td>
                       <td style={{ padding: "7px 10px", fontSize: "11.5px" }}>{r.ChangedByUserName || "Operator"}</td>

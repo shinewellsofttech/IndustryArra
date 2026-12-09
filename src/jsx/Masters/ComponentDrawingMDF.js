@@ -3,8 +3,11 @@ import { Fn_FillListData } from "../../store/Functions";
 import { API_WEB_URLS } from "../../constants/constAPI";
 import { useDispatch } from "react-redux";
 import { Container } from "reactstrap";
+import { useTranslation } from "react-i18next";
+import { tr } from "../../i18n/phraseTranslator";
 
 const ComponentDrawingMDF = ({ componentMasterId, ItemId }) => {
+  useTranslation();
   const [drawings, setDrawings] = useState([]);
   const [loading, setLoading] = useState(true);
   const API_URL1 = `${API_WEB_URLS.MASTER}/0/token/ComponentPhoto`;
@@ -35,7 +38,7 @@ const ComponentDrawingMDF = ({ componentMasterId, ItemId }) => {
   return (
     <Container style={{ padding: "0.5rem", border: "1px solid #cbd5e0", borderRadius: "4px", overflowX: "auto" }}>
       {loading ? (
-        "Loading..."
+        tr("Loading...")
       ) : drawings.length === 0 ? (
         "No drawings available."
       ) : (

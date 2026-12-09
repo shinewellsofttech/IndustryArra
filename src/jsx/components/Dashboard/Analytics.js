@@ -9,6 +9,8 @@ import LoyalCustomer from '../Lezato/Analytics/LoyalCustomer';
 import FavoritesTab from '../Lezato/Analytics/FavoritesTab';
 import BestSelerMenu from '../Lezato/Analytics/BestSelerMenu';
 import DailyTrending from '../Lezato/Analytics/DailyTrending';
+import { useTranslation } from "react-i18next";
+import { tr } from "../../../i18n/phraseTranslator";
 
 const dountChartBlog = [
 	{title: 'Menus Today', value: 60, number:'346',},
@@ -18,16 +20,17 @@ const dountChartBlog = [
 ];
 
 const Analytics = ()=>{
+  useTranslation();
 	const  [session, setSession] = useState('Weekly (2020)');
 	const  [session2, setSession2] = useState('Weekly (2020)');
 	return(
 		<>
 			<div className="mb-sm-4 d-flex flex-wrap align-items-center text-head">
-				<h2 className="mb-3 me-auto">Analytics</h2>
+				<h2 className="mb-3 me-auto">{tr("Analytics")}</h2>
 				<div>
 					<ol className="breadcrumb">
-						<li className="breadcrumb-item active"><Link to={"#"}>Analytics</Link></li>
-						<li className="breadcrumb-item"><Link to={"#"}>Analytics</Link></li>
+						<li className="breadcrumb-item active"><Link to={"#"}>{tr("Analytics")}</Link></li>
+						<li className="breadcrumb-item"><Link to={"#"}>{tr("Analytics")}</Link></li>
 					</ol>
 				</div>
 			</div>	
@@ -58,8 +61,8 @@ const Analytics = ()=>{
 									<div className="card">
 										<div className="card-header pb-0 border-0 mb-3 flex-wrap">
 											<div className="mb-2">
-												<h4 className="fs-20 mb-0">Sales Statistic</h4>
-												<span>Lorem ipsum dolor</span>
+												<h4 className="fs-20 mb-0">{tr("Sales Statistic")}</h4>
+												<span>{tr("Lorem ipsum dolor")}</span>
 											</div>
 											<div className="d-flex align-items-center mb-2">
 												{/* <select className="form-control style-2 default-select">
@@ -72,15 +75,9 @@ const Analytics = ()=>{
 														<i className="fas fa-chevron-down text-primary"></i>
 													</Dropdown.Toggle>
 													<Dropdown.Menu className="mt-1">
-														<Dropdown.Item className="text-black" onClick={()=>setSession('Weekly (2020)')}>
-															Weekly (2020)
-														</Dropdown.Item>
-														<Dropdown.Item className="text-black" onClick={()=>setSession('Daily (2020)')}>
-															Daily (2020)
-														</Dropdown.Item>
-														<Dropdown.Item className="text-black" onClick={()=>setSession('Yearly (2020)')}>
-															Yearly (2020)
-														</Dropdown.Item>
+														<Dropdown.Item className="text-black" onClick={()=>setSession('Weekly (2020)')}>{tr("\n\t\t\t\t\t\t\t\t\t\t\t\t\t\t\tWeekly (2020)\n\t\t\t\t\t\t\t\t\t\t\t\t\t\t")}</Dropdown.Item>
+														<Dropdown.Item className="text-black" onClick={()=>setSession('Daily (2020)')}>{tr("\n\t\t\t\t\t\t\t\t\t\t\t\t\t\t\tDaily (2020)\n\t\t\t\t\t\t\t\t\t\t\t\t\t\t")}</Dropdown.Item>
+														<Dropdown.Item className="text-black" onClick={()=>setSession('Yearly (2020)')}>{tr("\n\t\t\t\t\t\t\t\t\t\t\t\t\t\t\tYearly (2020)\n\t\t\t\t\t\t\t\t\t\t\t\t\t\t")}</Dropdown.Item>
 													</Dropdown.Menu>
 												</Dropdown>
 												
@@ -93,8 +90,8 @@ const Analytics = ()=>{
 														</svg>
 													</Dropdown.Toggle>
 													<Dropdown.Menu className="dropdown-menu dropdown-menu-right mb-2">
-														<Dropdown.Item className="dropdown-item">Details</Dropdown.Item>
-														<Dropdown.Item className="dropdown-item text-danger">Cancel</Dropdown.Item>
+														<Dropdown.Item className="dropdown-item">{tr("Details")}</Dropdown.Item>
+														<Dropdown.Item className="dropdown-item text-danger">{tr("Cancel")}</Dropdown.Item>
 													</Dropdown.Menu>
 												</Dropdown>
 											</div>
@@ -102,7 +99,7 @@ const Analytics = ()=>{
 										<div className="card-body py-0">
 											<div className="form-check toggle-switch text-end form-switch ms-4 number">
 											  <input checked className="form-check-input" type="checkbox" id="flexSwitchCheckDefault" />
-											  <label className="form-check-label" for="flexSwitchCheckDefault">Number</label>
+											  <label className="form-check-label" for="flexSwitchCheckDefault">{tr("Number")}</label>
 											</div>
 											<div id="BarCharts" className="bar-chart">
 												<StatisticApexChart />
@@ -115,23 +112,17 @@ const Analytics = ()=>{
 									<div className="card">
 										<div className="card-header border-0 flex-wrap">
 											<div className="mb-sm-0  mb-3">
-												<h4 className="fs-20">Sales Summary</h4>
-												<span>Lorem ipsum dolor sit amet, consectetur</span>
+												<h4 className="fs-20">{tr("Sales Summary")}</h4>
+												<span>{tr("Lorem ipsum dolor sit amet, consectetur")}</span>
 											</div>	
 											<Dropdown className="btn btn-outline-light  btn-rounded default-select-2">
 												<Dropdown.Toggle as="div" className="i-false text-primary">{session2}{" "} 
 													<i className="fas fa-chevron-down text-primary"></i>
 												</Dropdown.Toggle>
 												<Dropdown.Menu className="mt-1">
-													<Dropdown.Item className="text-primary" onClick={()=>setSession2('Weekly (2020)')}>
-														Weekly (2020)
-													</Dropdown.Item>
-													<Dropdown.Item className="text-primary" onClick={()=>setSession2('Daily (2020)')}>
-														Daily (2020)
-													</Dropdown.Item>
-													<Dropdown.Item className="text-primary" onClick={()=>setSession2('Yearly (2020)')}>
-														Yearly (2020)
-													</Dropdown.Item>
+													<Dropdown.Item className="text-primary" onClick={()=>setSession2('Weekly (2020)')}>{tr("\n\t\t\t\t\t\t\t\t\t\t\t\t\t\tWeekly (2020)\n\t\t\t\t\t\t\t\t\t\t\t\t\t")}</Dropdown.Item>
+													<Dropdown.Item className="text-primary" onClick={()=>setSession2('Daily (2020)')}>{tr("\n\t\t\t\t\t\t\t\t\t\t\t\t\t\tDaily (2020)\n\t\t\t\t\t\t\t\t\t\t\t\t\t")}</Dropdown.Item>
+													<Dropdown.Item className="text-primary" onClick={()=>setSession2('Yearly (2020)')}>{tr("\n\t\t\t\t\t\t\t\t\t\t\t\t\t\tYearly (2020)\n\t\t\t\t\t\t\t\t\t\t\t\t\t")}</Dropdown.Item>
 												</Dropdown.Menu>
 											</Dropdown>
 										</div>
@@ -150,7 +141,7 @@ const Analytics = ()=>{
 															</svg>
 															<div>	
 																<h4 className="mb-0 fs-24 font-w600" >63,876</h4>
-																<span>Property Sold</span>
+																<span>{tr("Property Sold")}</span>
 															</div>	
 														</div>	
 														<div className="col-6 d-flex mb-5">
@@ -159,7 +150,7 @@ const Analytics = ()=>{
 															</svg>
 															<div>	
 																<h4 className="mb-0 fs-24 font-w600" >$97,125</h4>
-																<span>Income</span>
+																<span>{tr("Income")}</span>
 															</div>	
 														</div>
 														<div className="col-6 d-flex">
@@ -168,7 +159,7 @@ const Analytics = ()=>{
 															</svg>
 															<div>	
 																<h4 className="mb-0 fs-24 font-w600" >$872,335</h4>
-																<span>Expense</span>
+																<span>{tr("Expense")}</span>
 															</div>	
 														</div>	
 														<div className="col-6 d-flex">
@@ -177,7 +168,7 @@ const Analytics = ()=>{
 															</svg>
 															<div>	
 																<h4 className="mb-0 fs-24 font-w600" >$97,125</h4>
-																<span >Property Rented</span>
+																<span >{tr("Property Rented")}</span>
 															</div>	
 														</div>
 													</div>
@@ -194,8 +185,8 @@ const Analytics = ()=>{
 									<div className="card">
 										<div className="card-header border-0">
 											<div>
-												<h4 className="fs-20">Customer Map</h4>
-												<span>Lorem ipsum dolor</span>
+												<h4 className="fs-20">{tr("Customer Map")}</h4>
+												<span>{tr("Lorem ipsum dolor")}</span>
 											</div>
 										</div>
 										<div className="card-body pb-0">

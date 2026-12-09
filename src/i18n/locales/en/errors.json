@@ -1,0 +1,4 @@
+{
+  "networkError": "Network error. Please check server connection.",
+  "unauthorized": "Session expired or unauthorized access."
+}

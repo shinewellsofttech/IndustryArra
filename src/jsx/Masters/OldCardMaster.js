@@ -19,6 +19,7 @@ import { API_WEB_URLS } from "../../constants/constAPI";
 import { Fn_AddEditData, Fn_FillListData } from "../../store/Functions";
 import { OutTable, ExcelRenderer } from "react-excel-renderer";
 import * as XLSX from "xlsx";
+import { tr } from "../../i18n/phraseTranslator";
 
 export const PageList_CardMaster = () => {
   const [State, setState] = useState({
@@ -147,9 +148,7 @@ export const PageList_CardMaster = () => {
           variant="warning"
           size="sm"
           onClick={() => btnEditOnClick(row.original.Id)}
-        >
-          Edit
-        </Button>
+        >{tr("\n          Edit\n        ")}</Button>
       ),
     },
     {
@@ -160,9 +159,7 @@ export const PageList_CardMaster = () => {
             variant="warning"
             size="sm"
             onClick={() => btnCreateJobCard(row.original.Id)}
-          >
-            Create Job Card
-          </Button>
+          >{tr("\n            Create Job Card\n          ")}</Button>
         ) : null,
     },
   ];
@@ -327,7 +324,7 @@ export const PageList_CardMaster = () => {
     
     
             } else {
-              alert("The Excel file must have at least 3 sheets!");
+              alert(tr("The Excel file must have at least 3 sheets!"));
             }
           };
     
@@ -362,7 +359,7 @@ export const PageList_CardMaster = () => {
       );
     } catch (error) {
       console.error("Error submitting form:", error);
-      alert("An error occurred while submitting the form. Please try again.");
+      alert(tr("An error occurred while submitting the form. Please try again."));
     }
   };
 
@@ -380,9 +377,7 @@ export const PageList_CardMaster = () => {
             onClick={btnAddOnClick}
             variant="success"
             className="mb-2"
-          >
-            Add New
-          </Button>
+          >{tr("\n            Add New\n          ")}</Button>
 	</Col>
 </Row>
 
@@ -396,7 +391,7 @@ export const PageList_CardMaster = () => {
             onChange={(e) => setItemMaster(e.target.value)}
             value={F_ItemMaster}
           >
-            <option value="">Select Item</option>
+            <option value="">{tr("Select Item")}</option>
             {State.FillArray.length > 0 &&
               State.FillArray.map((option) => (
                 <option key={option.Id} value={option.Id}>
@@ -420,14 +415,12 @@ export const PageList_CardMaster = () => {
             onClick={handleSaveFile}
             variant="primary"
             className="mb-2"
-          >
-            Save
-          </Button>
+          >{tr("\n            Save\n          ")}</Button>
         </Col>
       </Row>
       <div className="card">
         <div className="card-header">
-          <h4 className="card-title">Table Filtering</h4>
+          <h4 className="card-title">{tr("Table Filtering")}</h4>
         </div>
         <div className="card-body">
           <div className="table-responsive">
@@ -463,15 +456,13 @@ export const PageList_CardMaster = () => {
               </tbody>
             </table>
             <div className="d-flex justify-content-between">
-              <span>
-                Page{" "}
+              <span>{tr("\n                Page")}{" "}
                 <strong>
-                  {pageIndex + 1} of {pageOptions.length}
+                  {pageIndex + 1}{tr(" of ")}{pageOptions.length}
                 </strong>
                 {""}
               </span>
-              <span className="table-index">
-                Go to page :{" "}
+              <span className="table-index">{tr("\n                Go to page :")}{" "}
                 <input
                   type="number"
                   className="ml-2"
@@ -499,16 +490,12 @@ export const PageList_CardMaster = () => {
                   className="previous-button"
                   onClick={() => previousPage()}
                   disabled={!canPreviousPage}
-                >
-                  Previous
-                </button>
+                >{tr("\n                  Previous\n                ")}</button>
                 <button
                   className="next-button"
                   onClick={() => nextPage()}
                   disabled={!canNextPage}
-                >
-                  Next
-                </button>
+                >{tr("\n                  Next\n                ")}</button>
                 <button
                   className=" next-button"
                   onClick={() => gotoPage(pageCount - 1)}

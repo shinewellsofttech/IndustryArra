@@ -3,192 +3,83 @@ import { FaThLarge, FaFileAlt, FaChartBar } from 'react-icons/fa';
 
 // Master list of all documentation / setup menu items
 const allDocumentationItems = [
-    {
-        title: 'SHIPMENT MASTER',
-        to: 'ContainerMaster',
-    },
-    {
-        title: 'MODULE MASTER',
-        to: 'ModuleMaster',
-    },
-    {
-        title: 'USER MASTER',
-        to: 'UserMasterCrud',
-    },
-    {
-        title: 'USER ROLE',
-        to: 'UserRole',
-    },
-    {
-        title: 'PERMISSION MATRIX',
-        to: 'PermissionMatrix',
-    },
-    {
-        title: 'CATEGORYMASTER',
-        to: 'CategoryMaster',
-    },
-    {
-        title: 'ITEMMASTER',
-        to: 'ItemMaster',
-    },
-    {
-        title: 'COMPONENTMASTER',
-        to: 'componentMaster',
-    },
-    {
-        title: 'CARDMASTER',
-        to: 'CardMaster',
-    },
-    {
-        title: 'JOB CARD',
-        to: 'JobCardForm',
-    },
-    {
-        title: 'WOOD ISSUE',
-        to: 'AddWoodIssue',
-    },
-    {
-        title: 'MACHINE MASTER',
-        to: 'MachineMaster',
-    },
-    {
-        title: 'DEPARTMENT MASTER',
-        to: 'DepartmentMaster',
-    },
-    {
-        title: 'SHIFT MASTER',
-        to: 'ShiftMaster',
-    },
-    {
-        title: 'CREATE AL SLIP',
-        to: 'AddALSlip',
-    },
-    {
-        title: 'AL SLIP',
-        to: 'ALSlip',
-    },
-    {
-        title: 'ADD OTHER SLIP',
-        to: 'AddOtherSlip',
-    },
-    {
-        title: 'GLOBAL OPTIONS',
-        to: 'GlobalOptions',
-    }
+    { title: 'SHIPMENT MASTER', titleKey: 'ContainerMaster', to: 'ContainerMaster' },
+    { title: 'MODULE MASTER', titleKey: 'ModuleMaster', to: 'ModuleMaster' },
+    { title: 'USER MASTER', titleKey: 'UserMasterCrud', to: 'UserMasterCrud' },
+    { title: 'USER ROLE', titleKey: 'UserRole', to: 'UserRole' },
+    { title: 'PERMISSION MATRIX', titleKey: 'PermissionMatrix', to: 'PermissionMatrix' },
+    { title: 'CATEGORYMASTER', titleKey: 'CategoryMaster', to: 'CategoryMaster' },
+    { title: 'ITEMMASTER', titleKey: 'ItemMaster', to: 'ItemMaster' },
+    { title: 'COMPONENTMASTER', titleKey: 'componentMaster', to: 'componentMaster' },
+    { title: 'CARDMASTER', titleKey: 'CardMaster', to: 'CardMaster' },
+    { title: 'JOB CARD', titleKey: 'JobCardForm', to: 'JobCardForm' },
+    { title: 'WOOD ISSUE', titleKey: 'AddWoodIssue', to: 'AddWoodIssue' },
+    { title: 'MACHINE MASTER', titleKey: 'MachineMaster', to: 'MachineMaster' },
+    { title: 'DEPARTMENT MASTER', titleKey: 'DepartmentMaster', to: 'DepartmentMaster' },
+    { title: 'SHIFT MASTER', titleKey: 'ShiftMaster', to: 'ShiftMaster' },
+    { title: 'CREATE AL SLIP', titleKey: 'AddALSlip', to: 'AddALSlip' },
+    { title: 'AL SLIP', titleKey: 'ALSlip', to: 'ALSlip' },
+    { title: 'ADD OTHER SLIP', titleKey: 'AddOtherSlip', to: 'AddOtherSlip' },
+    { title: 'GLOBAL OPTIONS', titleKey: 'GlobalOptions', to: 'GlobalOptions' }
 ];
 
 // Master list of all reporting menu items grouped cleanly into subsections
 const allReportingItems = [
     {
+        id: 'GRP_FLOOR_SCANNERS',
         title: 'FLOOR SCANNERS & LIVE FLOW',
+        titleKey: 'GRP_FLOOR_SCANNERS',
         to: '#',
         hasMenu: true,
         content: [
-            {
-                title: 'SCANNER REPORTING',
-                to: 'QRScanner',
-            },
-            {
-                title: 'WOOD ISSUE SCANNER',
-                to: 'WoodIssueScanner',
-            },
-            {
-                title: 'MACHINE FLOW & BLINK MONITOR',
-                to: 'MachineFlowMonitor',
-            }
+            { title: 'SCANNER REPORTING', titleKey: 'QRScanner', to: 'QRScanner' },
+            { title: 'WOOD ISSUE SCANNER', titleKey: 'WoodIssueScanner', to: 'WoodIssueScanner' },
+            { title: 'MACHINE FLOW & BLINK MONITOR', titleKey: 'MachineFlowMonitor', to: 'MachineFlowMonitor' }
         ]
     },
     {
+        id: 'GRP_REPORTING_ENTRY',
         title: 'REPORTING ENTRY (INTAKE)',
+        titleKey: 'GRP_REPORTING_ENTRY',
         to: '#',
         hasMenu: true,
         content: [
-            {
-                title: 'NEW REPORTING ENTRY',
-                to: 'ReportingEntrySystem',
-            },
-            {
-                title: 'SHIPMENT ENTRY SYSTEM',
-                to: 'ContainerEntrySystem',
-            },
-            {
-                title: 'MANUAL REPORT ENTRY',
-                to: 'ManualReportEntry',
-            }
+            { title: 'NEW REPORTING ENTRY', titleKey: 'ReportingEntrySystem', to: 'ReportingEntrySystem' },
+            { title: 'SHIPMENT ENTRY SYSTEM', titleKey: 'ContainerEntrySystem', to: 'ContainerEntrySystem' },
+            { title: 'MANUAL REPORT ENTRY', titleKey: 'ManualReportEntry', to: 'ManualReportEntry' }
         ]
     },
     {
+        id: 'GRP_SHIPMENT_ANALYTICS',
         title: 'SHIPMENT & SHOW ANALYTICS',
+        titleKey: 'GRP_SHIPMENT_ANALYTICS',
         to: '#',
         hasMenu: true,
         content: [
-            {
-                title: 'NEW REPORTING SHOW',
-                to: 'ReportingShowSystem',
-            },
-            {
-                title: 'SHIPMENT REPORT',
-                to: 'ContainerEntryReport',
-            },
-            {
-                title: 'CONTAINER COMPARISON (PLAN vs ACTUAL)',
-                to: 'ContainerComparisonReport',
-            },
-            {
-                title: 'CONTAINER TRACK REPORT',
-                to: 'Report_ContainerWise',
-            },
-            {
-                title: 'SHIPMENT MASTER REPORT',
-                to: 'ContainerMasterReport',
-            }
+            { title: 'NEW REPORTING SHOW', titleKey: 'ReportingShowSystem', to: 'ReportingShowSystem' },
+            { title: 'SHIPMENT REPORT', titleKey: 'ContainerEntryReport', to: 'ContainerEntryReport' },
+            { title: 'CONTAINER COMPARISON (PLAN vs ACTUAL)', titleKey: 'ContainerComparisonReport', to: 'ContainerComparisonReport' },
+            { title: 'CONTAINER TRACK REPORT', titleKey: 'Report_ContainerWise', to: 'Report_ContainerWise' },
+            { title: 'SHIPMENT MASTER REPORT', titleKey: 'ContainerMasterReport', to: 'ContainerMasterReport' }
         ]
     },
     {
+        id: 'GRP_MACHINE_STUDIO',
         title: 'MACHINE, COMPONENT & STUDIO',
+        titleKey: 'GRP_MACHINE_STUDIO',
         to: '#',
         hasMenu: true,
         content: [
-            {
-                title: 'MACHINE DELAY DASHBOARD',
-                to: 'MachineDelayDashboard',
-            },
-            {
-                title: 'MACHINE RUNNING STATUS',
-                to: 'MachineRunningStatusReport',
-            },
-            {
-                title: 'MACHINE SWITCH REPORT',
-                to: 'MachineSwitchReport',
-            },
-            {
-                title: 'ACTIVE JOB CARDS',
-                to: 'ActiveJobCards',
-            },
-            {
-                title: 'ITEM MACHINING TIME',
-                to: 'ItemMachiningTimeReport',
-            },
-            {
-                title: 'WOOD COMPONENT REPORT',
-                to: 'WoodComponentReport',
-            },
-            {
-                title: 'MACHINE COMPONENT REPORT',
-                to: 'MachineComponentMapReport',
-            },
-            {
-                title: 'CLOSING REPORT',
-                to: 'ClosingReport',
-            },
-            {
-                title: 'ITEM SUMMARY',
-                to: 'TotalItemSummary',
-            },
-            {
-                title: '⚡ REPORT BUILDER STUDIO',
-                to: 'ReportBuilder',
-            }
+            { title: 'MACHINE DELAY DASHBOARD', titleKey: 'MachineDelayDashboard', to: 'MachineDelayDashboard' },
+            { title: 'MACHINE RUNNING STATUS', titleKey: 'MachineRunningStatusReport', to: 'MachineRunningStatusReport' },
+            { title: 'MACHINE SWITCH REPORT', titleKey: 'MachineSwitchReport', to: 'MachineSwitchReport' },
+            { title: 'ACTIVE JOB CARDS', titleKey: 'ActiveJobCards', to: 'ActiveJobCards' },
+            { title: 'ITEM MACHINING TIME', titleKey: 'ItemMachiningTimeReport', to: 'ItemMachiningTimeReport' },
+            { title: 'WOOD COMPONENT REPORT', titleKey: 'WoodComponentReport', to: 'WoodComponentReport' },
+            { title: 'MACHINE COMPONENT REPORT', titleKey: 'MachineComponentMapReport', to: 'MachineComponentMapReport' },
+            { title: 'CLOSING REPORT', titleKey: 'ClosingReport', to: 'ClosingReport' },
+            { title: 'ITEM SUMMARY', titleKey: 'TotalItemSummary', to: 'TotalItemSummary' },
+            { title: '⚡ REPORT BUILDER STUDIO', titleKey: 'ReportBuilder', to: 'ReportBuilder' }
         ]
     }
 ];
@@ -266,7 +157,9 @@ export const getMenuList = () => {
 
     const baseMenu = [
         {
+            id: 'DASHBOARD',
             title: 'DASHBOARD',
+            titleKey: 'DASHBOARD',
             to: 'dashboard',
             iconStyle: <FaThLarge />,
         }
@@ -299,21 +192,27 @@ export const getMenuList = () => {
     return [
         ...baseMenu,
         ...(filteredDocumentation.length > 0 ? [{
+            id: 'DOCUMENTATION',
             title: 'DOCUMENTATION',
+            titleKey: 'DOCUMENTATION',
             classsChange: 'mm-collapse',
             iconStyle: <FaFileAlt />,
             customClass: 'section-header-menu',
             content: filteredDocumentation
         }] : []),
         ...(filteredReporting.length > 0 ? [{
+            id: 'REPORTING',
             title: 'REPORTING',
+            titleKey: 'REPORTING',
             classsChange: 'mm-collapse',
             iconStyle: <FaChartBar />,
             customClass: 'section-header-menu',
             content: filteredReporting
         }] : []),
         ...(customReportsItems.length > 0 ? [{
+            id: 'CUSTOM_REPORTS',
             title: '📂 CUSTOM & SAVED REPORTS',
+            titleKey: 'CUSTOM_REPORTS',
             classsChange: 'mm-collapse',
             iconStyle: <FaFileAlt />,
             customClass: 'section-header-menu',

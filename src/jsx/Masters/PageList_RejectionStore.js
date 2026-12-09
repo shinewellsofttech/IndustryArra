@@ -15,6 +15,7 @@ import { Fn_FillListData, Fn_AddEditData } from '../../store/Functions';
 import JSZip from 'jszip';
 import { Container } from 'reactstrap';
 import { FaExclamationTriangle } from 'react-icons/fa';
+import { tr } from "../../i18n/phraseTranslator";
 
 export const PageList_RejectionStore = () => {
 	const [State, setState] = useState({
@@ -155,14 +156,14 @@ export const PageList_RejectionStore = () => {
 			
 			<Row className="mb-3 align-items-center">
 				<Col md="2">
-					<h4 className="page-title mb-0" style={{fontFamily:'Poppins'}}>Rejection Store</h4>
+					<h4 className="page-title mb-0" style={{fontFamily:'Poppins'}}>{tr("Rejection Store")}</h4>
 				</Col>
 			</Row>
 		
 			<div className="card">
 				
 				<div className="card-header">
-					<h4 className="card-title">Table Filtering</h4>
+					<h4 className="card-title">{tr("Table Filtering")}</h4>
                 </div>
 				<div className="card-body">
 					<div className="table-responsive">
@@ -195,14 +196,12 @@ export const PageList_RejectionStore = () => {
 							</tbody>
 						</table>
 						<div className="d-flex justify-content-between">
-							<span>
-								Page{' '}
+							<span>{tr("\n\t\t\t\t\t\t\t\tPage")}{' '}
 								<strong>
-									{pageIndex + 1} of {pageOptions.length}
+									{pageIndex + 1}{tr(" of ")}{pageOptions.length}
 								</strong>{''}
 							</span>
-							<span className="table-index">
-								Go to page : {' '}
+							<span className="table-index">{tr("\n\t\t\t\t\t\t\t\tGo to page : ")}{' '}
 								<input type="number" 
 									className="ml-2"
 									defaultValue={pageIndex + 1} 
@@ -217,12 +216,8 @@ export const PageList_RejectionStore = () => {
 							<div className="filter-pagination  mt-3">
 								<button className=" previous-button" onClick={() => gotoPage(0)} disabled={!canPreviousPage}>{'<<'}</button>
 								
-								<button className="previous-button" onClick={() => previousPage()} disabled={!canPreviousPage}>
-									Previous
-								</button>
-								<button className="next-button" onClick={() => nextPage()} disabled={!canNextPage}>
-									Next
-								</button>
+								<button className="previous-button" onClick={() => previousPage()} disabled={!canPreviousPage}>{tr("\n\t\t\t\t\t\t\t\t\tPrevious\n\t\t\t\t\t\t\t\t")}</button>
+								<button className="next-button" onClick={() => nextPage()} disabled={!canNextPage}>{tr("\n\t\t\t\t\t\t\t\t\tNext\n\t\t\t\t\t\t\t\t")}</button>
 								<button className=" next-button" onClick={() => gotoPage(pageCount - 1)} disabled={!canNextPage}>{'>>'}</button>
 							</div>
 						</div>
@@ -236,10 +231,8 @@ export const PageList_RejectionStore = () => {
 				  <>
 					<div className="d-flex justify-content-between mb-1">
 					  <span className="text-warning">
-						<FaExclamationTriangle className="mr-1" />
-						Retrying failed batches...
-					  </span>
-					  <span>{state.saveProgress.retryPercentComplete}% Complete</span>
+						<FaExclamationTriangle className="mr-1" />{tr("\n\t\t\t\t\t\tRetrying failed batches...\n\t\t\t\t\t  ")}</span>
+					  <span>{state.saveProgress.retryPercentComplete}{tr("% Complete")}</span>
 					</div>
 					<div className="progress">
 					  <div 
@@ -251,15 +244,13 @@ export const PageList_RejectionStore = () => {
 						aria-valuemax="100"
 					  ></div>
 					</div>
-					<div className="text-center mt-1 small">
-					  Retrying {state.saveProgress.retriesCurrent} of {state.saveProgress.retriesTotal} failed batches
-					</div>
+					<div className="text-center mt-1 small">{tr("\n\t\t\t\t\t  Retrying ")}{state.saveProgress.retriesCurrent}{tr(" of ")}{state.saveProgress.retriesTotal}{tr(" failed batches\n\t\t\t\t\t")}</div>
 				  </>
 				) : (
 				  <>
 					<div className="d-flex justify-content-between mb-1">
-					  <span>Saving images in batches...</span>
-					  <span>{state.saveProgress.percentComplete}% Complete</span>
+					  <span>{tr("Saving images in batches...")}</span>
+					  <span>{state.saveProgress.percentComplete}{tr("% Complete")}</span>
 					</div>
 					<div className="progress">
 					  <div 
@@ -271,10 +262,7 @@ export const PageList_RejectionStore = () => {
 						aria-valuemax="100"
 					  ></div>
 					</div>
-					<div className="text-center mt-1 small">
-					  Processed {state.saveProgress.current} of {state.saveProgress.total} batches 
-					  ({state.saveProgress.processed} of {state.saveProgress.totalImages} images)
-					</div>
+					<div className="text-center mt-1 small">{tr("\n\t\t\t\t\t  Processed ")}{state.saveProgress.current}{tr(" of ")}{state.saveProgress.total}{tr(" batches \n\t\t\t\t\t  (")}{state.saveProgress.processed}{tr(" of ")}{state.saveProgress.totalImages}{tr(" images)\n\t\t\t\t\t")}</div>
 				  </>
 				)}
 			  </div>

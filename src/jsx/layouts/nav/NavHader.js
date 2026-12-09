@@ -2,8 +2,11 @@ import React, { useState } from "react";
 import { Link } from "react-router-dom";
 import logo2 from "../../../images/logo.png";
 import { openSidebar, scheduleSidebarClose, toggleSidebarMobile, closeSidebarMobile } from "./sidebarHover";
+import { useTranslation } from "react-i18next";
+import { tr } from "../../../i18n/phraseTranslator";
 
 const NavHader = () => {
+  useTranslation();
   const [isActive, setIsActive] = useState(false);
 
   const handleNavControlClick = () => {
@@ -19,7 +22,7 @@ const NavHader = () => {
       onMouseLeave={() => scheduleSidebarClose()}
     >
       <Link to="/dashboard" className="brand-logo" onClick={closeSidebarMobile}>
-        <img src={logo2} alt="AARA" style={{ height: '38px', width: 'auto', objectFit: 'contain' }} />
+        <img src={logo2} alt={tr("AARA")} style={{ height: '38px', width: 'auto', objectFit: 'contain' }} />
       </Link>
 
       {/* Hamburger toggle for mobile; visual indicator for desktop */}

@@ -8,6 +8,8 @@ import { useDispatch } from "react-redux";
 import { API_WEB_URLS } from "../../constants/constAPI";
 import swal from "sweetalert";
 import { FaEye, FaEyeSlash } from "react-icons/fa";
+import { useTranslation } from "react-i18next";
+import { tr } from "../../i18n/phraseTranslator";
 
 const ValidationSchema = Yup.object().shape({
   Name: Yup.string().required("Name is required"),
@@ -20,6 +22,7 @@ const ValidationSchema = Yup.object().shape({
 });
 
 const AddEdit_UserMasterCrud = () => {
+  useTranslation();
   const [state, setState] = useState({
     id: 0,
     formData: {
@@ -82,7 +85,7 @@ const AddEdit_UserMasterCrud = () => {
       
       if (String(values.F_UserRole) === "2") {
         if (!values.F_MachineMaster || values.F_MachineMaster == 0) {
-          alert("Please select a Machine.");
+          alert(tr("Please select a Machine."));
           return;
         }
         formData.append("F_MachineMaster", values.F_MachineMaster);
@@ -118,7 +121,7 @@ const AddEdit_UserMasterCrud = () => {
       });
     } catch (error) {
       console.error("Error submitting form:", error);
-      alert("An error occurred while submitting the form. Please try again.");
+      alert(tr("An error occurred while submitting the form. Please try again."));
     }
   };
 
@@ -163,7 +166,7 @@ const AddEdit_UserMasterCrud = () => {
                     <form onSubmit={handleSubmit}>
                       <div className="row">
                         <div className="col-md-6 form-group mb-3">
-                          <label className="text-label">Name *</label>
+                          <label className="text-label">{tr("Name *")}</label>
                           <input
                             type="text"
                             className="form-control"
@@ -178,7 +181,7 @@ const AddEdit_UserMasterCrud = () => {
                         </div>
 
                         <div className="col-md-6 form-group mb-3">
-                          <label className="text-label">User Name *</label>
+                          <label className="text-label">{tr("User Name *")}</label>
                           <input
                             type="text"
                             className="form-control"
@@ -193,7 +196,7 @@ const AddEdit_UserMasterCrud = () => {
                         </div>
 
                         <div className="col-md-6 form-group mb-3">
-                          <label className="text-label">Employee Code *</label>
+                          <label className="text-label">{tr("Employee Code *")}</label>
                           <input
                             type="text"
                             className="form-control"
@@ -208,7 +211,7 @@ const AddEdit_UserMasterCrud = () => {
                         </div>
 
                         <div className="col-md-6 form-group mb-3">
-                          <label className="text-label">Password *</label>
+                          <label className="text-label">{tr("Password *")}</label>
                           <div className="input-group transparent-append">
                             <input
                               type={showPassword ? "text" : "password"}
@@ -236,7 +239,7 @@ const AddEdit_UserMasterCrud = () => {
                         </div>
 
                         <div className="col-md-6 form-group mb-3">
-                          <label className="text-label">User Role *</label>
+                          <label className="text-label">{tr("User Role *")}</label>
                           <select
                             className="form-control"
                             name="F_UserRole"
@@ -244,7 +247,7 @@ const AddEdit_UserMasterCrud = () => {
                             onBlur={handleBlur}
                             value={values.F_UserRole || 0}
                           >
-                            <option value={0}>-- Select Role --</option>
+                            <option value={0}>{tr("-- Select Role --")}</option>
                             {state.roles && state.roles.map(role => (
                               <option key={role.Id} value={role.Id}>{role.Name}</option>
                             ))}
@@ -256,7 +259,7 @@ const AddEdit_UserMasterCrud = () => {
 
                         {String(values.F_UserRole) === "2" && (
                           <div className="col-md-6 form-group mb-3">
-                            <label className="text-label">Machine Master *</label>
+                            <label className="text-label">{tr("Machine Master *")}</label>
                             <select
                               className="form-control"
                               name="F_MachineMaster"
@@ -264,7 +267,7 @@ const AddEdit_UserMasterCrud = () => {
                               onBlur={handleBlur}
                               value={values.F_MachineMaster || 0}
                             >
-                              <option value={0}>-- Select Machine --</option>
+                              <option value={0}>{tr("-- Select Machine --")}</option>
                               {state.machines && state.machines.map(m => {
                                 const isMachActive = m.IsActive !== false && m.IsActive !== 0 && m.IsActive !== "0";
                                 return (
@@ -278,7 +281,7 @@ const AddEdit_UserMasterCrud = () => {
                         )}
 
                         <div className="col-md-6 form-group mb-3">
-                          <label className="text-label">Mobile No</label>
+                          <label className="text-label">{tr("Mobile No")}</label>
                           <input
                             type="text"
                             className="form-control"
@@ -293,7 +296,7 @@ const AddEdit_UserMasterCrud = () => {
                         </div>
 
                         <div className="col-md-6 form-group mb-3">
-                          <label className="text-label">Email</label>
+                          <label className="text-label">{tr("Email")}</label>
                           <input
                             type="email"
                             className="form-control"
@@ -308,7 +311,7 @@ const AddEdit_UserMasterCrud = () => {
                         </div>
 
                         <div className="col-md-6 form-group mb-3">
-                          <label className="text-label">Date of Joining</label>
+                          <label className="text-label">{tr("Date of Joining")}</label>
                           <input
                             type="date"
                             className="form-control"
@@ -331,9 +334,7 @@ const AddEdit_UserMasterCrud = () => {
                             onBlur={handleBlur}
                             checked={!!values.IsActive}
                           />
-                          <label className="form-check-label" htmlFor="IsActive">
-                            Is Active
-                          </label>
+                          <label className="form-check-label" htmlFor="IsActive">{tr("\n                            Is Active\n                          ")}</label>
                         </div>
                       </div>
 
@@ -341,12 +342,8 @@ const AddEdit_UserMasterCrud = () => {
                         type="submit"
                         className="btn me-2 btn-primary"
                         disabled={isSubmitting}
-                      >
-                        Submit
-                      </button>
-                      <button type="button" className="btn btn-danger light" onClick={() => navigate("/UserMasterCrud")}>
-                        Cancel
-                      </button>
+                      >{tr("\n                        Submit\n                      ")}</button>
+                      <button type="button" className="btn btn-danger light" onClick={() => navigate("/UserMasterCrud")}>{tr("\n                        Cancel\n                      ")}</button>
                     </form>
                   )}
                 </Formik>

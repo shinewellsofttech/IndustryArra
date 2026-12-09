@@ -13,6 +13,7 @@ import { useNavigate } from 'react-router-dom';
 import { API_WEB_URLS } from '../../constants/constAPI';
 import { Fn_FillListData } from '../../store/Functions';
 import usePagePermissions from '../../helpers/usePagePermissions';
+import { tr } from "../../i18n/phraseTranslator";
 
 export const PageList_UserMaster = () => {
 	const [State, setState] = useState({
@@ -92,9 +93,7 @@ export const PageList_UserMaster = () => {
 				  variant="warning"
 				  size="sm"
 				  onClick={() => btnEditOnClick(row.original.Id)}
-				>
-				  Edit
-				</Button>
+				>{tr("\n\t\t\t\t  Edit\n\t\t\t\t")}</Button>
 			  ) : null
 			),
 		  }, 
@@ -135,7 +134,7 @@ export const PageList_UserMaster = () => {
 			
 			<Row className="mb-3 align-items-center">
 				<Col md="2">
-					<h4 className="page-title mb-0" style={{fontFamily:'Poppins'}}>UserMaster</h4>
+					<h4 className="page-title mb-0" style={{fontFamily:'Poppins'}}>{tr("UserMaster")}</h4>
 				</Col>
 				<Col md="2">
 					<GlobalFilter filter={globalFilter} setFilter={setGlobalFilter} />
@@ -147,16 +146,14 @@ export const PageList_UserMaster = () => {
 							onClick={btnAddOnClick}
 							variant="success"
 							size="sm"
-						>
-							Add New
-						</Button>
+						>{tr("\n\t\t\t\t\t\t\tAdd New\n\t\t\t\t\t\t")}</Button>
 					)}
 				</Col>
 			</Row>
 			<div className="card">
 				
 				<div className="card-header">
-					<h4 className="card-title">Table Filtering</h4>
+					<h4 className="card-title">{tr("Table Filtering")}</h4>
                 </div>
 				<div className="card-body">
 					<div className="table-responsive">
@@ -189,14 +186,12 @@ export const PageList_UserMaster = () => {
 							</tbody>
 						</table>
 						<div className="d-flex justify-content-between">
-							<span>
-								Page{' '}
+							<span>{tr("\n\t\t\t\t\t\t\t\tPage")}{' '}
 								<strong>
-									{pageIndex + 1} of {pageOptions.length}
+									{pageIndex + 1}{tr(" of ")}{pageOptions.length}
 								</strong>{''}
 							</span>
-							<span className="table-index">
-								Go to page : {' '}
+							<span className="table-index">{tr("\n\t\t\t\t\t\t\t\tGo to page : ")}{' '}
 								<input type="number" 
 									className="ml-2"
 									defaultValue={pageIndex + 1} 
@@ -211,12 +206,8 @@ export const PageList_UserMaster = () => {
 							<div className="filter-pagination  mt-3">
 								<button className=" previous-button" onClick={() => gotoPage(0)} disabled={!canPreviousPage}>{'<<'}</button>
 								
-								<button className="previous-button" onClick={() => previousPage()} disabled={!canPreviousPage}>
-									Previous
-								</button>
-								<button className="next-button" onClick={() => nextPage()} disabled={!canNextPage}>
-									Next
-								</button>
+								<button className="previous-button" onClick={() => previousPage()} disabled={!canPreviousPage}>{tr("\n\t\t\t\t\t\t\t\t\tPrevious\n\t\t\t\t\t\t\t\t")}</button>
+								<button className="next-button" onClick={() => nextPage()} disabled={!canNextPage}>{tr("\n\t\t\t\t\t\t\t\t\tNext\n\t\t\t\t\t\t\t\t")}</button>
 								<button className=" next-button" onClick={() => gotoPage(pageCount - 1)} disabled={!canNextPage}>{'>>'}</button>
 							</div>
 						</div>

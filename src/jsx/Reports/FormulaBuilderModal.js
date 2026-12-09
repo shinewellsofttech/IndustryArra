@@ -1,6 +1,8 @@
 import React, { useState } from "react";
 import { Modal, Button, Form, Row, Col, Badge } from "react-bootstrap";
 import { FaCalculator, FaMagic, FaCheckCircle, FaExclamationTriangle } from "react-icons/fa";
+import { useTranslation } from "react-i18next";
+import { tr } from "../../i18n/phraseTranslator";
 
 const PRESET_FORMULAS = [
   {
@@ -26,6 +28,7 @@ const PRESET_FORMULAS = [
 ];
 
 const FormulaBuilderModal = ({ show, onHide, onSaveFormula, availableColumns }) => {
+  useTranslation();
   const [formulaLabel, setFormulaLabel] = useState("");
   const [expression, setExpression] = useState("");
   const [error, setError] = useState("");
@@ -91,15 +94,13 @@ const FormulaBuilderModal = ({ show, onHide, onSaveFormula, availableColumns }) 
     <Modal show={show} onHide={onHide} size="lg" centered>
       <Modal.Header closeButton style={{ background: "#0f172a", color: "#ffffff" }}>
         <Modal.Title style={{ fontSize: "1.05rem", fontWeight: 700, display: "flex", alignItems: "center", gap: "8px" }}>
-          <FaCalculator color="#38bdf8" /> Visual Cross-Entity Formula & Calculation Builder
-        </Modal.Title>
+          <FaCalculator color="#38bdf8" />{tr(" Visual Cross-Entity Formula & Calculation Builder\n        ")}</Modal.Title>
       </Modal.Header>
       <Modal.Body style={{ background: "#f8fafc", padding: "20px" }}>
         {/* Preset Presets Shelf */}
         <div className="mb-3">
           <small className="text-muted fw-bold text-uppercase d-flex align-items-center gap-1 mb-2">
-            <FaMagic color="#8b5cf6" /> Pre-loaded Factory Presets:
-          </small>
+            <FaMagic color="#8b5cf6" />{tr(" Pre-loaded Factory Presets:\n          ")}</small>
           <div className="d-flex flex-wrap gap-2">
             {PRESET_FORMULAS.map((p, idx) => (
               <Button
@@ -117,12 +118,10 @@ const FormulaBuilderModal = ({ show, onHide, onSaveFormula, availableColumns }) 
 
         {/* Formula Name */}
         <Form.Group className="mb-3">
-          <Form.Label className="fw-bold" style={{ fontSize: "0.85rem", color: "#334155" }}>
-            Calculated Column Display Name
-          </Form.Label>
+          <Form.Label className="fw-bold" style={{ fontSize: "0.85rem", color: "#334155" }}>{tr("\n            Calculated Column Display Name\n          ")}</Form.Label>
           <Form.Control
             type="text"
-            placeholder="e.g. Wastage CFT, Net Run Hours, Defect Rate %"
+            placeholder={tr("e.g. Wastage CFT, Net Run Hours, Defect Rate %")}
             value={formulaLabel}
             onChange={(e) => setFormulaLabel(e.target.value)}
             style={{ fontSize: "0.9rem" }}
@@ -132,8 +131,8 @@ const FormulaBuilderModal = ({ show, onHide, onSaveFormula, availableColumns }) 
         {/* Expression Box */}
         <Form.Group className="mb-3">
           <Form.Label className="fw-bold d-flex justify-content-between" style={{ fontSize: "0.85rem", color: "#334155" }}>
-            <span>Arithmetic Expression</span>
-            <span style={{ fontSize: "0.75rem", color: "#64748b" }}>Division-by-zero is protected via NULLIF</span>
+            <span>{tr("Arithmetic Expression")}</span>
+            <span style={{ fontSize: "0.75rem", color: "#64748b" }}>{tr("Division-by-zero is protected via NULLIF")}</span>
           </Form.Label>
           <div className="rb-formula-display">{expression || "// Expression preview..."}</div>
         </Form.Group>
@@ -141,12 +140,10 @@ const FormulaBuilderModal = ({ show, onHide, onSaveFormula, availableColumns }) 
         {/* Column Token Inserter */}
         <Row className="mb-3">
           <Col md={8}>
-            <Form.Label className="fw-bold" style={{ fontSize: "0.82rem", color: "#475569" }}>
-              Insert Field from Selected Columns:
-            </Form.Label>
+            <Form.Label className="fw-bold" style={{ fontSize: "0.82rem", color: "#475569" }}>{tr("\n              Insert Field from Selected Columns:\n            ")}</Form.Label>
             <div className="d-flex flex-wrap gap-1" style={{ maxHeight: "100px", overflowY: "auto" }}>
               {availableColumns.length === 0 ? (
-                <small className="text-muted">No columns selected yet. Add columns in workbench first.</small>
+                <small className="text-muted">{tr("No columns selected yet. Add columns in workbench first.")}</small>
               ) : (
                 availableColumns.map((c, i) => (
                   <Badge
@@ -165,9 +162,7 @@ const FormulaBuilderModal = ({ show, onHide, onSaveFormula, availableColumns }) 
 
           {/* Keypad */}
           <Col md={4}>
-            <Form.Label className="fw-bold" style={{ fontSize: "0.82rem", color: "#475569" }}>
-              Operators:
-            </Form.Label>
+            <Form.Label className="fw-bold" style={{ fontSize: "0.82rem", color: "#475569" }}>{tr("\n              Operators:\n            ")}</Form.Label>
             <div className="rb-calc-keypad" style={{ marginTop: 0 }}>
               {["+", "-", "*", "/", "(", ")", "100", "ISNULL"].map((k) => (
                 <button key={k} type="button" className="rb-calc-btn" onClick={() => handleKeyClick(k)} style={{ padding: "6px" }}>
@@ -185,15 +180,10 @@ const FormulaBuilderModal = ({ show, onHide, onSaveFormula, availableColumns }) 
         )}
       </Modal.Body>
       <Modal.Footer style={{ background: "#ffffff", borderTop: "1px solid #e2e8f0" }}>
-        <Button variant="outline-secondary" size="sm" onClick={() => setExpression("")}>
-          Clear Expression
-        </Button>
-        <Button variant="secondary" size="sm" onClick={onHide}>
-          Cancel
-        </Button>
+        <Button variant="outline-secondary" size="sm" onClick={() => setExpression("")}>{tr("\n          Clear Expression\n        ")}</Button>
+        <Button variant="secondary" size="sm" onClick={onHide}>{tr("\n          Cancel\n        ")}</Button>
         <Button variant="primary" size="sm" onClick={validateAndSave} style={{ background: "#2563eb", fontWeight: 600 }}>
-          <FaCheckCircle /> Insert Calculated Column
-        </Button>
+          <FaCheckCircle />{tr(" Insert Calculated Column\n        ")}</Button>
       </Modal.Footer>
     </Modal>
   );

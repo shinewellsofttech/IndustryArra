@@ -7,8 +7,11 @@ import { useNavigate } from "react-router-dom";
 import jsPDF from 'jspdf';
 import html2canvas from 'html2canvas';
 import { generateQRCodeSVG, getBarcodeValue } from "./BarcodeHelper";
+import { useTranslation } from "react-i18next";
+import { tr } from "../../i18n/phraseTranslator";
 
 const MetalJobCard = ({F_ItemMaster, F_CategoryMaster, F_ContainerMaster, F_ContainerMasterL}) => {
+  useTranslation();
   const [State, setState] = useState({
     id: 0,
     FillArray: [],
@@ -706,7 +709,7 @@ const fetchData = async () => {
 
   const handlePrintJobCards = () => {
     if (selectedJobCardIds.length === 0) {
-      alert('Please select at least one job card to print');
+      alert(tr("Please select at least one job card to print"));
       return;
     }
 
@@ -782,7 +785,7 @@ const fetchData = async () => {
    );
     } catch (error) {
       console.error('Error submitting batch codes:', error);
-      alert('Error updating batch codes. Please try again.');
+      alert(tr("Error updating batch codes. Please try again."));
     }
   };
 
@@ -799,7 +802,7 @@ const fetchData = async () => {
       if (batchCodesArray.length > 0) {
         await handleBatchCodeSubmit(batchCodesArray);
       } else {
-        alert('No batch codes to update. Please enter at least one batch code.');
+        alert(tr("No batch codes to update. Please enter at least one batch code."));
       }
     } catch (error) {
       console.error('Error submitting bulk batch codes:', error);
@@ -829,16 +832,13 @@ const fetchData = async () => {
           minWidth: '300px'
         }}>
           <div className="spinner-border text-primary" role="status">
-            <span className="visually-hidden">Loading...</span>
+            <span className="visually-hidden">{tr("Loading...")}</span>
           </div>
           <div style={{
             marginTop: '10px',
             color: '#000000',
             fontWeight: '500'
-          }}>
-            Generating PDF...
-            <br />
-            Processing Job Card {pdfProgress.current} out of {pdfProgress.total}
+          }}>{tr("\n            Generating PDF...\n            ")}<br />{tr("\n            Processing Job Card ")}{pdfProgress.current}{tr(" out of ")}{pdfProgress.total}
             <br />
             <div style={{
               marginTop: '10px',
@@ -878,9 +878,7 @@ const fetchData = async () => {
               marginBottom: '0',
               whiteSpace: 'nowrap'
             }}
-          >
-            Bulk Material Batch Code:
-          </label>
+          >{tr("\n            Bulk Material Batch Code:\n          ")}</label>
           <input
             id="bulkMaterialBatchCode"
             type="text"
@@ -914,9 +912,7 @@ const fetchData = async () => {
               marginBottom: '0',
               whiteSpace: 'nowrap'
             }}
-          >
-            Bulk Powder Batch Code:
-          </label>
+          >{tr("\n            Bulk Powder Batch Code:\n          ")}</label>
           <input
             id="bulkPowderBatchCode"
             type="text"
@@ -945,9 +941,7 @@ const fetchData = async () => {
             onChange={handleSelectAll}
             style={{ marginRight: '8px' }}
           />
-          <label htmlFor="selectAllJobCards" style={{ fontWeight: 700 }}>
-            Select All Job Cards
-          </label>
+          <label htmlFor="selectAllJobCards" style={{ fontWeight: 700 }}>{tr("\n            Select All Job Cards\n          ")}</label>
         </div>
         <Button 
           onClick={handlePrintPDF}
@@ -957,9 +951,7 @@ const fetchData = async () => {
             padding: "10px 20px",
             marginRight: "10px"
           }}
-        >
-          Print PDF
-        </Button>
+        >{tr("\n          Print PDF\n        ")}</Button>
         <Button 
           onClick={handlePrintJobCards}
           style={{
@@ -968,9 +960,7 @@ const fetchData = async () => {
             padding: "10px 20px",
             marginRight: "10px"
           }}
-        >
-          Print
-        </Button>
+        >{tr("\n          Print\n        ")}</Button>
         <Button 
           onClick={handleBulkBatchCodeSubmit}
           style={{
@@ -979,9 +969,7 @@ const fetchData = async () => {
             padding: "10px 20px",
             marginLeft: "10px"
           }}
-        >
-          Save All Batch Codes
-        </Button>
+        >{tr("\n          Save All Batch Codes\n        ")}</Button>
       </Col>
     </Row>
  
@@ -1020,7 +1008,7 @@ const fetchData = async () => {
               onChange={() => handleJobCardSelect(jobCard.ID)}
               style={{ marginRight: '8px' }}
             />
-            <span style={{ fontWeight: 600 }}>Select this Job Card</span>
+            <span style={{ fontWeight: 600 }}>{tr("Select this Job Card")}</span>
           </div>
           {/* Header Row - AARA DESIGN */}
           <Row className="g-0 align-items-center">
@@ -1032,7 +1020,7 @@ const fetchData = async () => {
               <span style={{
                 fontWeight: "700",
                 fontSize: "1.25rem"
-              }}>AARA DESIGN</span>
+              }}>{tr("AARA DESIGN")}</span>
             </Col>
             <Col xs={4} style={{
               borderBottom: "1px solid #000000",
@@ -1057,7 +1045,7 @@ const fetchData = async () => {
             }}>
               <span style={{
                 fontWeight: "700"
-              }}>WOOD MACHINE CENTRE</span>
+              }}>{tr("WOOD MACHINE CENTRE")}</span>
             </Col>
             <Col xs={2} style={{
               borderRight: "1px solid #000000",
@@ -1065,14 +1053,14 @@ const fetchData = async () => {
               padding: "10px",
               textAlign: "center",
               fontWeight: "700"
-            }}>JOB CARD</Col>
+            }}>{tr("JOB CARD")}</Col>
             <Col xs={2} style={{
               borderRight: "1px solid #000000",
               borderBottom: "1px solid #000000",
               padding: "10px",
               textAlign: "center",
               fontWeight: "700"
-            }}>NO.</Col>
+            }}>{tr("NO.")}</Col>
             <Col xs={4} style={{
               borderBottom: "1px solid #000000",
               padding: "10px",
@@ -1087,9 +1075,7 @@ const fetchData = async () => {
               borderBottom: "1px solid #000000",
               padding: "10px",
               fontWeight: "700"
-            }}>
-              SHIPMENT NO
-            </Col>
+            }}>{tr("\n              SHIPMENT NO\n            ")}</Col>
             <Col xs={6} style={{
               borderRight: "1px solid #000000",
               borderBottom: "1px solid #000000",
@@ -1103,7 +1089,7 @@ const fetchData = async () => {
               padding: "10px",
               textAlign: "center",
               fontWeight: "700"
-            }}>INSPECTION DATE</Col>
+            }}>{tr("INSPECTION DATE")}</Col>
             <Col xs={2} style={{
               borderBottom: "1px solid #000000",
               padding: "10px",
@@ -1118,9 +1104,7 @@ const fetchData = async () => {
               borderBottom: "1px solid #000000",
               padding: "10px",
               fontWeight: "700"
-            }}>
-              ITEM
-            </Col>
+            }}>{tr("\n              ITEM\n            ")}</Col>
             <Col xs={7} style={{
               borderRight: "1px solid #000000",
               borderBottom: "1px solid #000000",
@@ -1135,9 +1119,7 @@ const fetchData = async () => {
               padding: "10px",
               fontWeight: "700",
               textAlign: "center"
-            }}>
-              ORDER QTY
-            </Col>
+            }}>{tr("\n              ORDER QTY\n            ")}</Col>
             <Col xs={1} style={{
               borderBottom: "1px solid #000000",
               padding: "10px",
@@ -1154,9 +1136,7 @@ const fetchData = async () => {
               borderBottom: "1px solid #000000",
               padding: "10px",
               fontWeight: "700"
-            }}>
-              BATCH CODE OF MATERIAL
-            </Col>
+            }}>{tr("\n              BATCH CODE OF MATERIAL\n            ")}</Col>
             <Col xs={4} style={{
               borderRight: "1px solid #000000",
               borderBottom: "1px solid #000000",
@@ -1173,7 +1153,7 @@ const fetchData = async () => {
                   borderRadius: "4px",
                   color: "#000000"
                 }}
-                placeholder="Enter material batch code"
+                placeholder={tr("Enter material batch code")}
               />
             </Col>
             <Col xs={2} style={{
@@ -1181,9 +1161,7 @@ const fetchData = async () => {
               borderBottom: "1px solid #000000",
               padding: "10px",
               fontWeight: "700"
-            }}>
-              BATCH CODE OF POWDER
-            </Col>
+            }}>{tr("\n              BATCH CODE OF POWDER\n            ")}</Col>
             <Col xs={2} style={{
               borderBottom: "1px solid #000000",
               padding: "10px"
@@ -1199,7 +1177,7 @@ const fetchData = async () => {
                   borderRadius: "4px",
                   color: "#000000"
                 }}
-                placeholder="Enter powder batch code"
+                placeholder={tr("Enter powder batch code")}
               />
             </Col>
           </Row>
@@ -1211,9 +1189,7 @@ const fetchData = async () => {
               borderBottom: "1px solid #000000",
               padding: "10px",
               fontWeight: "700"
-            }}>
-              COMPONENT
-            </Col>
+            }}>{tr("\n              COMPONENT\n            ")}</Col>
             <Col xs={6} style={{
               borderRight: "1px solid #000000",
               borderBottom: "1px solid #000000",
@@ -1227,9 +1203,7 @@ const fetchData = async () => {
               borderBottom: "1px solid #000000",
               padding: "10px",
               fontWeight: "700"
-            }}>
-              COMPONENT QTY.
-            </Col>
+            }}>{tr("\n              COMPONENT QTY.\n            ")}</Col>
             <Col xs={2} style={{
               borderBottom: "1px solid #000000",
               padding: "10px",
@@ -1249,9 +1223,7 @@ const fetchData = async () => {
               display: "flex",
               flexDirection: "column",
               justifyContent: "center"
-            }}>
-              Final Dimension (in mm)
-            </Col>
+            }}>{tr("\n              Final Dimension (in mm)\n            ")}</Col>
             <Col xs={1} style={{
               borderRight: "1px solid #000000",
               borderBottom: "1px solid #000000",
@@ -1284,9 +1256,7 @@ const fetchData = async () => {
                   padding: "10px",
                   fontWeight: "700",
                   textAlign: "center"
-                }}>
-                  Length
-                </Col>
+                }}>{tr("\n                  Length\n                ")}</Col>
                 <Col xs={12} style={{
                   borderRight: "1px solid #000000",
                   padding: "10px",
@@ -1307,9 +1277,7 @@ const fetchData = async () => {
                   padding: "10px",
                   fontWeight: "700",
                   textAlign: "center"
-                }}>
-                  Width
-                </Col>
+                }}>{tr("\n                  Width\n                ")}</Col>
                 <Col xs={12} style={{
                   borderRight: "1px solid #000000",
                   padding: "10px",
@@ -1329,9 +1297,7 @@ const fetchData = async () => {
                   padding: "10px",
                   fontWeight: "700",
                   textAlign: "center"
-                }}>
-                  Thickness
-                </Col>
+                }}>{tr("\n                  Thickness\n                ")}</Col>
                 <Col xs={12} style={{
                   padding: "10px",
                   textAlign: "center"
@@ -1353,7 +1319,7 @@ const fetchData = async () => {
               color: "#065f46",
               fontWeight: "700",
               marginBottom: "0.5rem"
-            }}>MACHINE SEQUENCING</p>
+            }}>{tr("MACHINE SEQUENCING")}</p>
             <div style={{ 
               width: '100%',
               margin: '0',
@@ -1375,63 +1341,63 @@ const fetchData = async () => {
                       color: "#065f46",
                       fontWeight: "700",
                       width: "80px"
-                    }}>MACHINE NO</th>
+                    }}>{tr("MACHINE NO")}</th>
                     <th style={{
                       border: "2px solid #000000",
                       padding: "0.75rem",
                       backgroundColor: "#f8f9fa",
                       color: "#065f46",
                       fontWeight: "700"
-                    }}>DATE</th>
+                    }}>{tr("DATE")}</th>
                     <th style={{
                       border: "2px solid #000000",
                       padding: "0.75rem",
                       backgroundColor: "#f8f9fa",
                       color: "#065f46",
                       fontWeight: "700"
-                    }}>MACHINE NAME</th>
+                    }}>{tr("MACHINE NAME")}</th>
                     <th style={{
                       border: "2px solid #000000",
                       padding: "0.75rem",
                       backgroundColor: "#f8f9fa",
                       color: "#065f46",
                       fontWeight: "700"
-                    }}>PROCESS</th>
+                    }}>{tr("PROCESS")}</th>
                     <th style={{
                       border: "2px solid #000000",
                       padding: "0.75rem",
                       backgroundColor: "#f8f9fa",
                       color: "#065f46",
                       fontWeight: "700"
-                    }}>QUANTITY</th>
+                    }}>{tr("QUANTITY")}</th>
                     <th style={{
                       border: "2px solid #000000",
                       padding: "0.75rem",
                       backgroundColor: "#f8f9fa",
                       color: "#065f46",
                       fontWeight: "700"
-                    }}>REJECTION</th>
+                    }}>{tr("REJECTION")}</th>
                     <th style={{
                       border: "2px solid #000000",
                       padding: "0.75rem",
                       backgroundColor: "#f8f9fa",
                       color: "#065f46",
                       fontWeight: "700"
-                    }}>START TIME</th>
+                    }}>{tr("START TIME")}</th>
                     <th style={{
                       border: "2px solid #000000",
                       padding: "0.75rem",
                       backgroundColor: "#f8f9fa",
                       color: "#065f46",
                       fontWeight: "700"
-                    }}>END TIME</th>
+                    }}>{tr("END TIME")}</th>
                     <th style={{
                       border: "2px solid #000000",
                       padding: "0.75rem",
                       backgroundColor: "#f8f9fa",
                       color: "#065f46",
                       fontWeight: "700"
-                    }}>ALLOCATED TIME</th>
+                    }}>{tr("ALLOCATED TIME")}</th>
                     <th style={{
                       border: "2px solid #000000",
                       padding: "0.75rem",
@@ -1439,7 +1405,7 @@ const fetchData = async () => {
                       color: "#065f46",
                       fontWeight: "700",
                       width: "200px"
-                    }}>OPERATOR NAME</th>
+                    }}>{tr("OPERATOR NAME")}</th>
 
                   </tr>
                 </thead>
@@ -1598,7 +1564,7 @@ const fetchData = async () => {
             <p style={{
               fontWeight: "700",
               marginBottom: "0.5rem"
-            }}>NOTES</p>
+            }}>{tr("NOTES")}</p>
             <div style={{
               padding: "0.5rem",
               border: "1px solid #cbd5e0",
@@ -1633,7 +1599,7 @@ const fetchData = async () => {
               <span style={{
                 fontWeight: "700",
                 fontSize: "1.25rem"
-              }}>AARA DESIGN</span>
+              }}>{tr("AARA DESIGN")}</span>
             </Col>
             <Col xs={4} style={{
               borderBottom: "1px solid #000000",
@@ -1679,9 +1645,7 @@ const fetchData = async () => {
                       backgroundColor: "#f8f9fa",
                       fontWeight: "700",
                       width: "33.33%"
-                    }}>
-                      Length (in mm)
-                    </th>
+                    }}>{tr("\n                      Length (in mm)\n                    ")}</th>
                     <th style={{ 
                       border: "1px solid #000000", 
                       padding: "10px", 
@@ -1689,9 +1653,7 @@ const fetchData = async () => {
                       backgroundColor: "#f8f9fa",
                       fontWeight: "700",
                       width: "33.33%"
-                    }}>
-                      Width (in mm)
-                    </th>
+                    }}>{tr("\n                      Width (in mm)\n                    ")}</th>
                     <th style={{ 
                       border: "1px solid #000000", 
                       padding: "10px", 
@@ -1699,9 +1661,7 @@ const fetchData = async () => {
                       backgroundColor: "#f8f9fa",
                       fontWeight: "700",
                       width: "33.33%"
-                    }}>
-                      Thickness (in mm)
-                    </th>
+                    }}>{tr("\n                      Thickness (in mm)\n                    ")}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -1752,9 +1712,7 @@ const fetchData = async () => {
               marginBottom: "1rem",
               textAlign: "center",
               fontSize: "1.1rem"
-            }}>
-              COMPONENT DRAWING
-            </div>
+            }}>{tr("\n              COMPONENT DRAWING\n            ")}</div>
             
             <div style={{
               width: "100%",
@@ -1778,9 +1736,7 @@ const fetchData = async () => {
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center"
-                }}>
-                  Loading drawings...
-                </div>
+                }}>{tr("\n                  Loading drawings...\n                ")}</div>
               ) : !drawingsData[jobCard.F_ComponentsMaster] || drawingsData[jobCard.F_ComponentsMaster].length === 0 ? (
                 <div style={{ 
                   textAlign: "center", 
@@ -1791,9 +1747,7 @@ const fetchData = async () => {
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center"
-                }}>
-                  No drawings available.
-                </div>
+                }}>{tr("\n                  No drawings available.\n                ")}</div>
               ) : (
                 <div style={{ 
                   display: "flex",

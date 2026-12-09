@@ -31,6 +31,8 @@ import {
   FaRoute,
   FaStopCircle
 } from "react-icons/fa";
+import { useTranslation } from "react-i18next";
+import { tr } from "../../i18n/phraseTranslator";
 
 // Register Chart.js elements
 ChartJS.register(
@@ -84,6 +86,7 @@ const formatDelayText = (hoursVal) => {
 };
 
 const MachineDelayDashboard = () => {
+  useTranslation();
   const dispatch = useDispatch();
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -224,7 +227,7 @@ const MachineDelayDashboard = () => {
   const handleUpdateThreshold = async (e) => {
     e.preventDefault();
     if (parseFloat(thresholdVal) <= 0) {
-      alert("Please enter a valid positive value for threshold hours.");
+      alert(tr("Please enter a valid positive value for threshold hours."));
       return;
     }
     setIsUpdatingThreshold(true);
@@ -400,7 +403,7 @@ const MachineDelayDashboard = () => {
         };
       });
 
-      alert("Machine stopped successfully!");
+      alert(tr("Machine stopped successfully!"));
     } catch (err) {
       console.error("Error stopping machine:", err);
       let errMsg = "Failed to stop machine. Please try again.";
@@ -433,11 +436,9 @@ const MachineDelayDashboard = () => {
       <Card className="mt-4 border-danger">
         <Card.Body className="text-center">
           <FaExclamationTriangle className="text-danger fs-3 mb-3" />
-          <h4 className="text-danger">Dashboard Error</h4>
+          <h4 className="text-danger">{tr("Dashboard Error")}</h4>
           <p>{error}</p>
-          <Button variant="outline-danger" onClick={fetchDashboardData}>
-            Retry
-          </Button>
+          <Button variant="outline-danger" onClick={fetchDashboardData}>{tr("\n            Retry\n          ")}</Button>
         </Card.Body>
       </Card>
     );
@@ -609,19 +610,19 @@ const MachineDelayDashboard = () => {
       {/* Real-time Status Header */}
       <div className="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
         <div>
-          <h4 className="mb-0 fw-bold text-dark">Machine Delay & Bottleneck Dashboard</h4>
-          <span className="text-muted small">Real-time floor monitoring & delay tracking</span>
+          <h4 className="mb-0 fw-bold text-dark">{tr("Machine Delay & Bottleneck Dashboard")}</h4>
+          <span className="text-muted small">{tr("Real-time floor monitoring & delay tracking")}</span>
         </div>
         <div className="d-flex align-items-center gap-2">
           {isLiveSyncing ? (
             <span className="badge bg-light text-primary border border-primary px-3 py-2 d-flex align-items-center gap-2 shadow-sm">
               <span className="spinner-grow spinner-grow-sm text-primary" role="status" style={{ width: '0.65rem', height: '0.65rem' }}></span>
-              <strong>Syncing Floor Updates...</strong>
+              <strong>{tr("Syncing Floor Updates...")}</strong>
             </span>
           ) : (
             <span className="badge bg-light text-success border border-success px-3 py-2 d-flex align-items-center gap-2 shadow-sm">
               <span className="rounded-circle bg-success" style={{ width: '8px', height: '8px', display: 'inline-block' }}></span>
-              <span>Live Synced (SignalR)</span>
+              <span>{tr("Live Synced (SignalR)")}</span>
               {lastSyncTime && (
                 <span className="text-muted fw-normal ms-1" style={{ fontSize: '0.75rem' }}>
                   • {lastSyncTime.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}
@@ -634,10 +635,9 @@ const MachineDelayDashboard = () => {
             size="sm"
             className="shadow-sm"
             onClick={() => fetchDashboardData(false)}
-            title="Manual Full Refresh"
+            title={tr("Manual Full Refresh")}
           >
-            <FaRedo className="me-1" /> Refresh
-          </Button>
+            <FaRedo className="me-1" />{tr(" Refresh\n          ")}</Button>
         </div>
       </div>
 
@@ -645,28 +645,22 @@ const MachineDelayDashboard = () => {
       {data?.isPlantOffShift ? (
         <div className="alert alert-warning border-0 shadow-sm d-flex align-items-center justify-content-between py-2 px-3 mb-3">
           <div className="d-flex align-items-center gap-2">
-            <span className="badge bg-warning text-dark p-2" style={{ fontSize: "0.85rem" }}>🏭 PLANT OFF-SHIFT</span>
-            <span className="fw-bold text-dark">
-              Plant is currently in Non-Working Shift Hours.
-            </span>
-            <span className="text-muted small">
-              Outside operating shifts, machines naturally remain off/idle. Delay tracking does not penalize non-shift hours.
-            </span>
+            <span className="badge bg-warning text-dark p-2" style={{ fontSize: "0.85rem" }}>{tr("🏭 PLANT OFF-SHIFT")}</span>
+            <span className="fw-bold text-dark">{tr("\n              Plant is currently in Non-Working Shift Hours.\n            ")}</span>
+            <span className="text-muted small">{tr("\n              Outside operating shifts, machines naturally remain off/idle. Delay tracking does not penalize non-shift hours.\n            ")}</span>
           </div>
-          {data?.serverTime && <span className="badge bg-dark">Server Time: {data.serverTime}</span>}
+          {data?.serverTime && <span className="badge bg-dark">{tr("Server Time: ")}{data.serverTime}</span>}
         </div>
       ) : data?.currentShift ? (
         <div className="alert alert-success border-0 shadow-sm d-flex align-items-center justify-content-between py-2 px-3 mb-3">
           <div className="d-flex align-items-center gap-2">
-            <span className="badge bg-success p-2" style={{ fontSize: "0.85rem" }}>⚡ ACTIVE SHIFT: {data.currentShift.Name}</span>
+            <span className="badge bg-success p-2" style={{ fontSize: "0.85rem" }}>{tr("⚡ ACTIVE SHIFT: ")}{data.currentShift.Name}</span>
             <span className="fw-bold text-success">
               ({data.currentShift.StartTime} - {data.currentShift.EndTime})
             </span>
-            <span className="text-muted small">
-              • Working Hours Target: {data.currentShift.NetWorkingHours} hrs/shift
-            </span>
+            <span className="text-muted small">{tr("\n              • Working Hours Target: ")}{data.currentShift.NetWorkingHours}{tr(" hrs/shift\n            ")}</span>
           </div>
-          {data?.serverTime && <span className="badge bg-dark">Server Time: {data.serverTime}</span>}
+          {data?.serverTime && <span className="badge bg-dark">{tr("Server Time: ")}{data.serverTime}</span>}
         </div>
       ) : null}
 
@@ -680,7 +674,7 @@ const MachineDelayDashboard = () => {
           >
             <Card.Body className="d-flex align-items-center justify-content-between">
               <div>
-                <span className="text-xs font-weight-bold text-uppercase text-primary d-block mb-1">Total Machines</span>
+                <span className="text-xs font-weight-bold text-uppercase text-primary d-block mb-1">{tr("Total Machines")}</span>
                 <h3 className="mb-0 font-weight-bold">{counts.total}</h3>
               </div>
               <div className="icon-shape bg-primary-light p-3 rounded-circle">
@@ -698,7 +692,7 @@ const MachineDelayDashboard = () => {
           >
             <Card.Body className="d-flex align-items-center justify-content-between">
               <div>
-                <span className="text-xs font-weight-bold text-uppercase text-success d-block mb-1">Running Machines</span>
+                <span className="text-xs font-weight-bold text-uppercase text-success d-block mb-1">{tr("Running Machines")}</span>
                 <h3 className="mb-0 font-weight-bold">{counts.running}</h3>
               </div>
               <div className="icon-shape bg-success-light p-3 rounded-circle">
@@ -716,7 +710,7 @@ const MachineDelayDashboard = () => {
           >
             <Card.Body className="d-flex align-items-center justify-content-between">
               <div>
-                <span className="text-xs font-weight-bold text-uppercase text-danger d-block mb-1">Idle Machines</span>
+                <span className="text-xs font-weight-bold text-uppercase text-danger d-block mb-1">{tr("Idle Machines")}</span>
                 <h3 className="mb-0 font-weight-bold">{counts.idle}</h3>
               </div>
               <div className="icon-shape bg-danger-light p-3 rounded-circle">
@@ -734,7 +728,7 @@ const MachineDelayDashboard = () => {
           >
             <Card.Body className="d-flex align-items-center justify-content-between">
               <div>
-                <span className="text-xs font-weight-bold text-uppercase text-secondary d-block mb-1">Band / Inactive</span>
+                <span className="text-xs font-weight-bold text-uppercase text-secondary d-block mb-1">{tr("Band / Inactive")}</span>
                 <h3 className="mb-0 font-weight-bold text-dark">{counts.inactive}</h3>
               </div>
               <div className="icon-shape p-3 rounded-circle" style={{ backgroundColor: '#f1f2f4' }}>
@@ -752,7 +746,7 @@ const MachineDelayDashboard = () => {
           >
             <Card.Body className="d-flex align-items-center justify-content-between">
               <div>
-                <span className="text-xs font-weight-bold text-uppercase text-info d-block mb-1">Running Job Cards</span>
+                <span className="text-xs font-weight-bold text-uppercase text-info d-block mb-1">{tr("Running Job Cards")}</span>
                 <h3 className="mb-0 font-weight-bold">{counts.runningJobCards}</h3>
               </div>
               <div className="icon-shape bg-info-light p-3 rounded-circle">
@@ -770,7 +764,7 @@ const MachineDelayDashboard = () => {
           >
             <Card.Body className="d-flex align-items-center justify-content-between">
               <div>
-                <span className="text-xs font-weight-bold text-uppercase text-warning d-block mb-1">Delayed Transitions</span>
+                <span className="text-xs font-weight-bold text-uppercase text-warning d-block mb-1">{tr("Delayed Transitions")}</span>
                 <h3 className="mb-0 font-weight-bold">{counts.delayedTransitionsCount}</h3>
               </div>
               <div className="icon-shape bg-warning-light p-3 rounded-circle">
@@ -787,8 +781,8 @@ const MachineDelayDashboard = () => {
         <Col lg={4} className="mb-4 mb-lg-0">
           <Card className="h-100 shadow-sm">
             <Card.Header className="bg-white border-0 py-3">
-              <h5 className="mb-0 text-dark font-w500">Machine Status Ratio</h5>
-              <small className="text-muted">Click segment to filter table lists</small>
+              <h5 className="mb-0 text-dark font-w500">{tr("Machine Status Ratio")}</h5>
+              <small className="text-muted">{tr("Click segment to filter table lists")}</small>
             </Card.Header>
             <Card.Body className="d-flex align-items-center justify-content-center" style={{ minHeight: "260px" }}>
               <div style={{ height: "230px", width: "100%" }}>
@@ -802,8 +796,8 @@ const MachineDelayDashboard = () => {
           <Card className="h-100 shadow-sm">
             <Card.Header className="bg-white border-0 py-3 d-flex justify-content-between align-items-center">
               <div>
-                <h5 className="mb-0 text-dark font-w500">Delays by Completion Machine</h5>
-                <small className="text-muted">Click bars to filter by completion machine</small>
+                <h5 className="mb-0 text-dark font-w500">{tr("Delays by Completion Machine")}</h5>
+                <small className="text-muted">{tr("Click bars to filter by completion machine")}</small>
               </div>
             </Card.Header>
             <Card.Body className="d-flex align-items-center justify-content-center" style={{ minHeight: "260px" }}>
@@ -813,9 +807,7 @@ const MachineDelayDashboard = () => {
                 </div>
               ) : (
                 <div className="text-center text-muted">
-                  <FaChartBar className="fs-2 mb-2 d-block" />
-                  No delayed transitions reported to generate chart.
-                </div>
+                  <FaChartBar className="fs-2 mb-2 d-block" />{tr("\n                  No delayed transitions reported to generate chart.\n                ")}</div>
               )}
             </Card.Body>
           </Card>
@@ -826,21 +818,18 @@ const MachineDelayDashboard = () => {
       {(selectedCategory !== "ALL" || selectedMachineFilter) && (
         <div className="alert alert-primary d-flex justify-content-between align-items-center p-3 mb-4 shadow-sm">
           <div>
-            <strong>Active Filters:</strong>{" "}
+            <strong>{tr("Active Filters:")}</strong>{" "}
             {selectedCategory !== "ALL" && (
-              <Badge bg="light" text="primary" className="me-2 p-2">
-                Status: {selectedCategory}
+              <Badge bg="light" text="primary" className="me-2 p-2">{tr("\n                Status: ")}{selectedCategory}
               </Badge>
             )}
             {selectedMachineFilter && (
-              <Badge bg="light" text="primary" className="p-2">
-                Machine: {selectedMachineFilter}
+              <Badge bg="light" text="primary" className="p-2">{tr("\n                Machine: ")}{selectedMachineFilter}
               </Badge>
             )}
           </div>
           <Button variant="light" className="btn-sm text-primary fw-bold" onClick={handleClearFilters}>
-            <FaTimesCircle className="me-1" /> Clear Filters
-          </Button>
+            <FaTimesCircle className="me-1" />{tr(" Clear Filters\n          ")}</Button>
         </div>
       )}
 
@@ -852,22 +841,20 @@ const MachineDelayDashboard = () => {
             <Card className="shadow-sm border-0 h-100">
               <Card.Header className="bg-white py-3 border-bottom d-flex justify-content-between align-items-center">
                 <h5 className="mb-0 text-dark fw-bold">
-                  <FaCircle className="text-success me-2 animate-pulse" />
-                  Currently Running Job Cards ({filteredRunning.length} on {uniqueRunningMachinesCount} Machines)
-                </h5>
+                  <FaCircle className="text-success me-2 animate-pulse" />{tr("\n                  Currently Running Job Cards (")}{filteredRunning.length}{tr(" on ")}{uniqueRunningMachinesCount}{tr(" Machines)\n                ")}</h5>
               </Card.Header>
               <Card.Body className="p-0">
                 <div className="table-responsive">
                   <Table className="align-items-center table-flush mb-0" hover>
                     <thead className="thead-light">
                       <tr>
-                        <th>Machine</th>
-                        <th>Shipment No</th>
-                        <th>Job Card No</th>
-                        <th>Started At</th>
-                        <th>Running For</th>
-                        <th>Operator</th>
-                        <th className="text-center" style={{ minWidth: "160px" }}>Action</th>
+                        <th>{tr("Machine")}</th>
+                        <th>{tr("Shipment No")}</th>
+                        <th>{tr("Job Card No")}</th>
+                        <th>{tr("Started At")}</th>
+                        <th>{tr("Running For")}</th>
+                        <th>{tr("Operator")}</th>
+                        <th className="text-center" style={{ minWidth: "160px" }}>{tr("Action")}</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -903,8 +890,7 @@ const MachineDelayDashboard = () => {
                                 </Badge>
                                 {currentIsDelayedRun ? (
                                   <span className="text-danger ms-2 fw-bold text-xs d-block mt-1">
-                                    <FaExclamationTriangle className="me-1" />ALERT (DELAY)
-                                  </span>
+                                    <FaExclamationTriangle className="me-1" />{tr("ALERT (DELAY)\n                                  ")}</span>
                                 ) : null}
                               </td>
                               <td>{currentOperatorName || <span className="text-muted">N/A</span>}</td>
@@ -916,8 +902,7 @@ const MachineDelayDashboard = () => {
                                     onClick={() => handleViewJobCardFlow(currentMasterId, currentJobCardNo)}
                                     disabled={stoppingMachineId === currentLineId}
                                   >
-                                    <FaEye className="me-1" /> View Flow
-                                  </Button>
+                                    <FaEye className="me-1" />{tr(" View Flow\n                                  ")}</Button>
                                   {isAdmin && (
                                     <Button
                                       variant="danger"
@@ -927,9 +912,9 @@ const MachineDelayDashboard = () => {
                                       title={`Stop machine: ${currentMachineName}`}
                                     >
                                       {stoppingMachineId === currentLineId ? (
-                                        <><Spinner animation="border" size="sm" className="me-1" /> Stopping...</>
+                                        <><Spinner animation="border" size="sm" className="me-1" />{tr(" Stopping...")}</>
                                       ) : (
-                                        <><FaStopCircle className="me-1" /> Stop</>
+                                        <><FaStopCircle className="me-1" />{tr(" Stop")}</>
                                       )}
                                     </Button>
                                   )}
@@ -940,9 +925,7 @@ const MachineDelayDashboard = () => {
                         })
                       ) : (
                         <tr>
-                          <td colSpan="7" className="text-center text-muted py-4">
-                            No running machines match your filters.
-                          </td>
+                          <td colSpan="7" className="text-center text-muted py-4">{tr("\n                            No running machines match your filters.\n                          ")}</td>
                         </tr>
                       )}
                     </tbody>
@@ -959,8 +942,7 @@ const MachineDelayDashboard = () => {
             <Card className="shadow-sm border-0 h-100">
               <Card.Header className="bg-white py-3 border-bottom d-flex justify-content-between align-items-center">
                 <h5 className="mb-0 text-dark fw-bold text-warning">
-                  <FaExclamationCircle className="me-2" />
-                  Delayed Transitions ({filteredDelayed.length})
+                  <FaExclamationCircle className="me-2" />{tr("\n                  Delayed Transitions (")}{filteredDelayed.length})
                 </h5>
               </Card.Header>
               <Card.Body className="p-0">
@@ -968,13 +950,13 @@ const MachineDelayDashboard = () => {
                   <Table className="align-items-center table-flush mb-0" hover>
                     <thead className="thead-light">
                       <tr>
-                        <th>Shipment No</th>
-                        <th>Job Card</th>
-                        <th>From Machine</th>
-                        <th>Finished</th>
-                        <th>To Machine</th>
-                        <th>Idle Time</th>
-                        <th className="text-center">Action</th>
+                        <th>{tr("Shipment No")}</th>
+                        <th>{tr("Job Card")}</th>
+                        <th>{tr("From Machine")}</th>
+                        <th>{tr("Finished")}</th>
+                        <th>{tr("To Machine")}</th>
+                        <th>{tr("Idle Time")}</th>
+                        <th className="text-center">{tr("Action")}</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -999,7 +981,7 @@ const MachineDelayDashboard = () => {
                                   <div className="text-xs text-muted">{t.NextMachineCode}</div>
                                 </>
                               ) : (
-                                <span className="text-muted">None (Last step)</span>
+                                <span className="text-muted">{tr("None (Last step)")}</span>
                               )}
                             </td>
                             <td>
@@ -1009,16 +991,13 @@ const MachineDelayDashboard = () => {
                             </td>
                             <td className="text-center">
                               <Button variant="info" className="btn-xs" onClick={() => handleViewJobCardFlow(t.JobCardMasterId, t.JobCardNo)}>
-                                <FaEye className="me-1" /> View Flow
-                              </Button>
+                                <FaEye className="me-1" />{tr(" View Flow\n                              ")}</Button>
                             </td>
                           </tr>
                         ))
                       ) : (
                         <tr>
-                          <td colSpan="7" className="text-center text-muted py-4">
-                            No delayed transitions match your filters.
-                          </td>
+                          <td colSpan="7" className="text-center text-muted py-4">{tr("\n                            No delayed transitions match your filters.\n                          ")}</td>
                         </tr>
                       )}
                     </tbody>
@@ -1035,8 +1014,7 @@ const MachineDelayDashboard = () => {
             <Card className="shadow-sm border-0 h-100">
               <Card.Header className="bg-white py-3 border-bottom d-flex justify-content-between align-items-center">
                 <h5 className="mb-0 text-dark fw-bold text-danger">
-                  <FaPauseCircle className="me-2" />
-                  Idle Machines ({filteredIdle.length})
+                  <FaPauseCircle className="me-2" />{tr("\n                  Idle Machines (")}{filteredIdle.length})
                 </h5>
               </Card.Header>
               <Card.Body className="p-0">
@@ -1044,12 +1022,12 @@ const MachineDelayDashboard = () => {
                   <Table className="align-items-center table-flush mb-0" hover>
                     <thead className="thead-light">
                       <tr>
-                        <th>Machine</th>
-                        <th>Code</th>
-                        <th>Last Job Card</th>
-                        <th>Last Shipment</th>
-                        <th>Last Finished At</th>
-                        <th>Idle Time</th>
+                        <th>{tr("Machine")}</th>
+                        <th>{tr("Code")}</th>
+                        <th>{tr("Last Job Card")}</th>
+                        <th>{tr("Last Shipment")}</th>
+                        <th>{tr("Last Finished At")}</th>
+                        <th>{tr("Idle Time")}</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -1064,11 +1042,11 @@ const MachineDelayDashboard = () => {
                                   {m.LastJobCardNo}
                                 </Badge>
                               ) : (
-                                <span className="text-muted">None</span>
+                                <span className="text-muted">{tr("None")}</span>
                               )}
                             </td>
                             <td>{m.LastShipmentNo || <span className="text-muted">N/A</span>}</td>
-                            <td>{m.LastEndTime ? formatDateTime(m.LastEndTime) : <span className="text-muted">No activity</span>}</td>
+                            <td>{m.LastEndTime ? formatDateTime(m.LastEndTime) : <span className="text-muted">{tr("No activity")}</span>}</td>
                             <td>
                               {m.IdleHours > 0 ? (
                                 <Badge bg={m.IdleHours >= parseFloat(thresholdVal) ? "danger" : "secondary"} className="p-2 fs-11">
@@ -1082,7 +1060,7 @@ const MachineDelayDashboard = () => {
                         ))
                       ) : (
                         <tr>
-                          <td colSpan="6" className="text-center text-muted py-4">No idle machines found.</td>
+                          <td colSpan="6" className="text-center text-muted py-4">{tr("No idle machines found.")}</td>
                         </tr>
                       )}
                     </tbody>
@@ -1099,22 +1077,21 @@ const MachineDelayDashboard = () => {
             <Card className="shadow-sm border-0 h-100">
               <Card.Header className="bg-white py-3 border-bottom d-flex justify-content-between align-items-center">
                 <h5 className="mb-0 text-dark fw-bold text-secondary">
-                  <FaStopCircle className="me-2 text-danger" />
-                  Band / Inactive Machines ({filteredInactive.length})
+                  <FaStopCircle className="me-2 text-danger" />{tr("\n                  Band / Inactive Machines (")}{filteredInactive.length})
                 </h5>
-                <Badge bg="danger" className="px-3 py-2">Machines Marked Closed / Out of Order</Badge>
+                <Badge bg="danger" className="px-3 py-2">{tr("Machines Marked Closed / Out of Order")}</Badge>
               </Card.Header>
               <Card.Body className="p-0">
                 <div className="table-responsive">
                   <Table className="align-items-center table-flush mb-0" hover>
                     <thead className="thead-light">
                       <tr>
-                        <th>Machine</th>
-                        <th>Code</th>
-                        <th>Status</th>
-                        <th>Last Processed Job Card</th>
-                        <th>Last Shipment</th>
-                        <th>Last Finished At</th>
+                        <th>{tr("Machine")}</th>
+                        <th>{tr("Code")}</th>
+                        <th>{tr("Status")}</th>
+                        <th>{tr("Last Processed Job Card")}</th>
+                        <th>{tr("Last Shipment")}</th>
+                        <th>{tr("Last Finished At")}</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -1127,8 +1104,7 @@ const MachineDelayDashboard = () => {
                             <td>{m.MachineCode || '—'}</td>
                             <td>
                               <Badge bg="danger" className="px-3 py-1">
-                                <i className="fas fa-ban me-1"></i> BAND / INACTIVE
-                              </Badge>
+                                <i className="fas fa-ban me-1"></i>{tr(" BAND / INACTIVE\n                              ")}</Badge>
                             </td>
                             <td>
                               {m.LastJobCardNo ? (
@@ -1136,16 +1112,16 @@ const MachineDelayDashboard = () => {
                                   {m.LastJobCardNo}
                                 </Badge>
                               ) : (
-                                <span className="text-muted">None</span>
+                                <span className="text-muted">{tr("None")}</span>
                               )}
                             </td>
                             <td>{m.LastShipmentNo || <span className="text-muted">N/A</span>}</td>
-                            <td>{m.LastEndTime ? formatDateTime(m.LastEndTime) : <span className="text-muted">No activity</span>}</td>
+                            <td>{m.LastEndTime ? formatDateTime(m.LastEndTime) : <span className="text-muted">{tr("No activity")}</span>}</td>
                           </tr>
                         ))
                       ) : (
                         <tr>
-                          <td colSpan="6" className="text-center text-muted py-4">No band / inactive machines found. All machines are active.</td>
+                          <td colSpan="6" className="text-center text-muted py-4">{tr("No band / inactive machines found. All machines are active.")}</td>
                         </tr>
                       )}
                     </tbody>
@@ -1163,8 +1139,7 @@ const MachineDelayDashboard = () => {
       <Modal show={showFlowModal} onHide={() => setShowFlowModal(false)} size="lg" centered>
         <Modal.Header closeButton className="bg-primary text-white">
           <Modal.Title className="text-white fw-bold">
-            <FaRoute className="me-2 text-white" />
-            Job Card Process Flow: {selectedJobCardNo}
+            <FaRoute className="me-2 text-white" />{tr("\n            Job Card Process Flow: ")}{selectedJobCardNo}
           </Modal.Title>
         </Modal.Header>
         <Modal.Body className="p-4" style={{ minHeight: "250px" }}>
@@ -1181,11 +1156,11 @@ const MachineDelayDashboard = () => {
                     <Table bordered hover>
                       <thead className="table-light">
                         <tr>
-                          <th style={{ width: "80px" }} className="text-center">Seq #</th>
-                          <th>Machine Name & Code</th>
-                          <th>Status</th>
-                          <th>Timestamps</th>
-                          <th>Operator</th>
+                          <th style={{ width: "80px" }} className="text-center">{tr("Seq #")}</th>
+                          <th>{tr("Machine Name & Code")}</th>
+                          <th>{tr("Status")}</th>
+                          <th>{tr("Timestamps")}</th>
+                          <th>{tr("Operator")}</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -1225,16 +1200,14 @@ const MachineDelayDashboard = () => {
                             transitDelayHtml = (
                               <tr key={`delay-${idx}`} className="table-danger">
                                 <td colSpan="5" className="text-center py-1 text-danger font-w500 text-xs">
-                                  <FaExclamationTriangle className="me-1" />
-                                  TRANSIT IDLE DELAY: {formatDelayText(diffHours)}
+                                  <FaExclamationTriangle className="me-1" />{tr("\n                                  TRANSIT IDLE DELAY: ")}{formatDelayText(diffHours)}
                                 </td>
                               </tr>
                             );
                           } else {
                             transitDelayHtml = (
                               <tr key={`delay-${idx}`} className="table-light text-muted">
-                                <td colSpan="5" className="text-center py-1 text-xs">
-                                  Transit Time: {formatDelayText(diffHours)}
+                                <td colSpan="5" className="text-center py-1 text-xs">{tr("\n                                  Transit Time: ")}{formatDelayText(diffHours)}
                                 </td>
                               </tr>
                             );
@@ -1261,32 +1234,30 @@ const MachineDelayDashboard = () => {
                                 {isBypassed ? (
                                   <div>
                                     <div className="text-info fw-bold">
-                                      <i className="fas fa-forward me-1"></i> Bypassed (Rejection Wood)
-                                    </div>
+                                      <i className="fas fa-forward me-1"></i>{tr(" Bypassed (Rejection Wood)\n                                    ")}</div>
                                     {step.BypassReason && (
                                       <div className="text-muted mt-1">
-                                        <em>Reason: {step.BypassReason}</em>
+                                        <em>{tr("Reason: ")}{step.BypassReason}</em>
                                       </div>
                                     )}
                                   </div>
                                 ) : isPaused ? (
                                   <div>
                                     <div className="text-warning fw-bold">
-                                      <i className="fas fa-pause-circle me-1"></i> Paused for Shift Off / Break
-                                    </div>
+                                      <i className="fas fa-pause-circle me-1"></i>{tr(" Paused for Shift Off / Break\n                                    ")}</div>
                                     {step.CurrentPauseReason && (
                                       <div className="text-muted mt-1">
-                                        <em>Reason: {step.CurrentPauseReason}</em>
+                                        <em>{tr("Reason: ")}{step.CurrentPauseReason}</em>
                                       </div>
                                     )}
                                     {step.CurrentPauseStartTime && (
                                       <div className="text-muted mt-1">
-                                        <strong>Paused At:</strong> {formatDateTime(step.CurrentPauseStartTime)}
+                                        <strong>{tr("Paused At:")}</strong> {formatDateTime(step.CurrentPauseStartTime)}
                                       </div>
                                     )}
                                     {Number(step.TotalPauseTime) > 0 && (
                                       <div className="text-muted">
-                                        <strong>Prior Pause:</strong> {Math.floor(Number(step.TotalPauseTime) / 60)}h {Math.round(Number(step.TotalPauseTime) % 60)}m
+                                        <strong>{tr("Prior Pause:")}</strong> {Math.floor(Number(step.TotalPauseTime) / 60)}h {Math.round(Number(step.TotalPauseTime) % 60)}m
                                       </div>
                                     )}
                                   </div>
@@ -1294,24 +1265,24 @@ const MachineDelayDashboard = () => {
                                   <>
                                     {step.StartTime ? (
                                       <div>
-                                        <strong className="text-success">Start:</strong> {formatDateTime(step.StartTime)}
+                                        <strong className="text-success">{tr("Start:")}</strong> {formatDateTime(step.StartTime)}
                                       </div>
                                     ) : (
-                                      <div className="text-muted">Not Started Yet</div>
+                                      <div className="text-muted">{tr("Not Started Yet")}</div>
                                     )}
                                     {step.EndTime && (
                                       <div className="mt-1">
-                                        <strong className="text-danger">End:</strong> {formatDateTime(step.EndTime)}
+                                        <strong className="text-danger">{tr("End:")}</strong> {formatDateTime(step.EndTime)}
                                       </div>
                                     )}
                                     {Number(step.TotalPauseTime) > 0 && (
                                       <div className="text-muted mt-1">
-                                        <strong>Pause Time:</strong> {Math.floor(Number(step.TotalPauseTime) / 60)}h {Math.round(Number(step.TotalPauseTime) % 60)}m
+                                        <strong>{tr("Pause Time:")}</strong> {Math.floor(Number(step.TotalPauseTime) / 60)}h {Math.round(Number(step.TotalPauseTime) % 60)}m
                                       </div>
                                     )}
                                     {Number(step.TotalTimeTaken) > 0 && (
                                       <div className="text-success mt-1">
-                                        <strong>Net Runtime:</strong> {Math.floor(Number(step.TotalTimeTaken) / 60)}h {Math.round(Number(step.TotalTimeTaken) % 60)}m
+                                        <strong>{tr("Net Runtime:")}</strong> {Math.floor(Number(step.TotalTimeTaken) / 60)}h {Math.round(Number(step.TotalTimeTaken) % 60)}m
                                       </div>
                                     )}
                                   </>
@@ -1330,13 +1301,11 @@ const MachineDelayDashboard = () => {
               );
             })()
           ) : (
-            <p className="text-center text-muted py-5">No process steps found for this Job Card.</p>
+            <p className="text-center text-muted py-5">{tr("No process steps found for this Job Card.")}</p>
           )}
         </Modal.Body>
         <Modal.Footer>
-          <Button variant="secondary" onClick={() => setShowFlowModal(false)}>
-            Close
-          </Button>
+          <Button variant="secondary" onClick={() => setShowFlowModal(false)}>{tr("\n            Close\n          ")}</Button>
         </Modal.Footer>
       </Modal>
     </div>

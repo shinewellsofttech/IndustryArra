@@ -3,8 +3,11 @@ import { Fn_FillListData } from "../../store/Functions";
 import { API_WEB_URLS } from "../../constants/constAPI";
 import { useDispatch } from "react-redux";
 import { Container, Row, Col } from "reactstrap";
+import { useTranslation } from "react-i18next";
+import { tr } from "../../i18n/phraseTranslator";
 
 const ComponentDrawing = ({ componentMasterId, ItemId }) => {
+  useTranslation();
   const [drawings, setDrawings] = useState([]);
   const [loading, setLoading] = useState(true);
   const API_URL1 = `${API_WEB_URLS.MASTER}/0/token/ComponentPhoto`;
@@ -51,9 +54,7 @@ const ComponentDrawing = ({ componentMasterId, ItemId }) => {
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-        }}>
-          Loading...
-        </div>
+        }}>{tr("\n          Loading...\n        ")}</div>
       ) : drawings.length === 0 ? (
         <div style={{ 
           textAlign: "center", 
@@ -64,9 +65,7 @@ const ComponentDrawing = ({ componentMasterId, ItemId }) => {
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-        }}>
-          No drawings available.
-        </div>
+        }}>{tr("\n          No drawings available.\n        ")}</div>
       ) : (
         <div style={{ 
           width: "100%", 

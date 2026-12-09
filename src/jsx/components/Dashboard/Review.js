@@ -7,6 +7,8 @@ import rev2 from './../../../images/menu/rev2.jpg';
 import rev3 from './../../../images/menu/rev3.jpg';
 import rev4 from './../../../images/menu/rev4.jpg';
 import rev5 from './../../../images/menu/rev5.jpg';
+import { useTranslation } from "react-i18next";
+import { tr } from "../../../i18n/phraseTranslator";
 
 const CradReviewBlog = [
 	{image: rev1,  title: 'Margaretha' },
@@ -17,21 +19,22 @@ const CradReviewBlog = [
 ];
 
 const Review = () =>{
+  useTranslation();
 	return(
 		<>
 			<div className="mb-sm-4 d-flex flex-wrap align-items-center text-head">
-				<h2 className="mb-3 me-auto">Review</h2>
+				<h2 className="mb-3 me-auto">{tr("Review")}</h2>
 				<div>
 					<ol className="breadcrumb">
-						<li className="breadcrumb-item active"><Link to={"#"}>Customer</Link></li>
-						<li className="breadcrumb-item"><Link to={"#"}>Review</Link></li>
+						<li className="breadcrumb-item active"><Link to={"#"}>{tr("Customer")}</Link></li>
+						<li className="breadcrumb-item"><Link to={"#"}>{tr("Review")}</Link></li>
 					</ol>
 				</div>
 			</div>
 			<div className="d-flex justify-content-between align-items-center mb-5 flex-wrap">
 				<div className="customer-search mb-2">
 					<div className="input-group search-area">
-						<input type="text" className="form-control" placeholder="Search here......" />
+						<input type="text" className="form-control" placeholder={tr("Search here......")} />
 						<span className="input-group-text"><Link to={"#"}>
 							<i className="flaticon-381-search-2"></i></Link>
 						</span>
@@ -39,13 +42,11 @@ const Review = () =>{
 				</div>
 				<div className="d-flex align-items-center flex-wrap">
 					<Link to={"#"} className="btn btn-success light border-success btn-rounded me-2  mb-2">
-						<i className="far fa-check-circle me-2"></i>PUBLISH
-					</Link>
+						<i className="far fa-check-circle me-2"></i>{tr("PUBLISH\n\t\t\t\t\t")}</Link>
 					<Link to={"#"} className="btn btn-danger light border-danger btn-rounded me-2 mb-2">
-						<i className="far fa-times-circle me-2"></i>DELETE
-					</Link>
+						<i className="far fa-times-circle me-2"></i>{tr("DELETE\n\t\t\t\t\t")}</Link>
 					<Link to={"#"} className="btn bg-white btn-rounded me-3 mb-2">
-						<i className="fas fa-calendar-times me-2 text-primary"></i>Filter<i className="fas fa-chevron-down ms-2 text-primary"></i>
+						<i className="fas fa-calendar-times me-2 text-primary"></i>{tr("Filter")}<i className="fas fa-chevron-down ms-2 text-primary"></i>
 					</Link>
 					<Link to={"#"} className="btn btn-secondary btn-rounded mb-2"><i className="fas fa-sync"></i></Link>
 				</div>
@@ -63,17 +64,16 @@ const Review = () =>{
 												  <input className="form-check-input" type="checkbox" value="" id="customCheckBox6" />
 												  <label className="form-check-label" for="customCheckBox6"></label>
 												</div>
-												<img className="me-3 img-fluid " src={data.image} alt="DexignZone" />
+												<img className="me-3 img-fluid " src={data.image} alt={tr("DexignZone")} />
 												<div className="card-body p-0">
 													<p className="text-primary fs-14 mb-0">#C01234</p>
 													<h3 className="fs-20 text-black font-w600 mb-2">{data.title}</h3>
-													<span className="text-dark me-lg-4 me-xl-0">26/04/2020, 12:42 AM</span>
+													<span className="text-dark me-lg-4 me-xl-0">{tr("26/04/2020, 12:42 AM")}</span>
 												</div>
 											</div>
 										</div>
 										<div className="col-xl-5 col-xxl-4 col-lg-7 col-md-12 mt-3 mt-lg-0">
-											<p className="mb-0 text-dark">We recently had dinner with friends at David CC and we all walked away with a great experience. Good food, pleasant environment, personal attention through all the evening. Thanks to the team and we will be back!
-											</p>
+											<p className="mb-0 text-dark">{tr("We recently had dinner with friends at David CC and we all walked away with a great experience. Good food, pleasant environment, personal attention through all the evening. Thanks to the team and we will be back!\n\t\t\t\t\t\t\t\t\t\t\t")}</p>
 										</div>
 										<div className="col-xl-3 col-xxl-4 col-lg-7 col-md-12 offset-lg-5 offset-xl-0 mt-xl-0 mt-3">
 											<div className="row align-items-center">
@@ -105,7 +105,7 @@ const Review = () =>{
 				</div>
 				<div className="col-xl-12">
 					<div className="d-sm-flex d-block align-items-center justify-content-between">
-						<h4 className="mb-sm-0 mb-3">Showing 1 to 5 of 5 entries</h4>
+						<h4 className="mb-sm-0 mb-3">{tr("Showing 1 to 5 of 5 entries")}</h4>
 						<nav>
 							<ul className="pagination">
 								<li className="page-item page-indicator">

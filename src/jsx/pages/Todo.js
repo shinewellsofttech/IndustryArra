@@ -6,6 +6,8 @@ import swal from "sweetalert";
 import PageTitle from "../layouts/PageTitle";
 import pic1 from './../../images/profile/small/pic1.jpg';
 import Editable from './Editable';
+import { useTranslation } from "react-i18next";
+import { tr } from "../../i18n/phraseTranslator";
 
 const tableList = [
 	{
@@ -35,6 +37,7 @@ const tableList = [
 ]; 
 
 const Todo = () =>{
+  useTranslation();
 	const [contents, setContents] = useState(tableList);
 	// delete data  
     const handleDeleteClick = (contentId) => {
@@ -177,7 +180,7 @@ const Todo = () =>{
 						<div className="">
 							<form >
 								<div className="modal-header">
-									<h4 className="modal-title fs-20">Add Contact</h4>
+									<h4 className="modal-title fs-20">{tr("Add Contact")}</h4>
 									<button type="button" className="btn-close" onClick={()=> setAddCard(false)} data-dismiss="modal"><span></span></button>
 								</div>
 								<div className="modal-body">
@@ -185,67 +188,67 @@ const Todo = () =>{
 									<div className="add-contact-box">
 										<div className="add-contact-content">
 											 <div className="form-group mb-3">
-												<label className="text-black font-w500">Name</label>
+												<label className="text-black font-w500">{tr("Name")}</label>
 												<div className="contact-name">
 													<input type="text"  className="form-control"  autocomplete="off"
 														name="name" required="required"
 														onChange={handleAddFormChange}
-														placeholder="name"
+														placeholder={tr("name")}
 													/>
 													<span className="validation-text"></span>
 												</div>
 											</div>
 											<div className="form-group mb-3">
-												<label className="text-black font-w500">Department</label>
+												<label className="text-black font-w500">{tr("Department")}</label>
 												<div className="contact-name">
 													<input type="text"  className="form-control"  autocomplete="off"
 														name="department" required="required"
 														onChange={handleAddFormChange}
-														placeholder="department"
+														placeholder={tr("department")}
 													/>
 													<span className="validation-text"></span>
 												</div>
 											</div>
 											<div className="form-group mb-3">
-												<label className="text-black font-w500">Gender</label>
+												<label className="text-black font-w500">{tr("Gender")}</label>
 												<div className="contact-name">
 													<input type="text"  className="form-control"  autocomplete="off"
 														name="gender" required="required"
 														onChange={handleAddFormChange}
-														placeholder="gender"
+														placeholder={tr("gender")}
 													/>
 													<span className="validation-text"></span>
 												</div>
 											</div>
 											<div className="form-group mb-3">
-												<label className="text-black font-w500">Education</label>
+												<label className="text-black font-w500">{tr("Education")}</label>
 												<div className="contact-name">
 													<input type="text"  className="form-control"  autocomplete="off"
 														name="education" required="required"
 														onChange={handleAddFormChange}
-														placeholder="education"
+														placeholder={tr("education")}
 													/>
 													<span className="validation-text"></span>
 												</div>
 											</div>
 											<div className="form-group mb-3">
-												<label className="text-black font-w500">Mobile</label>
+												<label className="text-black font-w500">{tr("Mobile")}</label>
 												<div className="contact-name">
 													<input type="text"  className="form-control"  autocomplete="off"
 														name="mobile" required="required"
 														onChange={handleAddFormChange}
-														placeholder="mobile"
+														placeholder={tr("mobile")}
 													/>
 													<span className="validation-text"></span>
 												</div>
 											</div>
 											<div className="form-group mb-3">
-												<label className="text-black font-w500">Email</label>
+												<label className="text-black font-w500">{tr("Email")}</label>
 												<div className="contact-name">
 													<input type="text"  className="form-control"  autocomplete="off"
 														name="email" required="required"
 														onChange={handleAddFormChange}
-														placeholder="email"
+														placeholder={tr("email")}
 													/>
 													<span className="validation-text"></span>
 												</div>
@@ -254,8 +257,8 @@ const Todo = () =>{
 									</div>
 								</div>
 								<div className="modal-footer">
-									<button type="submit" className="btn btn-primary" onClick={handleAddFormSubmit}>Add</button>   
-									<button type="button" onClick={()=> setAddCard(false)} className="btn btn-danger"> <i className="flaticon-delete-1"></i> Discard</button>      
+									<button type="submit" className="btn btn-primary" onClick={handleAddFormSubmit}>{tr("Add")}</button>   
+									<button type="button" onClick={()=> setAddCard(false)} className="btn btn-danger"> <i className="flaticon-delete-1"></i>{tr(" Discard")}</button>      
 								</div>
 							</form>
 							
@@ -264,7 +267,7 @@ const Todo = () =>{
 				</Modal>
 				<div className="card">
 					<div className="card-header">
-						<h4 className="card-title">Profile Datatable</h4>
+						<h4 className="card-title">{tr("Profile Datatable")}</h4>
 					</div>
 					<div className="card-body">
 						<div className="w-100 table-responsive">
@@ -274,13 +277,13 @@ const Todo = () =>{
 										<thead>
 											<tr>
 												<th></th>
-												<th>Name</th>
-												<th>Department</th>
-												<th>Gender</th>
-												<th>Education</th>
-												<th>Mobile</th>
-												<th>Email</th>
-												<th>Action</th>
+												<th>{tr("Name")}</th>
+												<th>{tr("Department")}</th>
+												<th>{tr("Gender")}</th>
+												<th>{tr("Education")}</th>
+												<th>{tr("Mobile")}</th>
+												<th>{tr("Email")}</th>
+												<th>{tr("Action")}</th>
 											</tr>
 										</thead>
 										<tbody>

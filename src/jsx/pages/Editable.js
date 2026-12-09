@@ -1,42 +1,45 @@
 import React from 'react';
+import { useTranslation } from "react-i18next";
+import { tr } from "../../i18n/phraseTranslator";
 
 const Editable = ({editFormData, handleEditFormChange, handleCancelClick}) =>{
+  useTranslation();
     return(
         <>
             <tr>
 				<td></td>
                 <td>
-                    <input type="text" required = "required" placeholder = "Enter a name ..." name="name" 
+                    <input type="text" required = "required" placeholder = {tr("Enter a name ...")} name="name" 
                         value={editFormData.name}
                         onChange={handleEditFormChange}
                     />
                 </td>   
                 <td>
-                    <input type="text" required = "required" placeholder = "Enter a department ..." name="department" 
+                    <input type="text" required = "required" placeholder = {tr("Enter a department ...")} name="department" 
                         value={editFormData.department}
                         onChange={handleEditFormChange}
                     />
                 </td>
                 <td>
-                    <input type="text" required = "required" placeholder = "Enter a gender ..." name="gender" 
+                    <input type="text" required = "required" placeholder = {tr("Enter a gender ...")} name="gender" 
                         value={editFormData.gender}
                         onChange={handleEditFormChange}
                     />
                 </td>
                 <td>
-                    <input type="text" required = "required" placeholder = "Enter a education" name="education"
+                    <input type="text" required = "required" placeholder = {tr("Enter a education")} name="education"
                         value={editFormData.education}
                         onChange={handleEditFormChange}
                     />
                 </td>
 				<td>
-                    <input type="text" required = "required" placeholder = "Enter a mobile" name="mobile"
+                    <input type="text" required = "required" placeholder = {tr("Enter a mobile")} name="mobile"
                         value={editFormData.mobile}
                         onChange={handleEditFormChange}
                     />
                 </td>
 				<td>
-                    <input type="text" required = "required" placeholder = "Enter a email" name="email"
+                    <input type="text" required = "required" placeholder = {tr("Enter a email")} name="email"
                         value={editFormData.email}
                         onChange={handleEditFormChange}
                     />

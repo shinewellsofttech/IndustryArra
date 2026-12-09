@@ -31,10 +31,13 @@ import {
   FaExternalLinkAlt,
   FaBoxes
 } from 'react-icons/fa';
+import { useTranslation } from "react-i18next";
+import { tr } from "../../i18n/phraseTranslator";
 
 ChartJS.register(ArcElement, Tooltip, Legend);
 
 const ReportingEntrySystem = () => {
+  useTranslation();
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const [isLoading, setIsLoading] = useState(false);
@@ -284,7 +287,7 @@ const ReportingEntrySystem = () => {
       if (res.data?.success && res.data?.data) {
         setWoodIssueDetail(res.data.data);
       } else {
-        toast.info('No Wood Issue Scanner sheet found for this item.');
+        toast.info(tr("No Wood Issue Scanner sheet found for this item."));
       }
     } catch (err) {
       toast.error(err?.response?.data?.message || 'Failed to load Wood Issue Scanner details.');
@@ -295,7 +298,7 @@ const ReportingEntrySystem = () => {
 
   const handleInlineToggleWoodIssued = async (comp) => {
     if (!canEditWoodIssue) {
-      toast.warning('You do not have edit permission on Wood Issue Scanner.');
+      toast.warning(tr("You do not have edit permission on Wood Issue Scanner."));
       return;
     }
     const nextIssued = !comp.IsIssued;
@@ -486,19 +489,19 @@ const ReportingEntrySystem = () => {
       qty = Number(rawEndQty);
       endDateVal = getEndInputValue(item, 'EndDate', '');
       if (curWip <= 0) {
-        toast.info('No running WIP quantity available to complete in this department.');
+        toast.info(tr("No running WIP quantity available to complete in this department."));
         return;
       }
       if (!Number.isFinite(qty) || qty <= 0) {
-        toast.warning('Please enter a valid End quantity greater than 0.');
+        toast.warning(tr("Please enter a valid End quantity greater than 0."));
         return;
       }
       if (qty > curWip) {
-        toast.error(`Blocked: Cannot end ${qty} pcs. Only ${curWip} pcs are currently running (started).`);
+        toast.error(tr(`Blocked: Cannot end ${qty} pcs. Only ${curWip} pcs are currently running (started).`));
         return;
       }
       if (!endDateVal) {
-        toast.warning('Please select End Date to complete running batch.');
+        toast.warning(tr("Please select End Date to complete running batch."));
         return;
       }
     } else {
@@ -508,30 +511,28 @@ const ReportingEntrySystem = () => {
       endDateVal = draft.EndDate || '';
 
       if (availStart <= 0) {
-        toast.error(item.BlockingReason || `Blocked: 0 pcs available to start. Complete previous stage (${item.PrevDepartmentName || 'previous stage'}) first.`);
+        toast.error(tr(item.BlockingReason || `Blocked: 0 pcs available to start. Complete previous stage (${item.PrevDepartmentName || 'previous stage'}) first.`));
         return;
       }
       if (!Number.isFinite(qty) || qty <= 0) {
-        toast.warning('Please enter a valid quantity greater than 0.');
+        toast.warning(tr("Please enter a valid quantity greater than 0."));
         return;
       }
       if (qty > availStart) {
-        toast.error(
-          `Blocked: Only ${availStart} pcs available to start in ${selectedDepartment?.DepartmentName || 'this department'}. ` +
-          `${item.PrevDepartmentName ? `${item.PrevDepartmentName} has ${Number(item.PrevEndedQty || 0)} ended (${Number(item.PrevWipQty || 0)} running).` : `Order Qty limit is ${orderQty}.`}`
-        );
+        toast.error(tr(`Blocked: Only ${availStart} pcs available to start in ${selectedDepartment?.DepartmentName || 'this department'}. ` +
+          `${item.PrevDepartmentName ? `${item.PrevDepartmentName} has ${Number(item.PrevEndedQty || 0)} ended (${Number(item.PrevWipQty || 0)} running).` : `Order Qty limit is ${orderQty}.`}`));
         return;
       }
       if ((curStarted + qty) > orderQty) {
-        toast.error(`Blocked: Total quantity (${curStarted + qty}) exceeds Order Qty (${orderQty}).`);
+        toast.error(tr(`Blocked: Total quantity (${curStarted + qty}) exceeds Order Qty (${orderQty}).`));
         return;
       }
       if (!startDateVal) {
-        toast.warning('Please select Start Date before starting batch.');
+        toast.warning(tr("Please select Start Date before starting batch."));
         return;
       }
       if (endDateVal && endDateVal.split('T')[0] < startDateVal.split('T')[0]) {
-        toast.error('Invalid dates: End Date cannot be earlier than Start Date.');
+        toast.error(tr("Invalid dates: End Date cannot be earlier than Start Date."));
         return;
       }
     }
@@ -573,13 +574,13 @@ const ReportingEntrySystem = () => {
           });
         }
         await reloadData();
-        toast.success(res.data.message || 'Saved successfully!');
+        toast.success(tr(res.data.message || 'Saved successfully!'));
       } else {
-        toast.error(res?.data?.message || 'Save rejected by server validation.');
+        toast.error(tr(res?.data?.message || 'Save rejected by server validation.'));
       }
     } catch (error) {
       const errMsg = error?.response?.data?.message || error?.message || 'Unexpected error while saving.';
-      toast.error(errMsg);
+      toast.error(tr(errMsg));
     } finally {
       setIsLoading(false);
     }
@@ -607,9 +608,7 @@ const ReportingEntrySystem = () => {
         <Card style={{ height: '100%', position: 'sticky', top: '20px' }}>
           <CardHeader>
             <h5 className="mb-0">
-              <FaClipboardList className="me-2" />
-              New Reporting Entry
-            </h5>
+              <FaClipboardList className="me-2" />{tr("\n              New Reporting Entry\n            ")}</h5>
           </CardHeader>
           <CardBody style={{ padding: '0' }}>
             <div className="cards-container" style={{ display: 'flex', flexDirection: 'column', gap: '12px', padding: '15px' }}>
@@ -640,9 +639,7 @@ const ReportingEntrySystem = () => {
                         <h6 style={{ margin: '0', color: card.color, fontWeight: '600', fontSize: '14px' }}>
                           {card.title}
                         </h6>
-                        <p style={{ margin: '2px 0 0 0', color: '#666', fontSize: '12px' }}>
-                          Click to select
-                        </p>
+                        <p style={{ margin: '2px 0 0 0', color: '#666', fontSize: '12px' }}>{tr("\n                          Click to select\n                        ")}</p>
                       </div>
                     </div>
                   </div>
@@ -662,8 +659,7 @@ const ReportingEntrySystem = () => {
                 }}
               >
                 <p style={{ margin: '0', fontSize: '13px', fontWeight: '600', color: '#1e40af' }}>
-                  <FaInfoCircle className="me-2" />
-                  Selected: <strong>{cards.find(c => c.id === selectedCard)?.title}</strong>
+                  <FaInfoCircle className="me-2" />{tr("\n                  Selected: ")}<strong>{cards.find(c => c.id === selectedCard)?.title}</strong>
                 </p>
               </div>
             )}
@@ -675,24 +671,23 @@ const ReportingEntrySystem = () => {
       <Col lg="9" md="8">
         <Card>
           <CardHeader>
-            <h5 className="mb-0">Reporting Details</h5>
+            <h5 className="mb-0">{tr("Reporting Details")}</h5>
           </CardHeader>
           <CardBody>
             {!selectedCard ? (
               <div style={{ padding: '20px', textAlign: 'center', color: '#6c757d' }}>
                 <FaChartBar style={{ fontSize: '48px', marginBottom: '15px', display: 'block', margin: '0 auto 15px auto' }} />
-                <p>Select a card from the left panel to view reporting details</p>
+                <p>{tr("Select a card from the left panel to view reporting details")}</p>
               </div>
             ) : (
               <div>
-                <h6 style={{ marginBottom: '20px', fontWeight: '600' }}>
-                  Containers for: <strong>{cards.find(c => c.id === selectedCard)?.title}</strong>
+                <h6 style={{ marginBottom: '20px', fontWeight: '600' }}>{tr("\n                  Containers for: ")}<strong>{cards.find(c => c.id === selectedCard)?.title}</strong>
                 </h6>
 
                 <div style={{ marginBottom: '20px' }}>
                   <input
                     type="text"
-                    placeholder="Search containers..."
+                    placeholder={tr("Search containers...")}
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     style={{
@@ -738,8 +733,7 @@ const ReportingEntrySystem = () => {
                           {container.ContainerNumber}
                         </div>
                         <div style={{ fontSize: '12px', color: '#64748b', fontWeight: '600', marginBottom: '10px', textAlign: 'center' }}>
-                          {Number(container.TotalCompletedUnits || 0).toLocaleString()} / {Number(container.TotalTargetUnits || 0).toLocaleString()} Qty
-                        </div>
+                          {Number(container.TotalCompletedUnits || 0).toLocaleString()} / {Number(container.TotalTargetUnits || 0).toLocaleString()}{tr(" Qty\n                        ")}</div>
                         <div style={{ height: '150px', width: '150px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                           <Pie
                             data={{
@@ -787,7 +781,7 @@ const ReportingEntrySystem = () => {
                     ))
                   ) : (
                     <div style={{ gridColumn: '1 / -1', textAlign: 'center', color: '#6c757d', padding: '20px' }}>
-                      <p>No containers found for this status</p>
+                      <p>{tr("No containers found for this status")}</p>
                     </div>
                   )}
                 </div>
@@ -800,11 +794,10 @@ const ReportingEntrySystem = () => {
       {/* Department Modal */}
       <Modal isOpen={showModal} toggle={() => setShowModal(false)} size="lg">
         <ModalHeader toggle={() => setShowModal(false)}>
-          <FaBuilding className="me-2" />
-          Departments - <strong>{selectedContainer?.ContainerNumber}</strong>
+          <FaBuilding className="me-2" />{tr("\n          Departments - ")}<strong>{selectedContainer?.ContainerNumber}</strong>
         </ModalHeader>
         <ModalBody>
-          <h6 style={{ marginBottom: '15px', fontWeight: '600' }}>Department Details</h6>
+          <h6 style={{ marginBottom: '15px', fontWeight: '600' }}>{tr("Department Details")}</h6>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: '15px' }}>
             {state?.DepartmentArray && state?.DepartmentArray.length > 0 ? (
               state?.DepartmentArray.map((department) => (
@@ -836,14 +829,10 @@ const ReportingEntrySystem = () => {
                       </span>
                       <div style={{ display: 'flex', gap: '4px', flexWrap: 'wrap' }}>
                         {(department.IsParallel === true || department.IsParallel === 1) && (
-                          <span style={{ fontSize: '10px', fontWeight: '600', padding: '2px 6px', borderRadius: '10px', backgroundColor: '#e0e7ff', color: '#3730a3' }}>
-                            Parallel
-                          </span>
+                          <span style={{ fontSize: '10px', fontWeight: '600', padding: '2px 6px', borderRadius: '10px', backgroundColor: '#e0e7ff', color: '#3730a3' }}>{tr("\n                            Parallel\n                          ")}</span>
                         )}
                         {(department.RequiresConvergence === true || department.RequiresConvergence === 1) && (
-                          <span style={{ fontSize: '10px', fontWeight: '600', padding: '2px 6px', borderRadius: '10px', backgroundColor: '#fef3c7', color: '#92400e' }}>
-                            Convergence
-                          </span>
+                          <span style={{ fontSize: '10px', fontWeight: '600', padding: '2px 6px', borderRadius: '10px', backgroundColor: '#fef3c7', color: '#92400e' }}>{tr("\n                            Convergence\n                          ")}</span>
                         )}
                       </div>
                     </div>
@@ -910,15 +899,13 @@ const ReportingEntrySystem = () => {
               ))
             ) : (
               <div style={{ gridColumn: '1 / -1', textAlign: 'center', color: '#6c757d', padding: '30px' }}>
-                <p>No departments found</p>
+                <p>{tr("No departments found")}</p>
               </div>
             )}
           </div>
         </ModalBody>
         <ModalFooter>
-          <Button color="secondary" onClick={() => setShowModal(false)}>
-            Close
-          </Button>
+          <Button color="secondary" onClick={() => setShowModal(false)}>{tr("\n            Close\n          ")}</Button>
         </ModalFooter>
       </Modal>
 
@@ -946,15 +933,12 @@ const ReportingEntrySystem = () => {
             }}>
               <div>
                 <div style={{ fontWeight: '700', fontSize: '13px', color: '#065f46', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                  <FaQrcode /> Synced with Wood Issue Scanner Reporting
-                </div>
-                <div style={{ fontSize: '12px', color: '#374151', marginTop: '3px' }}>
-                  Sheets: <strong>{(state?.DepartmentWiseData || []).filter(i => i.WoodIssueId > 0).length}</strong> | Components Issued:{' '}
+                  <FaQrcode />{tr(" Synced with Wood Issue Scanner Reporting\n                ")}</div>
+                <div style={{ fontSize: '12px', color: '#374151', marginTop: '3px' }}>{tr("\n                  Sheets: ")}<strong>{(state?.DepartmentWiseData || []).filter(i => i.WoodIssueId > 0).length}</strong>{tr(" | Components Issued:")}{' '}
                   <strong>
                     {(state?.DepartmentWiseData || []).reduce((acc, i) => acc + Number(i.WoodIssuedComponents || 0), 0)} /{' '}
                     {(state?.DepartmentWiseData || []).reduce((acc, i) => acc + Number(i.WoodTotalComponents || 0), 0)}
-                  </strong>{' '}
-                  | Issue CFT: <strong>{(state?.DepartmentWiseData || []).reduce((acc, i) => acc + Number(i.TotalIssueCFT || 0), 0).toFixed(2)}</strong>
+                  </strong>{' '}{tr("\n                  | Issue CFT: ")}<strong>{(state?.DepartmentWiseData || []).reduce((acc, i) => acc + Number(i.TotalIssueCFT || 0), 0).toFixed(2)}</strong>
                 </div>
               </div>
               <Button
@@ -963,17 +947,14 @@ const ReportingEntrySystem = () => {
                 onClick={() => openWoodIssueScannerPage()}
                 style={{ fontWeight: '600', fontSize: '12px' }}
               >
-                <FaQrcode className="me-1" /> Open Wood Issue QR Scanner
-              </Button>
+                <FaQrcode className="me-1" />{tr(" Open Wood Issue QR Scanner\n              ")}</Button>
             </div>
           )}
           {/* Items Quantity Distribution Chart */}
           {state?.DepartmentWiseData && state?.DepartmentWiseData.length > 0 && (
             <div style={{ marginBottom: '30px', backgroundColor: '#f8f9fa', padding: '20px', borderRadius: '8px' }}>
               <h6 style={{ marginBottom: '20px', fontWeight: '600', textAlign: 'center' }}>
-                <FaChartPie className="me-2" />
-                Quantity Distribution
-              </h6>
+                <FaChartPie className="me-2" />{tr("\n                Quantity Distribution\n              ")}</h6>
               <div style={{ height: '250px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                 <Pie
                   data={{
@@ -1004,7 +985,7 @@ const ReportingEntrySystem = () => {
             </div>
           )}
 
-          <h6 style={{ marginBottom: '15px', fontWeight: '600' }}>Item Details</h6>
+          <h6 style={{ marginBottom: '15px', fontWeight: '600' }}>{tr("Item Details")}</h6>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: '15px' }}>
             {state?.DepartmentWiseData && state?.DepartmentWiseData.length > 0 ? (
               state?.DepartmentWiseData.map((item) => {
@@ -1038,8 +1019,7 @@ const ReportingEntrySystem = () => {
                       </div>
                     </div>
                     {hasWoodSheet && (
-                      <Badge color={wiTotal > 0 && wiIssued >= wiTotal ? 'success' : wiIssued > 0 ? 'warning' : 'secondary'} style={{ fontSize: '10px', whiteSpace: 'nowrap' }}>
-                        Sheet #{item.WoodIssueId}
+                      <Badge color={wiTotal > 0 && wiIssued >= wiTotal ? 'success' : wiIssued > 0 ? 'warning' : 'secondary'} style={{ fontSize: '10px', whiteSpace: 'nowrap' }}>{tr("\n                        Sheet #")}{item.WoodIssueId}
                       </Badge>
                     )}
                   </div>
@@ -1082,32 +1062,29 @@ const ReportingEntrySystem = () => {
                   </div>
 
                   <div style={{ marginBottom: '10px', paddingTop: '10px', borderTop: '1px solid #e9ecef' }}>
-                    <div style={{ fontWeight: '600', color: '#495057', fontSize: '12px', marginBottom: '6px' }}>
-                      Dimensions (W × D × H):
-                    </div>
+                    <div style={{ fontWeight: '600', color: '#495057', fontSize: '12px', marginBottom: '6px' }}>{tr("\n                      Dimensions (W × D × H):\n                    ")}</div>
                     <div style={{ color: '#6c757d', fontSize: '11px' }}>
-                      {item.ItemWidth} × {item.ItemDepth} × {item.ItemHeight} cm
-                    </div>
+                      {item.ItemWidth} × {item.ItemDepth} × {item.ItemHeight}{tr(" cm\n                    ")}</div>
                   </div>
 
                   <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px', fontSize: '11px' }}>
                     <div>
-                      <span style={{ fontWeight: '600', color: '#495057' }}>ALCode:</span>
+                      <span style={{ fontWeight: '600', color: '#495057' }}>{tr("ALCode:")}</span>
                       <div style={{ color: '#6c757d' }}>{item.ALCode}</div>
                     </div>
                     <div>
-                      <span style={{ fontWeight: '600', color: '#495057' }}>Job Card:</span>
+                      <span style={{ fontWeight: '600', color: '#495057' }}>{tr("Job Card:")}</span>
                       <div style={{ color: '#6c757d' }}>{item.JobCardInitial}</div>
                     </div>
                   </div>
 
                   <div style={{ marginTop: '8px', display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px', fontSize: '11px' }}>
                     <div>
-                      <span style={{ fontWeight: '600', color: '#495057' }}>Contract:</span>
+                      <span style={{ fontWeight: '600', color: '#495057' }}>{tr("Contract:")}</span>
                       <div style={{ color: '#6c757d' }}>{item.ContractNo}</div>
                     </div>
                     <div>
-                      <span style={{ fontWeight: '600', color: '#495057' }}>Container:</span>
+                      <span style={{ fontWeight: '600', color: '#495057' }}>{tr("Container:")}</span>
                       <div style={{ color: '#3b82f6', fontWeight: '500' }}>{item.ContainerNumber}</div>
                     </div>
                   </div>
@@ -1117,33 +1094,32 @@ const ReportingEntrySystem = () => {
                     <div style={{ marginTop: '12px', paddingTop: '12px', borderTop: '1px solid #e9ecef' }}>
                       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px', fontSize: '11px', marginBottom: '10px', backgroundColor: '#f8fafc', padding: '8px', borderRadius: '6px' }}>
                         <div>
-                          <span style={{ fontWeight: '600', color: '#495057' }}>Components Issued:</span>
+                          <span style={{ fontWeight: '600', color: '#495057' }}>{tr("Components Issued:")}</span>
                           <div style={{ color: wiTotal > 0 && wiIssued >= wiTotal ? '#15803d' : '#b45309', fontWeight: '700' }}>
-                            {wiIssued} / {wiTotal} Comp
-                          </div>
+                            {wiIssued} / {wiTotal}{tr(" Comp\n                          ")}</div>
                         </div>
                         <div>
-                          <span style={{ fontWeight: '600', color: '#495057' }}>Item Qty / Calc:</span>
+                          <span style={{ fontWeight: '600', color: '#495057' }}>{tr("Item Qty / Calc:")}</span>
                           <div style={{ color: '#495057', fontWeight: '600' }}>{item.ReportQty} / {item.Quantity}</div>
                         </div>
                         <div>
-                          <span style={{ fontWeight: '600', color: '#495057' }}>Final / Issue CFT:</span>
+                          <span style={{ fontWeight: '600', color: '#495057' }}>{tr("Final / Issue CFT:")}</span>
                           <div style={{ color: '#0369a1', fontWeight: '600' }}>
                             {Number(item.TotalFinalCFT || 0).toFixed(2)} / {Number(item.TotalIssueCFT || 0).toFixed(2)}
                           </div>
                         </div>
                         <div>
-                          <span style={{ fontWeight: '600', color: '#495057' }}>Excess CFT:</span>
+                          <span style={{ fontWeight: '600', color: '#495057' }}>{tr("Excess CFT:")}</span>
                           <div style={{ color: Number(item.TotalExcessCFT || 0) > 0 ? '#dc2626' : '#6c757d', fontWeight: '600' }}>
                             {Number(item.TotalExcessCFT || 0).toFixed(2)} {item.WoodExtraLogCount > 0 ? `(${item.WoodExtraLogCount} logs)` : ''}
                           </div>
                         </div>
                         <div>
-                          <span style={{ fontWeight: '600', color: '#495057' }}>First Issued:</span>
+                          <span style={{ fontWeight: '600', color: '#495057' }}>{tr("First Issued:")}</span>
                           <div style={{ color: '#6c757d' }}>{displayTextDate(item.StartDate)}</div>
                         </div>
                         <div>
-                          <span style={{ fontWeight: '600', color: '#495057' }}>Last / Done:</span>
+                          <span style={{ fontWeight: '600', color: '#495057' }}>{tr("Last / Done:")}</span>
                           <div style={{ color: '#6c757d' }}>{displayTextDate(item.EndDate)}</div>
                         </div>
                       </div>
@@ -1154,7 +1130,7 @@ const ReportingEntrySystem = () => {
                           onClick={() => handleOpenWoodIssueSheet(item)}
                           style={{ flex: 1, fontWeight: '600', fontSize: '11px' }}
                         >
-                          <FaBoxes className="me-1" /> Components ({wiIssued}/{wiTotal})
+                          <FaBoxes className="me-1" />{tr(" Components (")}{wiIssued}/{wiTotal})
                         </Button>
                         <Button
                           color="success"
@@ -1162,10 +1138,9 @@ const ReportingEntrySystem = () => {
                           outline
                           onClick={() => openWoodIssueScannerPage(item.WoodIssueId, item.F_ContainerMasterL, item.F_ItemMaster)}
                           style={{ fontWeight: '600', fontSize: '11px' }}
-                          title="Open this sheet in Wood Issue Scanner"
+                          title={tr("Open this sheet in Wood Issue Scanner")}
                         >
-                          <FaQrcode className="me-1" /> Scanner
-                        </Button>
+                          <FaQrcode className="me-1" />{tr(" Scanner\n                        ")}</Button>
                       </div>
                     </div>
                   ) : (() => {
@@ -1189,16 +1164,14 @@ const ReportingEntrySystem = () => {
                     <div style={{ marginTop: '12px', paddingTop: '12px', borderTop: '1px solid #e9ecef' }}>
                       {isWoodIssueDept && (
                         <div style={{ marginBottom: '8px' }}>
-                          <Badge color="light" className="text-muted border" style={{ fontSize: '10px' }}>
-                            No Wood Issue Sheet generated — Manual Fallback
-                          </Badge>
+                          <Badge color="light" className="text-muted border" style={{ fontSize: '10px' }}>{tr("\n                            No Wood Issue Sheet generated — Manual Fallback\n                          ")}</Badge>
                         </div>
                       )}
 
                       {/* Cross-Dept Handover & WIP Status Summary */}
                       <div style={{ backgroundColor: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: '6px', padding: '8px', marginBottom: '10px', fontSize: '11px' }}>
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
-                          <span style={{ fontWeight: '700', color: '#334155' }}>Order: {orderQty} pcs</span>
+                          <span style={{ fontWeight: '700', color: '#334155' }}>{tr("Order: ")}{orderQty}{tr(" pcs")}</span>
                           <Badge
                             color={curStarted >= orderQty && curWip === 0 ? 'primary' : availStart > 0 ? 'success' : 'danger'}
                             style={{ fontSize: '10px' }}
@@ -1209,13 +1182,11 @@ const ReportingEntrySystem = () => {
                           </Badge>
                         </div>
                         <div style={{ display: 'flex', justifyContent: 'space-between', color: '#475569', fontSize: '10.5px', flexWrap: 'wrap', gap: '4px' }}>
-                          <span>Started: <strong>{curStarted}</strong> | Ended: <strong className="text-success">{curEnded}</strong></span>
-                          {curWip > 0 && <span style={{ color: '#d97706', fontWeight: '700' }}>Running WIP: {curWip}</span>}
+                          <span>{tr("Started: ")}<strong>{curStarted}</strong>{tr(" | Ended: ")}<strong className="text-success">{curEnded}</strong></span>
+                          {curWip > 0 && <span style={{ color: '#d97706', fontWeight: '700' }}>{tr("Running WIP: ")}{curWip}</span>}
                         </div>
                         {!item.IsParallelStage && item.PrevDepartmentName && (
-                          <div style={{ marginTop: '4px', paddingTop: '4px', borderTop: '1px dashed #cbd5e1', color: '#475569', fontSize: '10.5px' }}>
-                            Prev (<strong>{item.PrevDepartmentName}</strong>): <strong>{prevEnded}</strong> Ended
-                            {prevWip > 0 && <span style={{ color: '#d97706', fontWeight: '600' }}> • {prevWip} running (not ended)</span>}
+                          <div style={{ marginTop: '4px', paddingTop: '4px', borderTop: '1px dashed #cbd5e1', color: '#475569', fontSize: '10.5px' }}>{tr("\n                            Prev (")}<strong>{item.PrevDepartmentName}</strong>): <strong>{prevEnded}</strong>{tr(" Ended\n                            ")}{prevWip > 0 && <span style={{ color: '#d97706', fontWeight: '600' }}> • {prevWip}{tr(" running (not ended)")}</span>}
                           </div>
                         )}
                         {item.BlockingReason && availStart <= 0 && curStarted < orderQty && (
@@ -1228,13 +1199,10 @@ const ReportingEntrySystem = () => {
                       {/* Start New Batch Section */}
                       {curStarted < orderQty && (
                         <div style={{ marginBottom: curWip > 0 ? '12px' : '0', paddingBottom: curWip > 0 ? '10px' : '0', borderBottom: curWip > 0 ? '1px dashed #cbd5e1' : 'none' }}>
-                          <div style={{ fontWeight: '700', fontSize: '11px', color: '#1e40af', marginBottom: '6px' }}>
-                            Start New Batch (Max: {availStart} pcs)
-                          </div>
+                          <div style={{ fontWeight: '700', fontSize: '11px', color: '#1e40af', marginBottom: '6px' }}>{tr("\n                            Start New Batch (Max: ")}{availStart}{tr(" pcs)\n                          ")}</div>
                           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px', marginBottom: '8px' }}>
                             <div>
-                              <label style={{ fontWeight: '600', color: '#495057', fontSize: '10.5px', display: 'block', marginBottom: '3px' }}>
-                                Start Qty (Max {availStart}):
+                              <label style={{ fontWeight: '600', color: '#495057', fontSize: '10.5px', display: 'block', marginBottom: '3px' }}>{tr("\n                                Start Qty (Max ")}{availStart}):
                               </label>
                               <input
                                 type="number"
@@ -1257,9 +1225,7 @@ const ReportingEntrySystem = () => {
                               />
                             </div>
                             <div>
-                              <label style={{ fontWeight: '600', color: '#495057', fontSize: '10.5px', display: 'block', marginBottom: '3px' }}>
-                                Start Date:
-                              </label>
+                              <label style={{ fontWeight: '600', color: '#495057', fontSize: '10.5px', display: 'block', marginBottom: '3px' }}>{tr("\n                                Start Date:\n                              ")}</label>
                               <input
                                 type="date"
                                 disabled={availStart <= 0}
@@ -1279,9 +1245,7 @@ const ReportingEntrySystem = () => {
                           </div>
                           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px', alignItems: 'end' }}>
                             <div>
-                              <label style={{ fontWeight: '600', color: '#495057', fontSize: '10.5px', display: 'block', marginBottom: '3px' }}>
-                                End Date (Optional):
-                              </label>
+                              <label style={{ fontWeight: '600', color: '#495057', fontSize: '10.5px', display: 'block', marginBottom: '3px' }}>{tr("\n                                End Date (Optional):\n                              ")}</label>
                               <input
                                 type="date"
                                 disabled={availStart <= 0}
@@ -1324,18 +1288,14 @@ const ReportingEntrySystem = () => {
                       {/* Complete / End Running WIP Section */}
                       {curWip > 0 && (
                         <div style={{ backgroundColor: '#fffbeb', border: '1px solid #fcd34d', borderRadius: '6px', padding: '8px' }}>
-                          <div style={{ fontWeight: '700', fontSize: '11px', color: '#b45309', marginBottom: '4px' }}>
-                            Complete Running WIP ({curWip} pcs pending End)
-                          </div>
+                          <div style={{ fontWeight: '700', fontSize: '11px', color: '#b45309', marginBottom: '4px' }}>{tr("\n                            Complete Running WIP (")}{curWip}{tr(" pcs pending End)\n                          ")}</div>
                           {openBatches.length > 0 && (
-                            <div style={{ fontSize: '10px', color: '#78350f', marginBottom: '6px' }}>
-                              Open: {openBatches.map(b => `${b.Qty} pcs (${b.StartDate})`).join(', ')}
+                            <div style={{ fontSize: '10px', color: '#78350f', marginBottom: '6px' }}>{tr("\n                              Open: ")}{openBatches.map(b => `${b.Qty} pcs (${b.StartDate})`).join(', ')}
                             </div>
                           )}
                           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px', marginBottom: '8px' }}>
                             <div>
-                              <label style={{ fontWeight: '600', color: '#78350f', fontSize: '10.5px', display: 'block', marginBottom: '3px' }}>
-                                End Qty (Max {curWip}):
+                              <label style={{ fontWeight: '600', color: '#78350f', fontSize: '10.5px', display: 'block', marginBottom: '3px' }}>{tr("\n                                End Qty (Max ")}{curWip}):
                               </label>
                               <input
                                 type="number"
@@ -1354,9 +1314,7 @@ const ReportingEntrySystem = () => {
                               />
                             </div>
                             <div>
-                              <label style={{ fontWeight: '600', color: '#78350f', fontSize: '10.5px', display: 'block', marginBottom: '3px' }}>
-                                End Date:
-                              </label>
+                              <label style={{ fontWeight: '600', color: '#78350f', fontSize: '10.5px', display: 'block', marginBottom: '3px' }}>{tr("\n                                End Date:\n                              ")}</label>
                               <input
                                 type="date"
                                 value={getEndInputValue(item, 'EndDate', '')}
@@ -1388,8 +1346,7 @@ const ReportingEntrySystem = () => {
                               fontSize: '11px'
                             }}
                           >
-                            <FaCheck className="me-1" /> End / Complete Qty
-                          </button>
+                            <FaCheck className="me-1" />{tr(" End / Complete Qty\n                          ")}</button>
                         </div>
                       )}
                     </div>
@@ -1400,26 +1357,23 @@ const ReportingEntrySystem = () => {
               })
             ) : (
               <div style={{ gridColumn: '1 / -1', textAlign: 'center', color: '#6c757d', padding: '30px' }}>
-                <p>No import details found</p>
+                <p>{tr("No import details found")}</p>
               </div>
             )}
           </div>
         </ModalBody>
         <ModalFooter>
-          <Button color="secondary" onClick={() => setShowDetailsModal(false)}>
-            Close
-          </Button>
+          <Button color="secondary" onClick={() => setShowDetailsModal(false)}>{tr("\n            Close\n          ")}</Button>
         </ModalFooter>
       </Modal>
 
       {/* Machine Department Modal - For DepartmentId = 1 */}
       <Modal isOpen={showMachineModal} toggle={() => setShowMachineModal(false)} size="lg">
         <ModalHeader toggle={() => setShowMachineModal(false)}>
-          <FaCogs className="me-2" />
-          Machine Department Items - <strong>{selectedDepartment?.DepartmentName}</strong>
+          <FaCogs className="me-2" />{tr("\n          Machine Department Items - ")}<strong>{selectedDepartment?.DepartmentName}</strong>
         </ModalHeader>
         <ModalBody style={{ maxHeight: '70vh', overflowY: 'auto' }}>
-          <h6 style={{ marginBottom: '15px', fontWeight: '600' }}>Available Items</h6>
+          <h6 style={{ marginBottom: '15px', fontWeight: '600' }}>{tr("Available Items")}</h6>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: '15px' }}>
             {state?.MachineDepartmentData && state?.MachineDepartmentData.length > 0 ? (
               state?.MachineDepartmentData.map((item) => (
@@ -1445,11 +1399,11 @@ const ReportingEntrySystem = () => {
                   <div style={{ marginBottom: '10px', paddingTop: '10px', borderTop: '1px solid #e9ecef' }}>
                     <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px', fontSize: '11px' }}>
                       <div>
-                        <span style={{ fontWeight: '600', color: '#495057' }}>Quantity:</span>
+                        <span style={{ fontWeight: '600', color: '#495057' }}>{tr("Quantity:")}</span>
                         <div style={{ color: '#6c757d', fontWeight: '600', fontSize: '12px' }}>{item.Quantity}</div>
                       </div>
                       <div>
-                        <span style={{ fontWeight: '600', color: '#495057' }}>Contract:</span>
+                        <span style={{ fontWeight: '600', color: '#495057' }}>{tr("Contract:")}</span>
                         <div style={{ color: '#6c757d' }}>{item.ContractNo}</div>
                       </div>
                     </div>
@@ -1457,22 +1411,22 @@ const ReportingEntrySystem = () => {
 
                   <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px', fontSize: '11px' }}>
                     <div>
-                      <span style={{ fontWeight: '600', color: '#495057' }}>Container Master:</span>
+                      <span style={{ fontWeight: '600', color: '#495057' }}>{tr("Container Master:")}</span>
                       <div style={{ color: '#3b82f6', fontWeight: '500' }}>{item.F_ContainerMaster}</div>
                     </div>
                     <div>
-                      <span style={{ fontWeight: '600', color: '#495057' }}>Item Master:</span>
+                      <span style={{ fontWeight: '600', color: '#495057' }}>{tr("Item Master:")}</span>
                       <div style={{ color: '#3b82f6', fontWeight: '500' }}>{item.F_ItemMaster}</div>
                     </div>
                   </div>
 
                   <div style={{ marginTop: '8px', display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px', fontSize: '11px' }}>
                     <div>
-                      <span style={{ fontWeight: '600', color: '#495057' }}>Container Master L:</span>
+                      <span style={{ fontWeight: '600', color: '#495057' }}>{tr("Container Master L:")}</span>
                       <div style={{ color: '#6c757d' }}>{item.F_ContainerMasterL}</div>
                     </div>
                     <div>
-                      <span style={{ fontWeight: '600', color: '#495057' }}>Created Date:</span>
+                      <span style={{ fontWeight: '600', color: '#495057' }}>{tr("Created Date:")}</span>
                       <div style={{ color: '#6c757d' }}>{new Date(item.DateOfCreation).toLocaleDateString()}</div>
                     </div>
                   </div>
@@ -1499,51 +1453,46 @@ const ReportingEntrySystem = () => {
                       e.currentTarget.style.backgroundColor = '#10b981';
                     }}
                   >
-                    <FaFolderOpen className="me-2" />Open
-                  </button>
+                    <FaFolderOpen className="me-2" />{tr("Open\n                  ")}</button>
                 </div>
               ))
             ) : (
               <div style={{ gridColumn: '1 / -1', textAlign: 'center', color: '#dc3545', padding: '30px', fontWeight: 'bold' }}>
-                <p>Create jobCard first to Start Reporting</p>
+                <p>{tr("Create jobCard first to Start Reporting")}</p>
               </div>
             )}
           </div>
         </ModalBody>
         <ModalFooter>
-          <Button color="secondary" onClick={() => setShowMachineModal(false)}>
-            Close
-          </Button>
+          <Button color="secondary" onClick={() => setShowMachineModal(false)}>{tr("\n            Close\n          ")}</Button>
         </ModalFooter>
       </Modal>
 
       {/* Component Details Fullscreen Modal */}
       <Modal isOpen={showComponentModal} toggle={() => setShowComponentModal(false)} fullscreen>
         <ModalHeader toggle={() => setShowComponentModal(false)}>
-          <FaList className="me-2" />
-          Component Details
-        </ModalHeader>
+          <FaList className="me-2" />{tr("\n          Component Details\n        ")}</ModalHeader>
         <ModalBody style={{ overflowX: 'auto' }}>
           <Table bordered hover responsive size="sm" className="text-center align-middle" style={{ minWidth: '1200px' }}>
             <thead className="table-light">
               <tr>
-                <th rowSpan="2" className="align-middle">Component Name</th>
-                <th rowSpan="2" className="align-middle">Size</th>
-                <th colSpan="2" className="align-middle">Wood Issue</th>
-                <th colSpan="3" className="align-middle">Machine</th>
-                <th colSpan="2" className="align-middle">Storage</th>
-                <th colSpan="2" className="align-middle">Sanding</th>
+                <th rowSpan="2" className="align-middle">{tr("Component Name")}</th>
+                <th rowSpan="2" className="align-middle">{tr("Size")}</th>
+                <th colSpan="2" className="align-middle">{tr("Wood Issue")}</th>
+                <th colSpan="3" className="align-middle">{tr("Machine")}</th>
+                <th colSpan="2" className="align-middle">{tr("Storage")}</th>
+                <th colSpan="2" className="align-middle">{tr("Sanding")}</th>
               </tr>
               <tr>
-                <th>Start Date</th>
-                <th>End Date</th>
-                <th>Start Date</th>
-                <th>End Date</th>
-                <th>Action</th>
-                <th>Start Date</th>
-                <th>End Date</th>
-                <th>Start Date</th>
-                <th>End Date</th>
+                <th>{tr("Start Date")}</th>
+                <th>{tr("End Date")}</th>
+                <th>{tr("Start Date")}</th>
+                <th>{tr("End Date")}</th>
+                <th>{tr("Action")}</th>
+                <th>{tr("Start Date")}</th>
+                <th>{tr("End Date")}</th>
+                <th>{tr("Start Date")}</th>
+                <th>{tr("End Date")}</th>
               </tr>
             </thead>
             <tbody>
@@ -1571,7 +1520,7 @@ const ReportingEntrySystem = () => {
                               size="sm"
                               outline
                               onClick={() => openWoodIssueScannerPage(comp.WoodIssueId, comp.F_ContainerMasterL, comp.F_ItemMaster, comp.F_ComponentMaster)}
-                              title="Open in Wood Issue Scanner"
+                              title={tr("Open in Wood Issue Scanner")}
                               style={{ padding: '2px 6px', fontSize: '11px' }}
                             >
                               <FaQrcode />
@@ -1604,9 +1553,7 @@ const ReportingEntrySystem = () => {
                     <td>{displayTextDate(comp.MachineStartDate)}</td>
                     <td>{displayTextDate(comp.MachineEndDate)}</td>
                     <td>
-                      <Button color="primary" size="sm" onClick={() => handleSequenceClick(comp)}>
-                        Sequence
-                      </Button>
+                      <Button color="primary" size="sm" onClick={() => handleSequenceClick(comp)}>{tr("\n                        Sequence\n                      ")}</Button>
                     </td>
 
                     {/* Storage */}
@@ -1648,33 +1595,29 @@ const ReportingEntrySystem = () => {
                 ))
               ) : (
                 <tr>
-                  <td colSpan="11" className="text-center">No Data Available</td>
+                  <td colSpan="11" className="text-center">{tr("No Data Available")}</td>
                 </tr>
               )}
             </tbody>
           </Table>
         </ModalBody>
         <ModalFooter>
-          <Button color="secondary" onClick={() => setShowComponentModal(false)}>
-            Close
-          </Button>
+          <Button color="secondary" onClick={() => setShowComponentModal(false)}>{tr("\n            Close\n          ")}</Button>
         </ModalFooter>
       </Modal>
 
       {/* Sequence Modal */}
       <Modal isOpen={showSequenceModal} toggle={() => setShowSequenceModal(false)} size="lg">
         <ModalHeader toggle={() => setShowSequenceModal(false)}>
-          <FaListOl className="me-2" />
-          Sequence Details
-        </ModalHeader>
+          <FaListOl className="me-2" />{tr("\n          Sequence Details\n        ")}</ModalHeader>
         <ModalBody style={{ overflowX: 'auto' }}>
           <Table bordered hover responsive size="sm" className="text-center align-middle">
             <thead className="table-light">
               <tr>
-                <th>Machine Name</th>
-                <th>Sequence</th>
-                <th>Start Date</th>
-                <th>End Date</th>
+                <th>{tr("Machine Name")}</th>
+                <th>{tr("Sequence")}</th>
+                <th>{tr("Start Date")}</th>
+                <th>{tr("End Date")}</th>
               </tr>
             </thead>
             <tbody>
@@ -1703,31 +1646,27 @@ const ReportingEntrySystem = () => {
                 ))
               ) : (
                 <tr>
-                  <td colSpan="4" className="text-center">No Data Available</td>
+                  <td colSpan="4" className="text-center">{tr("No Data Available")}</td>
                 </tr>
               )}
             </tbody>
           </Table>
         </ModalBody>
         <ModalFooter>
-          <Button color="secondary" onClick={() => setShowSequenceModal(false)}>
-            Close
-          </Button>
+          <Button color="secondary" onClick={() => setShowSequenceModal(false)}>{tr("\n            Close\n          ")}</Button>
         </ModalFooter>
       </Modal>
 
       {/* Inline Wood Issue Scanner Components Modal */}
       <Modal isOpen={showWoodIssueSheetModal} toggle={() => setShowWoodIssueSheetModal(false)} size="xl">
         <ModalHeader toggle={() => setShowWoodIssueSheetModal(false)}>
-          <FaQrcode className="me-2 text-success" />
-          Wood Issue Sheet Components
-          {woodIssueItemContext ? ` - ${woodIssueItemContext.ItemCode || ''} (${woodIssueItemContext.ItemName || ''})` : ''}
+          <FaQrcode className="me-2 text-success" />{tr("\n          Wood Issue Sheet Components\n          ")}{woodIssueItemContext ? ` - ${woodIssueItemContext.ItemCode || ''} (${woodIssueItemContext.ItemName || ''})` : ''}
         </ModalHeader>
         <ModalBody style={{ maxHeight: '72vh', overflowY: 'auto' }}>
           {woodIssueLoading ? (
             <div className="text-center py-4">
               <Spinner color="primary" />
-              <div className="mt-2 text-muted small">Loading Wood Issue Scanner sheet...</div>
+              <div className="mt-2 text-muted small">{tr("Loading Wood Issue Scanner sheet...")}</div>
             </div>
           ) : woodIssueDetail?.header ? (
             <>
@@ -1743,25 +1682,24 @@ const ReportingEntrySystem = () => {
                 fontSize: '12px'
               }}>
                 <div>
-                  <span className="text-muted d-block">Sheet / Batch</span>
+                  <span className="text-muted d-block">{tr("Sheet / Batch")}</span>
                   <strong>#{woodIssueDetail.header.Id} / {woodIssueDetail.header.BatchNo || '-'}</strong>
                 </div>
                 <div>
-                  <span className="text-muted d-block">Container / Job Card</span>
+                  <span className="text-muted d-block">{tr("Container / Job Card")}</span>
                   <strong>{woodIssueDetail.header.ContainerNumber} / {woodIssueDetail.header.JobCardInitial || '-'}</strong>
                 </div>
                 <div>
-                  <span className="text-muted d-block">Issued Progress</span>
+                  <span className="text-muted d-block">{tr("Issued Progress")}</span>
                   <strong className="text-success">
-                    {(woodIssueDetail.components || []).filter(c => c.IsIssued).length} / {(woodIssueDetail.components || []).length} Components
-                  </strong>
+                    {(woodIssueDetail.components || []).filter(c => c.IsIssued).length} / {(woodIssueDetail.components || []).length}{tr(" Components\n                  ")}</strong>
                 </div>
                 <div>
-                  <span className="text-muted d-block">Final / Issue CFT</span>
+                  <span className="text-muted d-block">{tr("Final / Issue CFT")}</span>
                   <strong>{Number(woodIssueDetail.header.TotalFinalCFT || 0).toFixed(2)} / {Number(woodIssueDetail.header.TotalIssueCFT || 0).toFixed(2)}</strong>
                 </div>
                 <div>
-                  <span className="text-muted d-block">Excess CFT</span>
+                  <span className="text-muted d-block">{tr("Excess CFT")}</span>
                   <strong className={Number(woodIssueDetail.header.TotalExcessCFT || 0) > 0 ? 'text-danger' : ''}>
                     {Number(woodIssueDetail.header.TotalExcessCFT || 0).toFixed(2)}
                   </strong>
@@ -1772,16 +1710,16 @@ const ReportingEntrySystem = () => {
                 <thead className="table-light">
                   <tr>
                     <th>#</th>
-                    <th className="text-start">Component</th>
-                    <th>Category</th>
-                    <th>Final Size (cm)</th>
-                    <th>Issue Size (in)</th>
-                    <th>Batch Qty</th>
-                    <th>Final CFT</th>
-                    <th>Issue CFT</th>
-                    <th>Excess CFT</th>
-                    <th>Status / Issued Date</th>
-                    <th>Action</th>
+                    <th className="text-start">{tr("Component")}</th>
+                    <th>{tr("Category")}</th>
+                    <th>{tr("Final Size (cm)")}</th>
+                    <th>{tr("Issue Size (in)")}</th>
+                    <th>{tr("Batch Qty")}</th>
+                    <th>{tr("Final CFT")}</th>
+                    <th>{tr("Issue CFT")}</th>
+                    <th>{tr("Excess CFT")}</th>
+                    <th>{tr("Status / Issued Date")}</th>
+                    <th>{tr("Action")}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -1802,13 +1740,13 @@ const ReportingEntrySystem = () => {
                       <td>
                         {comp.IsIssued ? (
                           <div>
-                            <Badge color="success" pill>Issued</Badge>
+                            <Badge color="success" pill>{tr("Issued")}</Badge>
                             <div style={{ fontSize: '10px', color: '#4b5563', marginTop: '2px' }}>
                               {comp.IssuedDate ? displayTextDate(comp.IssuedDate) : ''}
                             </div>
                           </div>
                         ) : (
-                          <Badge color="warning" pill>Pending</Badge>
+                          <Badge color="warning" pill>{tr("Pending")}</Badge>
                         )}
                       </td>
                       <td>
@@ -1820,7 +1758,7 @@ const ReportingEntrySystem = () => {
                           style={{ fontSize: '11px', padding: '3px 8px' }}
                           title={canEditWoodIssue ? 'Toggle Issued status (syncs WoodIssueScanner + ReportingEntrySystem)' : 'Read-only permission'}
                         >
-                          <FaCheck className="me-1" />{comp.IsIssued ? 'Issued' : 'Mark Issued'}
+                          <FaCheck className="me-1" />{comp.IsIssued ? tr("Issued") : 'Mark Issued'}
                         </Button>
                       </td>
                     </tr>
@@ -1829,7 +1767,7 @@ const ReportingEntrySystem = () => {
               </Table>
             </>
           ) : (
-            <div className="text-center text-muted py-4">No Wood Issue sheet details found.</div>
+            <div className="text-center text-muted py-4">{tr("No Wood Issue sheet details found.")}</div>
           )}
         </ModalBody>
         <ModalFooter>
@@ -1838,12 +1776,9 @@ const ReportingEntrySystem = () => {
               color="success"
               onClick={() => openWoodIssueScannerPage(woodIssueDetail.header.Id)}
             >
-              <FaExternalLinkAlt className="me-1" /> Open in Full Wood Issue QR Scanner
-            </Button>
+              <FaExternalLinkAlt className="me-1" />{tr(" Open in Full Wood Issue QR Scanner\n            ")}</Button>
           )}
-          <Button color="secondary" onClick={() => setShowWoodIssueSheetModal(false)}>
-            Close
-          </Button>
+          <Button color="secondary" onClick={() => setShowWoodIssueSheetModal(false)}>{tr("\n            Close\n          ")}</Button>
         </ModalFooter>
       </Modal>
 

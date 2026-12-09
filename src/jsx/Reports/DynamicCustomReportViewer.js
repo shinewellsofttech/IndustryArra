@@ -17,8 +17,11 @@ import {
 } from "react-icons/fa";
 import { reportBuilderService } from "../../services/reportBuilderService";
 import "./ReportBuilderStudio.css";
+import { useTranslation } from "react-i18next";
+import { tr } from "../../i18n/phraseTranslator";
 
 const DynamicCustomReportViewer = () => {
+  useTranslation();
   const { reportId } = useParams();
   const navigate = useNavigate();
 
@@ -175,7 +178,7 @@ const DynamicCustomReportViewer = () => {
       return (
         <div className="text-center py-5 text-muted">
           <FaTable size={32} color="#cbd5e1" className="mb-2" />
-          <div>No records match the current report filters.</div>
+          <div>{tr("No records match the current report filters.")}</div>
         </div>
       );
     }
@@ -304,8 +307,7 @@ const DynamicCustomReportViewer = () => {
                                   {row[col] !== null && row[col] !== undefined ? String(row[col]) : "-"}
                                 </span>
                                 <div style={{ fontSize: "0.7rem", color: "#64748b", marginTop: "3px" }}>
-                                  ({group.itemCount} records)
-                                </div>
+                                  ({group.itemCount}{tr(" records)\n                                ")}</div>
                               </td>
                             );
                           }
@@ -324,8 +326,7 @@ const DynamicCustomReportViewer = () => {
                       {columnHeaders.map((col, cIdx) => {
                         if (cIdx === 0 || col === effectiveGroupByColumn) {
                           return (
-                            <td key={cIdx} style={{ fontWeight: 700, color: "#1e293b" }}>
-                              Total for {group.groupKey}:
+                            <td key={cIdx} style={{ fontWeight: 700, color: "#1e293b" }}>{tr("\n                              Total for ")}{group.groupKey}:
                             </td>
                           );
                         }
@@ -375,7 +376,7 @@ const DynamicCustomReportViewer = () => {
     return (
       <div className="d-flex justify-content-center align-items-center" style={{ minHeight: "400px" }}>
         <Spinner animation="border" variant="primary" />
-        <span className="ms-2 text-muted fw-bold">Loading Custom Report Definition...</span>
+        <span className="ms-2 text-muted fw-bold">{tr("Loading Custom Report Definition...")}</span>
       </div>
     );
   }
@@ -383,11 +384,9 @@ const DynamicCustomReportViewer = () => {
   if (!report) {
     return (
       <div className="text-center py-5">
-        <h4 className="text-danger">Report Not Found</h4>
-        <p className="text-muted">The requested custom report ID does not exist or has been deleted.</p>
-        <Button variant="outline-primary" size="sm" onClick={() => navigate("/ReportBuilder")}>
-          Open Report Builder
-        </Button>
+        <h4 className="text-danger">{tr("Report Not Found")}</h4>
+        <p className="text-muted">{tr("The requested custom report ID does not exist or has been deleted.")}</p>
+        <Button variant="outline-primary" size="sm" onClick={() => navigate("/ReportBuilder")}>{tr("\n          Open Report Builder\n        ")}</Button>
       </div>
     );
   }
@@ -430,43 +429,37 @@ const DynamicCustomReportViewer = () => {
                 size="sm"
                 onClick={() => navigate(`/ReportBuilder/${reportId}`)}
               >
-                <FaEdit /> Edit in Studio
-              </Button>
+                <FaEdit />{tr(" Edit in Studio\n              ")}</Button>
               <Button
                 variant="outline-secondary"
                 size="sm"
                 onClick={executeReport}
                 disabled={loadingData}
               >
-                <FaSync className={loadingData ? "fa-spin" : ""} /> Refresh
-              </Button>
+                <FaSync className={loadingData ? "fa-spin" : ""} />{tr(" Refresh\n              ")}</Button>
               <Button
                 variant="outline-success"
                 size="sm"
                 onClick={() => reportBuilderService.exportCSV(parsedCfg)}
               >
-                <FaFileExport /> Export CSV
-              </Button>
+                <FaFileExport />{tr(" Export CSV\n              ")}</Button>
               <Button
                 variant="outline-dark"
                 size="sm"
                 onClick={() => reportBuilderService.exportPDF(parsedCfg)}
               >
-                <FaFileExport /> Export PDF
-              </Button>
+                <FaFileExport />{tr(" Export PDF\n              ")}</Button>
             </div>
           </div>
 
           <div className="d-flex justify-content-between align-items-center mt-3 pt-2 border-top flex-wrap gap-2">
             <div className="d-flex align-items-center gap-3" style={{ fontSize: "0.8rem", color: "#64748b" }}>
               <span>
-                <FaUser /> Created By: <strong>{report.createdByName || "System"}</strong>
+                <FaUser />{tr(" Created By: ")}<strong>{report.createdByName || "System"}</strong>
               </span>
-              <span>
-                Total Rows: <strong>{totalRows}</strong>
+              <span>{tr("\n                Total Rows: ")}<strong>{totalRows}</strong>
               </span>
-              <span>
-                Speed: <strong>{executionTimeMs} ms</strong>
+              <span>{tr("\n                Speed: ")}<strong>{executionTimeMs}{tr(" ms")}</strong>
               </span>
             </div>
 
@@ -476,29 +469,26 @@ const DynamicCustomReportViewer = () => {
                 <button
                   className={`rb-view-btn ${viewStyle === "tree" ? "active" : ""}`}
                   onClick={() => setViewStyle("tree")}
-                  title="Master-Detail Hierarchical Tree (e.g. 1 Container -> Multiple Job Cards)"
+                  title={tr("Master-Detail Hierarchical Tree (e.g. 1 Container -> Multiple Job Cards)")}
                 >
-                  <FaSitemap /> Tree View
-                </button>
+                  <FaSitemap />{tr(" Tree View\n                ")}</button>
                 <button
                   className={`rb-view-btn ${viewStyle === "smart" ? "active" : ""}`}
                   onClick={() => setViewStyle("smart")}
-                  title="Smart Row-Merged Table with Subtotals"
+                  title={tr("Smart Row-Merged Table with Subtotals")}
                 >
-                  <FaLayerGroup /> Merged Rows
-                </button>
+                  <FaLayerGroup />{tr(" Merged Rows\n                ")}</button>
                 <button
                   className={`rb-view-btn ${viewStyle === "flat" ? "active" : ""}`}
                   onClick={() => setViewStyle("flat")}
-                  title="Standard Flat Data Grid"
+                  title={tr("Standard Flat Data Grid")}
                 >
-                  <FaTable /> Flat Grid
-                </button>
+                  <FaTable />{tr(" Flat Grid\n                ")}</button>
               </div>
 
               {columnHeaders.length > 1 && (
                 <div className="d-flex align-items-center gap-1" style={{ fontSize: "0.78rem" }}>
-                  <span className="text-muted fw-semibold">Group By:</span>
+                  <span className="text-muted fw-semibold">{tr("Group By:")}</span>
                   <Form.Select
                     size="sm"
                     style={{ width: "150px", fontSize: "0.75rem", padding: "2px 6px" }}
@@ -519,17 +509,13 @@ const DynamicCustomReportViewer = () => {
                   <button
                     className="rb-btn-xs"
                     onClick={() => toggleAllGroups(true)}
-                    title="Expand All Master Groups"
-                  >
-                    Expand All
-                  </button>
+                    title={tr("Expand All Master Groups")}
+                  >{tr("\n                    Expand All\n                  ")}</button>
                   <button
                     className="rb-btn-xs"
                     onClick={() => toggleAllGroups(false)}
-                    title="Collapse All Master Groups"
-                  >
-                    Collapse All
-                  </button>
+                    title={tr("Collapse All Master Groups")}
+                  >{tr("\n                    Collapse All\n                  ")}</button>
                 </div>
               )}
 
@@ -546,7 +532,7 @@ const DynamicCustomReportViewer = () => {
                 />
                 <Form.Control
                   type="text"
-                  placeholder="Quick filter on-screen..."
+                  placeholder={tr("Quick filter on-screen...")}
                   size="sm"
                   value={searchFilter}
                   onChange={(e) => setSearchFilter(e.target.value)}
@@ -560,9 +546,9 @@ const DynamicCustomReportViewer = () => {
                 value={pageSize}
                 onChange={(e) => setPageSize(parseInt(e.target.value))}
               >
-                <option value={50}>50 Rows</option>
-                <option value={100}>100 Rows</option>
-                <option value={500}>500 Rows</option>
+                <option value={50}>{tr("50 Rows")}</option>
+                <option value={100}>{tr("100 Rows")}</option>
+                <option value={500}>{tr("500 Rows")}</option>
               </Form.Select>
             </div>
           </div>
@@ -575,9 +561,7 @@ const DynamicCustomReportViewer = () => {
           {loadingData ? (
             <div className="text-center py-5">
               <Spinner animation="border" variant="primary" />
-              <div className="text-muted mt-2" style={{ fontSize: "0.85rem" }}>
-                Executing query with zero-lock isolation...
-              </div>
+              <div className="text-muted mt-2" style={{ fontSize: "0.85rem" }}>{tr("\n                Executing query with zero-lock isolation...\n              ")}</div>
             </div>
           ) : (
             renderViewerContent()

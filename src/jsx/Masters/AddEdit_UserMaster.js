@@ -4,6 +4,8 @@ import PageTitle from "../layouts/PageTitle";
 import { Formik } from "formik";
 import * as Yup from "yup";
 import { FaUser, FaLock, FaEyeSlash, FaEye, FaEnvelope, FaPhone } from "react-icons/fa";
+import { useTranslation } from "react-i18next";
+import { tr } from "../../i18n/phraseTranslator";
 
 const loginSchema = Yup.object().shape({
   username: Yup.string()
@@ -26,6 +28,7 @@ const loginSchema = Yup.object().shape({
 });
 
 const AddEdit_UserMaster = () => {
+  useTranslation();
   const [showPassword, setShowPassword] = useState(false);
 
   // State to store form data
@@ -48,7 +51,7 @@ const AddEdit_UserMaster = () => {
         <div className="col-lg-12">
           <div className="card">
             <div className="card-header">
-              <h4 className="card-title">Vertical Forms with icon</h4>
+              <h4 className="card-title">{tr("Vertical Forms with icon")}</h4>
             </div>
             <div className="card-body">
               <div className="basic-form">
@@ -81,7 +84,7 @@ const AddEdit_UserMaster = () => {
                             : ""
                         }`}
                       >
-                        <label className="text-label">Username</label>
+                        <label className="text-label">{tr("Username")}</label>
                         <div className="input-group">
                           <span className="input-group-text ">
                             <FaUser />{" "}
@@ -90,7 +93,7 @@ const AddEdit_UserMaster = () => {
                             type="text"
                             className="form-control"
                             id="val-username1"
-                            placeholder="Enter a username.."
+                            placeholder={tr("Enter a username..")}
                             name="username"
                             onChange={handleChange}
                             onBlur={handleBlur}
@@ -116,7 +119,7 @@ const AddEdit_UserMaster = () => {
                             : ""
                         }`}
                       >
-                        <label className="text-label">Password *</label>
+                        <label className="text-label">{tr("Password *")}</label>
                         <div className="input-group transparent-append mb-2">
                           <span className="input-group-text">
                             {" "}
@@ -130,7 +133,7 @@ const AddEdit_UserMaster = () => {
                             onChange={handleChange}
                             onBlur={handleBlur}
                             value={values.password}
-                            placeholder="Choose a safe one.."
+                            placeholder={tr("Choose a safe one..")}
                           />
                           <div
                             className="input-group-text show-validate"
@@ -162,7 +165,7 @@ const AddEdit_UserMaster = () => {
                             : ""
                         }`}
                       >
-                        <label className="text-label">Email *</label>
+                        <label className="text-label">{tr("Email *")}</label>
                         <div className="input-group">
                           <span className="input-group-text">
                             <FaEnvelope />
@@ -171,7 +174,7 @@ const AddEdit_UserMaster = () => {
                             type="email"
                             className="form-control"
                             id="val-email"
-                            placeholder="Enter your email"
+                            placeholder={tr("Enter your email")}
                             name="email"
                             onChange={handleChange}
                             onBlur={handleBlur}
@@ -197,7 +200,7 @@ const AddEdit_UserMaster = () => {
                             : ""
                         }`}
                       >
-                        <label className="text-label">Phone *</label>
+                        <label className="text-label">{tr("Phone *")}</label>
                         <div className="input-group">
                           <span className="input-group-text">
                             <FaPhone />
@@ -206,7 +209,7 @@ const AddEdit_UserMaster = () => {
                             type="text"
                             className="form-control"
                             id="val-phone"
-                            placeholder="Enter your phone number"
+                            placeholder={tr("Enter your phone number")}
                             name="phone"
                             onChange={handleChange}
                             onBlur={handleBlur}
@@ -230,9 +233,7 @@ const AddEdit_UserMaster = () => {
                             className="form-check-input"
                             type="checkbox"
                           />
-                          <label htmlFor="checkbox1" className="form-check-label">
-                            Check me out
-                          </label>
+                          <label htmlFor="checkbox1" className="form-check-label">{tr("\n                            Check me out\n                          ")}</label>
                         </div>
                       </div>
 
@@ -240,10 +241,8 @@ const AddEdit_UserMaster = () => {
                         type="submit"
                         className="btn me-2 btn-primary"
                         disabled={isSubmitting}
-                      >
-                        Submit
-                      </button>
-                      <button className="btn btn-danger light">Cancel</button>
+                      >{tr("\n                        Submit\n                      ")}</button>
+                      <button className="btn btn-danger light">{tr("Cancel")}</button>
                     </form>
                   )}
                 </Formik>

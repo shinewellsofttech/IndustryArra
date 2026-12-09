@@ -1,14 +1,17 @@
 import React from "react";
 import { FaCogs, FaPlay, FaPauseCircle, FaCircle, FaDesktop } from "react-icons/fa";
+import { useTranslation } from "react-i18next";
+import { tr } from "../../../../../i18n/phraseTranslator";
 
 const MachineStatusKpi = ({ counts = {}, onKpiClick, isLoading = false }) => {
+  useTranslation();
   if (isLoading) {
     return (
       <div className="dynamic-card card shadow-sm h-100">
         <div className="card-header bg-transparent border-0 pt-3 pb-2 px-4 d-flex align-items-center justify-content-between">
           <div className="d-flex align-items-center">
             <FaCogs className="text-primary me-2" size={18} />
-            <h6 className="mb-0 fw-bold dynamic-title">Machine Fleet Status</h6>
+            <h6 className="mb-0 fw-bold dynamic-title">{tr("Machine Fleet Status")}</h6>
           </div>
           <span className="spinner-border spinner-border-sm text-primary" role="status" style={{ width: "0.85rem", height: "0.85rem" }}></span>
         </div>
@@ -77,11 +80,9 @@ const MachineStatusKpi = ({ counts = {}, onKpiClick, isLoading = false }) => {
       <div className="card-header bg-transparent border-0 pt-3 pb-2 px-4 d-flex align-items-center justify-content-between">
         <div className="d-flex align-items-center">
           <FaCogs className="text-primary me-2" size={18} />
-          <h6 className="mb-0 fw-bold dynamic-title">Machine Fleet Status</h6>
+          <h6 className="mb-0 fw-bold dynamic-title">{tr("Machine Fleet Status")}</h6>
         </div>
-        <span className="badge bg-secondary text-white px-2 py-1" style={{ fontSize: "0.75rem" }}>
-          Live Fleet
-        </span>
+        <span className="badge bg-secondary text-white px-2 py-1" style={{ fontSize: "0.75rem" }}>{tr("\n          Live Fleet\n        ")}</span>
       </div>
       <div className="card-body px-4 pt-1 pb-3">
         <div className="row g-2">

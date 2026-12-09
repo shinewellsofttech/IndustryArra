@@ -5,7 +5,9 @@ import { Link } from "react-router-dom";
 import PerfectScrollbar from "react-perfect-scrollbar";
 
 /// Icons & Components
-import { FaUserCircle, FaSyncAlt } from "react-icons/fa";
+import { FaUserCircle, FaSyncAlt, FaGlobe } from "react-icons/fa";
+import { useTranslation } from "react-i18next";
+import { toggleAppLanguage } from "../../../i18n";
 import avatar from "../../../images/avatar/1.jpg";
 import { Dropdown } from "react-bootstrap";
 import LogoutPage from './Logout';
@@ -13,6 +15,8 @@ import { ThemeContext } from "../../../context/ThemeContext";
 
 const Header = ({ onNote }) => {
   const { background, changeBackground } = useContext(ThemeContext);
+  const { t, i18n } = useTranslation(["common", "auth"]);
+  const isHindi = String(i18n.language || "en").startsWith("hi");
 
   // Get user data from localStorage
   const userData = JSON.parse(localStorage.getItem('authUser'));
@@ -21,13 +25,13 @@ const Header = ({ onNote }) => {
   const getRoleName = (userType) => {
     switch (userType) {
       case 1:
-        return "Admin";
+        return t("auth:admin");
       case 2:
-        return "Supervisor";
+        return t("auth:supervisor");
       case 3:
-        return "Operator";
+        return t("auth:operator");
       default:
-        return "User";
+        return t("auth:user");
     }
   };
 
@@ -108,6 +112,7 @@ const Header = ({ onNote }) => {
               key !== "token" &&
               key !== "userToken" &&
               key !== "theme" &&
+              key !== "appLanguage" &&
               !key.toLowerCase().includes("auth")
             ) {
               localStorage.removeItem(key);
@@ -410,6 +415,37 @@ const Header = ({ onNote }) => {
                 </Dropdown.Menu>
               </Dropdown> */}
               
+              {/* 1-Click English / Hindi Language Toggle */}
+              <li className="nav-item me-1 me-sm-2 d-flex align-items-center">
+                <button
+                  type="button"
+                  onClick={toggleAppLanguage}
+                  className="btn btn-xs d-flex align-items-center gap-1 shadow-sm"
+                  style={{
+                    borderRadius: "20px",
+                    padding: "4px 10px",
+                    fontSize: "12px",
+                    fontWeight: 700,
+                    lineHeight: 1.2,
+                    cursor: "pointer",
+                    border: isHindi ? "1px solid #f59e0b" : "1px solid #3b82f6",
+                    color: isHindi ? (background.value === 'dark' ? '#fbbf24' : '#b45309') : (background.value === 'dark' ? '#60a5fa' : '#1d4ed8'),
+                    backgroundColor: isHindi
+                      ? (background.value === 'dark' ? 'rgba(245, 158, 11, 0.16)' : '#fffbeb')
+                      : (background.value === 'dark' ? 'rgba(59, 130, 246, 0.15)' : '#eff6ff'),
+                    transition: "all 0.2s",
+                    whiteSpace: "nowrap"
+                  }}
+                  title={t("common:languageToggleTitle")}
+                  aria-label="Switch Language EN/HI"
+                >
+                  <FaGlobe size={12} />
+                  <span style={{ opacity: isHindi ? 0.55 : 1 }}>EN</span>
+                  <span style={{ opacity: 0.45 }}>|</span>
+                  <span style={{ opacity: isHindi ? 1 : 0.65 }}>हिंदी</span>
+                </button>
+              </li>
+
               {/* Hard Refresh / Clear Cache Button (Prominent for Mobile App & Web) */}
               <li className="nav-item me-1 me-sm-2 d-flex align-items-center">
                 <button
@@ -440,10 +476,10 @@ const Header = ({ onNote }) => {
                     }}
                   />
                   <span className="d-none d-sm-inline" style={{ marginLeft: "4px" }}>
-                    {isRefreshing ? "Refreshing..." : "Hard Refresh"}
+                    {isRefreshing ? t("common:refreshing") : t("common:hardRefresh")}
                   </span>
                   <span className="d-inline d-sm-none" style={{ marginLeft: "2px", fontSize: "11px" }}>
-                    {isRefreshing ? "..." : "Refresh"}
+                    {isRefreshing ? "..." : t("common:refresh")}
                   </span>
                 </button>
               </li>
@@ -469,7 +505,7 @@ const Header = ({ onNote }) => {
                         animation: isRefreshing ? "hardRefreshSpin 0.7s linear infinite" : "none"
                       }}
                     />
-                    <span className="ms-2">Hard Refresh (Clear Cache)</span>
+                    <span className="ms-2">{t("common:clearCacheRefresh")}</span>
                   </button>
                   <div className="dropdown-divider"></div>
                   <LogoutPage />

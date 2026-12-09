@@ -17,6 +17,7 @@ import { Container } from 'reactstrap';
 import { ThemeContext } from '../../context/ThemeContext';
 import usePagePermissions from '../../helpers/usePagePermissions';
 import { FaPlus, FaExclamationTriangle } from 'react-icons/fa';
+import { tr } from "../../i18n/phraseTranslator";
 
 export const PageList_ComponentMaster = ({ filterItemCode, filterIsActive, isModalView = false }) => {
 	const [State, setState] = useState({
@@ -216,9 +217,9 @@ export const PageList_ComponentMaster = ({ filterItemCode, filterIsActive, isMod
 					value={filterValue || ''}
 					onChange={(e) => setFilter(e.target.value || undefined)}
 				>
-					<option value="">All</option>
-					<option value="true">Active</option>
-					<option value="false">Inactive</option>
+					<option value="">{tr("All")}</option>
+					<option value="true">{tr("Active")}</option>
+					<option value="false">{tr("Inactive")}</option>
 				</FormControl>
 			</div>
 		);
@@ -236,9 +237,9 @@ export const PageList_ComponentMaster = ({ filterItemCode, filterIsActive, isMod
 					value={filterValue || ''}
 					onChange={(e) => setFilter(e.target.value || undefined)}
 				>
-					<option value="">All</option>
-					<option value="Uploaded">Uploaded</option>
-					<option value="Pending">Pending</option>
+					<option value="">{tr("All")}</option>
+					<option value="Uploaded">{tr("Uploaded")}</option>
+					<option value="Pending">{tr("Pending")}</option>
 				</FormControl>
 			</div>
 		);
@@ -339,7 +340,7 @@ export const PageList_ComponentMaster = ({ filterItemCode, filterIsActive, isMod
 			},
 			Cell: ({ row }) => (
 				<span className={`badge ${row.original.PhotoCount > 0 ? 'bg-success' : 'bg-warning'}`}>
-					{row.original.PhotoCount > 0 ? 'Uploaded' : 'Pending'}
+					{row.original.PhotoCount > 0 ? tr("Uploaded") : tr("Pending")}
 				</span>
 			),
 		},
@@ -351,9 +352,7 @@ export const PageList_ComponentMaster = ({ filterItemCode, filterIsActive, isMod
 				  variant="info"
 				  size="sm"
 				  onClick={() => btnMachineSequenceOnClick(row.original)}
-				>
-				  Machine Sequence
-				</Button>
+				>{tr("\n\t\t\t\t  Machine Sequence\n\t\t\t\t")}</Button>
 			  ) : null
 			),
 		},
@@ -365,9 +364,7 @@ export const PageList_ComponentMaster = ({ filterItemCode, filterIsActive, isMod
 			  variant="warning"
 			  size="sm"
 			  onClick={() => btnEditOnClick(row.original.Id)}
-			>
-			  Edit
-			</Button>
+			>{tr("\n\t\t\t  Edit\n\t\t\t")}</Button>
 		  ) : null
 		),
 	  },
@@ -379,9 +376,7 @@ export const PageList_ComponentMaster = ({ filterItemCode, filterIsActive, isMod
 			  variant="danger"
 			  size="sm"
 			  onClick={() => btnDeleteOnClick(row.original.Id)}
-			>
-			  Delete
-			</Button>
+			>{tr("\n\t\t\t  Delete\n\t\t\t")}</Button>
 		  ) : null
 		),
 	  }, 
@@ -680,10 +675,10 @@ export const PageList_ComponentMaster = ({ filterItemCode, filterIsActive, isMod
 			{!isModalView && (
 				<Row className="mb-3 align-items-center">
 					<Col md="2">
-						<h4 className="page-title mb-0" style={{fontFamily:'Poppins'}}>Component Master</h4>
+						<h4 className="page-title mb-0" style={{fontFamily:'Poppins'}}>{tr("Component Master")}</h4>
 					</Col>
 					<Col md="2">
-						<label htmlFor="fileInput" className="form-label mb-0 small">Upload Images Zip</label>
+						<label htmlFor="fileInput" className="form-label mb-0 small">{tr("Upload Images Zip")}</label>
 					</Col>
 					<Col md="3">
 						<div className="d-flex align-items-center">
@@ -697,7 +692,7 @@ export const PageList_ComponentMaster = ({ filterItemCode, filterIsActive, isMod
 							/>
 							{isUploading && (
 								<div className="spinner-border spinner-border-sm text-primary" role="status">
-									<span className="visually-hidden">Loading...</span>
+									<span className="visually-hidden">{tr("Loading...")}</span>
 								</div>
 							)}
 						</div>
@@ -713,9 +708,7 @@ export const PageList_ComponentMaster = ({ filterItemCode, filterIsActive, isMod
 							>
 								{isSaving ? (
 									<>
-										<span className="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>
-										Saving...
-									</>
+										<span className="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>{tr("\n\t\t\t\t\t\t\t\t\t\tSaving...\n\t\t\t\t\t\t\t\t\t")}</>
 								) : (
 									'Submit Images'
 								)}
@@ -731,8 +724,7 @@ export const PageList_ComponentMaster = ({ filterItemCode, filterIsActive, isMod
 								size="sm"
 								className="w-100"
 							>
-								<FaPlus className="me-1" />Add New
-							</Button>
+								<FaPlus className="me-1" />{tr("Add New\n\t\t\t\t\t\t\t")}</Button>
 						)}
 					</Col>
 				</Row>
@@ -742,8 +734,7 @@ export const PageList_ComponentMaster = ({ filterItemCode, filterIsActive, isMod
 				<Row className="mb-2">
 					<Col md="12">
 						<span className="badge bg-success">
-							{imageArray.length} images processed
-						</span>
+							{imageArray.length}{tr(" images processed\n\t\t\t\t\t\t")}</span>
 					</Col>
 				</Row>
 			)}
@@ -795,14 +786,12 @@ export const PageList_ComponentMaster = ({ filterItemCode, filterIsActive, isMod
 							</tbody>
 						</table>
 						<div className="d-flex justify-content-between">
-							<span>
-								Page{' '}
+							<span>{tr("\n\t\t\t\t\t\t\t\tPage")}{' '}
 								<strong>
-									{pageIndex + 1} of {pageOptions.length}
+									{pageIndex + 1}{tr(" of ")}{pageOptions.length}
 								</strong>{''}
 							</span>
-							<span className="table-index">
-								Go to page : {' '}
+							<span className="table-index">{tr("\n\t\t\t\t\t\t\t\tGo to page : ")}{' '}
 								<input type="number" 
 									className="ml-2"
 									defaultValue={pageIndex + 1} 
@@ -817,12 +806,8 @@ export const PageList_ComponentMaster = ({ filterItemCode, filterIsActive, isMod
 							<div className="filter-pagination  mt-3">
 								<button className=" previous-button" onClick={() => gotoPage(0)} disabled={!canPreviousPage}>{'<<'}</button>
 								
-								<button className="previous-button" onClick={() => previousPage()} disabled={!canPreviousPage}>
-									Previous
-								</button>
-								<button className="next-button" onClick={() => nextPage()} disabled={!canNextPage}>
-									Next
-								</button>
+								<button className="previous-button" onClick={() => previousPage()} disabled={!canPreviousPage}>{tr("\n\t\t\t\t\t\t\t\t\tPrevious\n\t\t\t\t\t\t\t\t")}</button>
+								<button className="next-button" onClick={() => nextPage()} disabled={!canNextPage}>{tr("\n\t\t\t\t\t\t\t\t\tNext\n\t\t\t\t\t\t\t\t")}</button>
 								<button className=" next-button" onClick={() => gotoPage(pageCount - 1)} disabled={!canNextPage}>{'>>'}</button>
 							</div>
 						</div>
@@ -836,10 +821,9 @@ export const PageList_ComponentMaster = ({ filterItemCode, filterIsActive, isMod
 				  <>
 					<div className="d-flex justify-content-between mb-1">
 					  <span className="text-warning">
-						<FaExclamationTriangle className="me-1" />
-						Retrying failed image: {state.saveProgress.currentImageName}
+						<FaExclamationTriangle className="me-1" />{tr("\n\t\t\t\t\t\tRetrying failed image: ")}{state.saveProgress.currentImageName}
 					  </span>
-					  <span>{state.saveProgress.retryPercentComplete}% Complete</span>
+					  <span>{state.saveProgress.retryPercentComplete}{tr("% Complete")}</span>
 					</div>
 					<div className="progress">
 					  <div 
@@ -851,15 +835,13 @@ export const PageList_ComponentMaster = ({ filterItemCode, filterIsActive, isMod
 						aria-valuemax="100"
 					  ></div>
 					</div>
-					<div className="text-center mt-1 small">
-					  Retrying {state.saveProgress.retriesCurrent} of {state.saveProgress.retriesTotal} failed images
-					</div>
+					<div className="text-center mt-1 small">{tr("\n\t\t\t\t\t  Retrying ")}{state.saveProgress.retriesCurrent}{tr(" of ")}{state.saveProgress.retriesTotal}{tr(" failed images\n\t\t\t\t\t")}</div>
 				  </>
 				) : (
 				  <>
 					<div className="d-flex justify-content-between mb-1">
-					  <span>Uploading image: {state.saveProgress.currentImageName}</span>
-					  <span>{state.saveProgress.percentComplete}% Complete</span>
+					  <span>{tr("Uploading image: ")}{state.saveProgress.currentImageName}</span>
+					  <span>{state.saveProgress.percentComplete}{tr("% Complete")}</span>
 					</div>
 					<div className="progress">
 					  <div 
@@ -871,9 +853,7 @@ export const PageList_ComponentMaster = ({ filterItemCode, filterIsActive, isMod
 						aria-valuemax="100"
 					  ></div>
 					</div>
-					<div className="text-center mt-1 small">
-					  Processed {state.saveProgress.current} of {state.saveProgress.total} images
-					</div>
+					<div className="text-center mt-1 small">{tr("\n\t\t\t\t\t  Processed ")}{state.saveProgress.current}{tr(" of ")}{state.saveProgress.total}{tr(" images\n\t\t\t\t\t")}</div>
 				  </>
 				)}
 			  </div>
@@ -882,13 +862,13 @@ export const PageList_ComponentMaster = ({ filterItemCode, filterIsActive, isMod
 			{/* Machine Sequence Modal */}
 			<Modal show={showModal} onHide={() => setShowModal(false)} size="lg">
 				<Modal.Header closeButton>
-					<Modal.Title>Machine Sequence</Modal.Title>
+					<Modal.Title>{tr("Machine Sequence")}</Modal.Title>
 				</Modal.Header>
 				<Modal.Body>
 					{componentInfo && (
 						<div className="mb-3">
-							<p className="mb-1"><strong>Component Name:</strong> {componentInfo.Name}</p>
-							<p className="mb-0"><strong>Item:</strong> {componentInfo.ItemName} - {componentInfo.ItemCode}</p>
+							<p className="mb-1"><strong>{tr("Component Name:")}</strong> {componentInfo.Name}</p>
+							<p className="mb-0"><strong>{tr("Item:")}</strong> {componentInfo.ItemName} - {componentInfo.ItemCode}</p>
 						</div>
 					)}
 					<div>
@@ -901,14 +881,12 @@ export const PageList_ComponentMaster = ({ filterItemCode, filterIsActive, isMod
 									backgroundColor: tableBgColor
 								}}
 							>
-								<p className="mb-3">No machine sequence found.</p>
+								<p className="mb-3">{tr("No machine sequence found.")}</p>
 								<Button
 									variant="primary"
 									size="sm"
 									onClick={() => handleAddMachineRow(-1)}
-								>
-									+ Add Machine
-								</Button>
+								>{tr("\n\t\t\t\t\t\t\t\t\t+ Add Machine\n\t\t\t\t\t\t\t\t")}</Button>
 							</div>
 						)}
 						{modalData.length > 0 && (
@@ -954,7 +932,7 @@ export const PageList_ComponentMaster = ({ filterItemCode, filterIsActive, isMod
 												flex: 1
 											}}
 										>
-											<option value="">Select Machine</option>
+											<option value="">{tr("Select Machine")}</option>
 											{State.MachineMaster && State.MachineMaster.map((machine) => {
 												const isMachActive = machine.IsActive !== false && machine.IsActive !== 0 && machine.IsActive !== "0";
 												return (
@@ -991,12 +969,8 @@ export const PageList_ComponentMaster = ({ filterItemCode, filterIsActive, isMod
 					<Button 
 						variant="primary" 
 						onClick={handleSaveMachineSequence}
-					>
-						Save
-					</Button>
-					<Button variant="secondary" onClick={() => setShowModal(false)}>
-						Close
-					</Button>
+					>{tr("\n\t\t\t\t\t\tSave\n\t\t\t\t\t")}</Button>
+					<Button variant="secondary" onClick={() => setShowModal(false)}>{tr("\n\t\t\t\t\t\tClose\n\t\t\t\t\t")}</Button>
 				</Modal.Footer>
 			</Modal>
 		</Container>

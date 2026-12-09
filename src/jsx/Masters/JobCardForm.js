@@ -10,6 +10,8 @@ import html2canvas from "html2canvas";
 import MetalJobCard from "./MetalJobCard";
 import MDFJobCard from "./MDFJobCard";
 import WoodJobCard from "./WoodJobCard";
+import { useTranslation } from "react-i18next";
+import { tr } from "../../i18n/phraseTranslator";
 
 // Custom Multi-Select Component
 const CustomMultiSelect = ({
@@ -19,6 +21,7 @@ const CustomMultiSelect = ({
   disabled,
   placeholder,
 }) => {
+  useTranslation();
   const [isOpen, setIsOpen] = useState(false);
 
   // Define selection rules
@@ -325,9 +328,7 @@ const CustomMultiSelect = ({
                 color: "#6c757d",
                 fontSize: "14px",
               }}
-            >
-              No options available
-            </div>
+            >{tr("\n              No options available\n            ")}</div>
           )}
         </div>
       )}
@@ -351,12 +352,8 @@ const CustomMultiSelect = ({
             marginTop: "200px",
           }}
         >
-          <strong>Selection Rules:</strong>
-          <br />
-          • W,J,SSA,SA can be selected together
-          <br />
-          • M can only be with SM <br />• MDF can only be selected alone
-        </div>
+          <strong>{tr("Selection Rules:")}</strong>
+          <br />{tr("\n          • W,J,SSA,SA can be selected together\n          ")}<br />{tr("\n          • M can only be with SM ")}<br />{tr("• MDF can only be selected alone\n        ")}</div>
       )}
 
       {/* Click outside to close */}
@@ -378,6 +375,7 @@ const CustomMultiSelect = ({
 };
 
 const JobCardForm = () => {
+  useTranslation();
   const [State, setState] = useState({
     id: 0,
     FillArray: [],
@@ -538,13 +536,11 @@ const JobCardForm = () => {
     <div style={{ fontFamily: 'Poppins' }}>
       <Row className="mb-3 align-items-center">
         <Col md={2}>
-          <h4 className="page-title mb-0" style={{ fontFamily: "Poppins" }}>
-            Job Card
-          </h4>
+          <h4 className="page-title mb-0" style={{ fontFamily: "Poppins" }}>{tr("\n            Job Card\n          ")}</h4>
         </Col>
         <Col md={3}>
           <div>
-            <label className="form-label mb-1 small" style={{ fontFamily: 'Poppins' }}>Shipment</label>
+            <label className="form-label mb-1 small" style={{ fontFamily: 'Poppins' }}>{tr("Shipment")}</label>
             <select
               className="form-control form-control-sm"
               name="F_ContainerMaster"
@@ -553,7 +549,7 @@ const JobCardForm = () => {
               disabled={loading}
               style={{ fontFamily: 'Poppins' }}
             >
-              <option value="">Select Shipment</option>
+              <option value="">{tr("Select Shipment")}</option>
               {State.FillArray.length > 0 &&
                 State.FillArray.map((option) => (
                   <option key={option.Id} value={option.Id}>
@@ -565,7 +561,7 @@ const JobCardForm = () => {
         </Col>
         <Col md={3}>
           <div>
-            <label className="form-label mb-1 small" style={{ fontFamily: 'Poppins' }}>Item</label>
+            <label className="form-label mb-1 small" style={{ fontFamily: 'Poppins' }}>{tr("Item")}</label>
             <Select
               name="F_ItemMaster"
               value={
@@ -575,7 +571,7 @@ const JobCardForm = () => {
               }
               onChange={handleItemChange}
               options={itemOptions}
-              placeholder="Select Item"
+              placeholder={tr("Select Item")}
               isClearable
               isSearchable
               classNamePrefix="job-card-item-select"
@@ -626,9 +622,7 @@ const JobCardForm = () => {
                 color: "#333",
                 fontFamily: "Poppins",
               }}
-            >
-              Categories
-              {F_CategoryMaster.length > 0 && (
+            >{tr("\n              Categories\n              ")}{F_CategoryMaster.length > 0 && (
                 <span
                   style={{
                     fontSize: "11px",
@@ -640,8 +634,7 @@ const JobCardForm = () => {
                     border: "1px solid #c3e6cb",
                   }}
                 >
-                  {F_CategoryMaster.length} selected
-                </span>
+                  {F_CategoryMaster.length}{tr(" selected\n                ")}</span>
               )}
             </label>
             <CustomMultiSelect
@@ -649,7 +642,7 @@ const JobCardForm = () => {
               selectedValues={F_CategoryMaster}
               onChange={handleCategoryChange}
               disabled={loading}
-              placeholder="Choose categories..."
+              placeholder={tr("Choose categories...")}
             />
           </div>
         </Col>

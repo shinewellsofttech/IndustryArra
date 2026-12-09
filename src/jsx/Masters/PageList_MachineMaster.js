@@ -14,6 +14,7 @@ import usePagePermissions from '../../helpers/usePagePermissions';
 import axios from 'axios';
 import swal from 'sweetalert';
 import { FaCheckCircle, FaBan, FaPlus } from 'react-icons/fa';
+import { tr } from "../../i18n/phraseTranslator";
 
 export const PageList_MachineMaster = () => {
 	const [gridData, setGridData] = useState([]);
@@ -157,12 +158,10 @@ export const PageList_MachineMaster = () => {
 							<span className="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>
 						) : isActive ? (
 							<>
-								<FaCheckCircle className="me-1" /> Active
-							</>
+								<FaCheckCircle className="me-1" />{tr(" Active\n\t\t\t\t\t\t\t")}</>
 						) : (
 							<>
-								<FaBan className="me-1" /> Band / Inactive
-							</>
+								<FaBan className="me-1" />{tr(" Band / Inactive\n\t\t\t\t\t\t\t")}</>
 						)}
 					</Button>
 				);
@@ -177,9 +176,7 @@ export const PageList_MachineMaster = () => {
 						variant="warning"
 						size="sm"
 						onClick={() => btnEditOnClick(row.original.Id)}
-					>
-						Edit
-					</Button>
+					>{tr("\n\t\t\t\t\t\tEdit\n\t\t\t\t\t")}</Button>
 				) : null
 			),
 		}, 
@@ -238,8 +235,8 @@ export const PageList_MachineMaster = () => {
 		<Container fluid className="page-content">
 			<Row className="mb-3 align-items-center">
 				<Col md="6">
-					<h4 className="page-title mb-0" style={{fontFamily:'Poppins'}}>Machine Master</h4>
-					<small className="text-muted">Total: {safeGridData.length} | Active: {activeCount} | Band/Inactive: {inactiveCount}</small>
+					<h4 className="page-title mb-0" style={{fontFamily:'Poppins'}}>{tr("Machine Master")}</h4>
+					<small className="text-muted">{tr("Total: ")}{safeGridData.length}{tr(" | Active: ")}{activeCount}{tr(" | Band/Inactive: ")}{inactiveCount}</small>
 				</Col>
 				<Col md="3" className="ms-auto">
 					{canAdd && (
@@ -250,22 +247,20 @@ export const PageList_MachineMaster = () => {
 							size="sm"
 							className="w-100"
 						>
-							<FaPlus className="me-1" />Add New
-						</Button>
+							<FaPlus className="me-1" />{tr("Add New\n\t\t\t\t\t\t")}</Button>
 					)}
 				</Col>
 			</Row>
 
 			{/* Filter Tabs / Quick Toggle */}
 			<div className="d-flex align-items-center gap-2 mb-3 flex-wrap">
-				<span className="fw-bold me-1 text-dark" style={{ fontSize: '0.9rem' }}>Status Filter:</span>
+				<span className="fw-bold me-1 text-dark" style={{ fontSize: '0.9rem' }}>{tr("Status Filter:")}</span>
 				<Button
 					variant={statusFilter === "ALL" ? "primary" : "outline-secondary"}
 					size="sm"
 					className="rounded-pill px-3"
 					onClick={() => setStatusFilter("ALL")}
-				>
-					All ({safeGridData.length})
+				>{tr("\n\t\t\t\t\tAll (")}{safeGridData.length})
 				</Button>
 				<Button
 					variant={statusFilter === "ACTIVE" ? "success" : "outline-success"}
@@ -273,7 +268,7 @@ export const PageList_MachineMaster = () => {
 					className="rounded-pill px-3"
 					onClick={() => setStatusFilter("ACTIVE")}
 				>
-					<FaCheckCircle className="me-1" /> Active Only ({activeCount})
+					<FaCheckCircle className="me-1" />{tr(" Active Only (")}{activeCount})
 				</Button>
 				<Button
 					variant={statusFilter === "INACTIVE" ? "danger" : "outline-danger"}
@@ -281,7 +276,7 @@ export const PageList_MachineMaster = () => {
 					className="rounded-pill px-3"
 					onClick={() => setStatusFilter("INACTIVE")}
 				>
-					<FaBan className="me-1" /> Band / Inactive Only ({inactiveCount})
+					<FaBan className="me-1" />{tr(" Band / Inactive Only (")}{inactiveCount})
 				</Button>
 			</div>
 
@@ -322,14 +317,12 @@ export const PageList_MachineMaster = () => {
 							</tbody>
 						</table>
 						<div className="d-flex justify-content-between">
-							<span>
-								Page{' '}
+							<span>{tr("\n\t\t\t\t\t\t\t\tPage")}{' '}
 								<strong>
-									{pageIndex + 1} of {pageOptions.length}
+									{pageIndex + 1}{tr(" of ")}{pageOptions.length}
 								</strong>{''}
 							</span>
-							<span className="table-index">
-								Go to page : {' '}
+							<span className="table-index">{tr("\n\t\t\t\t\t\t\t\tGo to page : ")}{' '}
 								<input type="number" 
 									className="ml-2"
 									defaultValue={pageIndex + 1} 
@@ -344,12 +337,8 @@ export const PageList_MachineMaster = () => {
 							<div className="filter-pagination  mt-3">
 								<button className=" previous-button" onClick={() => gotoPage(0)} disabled={!canPreviousPage}>{'<<'}</button>
 								
-								<button className="previous-button" onClick={() => previousPage()} disabled={!canPreviousPage}>
-									Previous
-								</button>
-								<button className="next-button" onClick={() => nextPage()} disabled={!canNextPage}>
-									Next
-								</button>
+								<button className="previous-button" onClick={() => previousPage()} disabled={!canPreviousPage}>{tr("\n\t\t\t\t\t\t\t\t\tPrevious\n\t\t\t\t\t\t\t\t")}</button>
+								<button className="next-button" onClick={() => nextPage()} disabled={!canNextPage}>{tr("\n\t\t\t\t\t\t\t\t\tNext\n\t\t\t\t\t\t\t\t")}</button>
 								<button className=" next-button" onClick={() => gotoPage(pageCount - 1)} disabled={!canNextPage}>{'>>'}</button>
 							</div>
 						</div>

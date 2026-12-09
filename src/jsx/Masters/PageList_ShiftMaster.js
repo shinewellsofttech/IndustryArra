@@ -5,6 +5,7 @@ import axios from "axios";
 import { API_WEB_URLS } from "../../constants/constAPI";
 import PageTitle from "../layouts/PageTitle";
 import usePagePermissions from "../../helpers/usePagePermissions";
+import { tr } from "../../i18n/phraseTranslator";
 
 export const PageList_ShiftMaster = () => {
     const [shifts, setShifts] = useState([]);
@@ -212,9 +213,9 @@ export const PageList_ShiftMaster = () => {
                             <div>
                                 <h6 className="mb-0 fw-bold">
                                     {isPlantOffShift ? (
-                                        <span className="text-dark">🏭 Plant is Currently <strong>OFF-SHIFT (Closed / Non-Working Hours)</strong></span>
+                                        <span className="text-dark">{tr("🏭 Plant is Currently ")}<strong>{tr("OFF-SHIFT (Closed / Non-Working Hours)")}</strong></span>
                                     ) : (
-                                        <span className="text-success">🟢 Current Active Shift: <strong>{currentShiftInfo?.Name}</strong> ({currentShiftInfo?.StartTime} - {currentShiftInfo?.EndTime})</span>
+                                        <span className="text-success">{tr("🟢 Current Active Shift: ")}<strong>{currentShiftInfo?.Name}</strong> ({currentShiftInfo?.StartTime} - {currentShiftInfo?.EndTime})</span>
                                     )}
                                 </h6>
                                 <small className="text-muted">
@@ -226,7 +227,7 @@ export const PageList_ShiftMaster = () => {
                         </div>
                         <div className="d-flex align-items-center gap-2">
                             <Badge bg="dark" className="px-3 py-2 fs-7 d-flex align-items-center gap-1">
-                                <FaClock /> Server Time: {serverTime || "Live"}
+                                <FaClock />{tr(" Server Time: ")}{serverTime || "Live"}
                             </Badge>
                         </div>
                     </Card.Body>
@@ -242,7 +243,7 @@ export const PageList_ShiftMaster = () => {
                                 <FaClock size={24} />
                             </div>
                             <div>
-                                <small className="text-muted text-uppercase fw-bold">Total Shifts</small>
+                                <small className="text-muted text-uppercase fw-bold">{tr("Total Shifts")}</small>
                                 <h4 className="fw-bold mb-0 text-dark">{kpi.total}</h4>
                             </div>
                         </Card.Body>
@@ -256,7 +257,7 @@ export const PageList_ShiftMaster = () => {
                                 <FaCheckCircle size={24} />
                             </div>
                             <div>
-                                <small className="text-muted text-uppercase fw-bold">Active Shifts</small>
+                                <small className="text-muted text-uppercase fw-bold">{tr("Active Shifts")}</small>
                                 <h4 className="fw-bold mb-0 text-success">{kpi.active}</h4>
                             </div>
                         </Card.Body>
@@ -270,8 +271,8 @@ export const PageList_ShiftMaster = () => {
                                 <FaCalendarCheck size={24} />
                             </div>
                             <div>
-                                <small className="text-muted text-uppercase fw-bold">Daily Planned Capacity</small>
-                                <h4 className="fw-bold mb-0 text-dark">{kpi.totalNetHours} <span className="fs-6 text-muted">hrs/day</span></h4>
+                                <small className="text-muted text-uppercase fw-bold">{tr("Daily Planned Capacity")}</small>
+                                <h4 className="fw-bold mb-0 text-dark">{kpi.totalNetHours} <span className="fs-6 text-muted">{tr("hrs/day")}</span></h4>
                             </div>
                         </Card.Body>
                     </Card>
@@ -284,7 +285,7 @@ export const PageList_ShiftMaster = () => {
                                 <FaTimesCircle size={24} />
                             </div>
                             <div>
-                                <small className="text-muted text-uppercase fw-bold">Inactive Shifts</small>
+                                <small className="text-muted text-uppercase fw-bold">{tr("Inactive Shifts")}</small>
                                 <h4 className="fw-bold mb-0 text-muted">{kpi.inactive}</h4>
                             </div>
                         </Card.Body>
@@ -308,8 +309,8 @@ export const PageList_ShiftMaster = () => {
             <Card className="border-0 shadow-sm">
                 <Card.Header className="bg-white py-3 border-bottom d-flex justify-content-between align-items-center flex-wrap gap-2">
                     <div>
-                        <h5 className="fw-bold mb-0 text-dark">Production Shift Schedules</h5>
-                        <small className="text-muted">Manage active working hours used by Machine Running Status, Delay Dashboard & Lead Time Reports.</small>
+                        <h5 className="fw-bold mb-0 text-dark">{tr("Production Shift Schedules")}</h5>
+                        <small className="text-muted">{tr("Manage active working hours used by Machine Running Status, Delay Dashboard & Lead Time Reports.")}</small>
                     </div>
                     <div>
                         <Button
@@ -318,8 +319,7 @@ export const PageList_ShiftMaster = () => {
                             onClick={handleOpenAdd}
                             className="d-inline-flex align-items-center gap-2 fw-semibold px-3 py-2"
                         >
-                            <FaPlus /> Add New Shift
-                        </Button>
+                            <FaPlus />{tr(" Add New Shift\n                        ")}</Button>
                     </div>
                 </Card.Header>
 
@@ -327,28 +327,28 @@ export const PageList_ShiftMaster = () => {
                     {loading ? (
                         <div className="text-center py-5">
                             <Spinner animation="border" variant="primary" />
-                            <p className="mt-2 text-muted fw-bold">Loading Shift Schedules...</p>
+                            <p className="mt-2 text-muted fw-bold">{tr("Loading Shift Schedules...")}</p>
                         </div>
                     ) : shifts.length === 0 ? (
                         <div className="text-center py-5">
                             <FaClock size={40} className="text-muted mb-2" />
-                            <h6 className="fw-bold text-dark">No Shift Records Found</h6>
-                            <p className="text-muted">Click 'Add New Shift' to define your factory working hours.</p>
+                            <h6 className="fw-bold text-dark">{tr("No Shift Records Found")}</h6>
+                            <p className="text-muted">{tr("Click 'Add New Shift' to define your factory working hours.")}</p>
                         </div>
                     ) : (
                         <div className="table-responsive">
                             <Table hover className="align-middle mb-0 text-center">
                                 <thead className="table-dark">
                                     <tr style={{ fontSize: "0.85rem" }}>
-                                        <th style={{ width: "90px" }}>CODE</th>
-                                        <th style={{ textAlign: "left" }}>SHIFT NAME</th>
-                                        <th style={{ width: "160px" }}>TIMING SCHEDULE</th>
-                                        <th style={{ width: "120px" }}>BREAK / LUNCH</th>
-                                        <th style={{ width: "110px" }}>GROSS TIME</th>
-                                        <th style={{ width: "130px", backgroundColor: "#0f172a" }}>NET WORKING</th>
-                                        <th style={{ width: "110px" }}>NIGHT SHIFT</th>
-                                        <th style={{ width: "110px" }}>STATUS</th>
-                                        <th style={{ width: "150px" }}>ACTIONS</th>
+                                        <th style={{ width: "90px" }}>{tr("CODE")}</th>
+                                        <th style={{ textAlign: "left" }}>{tr("SHIFT NAME")}</th>
+                                        <th style={{ width: "160px" }}>{tr("TIMING SCHEDULE")}</th>
+                                        <th style={{ width: "120px" }}>{tr("BREAK / LUNCH")}</th>
+                                        <th style={{ width: "110px" }}>{tr("GROSS TIME")}</th>
+                                        <th style={{ width: "130px", backgroundColor: "#0f172a" }}>{tr("NET WORKING")}</th>
+                                        <th style={{ width: "110px" }}>{tr("NIGHT SHIFT")}</th>
+                                        <th style={{ width: "110px" }}>{tr("STATUS")}</th>
+                                        <th style={{ width: "150px" }}>{tr("ACTIONS")}</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -368,7 +368,7 @@ export const PageList_ShiftMaster = () => {
                                                     <div className="fw-bold text-dark">
                                                         {s.Name}
                                                         {isCurrent && (
-                                                            <Badge bg="success" className="ms-2">Running Now</Badge>
+                                                            <Badge bg="success" className="ms-2">{tr("Running Now")}</Badge>
                                                         )}
                                                     </div>
                                                     {s.Description && (
@@ -385,31 +385,25 @@ export const PageList_ShiftMaster = () => {
 
                                                 {/* Break */}
                                                 <td className="text-muted">
-                                                    {s.BreakMinutes} mins
-                                                </td>
+                                                    {s.BreakMinutes}{tr(" mins\n                                                ")}</td>
 
                                                 {/* Gross */}
                                                 <td className="fw-semibold">
-                                                    {s.GrossHours} hrs
-                                                </td>
+                                                    {s.GrossHours}{tr(" hrs\n                                                ")}</td>
 
                                                 {/* Net Working */}
                                                 <td>
                                                     <span className="fw-bold text-primary fs-6">
-                                                        {s.NetWorkingHours} hrs
-                                                    </span>
+                                                        {s.NetWorkingHours}{tr(" hrs\n                                                    ")}</span>
                                                 </td>
 
                                                 {/* Night Shift / Crosses Midnight */}
                                                 <td>
                                                     {s.CrossesMidnight ? (
                                                         <Badge bg="dark" className="d-inline-flex align-items-center gap-1">
-                                                            <FaMoon size={10} /> Night
-                                                        </Badge>
+                                                            <FaMoon size={10} />{tr(" Night\n                                                        ")}</Badge>
                                                     ) : (
-                                                        <Badge bg="light" text="dark" className="border">
-                                                            Day
-                                                        </Badge>
+                                                        <Badge bg="light" text="dark" className="border">{tr("\n                                                            Day\n                                                        ")}</Badge>
                                                     )}
                                                 </td>
 
@@ -419,16 +413,14 @@ export const PageList_ShiftMaster = () => {
                                                         type="button"
                                                         className="btn btn-sm p-0 border-0"
                                                         onClick={() => handleToggleActive(s)}
-                                                        title="Click to toggle Active / Inactive"
+                                                        title={tr("Click to toggle Active / Inactive")}
                                                     >
                                                         {s.IsActive ? (
                                                             <Badge bg="success" className="d-inline-flex align-items-center gap-1 cursor-pointer">
-                                                                <FaCheckCircle size={10} /> Active
-                                                            </Badge>
+                                                                <FaCheckCircle size={10} />{tr(" Active\n                                                            ")}</Badge>
                                                         ) : (
                                                             <Badge bg="secondary" className="d-inline-flex align-items-center gap-1 cursor-pointer">
-                                                                <FaTimesCircle size={10} /> Inactive
-                                                            </Badge>
+                                                                <FaTimesCircle size={10} />{tr(" Inactive\n                                                            ")}</Badge>
                                                         )}
                                                     </button>
                                                 </td>
@@ -440,7 +432,7 @@ export const PageList_ShiftMaster = () => {
                                                             variant="outline-primary"
                                                             size="sm"
                                                             onClick={() => handleOpenEdit(s)}
-                                                            title="Edit Shift"
+                                                            title={tr("Edit Shift")}
                                                         >
                                                             <FaEdit />
                                                         </Button>
@@ -456,7 +448,7 @@ export const PageList_ShiftMaster = () => {
                                                             variant="outline-danger"
                                                             size="sm"
                                                             onClick={() => handleDelete(s)}
-                                                            title="Delete Shift"
+                                                            title={tr("Delete Shift")}
                                                         >
                                                             <FaTrash />
                                                         </Button>
@@ -486,10 +478,10 @@ export const PageList_ShiftMaster = () => {
                             {/* Shift Name */}
                             <Col md={8}>
                                 <Form.Group>
-                                    <Form.Label className="fw-bold">Shift Name <span className="text-danger">*</span></Form.Label>
+                                    <Form.Label className="fw-bold">{tr("Shift Name ")}<span className="text-danger">*</span></Form.Label>
                                     <Form.Control
                                         type="text"
-                                        placeholder="e.g. Morning Shift, General Shift, Night Shift"
+                                        placeholder={tr("e.g. Morning Shift, General Shift, Night Shift")}
                                         value={formData.name}
                                         onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                                         required
@@ -500,10 +492,10 @@ export const PageList_ShiftMaster = () => {
                             {/* Shift Code */}
                             <Col md={4}>
                                 <Form.Group>
-                                    <Form.Label className="fw-bold">Code <span className="text-danger">*</span></Form.Label>
+                                    <Form.Label className="fw-bold">{tr("Code ")}<span className="text-danger">*</span></Form.Label>
                                     <Form.Control
                                         type="text"
-                                        placeholder="e.g. S1, GS"
+                                        placeholder={tr("e.g. S1, GS")}
                                         value={formData.code}
                                         onChange={(e) => setFormData({ ...formData, code: e.target.value.toUpperCase() })}
                                         required
@@ -514,7 +506,7 @@ export const PageList_ShiftMaster = () => {
                             {/* Start Time */}
                             <Col md={6}>
                                 <Form.Group>
-                                    <Form.Label className="fw-bold">Start Time <span className="text-danger">*</span></Form.Label>
+                                    <Form.Label className="fw-bold">{tr("Start Time ")}<span className="text-danger">*</span></Form.Label>
                                     <Form.Control
                                         type="time"
                                         value={formData.startTime}
@@ -531,7 +523,7 @@ export const PageList_ShiftMaster = () => {
                             {/* End Time */}
                             <Col md={6}>
                                 <Form.Group>
-                                    <Form.Label className="fw-bold">End Time <span className="text-danger">*</span></Form.Label>
+                                    <Form.Label className="fw-bold">{tr("End Time ")}<span className="text-danger">*</span></Form.Label>
                                     <Form.Control
                                         type="time"
                                         value={formData.endTime}
@@ -548,7 +540,7 @@ export const PageList_ShiftMaster = () => {
                             {/* Break / Lunch Minutes */}
                             <Col md={6}>
                                 <Form.Group>
-                                    <Form.Label className="fw-bold">Break / Lunch (Mins)</Form.Label>
+                                    <Form.Label className="fw-bold">{tr("Break / Lunch (Mins)")}</Form.Label>
                                     <Form.Control
                                         type="number"
                                         min="0"
@@ -556,7 +548,7 @@ export const PageList_ShiftMaster = () => {
                                         value={formData.breakMinutes}
                                         onChange={(e) => setFormData({ ...formData, breakMinutes: e.target.value })}
                                     />
-                                    <Form.Text className="text-muted">Deducted from gross duration</Form.Text>
+                                    <Form.Text className="text-muted">{tr("Deducted from gross duration")}</Form.Text>
                                 </Form.Group>
                             </Col>
 
@@ -565,7 +557,7 @@ export const PageList_ShiftMaster = () => {
                                 <Form.Check
                                     type="checkbox"
                                     id="crossesMidnightCheck"
-                                    label="Crosses Midnight (Night Shift)"
+                                    label={tr("Crosses Midnight (Night Shift)")}
                                     className="fw-bold mt-3"
                                     checked={formData.crossesMidnight}
                                     onChange={(e) => setFormData({ ...formData, crossesMidnight: e.target.checked })}
@@ -576,16 +568,16 @@ export const PageList_ShiftMaster = () => {
                             <Col md={12}>
                                 <div className="p-3 bg-light rounded border d-flex justify-content-between align-items-center">
                                     <div>
-                                        <small className="text-muted d-block text-uppercase fw-bold">Gross Duration</small>
-                                        <span className="fw-bold fs-6">{formComputedHours.gross} hrs</span>
+                                        <small className="text-muted d-block text-uppercase fw-bold">{tr("Gross Duration")}</small>
+                                        <span className="fw-bold fs-6">{formComputedHours.gross}{tr(" hrs")}</span>
                                     </div>
                                     <div className="text-center">
-                                        <small className="text-muted d-block text-uppercase fw-bold">Lunch Break</small>
-                                        <span className="text-muted">{formData.breakMinutes || 0} mins</span>
+                                        <small className="text-muted d-block text-uppercase fw-bold">{tr("Lunch Break")}</small>
+                                        <span className="text-muted">{formData.breakMinutes || 0}{tr(" mins")}</span>
                                     </div>
                                     <div className="text-end">
-                                        <small className="text-muted d-block text-uppercase fw-bold">Net Working Hours</small>
-                                        <span className="fw-bold fs-5 text-primary">{formComputedHours.net} hrs</span>
+                                        <small className="text-muted d-block text-uppercase fw-bold">{tr("Net Working Hours")}</small>
+                                        <span className="fw-bold fs-5 text-primary">{formComputedHours.net}{tr(" hrs")}</span>
                                     </div>
                                 </div>
                             </Col>
@@ -595,7 +587,7 @@ export const PageList_ShiftMaster = () => {
                                 <Form.Check
                                     type="switch"
                                     id="isActiveSwitch"
-                                    label="Active Shift (Enabled for production tracking)"
+                                    label={tr("Active Shift (Enabled for production tracking)")}
                                     className="fw-bold"
                                     checked={formData.isActive}
                                     onChange={(e) => setFormData({ ...formData, isActive: e.target.checked })}
@@ -605,11 +597,11 @@ export const PageList_ShiftMaster = () => {
                             {/* Description */}
                             <Col md={12}>
                                 <Form.Group>
-                                    <Form.Label className="fw-bold">Description / Notes</Form.Label>
+                                    <Form.Label className="fw-bold">{tr("Description / Notes")}</Form.Label>
                                     <Form.Control
                                         as="textarea"
                                         rows={2}
-                                        placeholder="Optional shift notes..."
+                                        placeholder={tr("Optional shift notes...")}
                                         value={formData.description}
                                         onChange={(e) => setFormData({ ...formData, description: e.target.value })}
                                     />
@@ -619,15 +611,11 @@ export const PageList_ShiftMaster = () => {
                     </Modal.Body>
 
                     <Modal.Footer className="border-top">
-                        <Button variant="secondary" onClick={() => setShowModal(false)} disabled={saving}>
-                            Cancel
-                        </Button>
+                        <Button variant="secondary" onClick={() => setShowModal(false)} disabled={saving}>{tr("\n                            Cancel\n                        ")}</Button>
                         <Button variant="primary" type="submit" disabled={saving}>
                             {saving ? (
                                 <>
-                                    <Spinner animation="border" size="sm" className="me-2" />
-                                    Saving...
-                                </>
+                                    <Spinner animation="border" size="sm" className="me-2" />{tr("\n                                    Saving...\n                                ")}</>
                             ) : (
                                 modalMode === "add" ? "Create Shift" : "Save Changes"
                             )}

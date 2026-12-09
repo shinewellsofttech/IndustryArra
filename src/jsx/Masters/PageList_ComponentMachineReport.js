@@ -13,6 +13,7 @@ import { useDispatch } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import { API_WEB_URLS } from '../../constants/constAPI';
 import { Fn_FillListData, Fn_GetReport } from '../../store/Functions';
+import { tr } from "../../i18n/phraseTranslator";
 
 export const PageList_ComponentMachineReport = () => {
 	const [State, setState] = useState({
@@ -142,18 +143,18 @@ export const PageList_ComponentMachineReport = () => {
 		
 		<Row className="mb-3 align-items-center">
 			<Col md="2">
-				<h4 className="page-title mb-0" style={{fontFamily:'Poppins'}}>Component Report</h4>
+				<h4 className="page-title mb-0" style={{fontFamily:'Poppins'}}>{tr("Component Report")}</h4>
 			</Col>
 			<Col md="3">
 				<div>
-					<label className="form-label mb-1 small">Item</label>
+					<label className="form-label mb-1 small">{tr("Item")}</label>
 					<Select
 						isSearchable
 						name="F_ItemMaster"
 						options={itemOptions}
 						value={selectedItem}
 						onChange={handleChange}
-						placeholder="Select Item"
+						placeholder={tr("Select Item")}
 						styles={{
 							control: (base) => ({
 								...base,
@@ -178,16 +179,14 @@ export const PageList_ComponentMachineReport = () => {
 					onClick={btnAddOnClick}
 					variant="success"
 					size="sm"
-				>
-					View
-				</Button>
+				>{tr("\n\t\t\t\t\tView\n\t\t\t\t")}</Button>
 			</Col>
 		</Row>
 			
 			<div className="card">
 				
 				<div className="card-header">
-					<h4 className="card-title">Table Filtering</h4>
+					<h4 className="card-title">{tr("Table Filtering")}</h4>
                 </div>
 				<div className="card-body">
 					<div className="table-responsive">
@@ -220,14 +219,12 @@ export const PageList_ComponentMachineReport = () => {
 							</tbody>
 						</table>
 						<div className="d-flex justify-content-between">
-							<span>
-								Page{' '}
+							<span>{tr("\n\t\t\t\t\t\t\t\tPage")}{' '}
 								<strong>
-									{pageIndex + 1} of {pageOptions.length}
+									{pageIndex + 1}{tr(" of ")}{pageOptions.length}
 								</strong>{''}
 							</span>
-							<span className="table-index">
-								Go to page : {' '}
+							<span className="table-index">{tr("\n\t\t\t\t\t\t\t\tGo to page : ")}{' '}
 								<input type="number" 
 									className="ml-2"
 									defaultValue={pageIndex + 1} 
@@ -242,12 +239,8 @@ export const PageList_ComponentMachineReport = () => {
 							<div className="filter-pagination  mt-3">
 								<button className=" previous-button" onClick={() => gotoPage(0)} disabled={!canPreviousPage}>{'<<'}</button>
 								
-								<button className="previous-button" onClick={() => previousPage()} disabled={!canPreviousPage}>
-									Previous
-								</button>
-								<button className="next-button" onClick={() => nextPage()} disabled={!canNextPage}>
-									Next
-								</button>
+								<button className="previous-button" onClick={() => previousPage()} disabled={!canPreviousPage}>{tr("\n\t\t\t\t\t\t\t\t\tPrevious\n\t\t\t\t\t\t\t\t")}</button>
+								<button className="next-button" onClick={() => nextPage()} disabled={!canNextPage}>{tr("\n\t\t\t\t\t\t\t\t\tNext\n\t\t\t\t\t\t\t\t")}</button>
 								<button className=" next-button" onClick={() => gotoPage(pageCount - 1)} disabled={!canNextPage}>{'>>'}</button>
 							</div>
 						</div>

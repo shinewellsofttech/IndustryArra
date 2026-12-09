@@ -6,6 +6,8 @@ import * as Yup from "yup";
 import { useDispatch } from "react-redux";
 import { API_WEB_URLS } from "../../constants/constAPI";
 import { Fn_AddEditData, Fn_DisplayData, Fn_FillListData } from "../../store/Functions";
+import { useTranslation } from "react-i18next";
+import { tr } from "../../i18n/phraseTranslator";
 
 const CardMasterSchema = Yup.object().shape({
   F_CategoryMaster: Yup.string().required("Category is required"),
@@ -24,6 +26,7 @@ const CardMasterSchema = Yup.object().shape({
 
 
 const AddEdit_CardMaster = () => {
+  useTranslation();
   const [state, setState] = useState({
     id: 0,
     formData: {
@@ -97,7 +100,7 @@ const API_URL_EDIT = `${API_WEB_URLS.MASTER}/0/token/MainMaster/Id`
       )
     } catch (error) {
       console.error("Error submitting form:", error);
-      alert("An error occurred while submitting the form. Please try again.");
+      alert(tr("An error occurred while submitting the form. Please try again."));
     }
   };
 
@@ -113,7 +116,7 @@ const API_URL_EDIT = `${API_WEB_URLS.MASTER}/0/token/MainMaster/Id`
         <div className="col-lg-12">
           <div className="card">
             <div className="card-header">
-              <h4 className="card-title" style={{ fontFamily: 'Times New Roman' }}>Card Master Form</h4>
+              <h4 className="card-title" style={{ fontFamily: 'Times New Roman' }}>{tr("Card Master Form")}</h4>
             </div>
             <div className="card-body">
               <div className="basic-form">
@@ -141,7 +144,7 @@ const API_URL_EDIT = `${API_WEB_URLS.MASTER}/0/token/MainMaster/Id`
                       <div className="row mb-3">
                         <div className="col-md-6">
                           <div className="form-group">
-                            <label className="text-label" style={{ fontFamily: 'Times New Roman' }}>Category *</label>
+                            <label className="text-label" style={{ fontFamily: 'Times New Roman' }}>{tr("Category *")}</label>
                             <select
                               className="form-control"
                               name="F_CategoryMaster"
@@ -150,7 +153,7 @@ const API_URL_EDIT = `${API_WEB_URLS.MASTER}/0/token/MainMaster/Id`
                               value={values.F_CategoryMaster}
                               style={{ fontFamily: 'Times New Roman' }}
                             >
-                              <option value="">Select Category</option>
+                              <option value="">{tr("Select Category")}</option>
                               {state.FillArray.length>0 && state.FillArray.map((option) => (
                                 <option key={option.Id} value={option.Id}>
                                   {option.Name}
@@ -169,7 +172,7 @@ const API_URL_EDIT = `${API_WEB_URLS.MASTER}/0/token/MainMaster/Id`
                       <div className="row mb-3">
                         <div className="col-md-6">
                           <div className="form-group">
-                            <label className="text-label">Component *</label>
+                            <label className="text-label">{tr("Component *")}</label>
                             <select
                               className="form-control"
                               name="F_ComponentMaster"
@@ -177,7 +180,7 @@ const API_URL_EDIT = `${API_WEB_URLS.MASTER}/0/token/MainMaster/Id`
                               onBlur={handleBlur}
                               value={values.F_ComponentMaster}
                             >
-                              <option value="">Select Component</option>
+                              <option value="">{tr("Select Component")}</option>
                               {state.FillArray2.length>0 && state.FillArray2.map((option) => (
                                 <option key={option.Id} value={option.Id}>
                                   {option.Name}
@@ -193,7 +196,7 @@ const API_URL_EDIT = `${API_WEB_URLS.MASTER}/0/token/MainMaster/Id`
                         </div>
                         <div className="col-md-6">
                           <div className="form-group">
-                            <label className="text-label">Picture *</label>
+                            <label className="text-label">{tr("Picture *")}</label>
                             <input
                               type="file"
                               className="form-control"
@@ -261,7 +264,7 @@ const API_URL_EDIT = `${API_WEB_URLS.MASTER}/0/token/MainMaster/Id`
                             )}
                           </div>
                           <div className="form-group col-md-3 mb-3">
-                            <label className="text-label">Qty{key} *</label>
+                            <label className="text-label">{tr("Qty")}{key} *</label>
                             <input
                               type="number"
                               className="form-control"
@@ -283,12 +286,8 @@ const API_URL_EDIT = `${API_WEB_URLS.MASTER}/0/token/MainMaster/Id`
                         type="submit"
                         className="btn me-2 btn-primary"
                         disabled={isSubmitting}
-                      >
-                        Submit
-                      </button>
-                      <button type="button" className="btn btn-danger light">
-                        Cancel
-                      </button>
+                      >{tr("\n                        Submit\n                      ")}</button>
+                      <button type="button" className="btn btn-danger light">{tr("\n                        Cancel\n                      ")}</button>
                     </form>
                   )}
                 </Formik>

@@ -14,6 +14,8 @@ import ComponentDrawing from "./ComponentDrawing";
 import { toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import { generateQRCodeSVG, getBarcodeValue } from "./BarcodeHelper";
+import { useTranslation } from "react-i18next";
+import { tr } from "../../i18n/phraseTranslator";
 
 const MDFJobCard = ({
   F_ItemMaster,
@@ -21,6 +23,7 @@ const MDFJobCard = ({
   F_ContainerMaster,
   F_ContainerMasterL,
 }) => {
+  useTranslation();
   const [State, setState] = useState({
     id: 0,
     FillArray: [],
@@ -178,9 +181,9 @@ const MDFJobCard = ({
 
    console.log("Response:===================", res);
    if(res && res.length > 0 && res[0].Id > 0){
-    toast.success("Quantity updated successfully");
+    toast.success(tr("Quantity updated successfully"));
    }else{
-    toast.error("Quantity update failed");
+    toast.error(tr("Quantity update failed"));
    }
   };
 
@@ -383,7 +386,7 @@ const MDFJobCard = ({
       );
     } catch (error) {
       console.error("Error submitting batch codes:", error);
-      alert("Error updating batch codes. Please try again.");
+      alert(tr("Error updating batch codes. Please try again."));
     }
   };
 
@@ -402,7 +405,7 @@ const MDFJobCard = ({
         await handleBatchCodeSubmit(batchCodesArray);
       } else {
         alert(
-          "No batch codes to update. Please enter at least one batch code."
+          tr("No batch codes to update. Please enter at least one batch code.")
         );
       }
     } catch (error) {
@@ -874,7 +877,7 @@ const MDFJobCard = ({
 
   const handlePrintJobCards = () => {
     if (selectedJobCardIds.length === 0) {
-      alert("Please select at least one job card to print");
+      alert(tr("Please select at least one job card to print"));
       return;
     }
 
@@ -920,7 +923,7 @@ const MDFJobCard = ({
             }}
           >
             <div className="spinner-border text-primary" role="status">
-              <span className="visually-hidden">Loading...</span>
+              <span className="visually-hidden">{tr("Loading...")}</span>
             </div>
             <div
               style={{
@@ -928,10 +931,7 @@ const MDFJobCard = ({
                 color: "#000000",
                 fontWeight: "500",
               }}
-            >
-              Generating PDF...
-              <br />
-              Processing Job Card {pdfProgress.current} out of{" "}
+            >{tr("\n              Generating PDF...\n              ")}<br />{tr("\n              Processing Job Card ")}{pdfProgress.current}{tr(" out of")}{" "}
               {pdfProgress.total}
               <br />
               <div
@@ -971,9 +971,7 @@ const MDFJobCard = ({
                 marginRight: "10px",
               }}
               disabled={selectedJobCardIds.length === 0}
-            >
-              Download PDF
-            </Button>
+            >{tr("\n              Download PDF\n            ")}</Button>
             <Button
               onClick={handlePrintJobCards}
               style={{
@@ -983,9 +981,7 @@ const MDFJobCard = ({
                 marginRight: "10px",
               }}
               disabled={selectedJobCardIds.length === 0}
-            >
-              Print
-            </Button>
+            >{tr("\n              Print\n            ")}</Button>
             <Button
               onClick={handleBulkBatchCodeSubmit}
               style={{
@@ -994,9 +990,7 @@ const MDFJobCard = ({
                 padding: "10px 20px",
                 marginLeft: "10px",
               }}
-            >
-              Save All Batch Codes
-            </Button>
+            >{tr("\n              Save All Batch Codes\n            ")}</Button>
           </Col>
         </Row>
 
@@ -1029,9 +1023,7 @@ const MDFJobCard = ({
                   marginBottom: "0",
                   whiteSpace: "nowrap",
                 }}
-              >
-                Select All Job Cards
-              </label>
+              >{tr("\n                Select All Job Cards\n              ")}</label>
               <label
                 htmlFor="bulkBatchCode"
                 style={{
@@ -1039,9 +1031,7 @@ const MDFJobCard = ({
                   marginBottom: "0",
                   whiteSpace: "nowrap",
                 }}
-              >
-                Bulk Batch Code:
-              </label>
+              >{tr("\n                Bulk Batch Code:\n              ")}</label>
               <input
                 id="bulkBatchCode"
                 type="text"
@@ -1053,7 +1043,7 @@ const MDFJobCard = ({
                   color: "#000000",
                   width: "100%",
                 }}
-                placeholder="Enter batch code for all job cards"
+                placeholder={tr("Enter batch code for all job cards")}
               />
             </div>
           </Col>
@@ -1105,7 +1095,7 @@ const MDFJobCard = ({
                 onChange={() => handleJobCardSelect(jobCard.ID)}
                 style={{ marginRight: "8px" }}
               />
-              <span style={{ fontWeight: 600 }}>Select this Job Card</span>
+              <span style={{ fontWeight: 600 }}>{tr("Select this Job Card")}</span>
             </div>
             {/* Header - MDF JOB CARD */}
             <Row className="g-0">
@@ -1126,9 +1116,7 @@ const MDFJobCard = ({
                     fontWeight: "700",
                     fontSize: "1.25rem",
                   }}
-                >
-                  MDF JOB CARD
-                </span>
+                >{tr("\n                  MDF JOB CARD\n                ")}</span>
               </Col>
               <Col
                 xs={3}
@@ -1160,9 +1148,7 @@ const MDFJobCard = ({
                       textAlign: "center",
                       fontWeight: "700",
                     }}
-                  >
-                    JOB CARD NUMBER
-                  </Col>
+                  >{tr("\n                    JOB CARD NUMBER\n                  ")}</Col>
                   <Col
                     xs={6}
                     style={{
@@ -1190,9 +1176,7 @@ const MDFJobCard = ({
                   style={{
                     fontWeight: "700",
                   }}
-                >
-                  SHIPMENT NO
-                </span>
+                >{tr("\n                  SHIPMENT NO\n                ")}</span>
               </Col>
               <Col
                 xs={6}
@@ -1213,9 +1197,7 @@ const MDFJobCard = ({
                   textAlign: "center",
                   fontWeight: "700",
                 }}
-              >
-                INSPECTION DATE
-              </Col>
+              >{tr("\n                INSPECTION DATE\n              ")}</Col>
               <Col
                 xs={2}
                 style={{
@@ -1245,9 +1227,7 @@ const MDFJobCard = ({
                   style={{
                     fontWeight: "700",
                   }}
-                >
-                  ITEM CODE
-                </span>
+                >{tr("\n                  ITEM CODE\n                ")}</span>
               </Col>
               <Col
                 xs={2}
@@ -1277,9 +1257,7 @@ const MDFJobCard = ({
                   style={{
                     fontWeight: "700",
                   }}
-                >
-                  ITEM NAME
-                </span>
+                >{tr("\n                  ITEM NAME\n                ")}</span>
               </Col>
               <Col
                 xs={6}
@@ -1313,7 +1291,7 @@ const MDFJobCard = ({
                       justifyContent: "center",
                     }}
                   >
-                    <span style={{ fontWeight: "700" }}>ORDER QUANTITY</span>
+                    <span style={{ fontWeight: "700" }}>{tr("ORDER QUANTITY")}</span>
                   </Col>
                   <Col
                     xs={6}
@@ -1344,7 +1322,7 @@ const MDFJobCard = ({
                       justifyContent: "center",
                     }}
                   >
-                    <span style={{ fontWeight: "700" }}>BATCH CODE</span>
+                    <span style={{ fontWeight: "700" }}>{tr("BATCH CODE")}</span>
                   </Col>
                   <Col
                     xs={6}
@@ -1368,7 +1346,7 @@ const MDFJobCard = ({
                         borderRadius: "4px",
                         color: "#000000",
                       }}
-                      placeholder="Enter batch code"
+                      placeholder={tr("Enter batch code")}
                     />
                   </Col>
                 </Row>
@@ -1387,7 +1365,7 @@ const MDFJobCard = ({
                       justifyContent: "center",
                     }}
                   >
-                    <span style={{ fontWeight: "700" }}>COMPONENT NAME</span>
+                    <span style={{ fontWeight: "700" }}>{tr("COMPONENT NAME")}</span>
                   </Col>
                   <Col
                     xs={6}
@@ -1418,9 +1396,7 @@ const MDFJobCard = ({
                       justifyContent: "center",
                     }}
                   >
-                    <span style={{ fontWeight: "700" }}>
-                      COMPONENT QUANTITY
-                    </span>
+                    <span style={{ fontWeight: "700" }}>{tr("\n                      COMPONENT QUANTITY\n                    ")}</span>
                   </Col>
                   <Col
                     xs={6}
@@ -1450,7 +1426,7 @@ const MDFJobCard = ({
                       alignItems: "center",
                     }}
                   >
-                    <span style={{ fontWeight: "700" }}>MDF SHEET SIZE</span>
+                    <span style={{ fontWeight: "700" }}>{tr("MDF SHEET SIZE")}</span>
                   </Col>
                   <Col
                     xs={9}
@@ -1473,9 +1449,7 @@ const MDFJobCard = ({
                             padding: "15px",
                             fontWeight: "700",
                           }}
-                        >
-                          L (ft)
-                        </div>
+                        >{tr("\n                          L (ft)\n                        ")}</div>
                         <div
                           style={{
                             padding: "15px",
@@ -1505,9 +1479,7 @@ const MDFJobCard = ({
                             padding: "15px",
                             fontWeight: "700",
                           }}
-                        >
-                          W (ft)
-                        </div>
+                        >{tr("\n                          W (ft)\n                        ")}</div>
                         <div
                           style={{
                             padding: "15px",
@@ -1536,9 +1508,7 @@ const MDFJobCard = ({
                             padding: "15px",
                             fontWeight: "700",
                           }}
-                        >
-                          Thk. (mm)
-                        </div>
+                        >{tr("\n                          Thk. (mm)\n                        ")}</div>
                         <div
                           style={{
                             padding: "15px",
@@ -1573,9 +1543,7 @@ const MDFJobCard = ({
                       justifyContent: "center",
                     }}
                   >
-                    <span style={{ fontWeight: "700" }}>
-                      REQUIRED SHEET QUANTITY
-                    </span>
+                    <span style={{ fontWeight: "700" }}>{tr("\n                      REQUIRED SHEET QUANTITY\n                    ")}</span>
                   </Col>
                   <Col
                     xs={6}
@@ -1604,7 +1572,7 @@ const MDFJobCard = ({
                         borderRadius: "4px",
                         color: "#000000"
                       }}
-                      placeholder="Enter quantity"
+                      placeholder={tr("Enter quantity")}
                     />
                   </Col>
                 </Row>
@@ -1622,9 +1590,7 @@ const MDFJobCard = ({
                       alignItems: "center",
                     }}
                   >
-                    <span style={{ fontWeight: "700" }}>
-                      Final Component Dimension (mm)
-                    </span>
+                    <span style={{ fontWeight: "700" }}>{tr("\n                      Final Component Dimension (mm)\n                    ")}</span>
                   </Col>
                   <Col
                     xs={9}
@@ -1647,9 +1613,7 @@ const MDFJobCard = ({
                             padding: "15px",
                             fontWeight: "700",
                           }}
-                        >
-                          Length
-                        </div>
+                        >{tr("\n                          Length\n                        ")}</div>
                         <div
                           style={{
                             padding: "15px",
@@ -1679,9 +1643,7 @@ const MDFJobCard = ({
                             padding: "15px",
                             fontWeight: "700",
                           }}
-                        >
-                          Width
-                        </div>
+                        >{tr("\n                          Width\n                        ")}</div>
                         <div
                           style={{
                             padding: "15px",
@@ -1710,9 +1672,7 @@ const MDFJobCard = ({
                             padding: "15px",
                             fontWeight: "700",
                           }}
-                        >
-                          Thickness
-                        </div>
+                        >{tr("\n                          Thickness\n                        ")}</div>
                         <div
                           style={{
                             padding: "15px",
@@ -1764,9 +1724,7 @@ const MDFJobCard = ({
                       fontSize: "1.25rem",
                       marginBottom: "15px",
                     }}
-                  >
-                    COMPONENT DRAWING
-                  </span>
+                  >{tr("\n                    COMPONENT DRAWING\n                  ")}</span>
                   <div
                     style={{
                       width: "100%",
@@ -1777,14 +1735,10 @@ const MDFJobCard = ({
                     }}
                   >
                     {drawingsLoading[jobCard.F_ComponentsMaster] ? (
-                      <div style={{ textAlign: "center", padding: "1rem" }}>
-                        Loading...
-                      </div>
+                      <div style={{ textAlign: "center", padding: "1rem" }}>{tr("\n                        Loading...\n                      ")}</div>
                     ) : !drawingsData[jobCard.F_ComponentsMaster] ||
                       drawingsData[jobCard.F_ComponentsMaster].length === 0 ? (
-                      <div style={{ textAlign: "center", padding: "1rem" }}>
-                        No drawings available.
-                      </div>
+                      <div style={{ textAlign: "center", padding: "1rem" }}>{tr("\n                        No drawings available.\n                      ")}</div>
                     ) : (
                       <div
                         style={{
@@ -1953,9 +1907,7 @@ const MDFJobCard = ({
                   fontWeight: "700",
                   marginBottom: "0.5rem",
                 }}
-              >
-                Machine Details
-              </p>
+              >{tr("\n                Machine Details\n              ")}</p>
               <div
                 style={{
                   width: "100%",
@@ -1983,9 +1935,7 @@ const MDFJobCard = ({
                           fontWeight: "700",
                           width: "80px",
                         }}
-                      >
-                        MACHINE NO
-                      </th>
+                      >{tr("\n                        MACHINE NO\n                      ")}</th>
                       <th
                         style={{
                           border: "2px solid #000000",
@@ -1994,9 +1944,7 @@ const MDFJobCard = ({
                           color: "#065f46",
                           fontWeight: "700",
                         }}
-                      >
-                        DATE
-                      </th>
+                      >{tr("\n                        DATE\n                      ")}</th>
                       <th
                         style={{
                           border: "2px solid #000000",
@@ -2005,9 +1953,7 @@ const MDFJobCard = ({
                           color: "#065f46",
                           fontWeight: "700",
                         }}
-                      >
-                        MACHINE NAME
-                      </th>
+                      >{tr("\n                        MACHINE NAME\n                      ")}</th>
 
                       <th
                         style={{
@@ -2017,9 +1963,7 @@ const MDFJobCard = ({
                           color: "#065f46",
                           fontWeight: "700",
                         }}
-                      >
-                        QUANTITY
-                      </th>
+                      >{tr("\n                        QUANTITY\n                      ")}</th>
                       <th
                         style={{
                           border: "2px solid #000000",
@@ -2028,9 +1972,7 @@ const MDFJobCard = ({
                           color: "#065f46",
                           fontWeight: "700",
                         }}
-                      >
-                        REJECTION
-                      </th>
+                      >{tr("\n                        REJECTION\n                      ")}</th>
                       <th
                         style={{
                           border: "2px solid #000000",
@@ -2039,9 +1981,7 @@ const MDFJobCard = ({
                           color: "#065f46",
                           fontWeight: "700",
                         }}
-                      >
-                        START TIME
-                      </th>
+                      >{tr("\n                        START TIME\n                      ")}</th>
                       <th
                         style={{
                           border: "2px solid #000000",
@@ -2050,9 +1990,7 @@ const MDFJobCard = ({
                           color: "#065f46",
                           fontWeight: "700",
                         }}
-                      >
-                        END TIME
-                      </th>
+                      >{tr("\n                        END TIME\n                      ")}</th>
                       <th
                         style={{
                           border: "2px solid #000000",
@@ -2061,9 +1999,7 @@ const MDFJobCard = ({
                           color: "#065f46",
                           fontWeight: "700",
                         }}
-                      >
-                        ALLOCATED TIME
-                      </th>
+                      >{tr("\n                        ALLOCATED TIME\n                      ")}</th>
                       <th
                         style={{
                           border: "2px solid #000000",
@@ -2073,9 +2009,7 @@ const MDFJobCard = ({
                           fontWeight: "700",
                           width: "200px",
                         }}
-                      >
-                        USER NAME
-                      </th>
+                      >{tr("\n                        USER NAME\n                      ")}</th>
 
                     </tr>
                   </thead>
@@ -2245,9 +2179,7 @@ const MDFJobCard = ({
                   fontWeight: "700",
                   marginBottom: "0.5rem",
                 }}
-              >
-                NOTES
-              </p>
+              >{tr("\n                NOTES\n              ")}</p>
               <div
                 style={{
                   padding: "0.5rem",

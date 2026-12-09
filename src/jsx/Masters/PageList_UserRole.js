@@ -4,8 +4,11 @@ import { useNavigate } from "react-router-dom";
 import { Fn_FillListData } from "../../store/Functions";
 import { API_WEB_URLS } from "../../constants/constAPI";
 import usePagePermissions from "../../helpers/usePagePermissions";
+import { useTranslation } from "react-i18next";
+import { tr } from "../../i18n/phraseTranslator";
 
 const PageList_UserRole = () => {
+  useTranslation();
   const [state, setState] = useState({ FillArray: [], isProgress: true });
   const dispatch = useDispatch();
   const navigate = useNavigate();
@@ -34,8 +37,8 @@ const PageList_UserRole = () => {
       <div className="col-lg-12">
         <div className="card">
           <div className="card-header d-flex justify-content-between align-items-center">
-            <h4 className="card-title">User Role</h4>
-            {canAdd && <button className="btn btn-primary" onClick={handleAdd}>Add User Role</button>}
+            <h4 className="card-title">{tr("User Role")}</h4>
+            {canAdd && <button className="btn btn-primary" onClick={handleAdd}>{tr("Add User Role")}</button>}
           </div>
           <div className="card-body">
             <div className="table-responsive">
@@ -43,11 +46,11 @@ const PageList_UserRole = () => {
                 <thead>
                   <tr>
                     <th>#</th>
-                    <th>Name</th>
-                    <th>Code</th>
-                    <th>Description</th>
-                    <th>Is Active</th>
-                    <th>Action</th>
+                    <th>{tr("Name")}</th>
+                    <th>{tr("Code")}</th>
+                    <th>{tr("Description")}</th>
+                    <th>{tr("Is Active")}</th>
+                    <th>{tr("Action")}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -58,15 +61,15 @@ const PageList_UserRole = () => {
                         <td>{row.Name}</td>
                         <td>{row.Code}</td>
                         <td>{row.Description}</td>
-                        <td>{row.IsActive ? "Yes" : "No"}</td>
+                        <td>{row.IsActive ? tr("Yes") : tr("No")}</td>
                         <td>
-                          {canEdit && <button className="btn btn-sm btn-secondary me-2" onClick={() => handleEdit(row.Id)}>Edit</button>}
+                          {canEdit && <button className="btn btn-sm btn-secondary me-2" onClick={() => handleEdit(row.Id)}>{tr("Edit")}</button>}
                         </td>
                       </tr>
                     ))
                   ) : (
                     <tr>
-                      <td colSpan={6} className="text-center">No records found</td>
+                      <td colSpan={6} className="text-center">{tr("No records found")}</td>
                     </tr>
                   )}
                 </tbody>
