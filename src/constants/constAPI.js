@@ -1,5 +1,5 @@
 export const API_WEB_URLS = {
-  BASE: "https://APISIRINBANGO.shinewellsofttech.co.in/api/V1/",
+  BASE: "https://APIArra.shinewellsofttech.co.in/api/V1/",
   // BASE: "http://192.168.31.70:7037/api/V1/",
   // BASE: "https://localhost:44379/api/V1/" ,
 
