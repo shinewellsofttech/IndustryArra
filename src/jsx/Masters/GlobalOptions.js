@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from "react";
-import { Row, Col, Button, Card, Form, Spinner, Alert } from "react-bootstrap";
+import { Row, Col, Button, Card, Form, Spinner, Alert, Badge } from "react-bootstrap";
 import { useDispatch } from "react-redux";
 import { API_WEB_URLS } from "../../constants/constAPI";
 import { Fn_FillListData, Fn_AddEditData } from "../../store/Functions";
@@ -19,6 +19,7 @@ const GlobalOptions = () => {
   // Form states
   const [thresholdValue, setThresholdValue] = useState("");
   const [excludedIds, setExcludedIds] = useState("");
+  const [enforcePrevDeptQty, setEnforcePrevDeptQty] = useState(true);
   
   const [actionLoading, setActionLoading] = useState(false);
   const [successMessage, setSuccessMessage] = useState(null);
@@ -80,6 +81,11 @@ const GlobalOptions = () => {
         setThresholdValue(opt.OptionValue || "");
         setExcludedIds(opt.ExcludedMachineIds || "");
       }
+      const handoverOpt = options.find((o) => o.OptionKey === "EnforcePrevDeptHandoverQty");
+      if (handoverOpt) {
+        const raw = String(handoverOpt.OptionValue ?? "1").trim().toLowerCase();
+        setEnforcePrevDeptQty(!["0", "false", "off", "no"].includes(raw));
+      }
     }
   }, [options]);
 
@@ -98,6 +104,30 @@ const GlobalOptions = () => {
     setExcludedIds(updatedIds.join(","));
   };
 
+  const saveSingleOption = async (optionKey, optionValue, extraExcludedIds = null) => {
+    const formData = new FormData();
+    formData.append("OptionKey", optionKey);
+    formData.append("OptionValue", optionValue);
+    if (extraExcludedIds !== null) {
+      formData.append("ExcludedMachineIds", extraExcludedIds);
+    }
+
+    const postData = {
+      arguList: {
+        id: 0,
+        formData: formData
+      }
+    };
+
+    await Fn_AddEditData(
+      dispatch,
+      () => {},
+      postData,
+      `MachineDelayDashboard/GlobalOptions/Save/${userId}/token`,
+      true
+    );
+  };
+
   const handleSave = async (e) => {
     e.preventDefault();
     if (String(thresholdValue).trim() === "") {
@@ -107,26 +137,9 @@ const GlobalOptions = () => {
     setActionLoading(true);
     setSuccessMessage(null);
     try {
-      const formData = new FormData();
-      formData.append("OptionKey", "MachineDelayThresholdHours");
-      formData.append("OptionValue", thresholdValue);
-      formData.append("ExcludedMachineIds", excludedIds);
-
-      const postData = {
-        arguList: {
-          id: 0,
-          formData: formData
-        }
-      };
-
-      await Fn_AddEditData(
-        dispatch,
-        () => {},
-        postData,
-        `MachineDelayDashboard/GlobalOptions/Save/${userId}/token`,
-        true
-      );
-      setSuccessMessage("Global options updated successfully!");
+      await saveSingleOption("MachineDelayThresholdHours", thresholdValue, excludedIds);
+      await saveSingleOption("EnforcePrevDeptHandoverQty", enforcePrevDeptQty ? "1" : "0");
+      setSuccessMessage(tr("Global options updated successfully!"));
       fetchOptions();
     } catch (err) {
       console.error("Save option error:", err);
@@ -193,6 +206,36 @@ const GlobalOptions = () => {
                     className="form-control-lg text-primary fw-bold"
                   />
                   <Form.Text className="text-muted">{tr("\n                    Specify the threshold in hours. Transitions between machines taking longer than this value will be flagged as delays in the dashboard.\n                  ")}</Form.Text>
+                </Form.Group>
+              </Col>
+              <Col md="6">
+                <Form.Group className="mb-3">
+                  <Form.Label className="fw-bold text-dark fs-14 d-flex align-items-center gap-2">
+                    <span>{tr("Enforce Previous Department Qty Handover")}</span>
+                    <Badge bg={enforcePrevDeptQty ? "success" : "warning"} text={enforcePrevDeptQty ? undefined : "dark"}>
+                      {enforcePrevDeptQty ? tr("ON (Strict)") : tr("OFF (Bypassed)")}
+                    </Badge>
+                  </Form.Label>
+                  <div className="border rounded p-3 bg-light d-flex align-items-center justify-content-between">
+                    <div>
+                      <div className="fw-semibold text-dark" style={{ fontSize: "13px" }}>
+                        {enforcePrevDeptQty
+                          ? tr("Require previous department to end qty first")
+                          : tr("Allow starting qty without waiting for previous department")}
+                      </div>
+                      <Form.Text className="text-muted d-block mt-1">
+                        {tr("Turn OFF temporarily when backlog/parallel reporting entries need to be entered out of sequence. Order Qty and Running WIP End limits remain active.")}
+                      </Form.Text>
+                    </div>
+                    <Form.Check
+                      type="switch"
+                      id="enforce-prev-dept-handover-switch"
+                      checked={enforcePrevDeptQty}
+                      onChange={(e) => setEnforcePrevDeptQty(e.target.checked)}
+                      className="ms-3 fs-4"
+                      aria-label={tr("Enforce Previous Department Qty Handover")}
+                    />
+                  </div>
                 </Form.Group>
               </Col>
             </Row>
