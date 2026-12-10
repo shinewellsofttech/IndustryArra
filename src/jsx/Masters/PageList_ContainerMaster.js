@@ -20,6 +20,7 @@ import usePagePermissions from '../../helpers/usePagePermissions';
 import ProductionPlanningModal from "./ProductionPlanningModal";
 import { FaEdit, FaSave, FaExclamationTriangle, FaTrash } from 'react-icons/fa';
 import { tr } from "../../i18n/phraseTranslator";
+import { useTranslation } from "react-i18next";
 
 const getAuthHeaders = () => {
   const token =
@@ -34,6 +35,7 @@ const getAuthHeaders = () => {
 };
 
 export const PageList_ContainerMaster = () => {
+	const { i18n: _i18nLang } = useTranslation(); // re-render on EN/HI toggle
 	const [State, setState] = useState({
 		id: 0,
 		FillArray: [],
@@ -1011,7 +1013,7 @@ export const PageList_ContainerMaster = () => {
 		},
 
 	]
-	const columns = useMemo( () => COLUMNS, [canEdit, canDelete, selectedRowKeys, selectedRows] )
+	const columns = useMemo( () => COLUMNS, [canEdit, canDelete, selectedRowKeys, selectedRows, _i18nLang.language] )
 	const data = useMemo( () => gridData, [gridData] )
 	const tableInstance = useTable({
 		columns,

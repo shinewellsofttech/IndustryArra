@@ -3,7 +3,7 @@ const path = require("path");
 const parser = require("../node_modules/@babel/parser");
 const traverse = require("../node_modules/@babel/traverse").default;
 
-const SRC_JSX = "d:\\Kuljeet\\Industry\\IndustryArra\\src\\jsx";
+const SRC_JSX = path.join(__dirname, "..", "src", "jsx");
 const ACTIVE_DIRS = [
   "layouts",
   "NewReportingSystem",
@@ -93,7 +93,7 @@ for (const file of files) {
   });
 }
 
-const outPath = "C:\\Users\\user\\.gemini\\antigravity\\brain\\0f485432-9ed5-4b4b-85c0-aae59bd2a613\\scratch\\extracted_strings.json";
+const outPath = path.join(__dirname, "extracted_strings.json");
 const sorted = [...uniqueStrings.entries()]
   .map(([text, fileSet]) => ({ text, count: fileSet.size, files: [...fileSet].slice(0, 5) }))
   .sort((a, b) => b.count - a.count || a.text.localeCompare(b.text));

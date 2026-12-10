@@ -14,8 +14,10 @@ import { useNavigate } from 'react-router-dom';
 import { API_WEB_URLS } from '../../constants/constAPI';
 import { Fn_FillListData, Fn_GetReport } from '../../store/Functions';
 import { tr } from "../../i18n/phraseTranslator";
+import { useTranslation } from "react-i18next";
 
 export const PageList_ComponentMachineReport = () => {
+	useTranslation(); // subscribe: re-render on EN/HI toggle
 	const [State, setState] = useState({
 		id: 0,
 		FillArray: [],

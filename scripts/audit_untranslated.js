@@ -4,7 +4,7 @@ const path = require("path");
 const parser = require("../node_modules/@babel/parser");
 const traverse = require("../node_modules/@babel/traverse").default;
 
-const SRC_JSX = "d:\\Kuljeet\\Industry\\IndustryArra\\src\\jsx";
+const SRC_JSX = path.join(__dirname, "..", "src", "jsx");
 const ACTIVE_DIRS = ["layouts", "NewReportingSystem", "Reports", "Supervisor", "Masters", "components\\Dashboard", "pages"];
 const SKIP_FILES = new Set(["BarcodeHelper.js", "Menu.js"]);
 const UI_ATTRS = new Set(["placeholder", "title", "label", "aria-label", "alt"]);

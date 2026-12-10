@@ -9,6 +9,7 @@ import axios from 'axios';
 import { toast } from 'react-toastify';
 import { API_WEB_URLS } from '../../constants/constAPI';
 import { tr } from "../../i18n/phraseTranslator";
+import { useTranslation } from "react-i18next";
 
 // Local Date parser & formatter to avoid UTC offset issues & robustly handle all date formats
 const parseLocalDate = (dateInput) => {
@@ -291,6 +292,7 @@ export const ProductionPlanningModal = ({
     selectedItems = [],
     onSuccess,
 }) => {
+    useTranslation(); // subscribe: re-render on EN/HI toggle
     const [loading, setLoading] = useState(false);
     const [saving, setSaving] = useState(false);
     const [planItems, setPlanItems] = useState([]);

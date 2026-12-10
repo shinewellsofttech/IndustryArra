@@ -6,8 +6,10 @@ import { API_WEB_URLS } from "../../constants/constAPI";
 import PageTitle from "../layouts/PageTitle";
 import usePagePermissions from "../../helpers/usePagePermissions";
 import { tr } from "../../i18n/phraseTranslator";
+import { useTranslation } from "react-i18next";
 
 export const PageList_ShiftMaster = () => {
+    useTranslation(); // subscribe: re-render on EN/HI toggle
     const [shifts, setShifts] = useState([]);
     const [currentShiftInfo, setCurrentShiftInfo] = useState(null);
     const [serverTime, setServerTime] = useState("");

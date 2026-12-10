@@ -130,6 +130,7 @@ const getAuth = () => {
    Custom ReactFlow Machine Node (Sharp Industrial Styling + Ready Blink Dot)
    ============================================================================ */
 const MachineFlowNode = memo(({ data }) => {
+    useTranslation(); // subscribe: re-render on EN/HI toggle
     const { lane, isDark, onSelectMachine } = data;
     const incoming = toNum(lane.IncomingReadyCount);
     const running = toNum(lane.RunningCount);

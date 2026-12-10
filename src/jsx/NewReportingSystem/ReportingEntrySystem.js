@@ -58,6 +58,7 @@ const ReportingEntrySystem = () => {
   const [woodIssueLoading, setWoodIssueLoading] = useState(false);
   const [woodIssueDetail, setWoodIssueDetail] = useState(null);
   const [woodIssueItemContext, setWoodIssueItemContext] = useState(null);
+  const [enforcePrevDeptQty, setEnforcePrevDeptQty] = useState(true);
 
   const { canEdit: canEditWoodIssue } = usePagePermissions("WoodIssueScanner");
 
@@ -80,6 +81,29 @@ const ReportingEntrySystem = () => {
     { id: 2, title: 'Running', color: '#3b82f6', icon: FaSpinner },
     { id: 3, title: 'Done', color: '#8b5cf6', icon: FaCheckCircle }
   ];
+
+  const fetchGlobalHandoverSetting = useCallback(async () => {
+    try {
+      const res = await axios.get(
+        `${baseRoot}MachineDelayDashboard/GlobalOptions/${authUserId || 0}/token`,
+        { headers: authToken ? { Authorization: `Bearer ${authToken}` } : {} }
+      );
+      const list = res?.data?.data?.dataList || res?.data?.data?.DataList || [];
+      if (Array.isArray(list)) {
+        const opt = list.find((o) => o.OptionKey === "EnforcePrevDeptHandoverQty");
+        if (opt) {
+          const raw = String(opt.OptionValue ?? "1").trim().toLowerCase();
+          setEnforcePrevDeptQty(!["0", "false", "off", "no"].includes(raw));
+        }
+      }
+    } catch {
+      // Keep default strict state if global options lookup fails
+    }
+  }, [baseRoot, authUserId, authToken]);
+
+  useEffect(() => {
+    fetchGlobalHandoverSetting();
+  }, [fetchGlobalHandoverSetting]);
 
   const reloadData = useCallback(async () => {
     if (selectedCard) {
@@ -168,6 +192,7 @@ const ReportingEntrySystem = () => {
       }
 
       setSelectedDepartment(department);
+      await fetchGlobalHandoverSetting();
       const vformData = new FormData();
       vformData.append('F_ContainerMaster', selectedContainer.ContainerMasterId);
       vformData.append('DepartmentId', department.DepartmentId);
@@ -918,6 +943,24 @@ const ReportingEntrySystem = () => {
             : 'Import Details'} - <strong>{selectedDepartment?.DepartmentName}</strong>
         </ModalHeader>
         <ModalBody style={{ maxHeight: '70vh', overflowY: 'auto' }}>
+          {!enforcePrevDeptQty && (
+            <div style={{
+              marginBottom: '14px',
+              padding: '10px 14px',
+              borderRadius: '6px',
+              backgroundColor: '#fffbeb',
+              border: '1px solid #f59e0b',
+              color: '#92400e',
+              fontSize: '12px',
+              fontWeight: '600',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '8px'
+            }}>
+              <FaInfoCircle style={{ flexShrink: 0 }} />
+              <span>{tr("Previous department qty handover validation is currently OFF in Global Options. Items can be started up to Order Qty.")}</span>
+            </div>
+          )}
           {(selectedDepartment?.PlanningStageKey === 'WoodIssue' || selectedDepartment?.DepartmentId === 8) && (
             <div style={{
               marginBottom: '18px',
