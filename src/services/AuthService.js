@@ -84,23 +84,7 @@ export function checkAutoLogin(dispatch, navigate) {
             return;
         }
 
-        // 2. Check session duration against loginTime & expiresIn if present
-        if (userData.loginTime && userData.expiresIn) {
-            const expireDate = new Date(userData.loginTime);
-            expireDate.setSeconds(expireDate.getSeconds() + userData.expiresIn);
-            const todaysDate = new Date();
-
-            if (todaysDate > expireDate) {
-                console.warn("[checkAutoLogin] Session lifetime exceeded. Logging out.");
-                dispatch(Logout(navigate));
-                return;
-            }
-
-            const remainingMs = expireDate.getTime() - todaysDate.getTime();
-            if (remainingMs > 0) {
-                runLogoutTimer(dispatch, remainingMs, navigate);
-            }
-        }
+        // 2. No fixed session-length (1 hour) auto-logout any more; only an expired JWT logs the user out.
 
         // Token is valid
         dispatch(loginConfirmedAction(userData));

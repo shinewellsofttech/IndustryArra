@@ -40,12 +40,52 @@ import { tr } from "../../../i18n/phraseTranslator";
 // Default fallback layout if database has no record and connection is offline
 const DEFAULT_FALLBACK_WIDGETS = [
   { i: "shortcut_bar_1", type: "SHORTCUT_BAR", x: 0, y: 0, w: 12, h: 2, isVisible: true, static: true },
-  { i: "kpi_machines_1", type: "KPI_MACHINES", x: 0, y: 2, w: 4, h: 3, isVisible: true, minW: 3, minH: 2 },
-  { i: "kpi_delays_1", type: "KPI_DELAYS", x: 4, y: 2, w: 4, h: 3, isVisible: true, minW: 3, minH: 2 },
-  { i: "kpi_jobcards_1", type: "KPI_JOBCARDS", x: 8, y: 2, w: 4, h: 3, isVisible: true, minW: 3, minH: 2 },
-  { i: "chart_delay_1", type: "CHART_DELAY_DOUGHNUT", x: 0, y: 5, w: 6, h: 6, isVisible: true, minW: 4, minH: 4 },
-  { i: "table_pauses_1", type: "TABLE_PAUSED_MACHINES", x: 6, y: 5, w: 6, h: 6, isVisible: true, minW: 6, minH: 4 }
+  { i: "chart_running_containers_1", type: "CHART_RUNNING_CONTAINERS_DEPT", x: 0, y: 2, w: 12, h: 9, isVisible: true, minW: 6, minH: 6 },
+  { i: "kpi_machines_1", type: "KPI_MACHINES", x: 0, y: 11, w: 4, h: 3, isVisible: true, minW: 3, minH: 2 },
+  { i: "kpi_delays_1", type: "KPI_DELAYS", x: 4, y: 11, w: 4, h: 3, isVisible: true, minW: 3, minH: 2 },
+  { i: "kpi_jobcards_1", type: "KPI_JOBCARDS", x: 8, y: 11, w: 4, h: 3, isVisible: true, minW: 3, minH: 2 },
+  { i: "chart_delay_1", type: "CHART_DELAY_DOUGHNUT", x: 0, y: 14, w: 6, h: 6, isVisible: true, minW: 4, minH: 4 },
+  { i: "table_pauses_1", type: "TABLE_PAUSED_MACHINES", x: 6, y: 14, w: 6, h: 6, isVisible: true, minW: 6, minH: 4 }
 ];
+
+const ensureDefaultChartWidget = (list) => {
+  if (!Array.isArray(list) || list.length === 0) return DEFAULT_FALLBACK_WIDGETS;
+  try {
+    if (localStorage.getItem("dd_running_chart_dismissed") === "1") return list;
+  } catch {}
+
+  const chartHeight = 9;
+  const shortcutBar = list.find((w) => w.type === "SHORTCUT_BAR" && w.isVisible !== false);
+  const topY = shortcutBar ? (Number(shortcutBar.y || 0) + Number(shortcutBar.h || 2)) : 0;
+
+  const existing = list.find((w) => w.type === "CHART_RUNNING_CONTAINERS_DEPT");
+  if (existing) {
+    let customSaved = false;
+    try { customSaved = localStorage.getItem("dd_running_chart_custom_pos") === "1"; } catch {}
+    if (customSaved || Number(existing.y || 0) <= topY) return list;
+
+    const movedChart = { ...existing, x: 0, y: topY, w: 12, h: Number(existing.h || chartHeight) };
+    const others = list.filter((w) => w.i !== existing.i);
+    const shiftedOthers = others.map((w) => {
+      if (w.static || w.type === "SHORTCUT_BAR") return w;
+      const wy = Number(w.y || 0);
+      if (wy < topY) return w;
+      return { ...w, y: wy + Number(movedChart.h || chartHeight) };
+    });
+    return [movedChart, ...shiftedOthers];
+  }
+
+  const shifted = list.map((w) => {
+    if (w.static || w.type === "SHORTCUT_BAR") return w;
+    const wy = Number(w.y || 0);
+    return wy >= topY ? { ...w, y: wy + chartHeight } : w;
+  });
+
+  return [
+    { i: "chart_running_containers_1", type: "CHART_RUNNING_CONTAINERS_DEPT", x: 0, y: topY, w: 12, h: chartHeight, isVisible: true, minW: 6, minH: 6 },
+    ...shifted
+  ];
+};
 
 const DEFAULT_FALLBACK_SHORTCUTS = [
   { id: "JobCardForm", title: "JOB CARD", route: "JobCardForm", icon: "FaFileAlt", color: "#4e73df" },
@@ -166,7 +206,7 @@ const DynamicDashboard = () => {
       if (c) {
         const parsed = JSON.parse(c);
         if (parsed.widgets && Array.isArray(parsed.widgets) && parsed.widgets.length > 0) {
-          return parsed.widgets;
+          return ensureDefaultChartWidget(parsed.widgets);
         }
       }
     } catch {}
@@ -485,9 +525,10 @@ const DynamicDashboard = () => {
           try {
             const parsed = JSON.parse(res.data.layoutJson);
             if (parsed.widgets && Array.isArray(parsed.widgets) && parsed.widgets.length > 0) {
-              setWidgets(parsed.widgets);
+              const merged = ensureDefaultChartWidget(parsed.widgets);
+              setWidgets(merged);
               try {
-                localStorage.setItem("dashboard_layout_cache", JSON.stringify(parsed));
+                localStorage.setItem("dashboard_layout_cache", JSON.stringify({ ...parsed, widgets: merged }));
               } catch (e) {}
             }
           } catch (e) {
@@ -615,6 +656,14 @@ const DynamicDashboard = () => {
       try {
         localStorage.setItem("dashboard_layout_cache", JSON.stringify({ version: 1, widgets }));
         localStorage.setItem("dashboard_shortcuts_cache", JSON.stringify(shortcuts));
+        const hasRunningChart = widgets.some((w) => w.type === "CHART_RUNNING_CONTAINERS_DEPT");
+        if (hasRunningChart) {
+          localStorage.removeItem("dd_running_chart_dismissed");
+          localStorage.setItem("dd_running_chart_custom_pos", "1");
+        } else {
+          localStorage.setItem("dd_running_chart_dismissed", "1");
+          localStorage.removeItem("dd_running_chart_custom_pos");
+        }
       } catch (e) {}
 
       const headers = getAuthHeaders();
@@ -650,9 +699,14 @@ const DynamicDashboard = () => {
         if (res.data.layoutJson) {
           const parsed = JSON.parse(res.data.layoutJson);
           if (parsed.widgets) {
-            setWidgets(parsed.widgets);
             try {
-              localStorage.setItem("dashboard_layout_cache", JSON.stringify(parsed));
+              localStorage.removeItem("dd_running_chart_dismissed");
+              localStorage.removeItem("dd_running_chart_custom_pos");
+            } catch (e) {}
+            const mergedReset = ensureDefaultChartWidget(parsed.widgets);
+            setWidgets(mergedReset);
+            try {
+              localStorage.setItem("dashboard_layout_cache", JSON.stringify({ ...parsed, widgets: mergedReset }));
             } catch (e) {}
           }
         }
@@ -713,6 +767,10 @@ const DynamicDashboard = () => {
     const registryItem = WIDGET_REGISTRY[widgetType];
     if (!registryItem) return;
 
+    if (widgetType === "CHART_RUNNING_CONTAINERS_DEPT") {
+      try { localStorage.removeItem("dd_running_chart_dismissed"); } catch {}
+    }
+
     const newInstanceId = `${widgetType.toLowerCase()}_${Date.now()}`;
     const defSize = registryItem.defaultSize || { w: 6, h: 4, minW: 3, minH: 2 };
 
@@ -734,7 +792,14 @@ const DynamicDashboard = () => {
 
   // Remove widget from dashboard
   const handleRemoveWidget = (widgetInstanceId) => {
-    setWidgets((prev) => prev.filter((w) => w.i !== widgetInstanceId));
+    setWidgets((prev) => {
+      const removed = prev.find((w) => w.i === widgetInstanceId);
+      const next = prev.filter((w) => w.i !== widgetInstanceId);
+      if (removed?.type === "CHART_RUNNING_CONTAINERS_DEPT" && !next.some((w) => w.type === "CHART_RUNNING_CONTAINERS_DEPT")) {
+        try { localStorage.setItem("dd_running_chart_dismissed", "1"); } catch {}
+      }
+      return next;
+    });
     setHasUnsavedChanges(true);
   };
 
@@ -1119,6 +1184,10 @@ const DynamicDashboard = () => {
                       onRefresh={() => fetchDashboardData(true)}
                       formatDateTime={formatDateTime}
                     />
+                  )}
+
+                  {widgetItem.type === "CHART_RUNNING_CONTAINERS_DEPT" && (
+                    <ComponentToRender />
                   )}
                 </WidgetWrapper>
               </div>

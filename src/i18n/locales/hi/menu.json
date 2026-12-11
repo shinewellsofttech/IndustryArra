@@ -45,5 +45,7 @@
   "MachineComponentMapReport": "मशीन कंपोनेंट रिपोर्ट",
   "ClosingReport": "क्लोजिंग रिपोर्ट",
   "TotalItemSummary": "कुल आइटम सारांश",
-  "ReportBuilder": "⚡ रिपोर्ट बिल्डर स्टूडियो"
+  "ReportBuilder": "⚡ रिपोर्ट बिल्डर स्टूडियो",
+  "AssemblyIntake": "असेंबली इनटेक (आवक)",
+  "BreakJobCard": "जॉब कार्ड तोड़ें (पार्ट बनाएं)"
 }

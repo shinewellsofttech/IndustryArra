@@ -38,11 +38,13 @@ import {
     FaExclamationTriangle,
     FaRoute,
     FaForward,
-    FaMapMarkerAlt
+    FaMapMarkerAlt,
+    FaEdit
 } from "react-icons/fa";
 import { API_WEB_URLS } from "../../constants/constAPI";
 import { ThemeContext } from "../../context/ThemeContext";
 import usePagePermissions from "../../helpers/usePagePermissions";
+import JobCardLineEditorModal from "../NewReportingSystem/JobCardLineEditorModal";
 import { useTranslation } from "react-i18next";
 import { tr } from "../../i18n/phraseTranslator";
 
@@ -203,7 +205,8 @@ const nodeTypes = { machineNode: MachineFlowNode };
    ============================================================================ */
 const MachineFlowMonitor = () => {
   const { i18n: _i18nLang } = useTranslation(); const _uiLang = _i18nLang.language;
-    const { canView } = usePagePermissions("MachineFlowMonitor");
+    const { canView, canEdit } = usePagePermissions("MachineFlowMonitor");
+    const [lineEditor, setLineEditor] = useState({ open: false, jobCardId: 0, title: "" });
     const themeCtx = useContext(ThemeContext);
     const isDark =
         (themeCtx?.background?.value ||
@@ -506,6 +509,20 @@ const MachineFlowMonitor = () => {
         () => sortedMachineLanes.find((l) => String(l.MachineId) === String(selectedBayId)) || null,
         [sortedMachineLanes, selectedBayId]
     );
+
+    const bayTotals = useMemo(() => {
+        return sortedMachineLanes.reduce(
+            (acc, lane) => {
+                acc.incoming += toNum(lane.IncomingReadyCount);
+                acc.outgoing += toNum(lane.OutgoingReadyCount);
+                acc.running += toNum(lane.RunningCount);
+                acc.paused += toNum(lane.PausedCount);
+                acc.done += toNum(lane.CompletedTodayCount);
+                return acc;
+            },
+            { incoming: 0, outgoing: 0, running: 0, paused: 0, done: 0 }
+        );
+    }, [sortedMachineLanes]);
 
     const activeBayDetails = useMemo(() => {
         if (!activeBayLane) return { incomingList: [], outgoingList: [], runningList: [], pickupEntries: [] };
@@ -1317,6 +1334,42 @@ const MachineFlowMonitor = () => {
                                                         );
                                                     })}
                                                 </tbody>
+                                                {sortedMachineLanes.length > 0 && (
+                                                    <tfoot
+                                                        style={{
+                                                            position: "sticky",
+                                                            bottom: 0,
+                                                            zIndex: 2,
+                                                            backgroundColor: isDark ? "#1e293b" : "#f1f5f9",
+                                                            borderTop: `2px solid ${isDark ? "#475569" : "#cbd5e1"}`
+                                                        }}
+                                                    >
+                                                        <tr>
+                                                            <td className="fw-bold">
+                                                                {tr("Total")} ({sortedMachineLanes.length})
+                                                            </td>
+                                                            <td className="text-center fw-bold">
+                                                                {bayTotals.incoming > 0 ? (
+                                                                    <Badge bg="warning" text="dark" className="mfm-blink-pill">{bayTotals.incoming}</Badge>
+                                                                ) : (
+                                                                    <span className="text-muted">0</span>
+                                                                )}
+                                                            </td>
+                                                            <td className="text-center fw-bold">
+                                                                {bayTotals.outgoing > 0 ? <Badge bg="success">{bayTotals.outgoing}</Badge> : <span className="text-muted">0</span>}
+                                                            </td>
+                                                            <td className="text-center fw-bold">
+                                                                {bayTotals.running > 0 ? <Badge bg="info">{bayTotals.running}</Badge> : <span className="text-muted">0</span>}
+                                                            </td>
+                                                            <td className="text-center fw-bold">
+                                                                {bayTotals.paused > 0 ? <Badge bg="secondary">{bayTotals.paused}</Badge> : <span className="text-muted">0</span>}
+                                                            </td>
+                                                            <td className="text-center fw-bold text-success">
+                                                                {bayTotals.done}
+                                                            </td>
+                                                        </tr>
+                                                    </tfoot>
+                                                )}
                                             </Table>
                                         </div>
                                     </Card.Body>
@@ -1674,9 +1727,32 @@ const MachineFlowMonitor = () => {
                     )}
                 </Modal.Body>
                 <Modal.Footer className="py-2">
+                    {canEdit && routeHeader?.JobCardId && (
+                        <Button
+                            variant="primary"
+                            size="sm"
+                            onClick={() => setLineEditor({ open: true, jobCardId: routeHeader.JobCardId, title: `${routeHeader.JobCardNo || ""} — Edit Quantities & Scans` })}
+                        >
+                            <FaEdit className="me-1" />{tr("Edit Quantities / Dates / Steps")}
+                        </Button>
+                    )}
                     <Button variant="secondary" size="sm" onClick={() => setRouteModalOpen(false)}>{tr("Close")}</Button>
                 </Modal.Footer>
             </Modal>
+
+            <JobCardLineEditorModal
+                isOpen={lineEditor.open}
+                toggle={() => setLineEditor((p) => ({ ...p, open: false }))}
+                jobCardId={lineEditor.jobCardId}
+                title={lineEditor.title}
+                canEdit={canEdit}
+                onSaved={async () => {
+                    await fetchBoard(true);
+                    if (routeModalOpen && routeHeader?.JobCardId) {
+                        await openRouteModal({ JobCardId: routeHeader.JobCardId });
+                    }
+                }}
+            />
         </div>
     );
 };

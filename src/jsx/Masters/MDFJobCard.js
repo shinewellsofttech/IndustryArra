@@ -6,6 +6,7 @@ import {
   Fn_GetReport,
 } from "../../store/Functions";
 import { API_WEB_URLS } from "../../constants/constAPI";
+import axios from "axios";
 import { useDispatch } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import jsPDF from "jspdf";
@@ -51,6 +52,28 @@ const MDFJobCard = ({
   // Replace the dummyJobCards array with the real data
 
   // Add dummy machine details for each job card
+
+  const authUser = JSON.parse(localStorage.getItem("authUser") || "{}");
+  const authUserId = authUser?.id || authUser?.UserId || 1;
+  const authToken = localStorage.getItem("token") || authUser?.token || "";
+  const baseRoot = (API_WEB_URLS.BASE || "").endsWith("/") ? API_WEB_URLS.BASE : `${API_WEB_URLS.BASE}/`;
+
+  const isPartialCard = (jc) =>
+    Boolean(jc?.IsPartial) || Number(jc?.PartNo || 1) > 1 || (Number(jc?.ItemOrderQty || 0) > 0 && Number(jc?.OrderQty || 0) < Number(jc?.ItemOrderQty || 0));
+
+  const handleDeleteUnstartedPart = async (jc) => {
+    if (!window.confirm(`Delete unstarted Part ${jc.PartNo || 1} (${jc.JobCardNo}, Qty ${jc.OrderQty})? Remaining qty will be freed.`)) return;
+    try {
+      const res = await axios.delete(
+        `${baseRoot}MultiJobCard/Part/${authUserId || 0}/token/${jc.ID}`,
+        { headers: authToken ? { Authorization: `Bearer ${authToken}` } : {} }
+      );
+      alert(res?.data?.message || tr("Part deleted successfully."));
+      await fetchData();
+    } catch (err) {
+      alert(err?.response?.data?.message || tr("Unable to delete part."));
+    }
+  };
 
   useEffect(() => {
     fetchData();
@@ -681,7 +704,7 @@ const MDFJobCard = ({
                     jobCard.ContainerNumber || "N/A"
                   }</td>
                   <td class="label" style="width: 10%">JOB CARD NUMBER</td>
-                  <td style="width: 10%">${jobCard.JobCardNo || "N/A"}</td>
+                  <td style="width: 10%">${jobCard.JobCardNo || "N/A"}${isPartialCard(jobCard) ? ` <span style="background:#dbeafe;color:#1e40af;padding:1px 4px;border-radius:3px;font-size:9px;">PART ${jobCard.PartNo || 1}</span>` : ""}</td>
                 </tr>
                 <tr class="info-row">
                   <td class="label">INSPECTION DATE</td>
@@ -698,7 +721,7 @@ const MDFJobCard = ({
                 </tr>
                 <tr class="info-row">
                   <td class="label">ORDER QUANTITY</td>
-                  <td>${jobCard.OrderQty || "N/A"}</td>
+                  <td>${jobCard.OrderQty || "N/A"}${isPartialCard(jobCard) && jobCard.ItemOrderQty ? ` (of ${jobCard.ItemOrderQty})` : ""}</td>
                   <td class="label">BATCH CODE</td>
                   <td>${jobCard.BatchCode || ""}</td>
                 </tr>
@@ -1096,6 +1119,21 @@ const MDFJobCard = ({
                 style={{ marginRight: "8px" }}
               />
               <span style={{ fontWeight: 600 }}>{tr("Select this Job Card")}</span>
+              {isPartialCard(jobCard) && (
+                <span className="badge bg-info text-dark ms-2">
+                  PART {jobCard.PartNo || 1} · QTY {jobCard.OrderQty} / {jobCard.ItemOrderQty || jobCard.OrderQty}
+                </span>
+              )}
+              {isPartialCard(jobCard) && !jobCard.HasStartedMachines && (
+                <Button
+                  variant="outline-danger"
+                  size="sm"
+                  className="ms-2 py-0 px-2"
+                  onClick={() => handleDeleteUnstartedPart(jobCard)}
+                >
+                  {tr("Delete Unstarted Part")}
+                </Button>
+              )}
             </div>
             {/* Header - MDF JOB CARD */}
             <Row className="g-0">
@@ -1157,6 +1195,11 @@ const MDFJobCard = ({
                     }}
                   >
                     {jobCard.JobCardNo || "N/A"}
+                    {isPartialCard(jobCard) && (
+                      <span className="badge bg-primary ms-2" style={{ fontSize: "10px" }}>
+                        PART {jobCard.PartNo || 1}
+                      </span>
+                    )}
                   </Col>
                 </Row>
               </Col>
@@ -1304,7 +1347,7 @@ const MDFJobCard = ({
                       alignItems: "center",
                     }}
                   >
-                    {jobCard.OrderQty || "N/A"}
+                    {jobCard.OrderQty || "N/A"}{isPartialCard(jobCard) && jobCard.ItemOrderQty ? ` (of ${jobCard.ItemOrderQty})` : ""}
                   </Col>
                 </Row>
 

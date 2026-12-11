@@ -26,6 +26,15 @@ export const handleSessionExpired = (reason = "Session Expired") => {
   if (isSessionExpiring) {
     return;
   }
+
+  // Only log out when the login token is really gone or expired.
+  // A single API answering 401 (e.g. a permission / route issue on one endpoint)
+  // must NOT throw the user out of the app.
+  const currentToken = getAuthToken();
+  if (currentToken && !isJwtExpired(currentToken)) {
+    console.warn(`[AuthSessionManager] Ignored logout (${reason}): login token is still valid.`);
+    return;
+  }
   isSessionExpiring = true;
 
   console.warn(`[AuthSessionManager] Session expired triggered (${reason}). Cleaning up and redirecting to login...`);

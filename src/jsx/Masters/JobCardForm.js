@@ -398,9 +398,16 @@ const JobCardForm = () => {
   const navigate = useNavigate();
   const location = useLocation();
 
+  // Prefill comes from navigate state (same tab) or from the URL query (opened in a new tab,
+  // e.g. /JobCardForm?containerId=..&cml=..&itemCode=..&category=..)
+  const queryParams = new URLSearchParams(location.search || "");
   const prefillDataRef = useRef({
-    containerId: location.state?.prefillContainerId || "",
-    itemId: location.state?.prefillItemId || "",
+    containerId: location.state?.prefillContainerId || queryParams.get("containerId") || "",
+    itemId: location.state?.prefillItemId || queryParams.get("itemId") || "",
+    cml: queryParams.get("cml") || "",
+    itemCode: queryParams.get("itemCode") || "",
+    itemName: queryParams.get("itemName") || "",
+    category: queryParams.get("category") || "",
   });
 
   const [F_ContainerMaster, setContainerMaster] = useState(
@@ -507,13 +514,21 @@ const JobCardForm = () => {
   }));
 
   useEffect(() => {
-    const { containerId, itemId } = prefillDataRef.current;
+    const { containerId, itemId, cml, itemCode, itemName, category } = prefillDataRef.current;
     if (containerId) {
       (async () => {
         const items = await loadItemsForContainer(containerId);
-        if (itemId) {
-          // itemId is the actual Id (sent from PageList_CardMaster as F_ItemMaster)
-          const matchedItem = items.find((item) => item.Id == itemId);
+        if (itemId || cml || itemCode) {
+          // itemId is the actual Id (sent from PageList_CardMaster as F_ItemMaster);
+          // cml / itemCode come from the URL when opened in a new tab
+          const norm = (v) => String(v || "").trim().toLowerCase();
+          const matchedItem =
+            (cml && items.find((item) => item.F_ContainerMasterL == cml)) ||
+            (itemId && items.find((item) => item.Id == itemId)) ||
+            (itemCode &&
+              (items.find((item) => norm(item.ItemCode) === norm(itemCode) && (!itemName || norm(item.Name) === norm(itemName))) ||
+                items.find((item) => norm(item.ItemCode) === norm(itemCode)))) ||
+            null;
           if (matchedItem) {
             setItemMaster(matchedItem.Id);
             setSelectedCML(matchedItem.F_ContainerMasterL || ""); // drive dropdown display
@@ -525,6 +540,9 @@ const JobCardForm = () => {
               setContainerMaster("0");
             } else {
               setIsSampleItem(false);
+            }
+            if (category) {
+              setCategoryMaster(String(category).split(",").filter(Boolean));
             }
           }
         }

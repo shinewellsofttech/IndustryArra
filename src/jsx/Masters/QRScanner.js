@@ -200,11 +200,11 @@ const computeSwitchPreviewForMachine = (masterMach, cardMachineList = []) => {
 
   if (unstartedMatchIdx >= 0) {
     const targetLine = cardMachineList[unstartedMatchIdx];
-    const precedingUnstarted = cardMachineList
+    const precedingPending = cardMachineList
       .slice(0, unstartedMatchIdx)
-      .filter((m) => !isRowStarted(m) && !isRowBypassed(m));
+      .filter((m) => !m.EndTime && !isRowBypassed(m));
 
-    if (precedingUnstarted.length === 0) {
+    if (precedingPending.length === 0) {
       return {
         mode: "EXACT_NEXT",
         line: targetLine,
@@ -216,16 +216,16 @@ const computeSwitchPreviewForMachine = (masterMach, cardMachineList = []) => {
       };
     }
 
-    const missedCsv = precedingUnstarted
+    const missedCsv = precedingPending
       .map((m) => `#${m.Series || "?"} ${m.MachineName || "Machine"}`)
       .join(", ");
     return {
       mode: "SEQUENCE_SKIP",
       line: targetLine,
-      missedCount: precedingUnstarted.length,
+      missedCount: precedingPending.length,
       missedCsv,
-      label: `🔴 Sequence Skip (Skips ${precedingUnstarted.length}: ${missedCsv})`,
-      shortBadge: `🔴 Skip ${precedingUnstarted.length}`,
+      label: `🔴 Sequence Skip (Auto-Done ${precedingPending.length}: ${missedCsv})`,
+      shortBadge: `🔴 Auto-Done ${precedingPending.length}`,
       color: "#b91c1c",
       bg: "#fee2e2",
       border: "#fca5a5",
@@ -625,7 +625,7 @@ const MachineControlPanel = ({
         }}>
           <div style={{ color: "#b45309", fontSize: "12.5px", fontWeight: 600, textAlign: "left", display: "flex", alignItems: "center", gap: "6px" }}>
             <FaExclamationTriangle />
-            <span>{tr("\n              Sequence Skip Mode: Preceding step (")}{prevMachineName || "previous machine"}{tr(") not started — clicking START will auto-skip ")}{unstartedPrecedingCount}{tr(" step(s) & log to Machine Switch Report.\n            ")}</span>
+            <span>{tr("\n              Sequence Skip Mode: Preceding step (")}{prevMachineName || "previous machine"}{tr(") not finished — clicking START will auto-complete ")}{unstartedPrecedingCount}{tr(" preceding step(s) as DONE & log to Machine Switch Report.\n            ")}</span>
           </div>
           {onOpenBypassModal && unstartedPrecedingCount > 0 && (
             <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: "8px", paddingTop: "6px", borderTop: "1px dashed #fdba74" }}>
@@ -877,18 +877,20 @@ const MachineSelectionAndControlBlock = ({
       ? machineList.findIndex((m) => String(m.ID) === String(targetLineIdForIdx))
       : -1;
   const prevMachine = currentIndex > 0 ? machineList[currentIndex - 1] : null;
+  const isRowBypass = (m) =>
+    !!(m?.IsBypassed === 1 || m?.IsBypassed === true || m?.IsBypassed === "1" || (m?.UserName && String(m.UserName).includes("BYPASS")));
+  const unstartedPreceding =
+    currentIndex > 0 && machineList
+      ? machineList.slice(0, currentIndex).filter((m) => !m.EndTime && !isRowBypass(m))
+      : [];
+  const unstartedPrecedingCount = unstartedPreceding.length;
   const isPrevStarted =
     currentIndex > 0
-      ? !!(prevMachine && prevMachine.StartTime && String(prevMachine.StartTime).trim() !== "")
+      ? unstartedPrecedingCount === 0 && !!(prevMachine && (prevMachine.EndTime || isRowBypass(prevMachine)))
       : true;
   const prevMachineName = prevMachine
     ? `${prevMachine.MachineName || "Unnamed Machine"} (${prevMachine.MachineNo || "N/A"})`
-    : "";
-  const unstartedPreceding =
-    currentIndex > 0 && machineList
-      ? machineList.slice(0, currentIndex).filter((m) => !m.StartTime || String(m.StartTime).trim() === "")
-      : [];
-  const unstartedPrecedingCount = unstartedPreceding.length;
+    : (unstartedPreceding[0] ? `${unstartedPreceding[0].MachineName || "Unnamed Machine"} (${unstartedPreceding[0].MachineNo || "N/A"})` : "");
 
   return (
     <div style={{ padding: "20px", borderTop: "1px solid #e2e8f0", background: "#f8fafc" }}>
@@ -965,7 +967,7 @@ const MachineSelectionAndControlBlock = ({
               <span style={{ fontSize: "11px", opacity: 0.9 }}>{tr("\n                (Auto-logs switch on Start)\n              ")}</span>
             )}
             {preview.mode === "SEQUENCE_SKIP" && (
-              <span style={{ fontSize: "11px", opacity: 0.9 }}>{tr("\n                (Auto-logs skipped steps on Start)\n              ")}</span>
+              <span style={{ fontSize: "11px", opacity: 0.9 }}>{tr("\n                (Auto-completes preceding steps as DONE on Start)\n              ")}</span>
             )}
           </div>
         )}
@@ -3188,11 +3190,13 @@ const QRScanner = () => {
         })
       );
 
-      // Keep active view synced + refresh job card & master machine states
+      // Keep all started sessions + active view synced with DB (auto-done preceding steps) & refresh master machine states
+      const sessionsToRefresh = pendingSessions.filter((s) => s?.parsedIds);
+      await Promise.all(sessionsToRefresh.map((s) => fetchJobCardData(s.parsedIds, true)));
       if (activeSessionId) {
         const activeSess = scannedSessions.find((s) => s.id === activeSessionId);
-        if (activeSess?.parsedIds) {
-          fetchJobCardData(activeSess.parsedIds, true);
+        if (activeSess?.parsedIds && !sessionsToRefresh.some((s) => s.id === activeSess.id)) {
+          await fetchJobCardData(activeSess.parsedIds, true);
         }
       }
       fetchMasterMachines();
@@ -3350,7 +3354,7 @@ const QRScanner = () => {
       setSelectedMachineId(String(newLineId || selectedMachineId));
 
       if (activeParsed) {
-        fetchJobCardData(activeParsed, true);
+        await fetchJobCardData(activeParsed, true);
       }
       fetchMasterMachines();
 

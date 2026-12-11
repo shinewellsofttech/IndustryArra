@@ -13,6 +13,7 @@ const allDocumentationItems = [
     { title: 'COMPONENTMASTER', titleKey: 'componentMaster', to: 'componentMaster' },
     { title: 'CARDMASTER', titleKey: 'CardMaster', to: 'CardMaster' },
     { title: 'JOB CARD', titleKey: 'JobCardForm', to: 'JobCardForm' },
+    { title: 'BREAK JOB CARD', titleKey: 'BreakJobCard', to: 'BreakJobCard' },
     { title: 'WOOD ISSUE', titleKey: 'AddWoodIssue', to: 'AddWoodIssue' },
     { title: 'MACHINE MASTER', titleKey: 'MachineMaster', to: 'MachineMaster' },
     { title: 'DEPARTMENT MASTER', titleKey: 'DepartmentMaster', to: 'DepartmentMaster' },
@@ -45,6 +46,7 @@ const allReportingItems = [
         hasMenu: true,
         content: [
             { title: 'NEW REPORTING ENTRY', titleKey: 'ReportingEntrySystem', to: 'ReportingEntrySystem' },
+            { title: 'ASSEMBLY INTAKE', titleKey: 'AssemblyIntake', to: 'AssemblyIntake' },
             { title: 'SHIPMENT ENTRY SYSTEM', titleKey: 'ContainerEntrySystem', to: 'ContainerEntrySystem' },
             { title: 'MANUAL REPORT ENTRY', titleKey: 'ManualReportEntry', to: 'ManualReportEntry' }
         ]
@@ -73,6 +75,7 @@ const allReportingItems = [
             { title: 'MACHINE DELAY DASHBOARD', titleKey: 'MachineDelayDashboard', to: 'MachineDelayDashboard' },
             { title: 'MACHINE RUNNING STATUS', titleKey: 'MachineRunningStatusReport', to: 'MachineRunningStatusReport' },
             { title: 'MACHINE SWITCH REPORT', titleKey: 'MachineSwitchReport', to: 'MachineSwitchReport' },
+            { title: 'MACHINE JOB CARD STATUS', titleKey: 'MachineJobCardStatusReport', to: 'MachineJobCardStatusReport' },
             { title: 'ACTIVE JOB CARDS', titleKey: 'ActiveJobCards', to: 'ActiveJobCards' },
             { title: 'ITEM MACHINING TIME', titleKey: 'ItemMachiningTimeReport', to: 'ItemMachiningTimeReport' },
             { title: 'WOOD COMPONENT REPORT', titleKey: 'WoodComponentReport', to: 'WoodComponentReport' },

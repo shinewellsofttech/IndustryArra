@@ -5,6 +5,7 @@ import ActiveJobCardsKpi from "./widgets/kpis/ActiveJobCardsKpi";
 import DelayDoughnutWidget from "./widgets/charts/DelayDoughnutWidget";
 import PausedMachinesTableWidget from "./widgets/tables/PausedMachinesTableWidget";
 import DynamicReportWidget from "./widgets/reports/DynamicReportWidget";
+import RunningContainersDeptCard from "./widgets/charts/RunningContainersDeptCard";
 
 export const WIDGET_REGISTRY = {
   SHORTCUT_BAR: {
@@ -63,5 +64,13 @@ export const WIDGET_REGISTRY = {
     description: "Live table of paused machines with direct 1-click resume action",
     defaultSize: { w: 6, h: 6, minW: 6, minH: 4 },
     component: PausedMachinesTableWidget
+  },
+  CHART_RUNNING_CONTAINERS_DEPT: {
+    id: "CHART_RUNNING_CONTAINERS_DEPT",
+    title: "Running Containers — Department Wise",
+    category: "Analytics & Charts",
+    description: "Item-wise PCS stacked chart of running containers with horizontal scroll",
+    defaultSize: { w: 12, h: 9, minW: 6, minH: 6 },
+    component: RunningContainersDeptCard
   }
 };

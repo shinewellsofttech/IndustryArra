@@ -27,6 +27,7 @@ const STAGE_KEY_OPTIONS = [
   { value: "Qc", label: "Qc (QC)" },
   { value: "FinalQc", label: "FinalQc (Final QC)" },
   { value: "Packing", label: "Packing (Packing)" },
+  { value: "Dispatch", label: "Dispatch (Dispatch)" },
 ];
 
 export const PageList_DepartmentMaster = () => {

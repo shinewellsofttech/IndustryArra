@@ -150,6 +150,8 @@ import PageList_DepartmentMaster from "./Masters/PageList_DepartmentMaster";
 import TotalItemSummary from "./Masters/TotalItemSummary";
 import ReportingEntrySystem from "./NewReportingSystem/ReportingEntrySystem";
 import ReportingShowSystem from "./NewReportingSystem/ReportingShowSystem";
+import AssemblyIntakePage from "./NewReportingSystem/AssemblyIntakePage";
+import BreakJobCard from "./Masters/BreakJobCard";
 import QRScanner from "./Masters/QRScanner";
 import WoodIssueScanner from "./Masters/WoodIssueScanner";
 import MachineDelayDashboard from "./Reports/MachineDelayDashboard";
@@ -170,6 +172,7 @@ import ActiveJobCardsReport from "./Reports/ActiveJobCardsReport";
 import ContainerComparisonReport from "./Reports/ContainerComparisonReport";
 import MachineFlowMonitor from "./Reports/MachineFlowMonitor";
 import MachineSwitchReport from "./Reports/MachineSwitchReport";
+import MachineJobCardStatusReport from "./Reports/MachineJobCardStatusReport";
 
 const Markup = () => {
   const { menuToggle } = useContext(ThemeContext);
@@ -322,6 +325,8 @@ const Markup = () => {
     { url: "ContainerMasterReport", component: <ContainerMasterReport/> },
     { url: "ReportingEntrySystem", component: <ReportingEntrySystem/> },
     { url: "ReportingShowSystem", component: <ReportingShowSystem/> },
+    { url: "AssemblyIntake", component: <AssemblyIntakePage/> },
+    { url: "BreakJobCard", component: <BreakJobCard/> },
     { url: "QRScanner", component: <QRScanner/> },
     { url: "WoodIssueScanner", component: <WoodIssueScanner/> },
     { url: "MachineDelayDashboard", component: <MachineDelayDashboard/> },
@@ -336,6 +341,7 @@ const Markup = () => {
     { url: "ContainerComparisonReport", component: <ContainerComparisonReport/> },
     { url: "MachineFlowMonitor", component: <MachineFlowMonitor/> },
     { url: "MachineSwitchReport", component: <MachineSwitchReport/> },
+    { url: "MachineJobCardStatusReport", component: <MachineJobCardStatusReport/> },
 
   ];
   let path = window.location.pathname;
@@ -397,12 +403,12 @@ const Markup = () => {
       "AddOtherSlip", "ALSlip", "CardMaster", "CategoryMaster", "ClosingReport", 
       "componentMaster", "AddALSlip", "dashboard", "TotalItemSummary", "ItemMaster", 
       "JobCardForm", "MachineComponentMapReport", "MachineMaster", "ManualReportEntry", 
-      "ModuleMaster", "ReportingEntrySystem", "ReportingShowSystem", "PermissionMatrix", "ContainerEntrySystem", 
+      "ModuleMaster", "ReportingEntrySystem", "ReportingShowSystem", "AssemblyIntake", "BreakJobCard", "PermissionMatrix", "ContainerEntrySystem", 
       "ContainerMaster", "ContainerMasterReport", "ContainerEntryReport", 
       "UserMasterCrud", "UserRole", "WoodComponentReport", "AddWoodIssue", "QRScanner",
       "WoodIssueScanner", "GlobalOptions", "Report_ContainerWise",
       "MachineDelayDashboard", "MachineRunningStatusReport", "ItemMachiningTimeReport", "ShiftMaster",
-      "DepartmentMaster", "ContainerComparisonReport", "ActiveJobCards", "ReportBuilder", "MachineFlowMonitor", "MachineSwitchReport"
+      "DepartmentMaster", "ContainerComparisonReport", "ActiveJobCards", "ReportBuilder", "MachineFlowMonitor", "MachineSwitchReport", "MachineJobCardStatusReport"
     ];
 
     if (allModulesList.some(m => m.toLowerCase().replace(/^\//, '') === checkPath)) {

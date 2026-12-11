@@ -1311,6 +1311,7 @@ function ContainerReport() {
                       { key: "Fitting", value: item.FITTING },
                       { key: "QC", value: item.QC },
                       { key: "Packaging", value: item.PACKAGING },
+                      { key: "Dispatch", value: item.DISPATCH },
                     ];
 
                     return (

@@ -14,6 +14,7 @@ import MDFJobCard from "./MDFJobCard";
 import WoodJobCard from "./WoodJobCard";
 import { useTranslation } from "react-i18next";
 import { tr } from "../../i18n/phraseTranslator";
+import { AssemblyReceivePanel } from "../NewReportingSystem/AssemblyIntake";
 
 const PageList_ClosingReport = ({F_ContainerMasterL: propF_ContainerMasterL, F_ItemMaster: propF_ItemMaster}) => {
   useTranslation();
@@ -600,6 +601,7 @@ const PageList_ClosingReport = ({F_ContainerMasterL: propF_ContainerMasterL, F_I
                     />
                   </th>
                   <th style={tableStyles.tableHeader}>{tr("Job Card No")}</th>
+                  <th style={tableStyles.tableHeader}>{tr("Part / Qty")}</th>
                   <th style={tableStyles.tableHeader}>{tr("ShipmentNo")}</th>
                   <th style={tableStyles.tableHeader}>{tr("Item Name")}</th>
                   <th style={tableStyles.tableHeader}>{tr("Component Name")}</th>
@@ -621,6 +623,11 @@ const PageList_ClosingReport = ({F_ContainerMasterL: propF_ContainerMasterL, F_I
                       />
                     </td>
                     <td style={tableStyles.tableCell}>{item.JobCardNo}</td>
+                    <td style={tableStyles.tableCell}>
+                      {item.IsPartial || Number(item.PartNo || 1) > 1
+                        ? `Part ${item.PartNo || 1} (${item.OrderQty || 0}/${item.ItemOrderQty || item.OrderQty || 0})`
+                        : `${item.OrderQty || ''}`}
+                    </td>
                     <td style={tableStyles.tableCell}>{item.ContainerNumber}</td>
                     <td style={tableStyles.tableCell}>{item.ItemMaster}</td>
                     <td style={tableStyles.tableCell}>{item.ComponentName}</td>
@@ -670,6 +677,9 @@ const PageList_ClosingReport = ({F_ContainerMasterL: propF_ContainerMasterL, F_I
         </div>
       )}
 
+      {F_ContainerMasterL && F_ItemMaster && (
+        <AssemblyReceivePanel containerLId={F_ContainerMasterL} />
+      )}
   
     </div>
   );
