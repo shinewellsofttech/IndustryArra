@@ -18,6 +18,7 @@ import { Button } from "react-bootstrap"
 import Select from "react-select"
 import { Fn_AddEditData, Fn_FillListData, Fn_GetReport } from "../../store/Functions";
 import { API_WEB_URLS } from "../../constants/constAPI";
+import axios from "axios";
 import * as XLSX from "xlsx";
 import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
@@ -57,6 +58,14 @@ const PageList_CardMaster = () => {
   const [Amount, setAmount] = useState(0);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [IsSample, setIsSample] = useState(false);
+  const [partQty, setPartQty] = useState("");
+  const [itemOrderQty, setItemOrderQty] = useState(0);
+  const [creationResults, setCreationResults] = useState([]);
+
+  const authUser = JSON.parse(localStorage.getItem("authUser") || "{}");
+  const authUserId = authUser?.id || authUser?.UserId || 1;
+  const authToken = localStorage.getItem("token") || authUser?.token || "";
+  const baseRoot = (API_WEB_URLS.BASE || "").endsWith("/") ? API_WEB_URLS.BASE : `${API_WEB_URLS.BASE}/`;
 
   const dispatch = useDispatch();
   const navigate = useNavigate();
@@ -98,8 +107,11 @@ const PageList_CardMaster = () => {
   };
 
   const handleSelectAll = () => {
+    const selectableIds = (gridData || [])
+      .filter(item => selectedCML === 0 || Number(item?.RemainingQty ?? 1) > 0)
+      .map(item => item?.Id);
     setSelectedIds(prev =>
-      prev.length === (gridData?.length || 0) ? [] : (gridData || []).map(item => item?.Id)
+      prev.length === selectableIds.length && selectableIds.length > 0 ? [] : selectableIds
     );
   };
 
@@ -111,33 +123,75 @@ const PageList_CardMaster = () => {
     navigate(rtPage_Edit, { state: { Id } });
   };
 
+  const fetchComponentStatusForCML = async (cml, itemIdFallback = 0) => {
+    if (!cml) {
+      setItemOrderQty(0);
+      setPartQty("");
+      await Fn_FillListData(dispatch, setGridData, "gridData", API_URL + "/Id/" + (itemIdFallback || 0));
+      return;
+    }
+    try {
+      const res = await axios.get(
+        `${baseRoot}MultiJobCard/ComponentStatus/${authUserId || 0}/token/${cml}`,
+        { headers: authToken ? { Authorization: `Bearer ${authToken}` } : {} }
+      );
+      const payload = res?.data?.data || {};
+      const list = payload?.dataList || payload?.DataList || [];
+      const lineQty = Number(payload?.header?.ItemOrderQty || 0);
+      setItemOrderQty(lineQty);
+      setGridData(list);
+      const maxRem = list.reduce((mx, r) => Math.max(mx, Number(r.RemainingQty || 0)), 0);
+      setPartQty(maxRem > 0 ? String(maxRem) : "");
+    } catch (err) {
+      console.error("Failed to fetch component card status:", err);
+      await Fn_FillListData(dispatch, setGridData, "gridData", API_URL + "/Id/" + (itemIdFallback || 0));
+    }
+  };
+
   const btnCreateJobCard = async () => {
-    // If IsSample is true, skip validation for selectedIds
     if (!IsSample && selectedIds.length === 0) {
       alert(tr("Please select at least one row"));
       return;
     }
 
-    // Use selectedCML (F_ContainerMasterL) to uniquely identify the selected row
     const obj = State?.FillArray?.find(item => item.F_ContainerMasterL == selectedCML);
     if (!obj) {
       toast.error(tr("Please select a valid item before continuing."));
       return;
     }
 
+    let effPartQty = null;
+    if (!IsSample) {
+      effPartQty = Number(partQty);
+      if (!Number.isFinite(effPartQty) || effPartQty <= 0) {
+        toast.error(tr("Please enter a valid Job Card quantity greater than 0."));
+        return;
+      }
+      if (itemOrderQty > 0 && itemOrderQty % 1 === 0 && effPartQty % 1 !== 0) {
+        toast.error(tr("Job Card quantity must be a whole number."));
+        return;
+      }
+      const selectedRows = (gridData || []).filter(r => selectedIds.includes(r?.Id));
+      const tooHighRow = selectedRows.find(r => effPartQty > Number(r.RemainingQty ?? itemOrderQty));
+      if (tooHighRow) {
+        toast.error(`${tooHighRow.ComponentName}: ${tr("Requested qty exceeds remaining qty")} (${tooHighRow.RemainingQty}).`);
+        return;
+      }
+    }
+
     const vformData = new FormData();
     vformData.append("F_ContainerMasterL", obj.F_ContainerMasterL);
     vformData.append("IsSample", IsSample);
-    vformData.append("UserId", 1);
+    vformData.append("UserId", authUserId || 1);
 
-    // Only append IdList if IsSample is false
     if (!IsSample) {
       const selectedIdsString = (selectedIds || []).join(',');
-      console.log(selectedIdsString);
       vformData.append("IdList", selectedIdsString);
+      vformData.append("PartQty", String(effPartQty));
     }
 
     setIsSubmitting(true);
+    setCreationResults([]);
     const navigateToJobCardForm = () => {
       navigate(rtPage_Job, {
         state: {
@@ -148,18 +202,17 @@ const PageList_CardMaster = () => {
     };
 
     try {
-      await Fn_AddEditData(
-        dispatch,
-        setState,
-        { arguList: { id: 0, formData: vformData } },
-        API_URL_SAVE1,
-        true,
-        "memberid",
-        navigate,
-        "#"
+      const res = await axios.post(
+        `${baseRoot}MultiJobCard/${authUserId || 0}/token`,
+        vformData,
+        { headers: authToken ? { Authorization: `Bearer ${authToken}` } : {} }
       );
+      const resData = res?.data;
+      const results = resData?.data?.results || resData?.Data?.results || [];
+      setCreationResults(Array.isArray(results) ? results : []);
+
       toast.success(({ closeToast }) => (
-        <div>{tr("\n          Job cards created successfully.")}{" "}
+        <div>{resData?.message || tr("Job cards created successfully.")}{" "}
           <button
             type="button"
             onClick={() => {
@@ -175,14 +228,19 @@ const PageList_CardMaster = () => {
               padding: 0,
               fontWeight: 600,
             }}
-          >{tr("\n            Click here to go to JobCardForm\n          ")}</button>
+          >{tr("Click here to go to JobCardForm")}</button>
         </div>
       ), {
         closeOnClick: false,
       });
+      setSelectedIds([]);
+      await fetchComponentStatusForCML(obj.F_ContainerMasterL, obj.Id);
     } catch (error) {
       console.error("Error while creating job cards", error);
-      toast.error(tr("Unable to create job cards. Please try again."));
+      const errMsg = error?.response?.data?.message || error?.response?.data?.Message || tr("Unable to create job cards. Please try again.");
+      const results = error?.response?.data?.data?.results || error?.response?.data?.Data?.results || [];
+      if (Array.isArray(results) && results.length > 0) setCreationResults(results);
+      toast.error(errMsg);
     } finally {
       setIsSubmitting(false);
     }
@@ -264,15 +322,15 @@ const PageList_CardMaster = () => {
   };
 
   const handleItemMasterChange = async (selectedOption) => {
-    // selectedOption.value is F_ContainerMasterL (unique per row)
     const cml = selectedOption ? selectedOption.value : 0;
     setSelectedCML(cml);
-    // Extract the actual Item Id from the array
     const foundItem = State?.FillArray?.find(item => item.F_ContainerMasterL == cml);
     const itemId = foundItem ? foundItem.Id : 0;
     setItemMaster(itemId);
-    setSelectedIds([]); // Clear selected rows when dropdown changes
-    await Fn_FillListData(dispatch, setGridData, "gridData", API_URL + "/Id/" + itemId);
+    setSelectedIds([]);
+    setCreationResults([]);
+    setCurrentPage(1);
+    await fetchComponentStatusForCML(cml, itemId);
   };
 
   const handleContainerMasterChange = async (e) => {
@@ -423,7 +481,7 @@ const PageList_CardMaster = () => {
         </Col>
       </Row>
 
-      <Row className="mb-2">
+      <Row className="mb-2 align-items-center">
         <Col md="3">
           <div className="d-flex align-items-center">
             <Button
@@ -433,13 +491,38 @@ const PageList_CardMaster = () => {
               disabled={(!canAdd && !canEdit) || (!IsSample && selectedIds.length === 0)}
               size="sm"
               className="me-2"
-            >{tr("\n              Create Job Card\n            ")}</Button>
+            >{tr("Create Job Card")}</Button>
             {selectedIds.length > 0 && (
               <span className="badge bg-primary">
-                {selectedIds.length}{tr(" selected\n              ")}</span>
+                {selectedIds.length}{tr(" selected")}
+              </span>
             )}
           </div>
         </Col>
+        {selectedCML > 0 && !IsSample && (
+          <Col md="4">
+            <div className="d-flex align-items-center gap-2">
+              <label className="form-label mb-0 small fw-semibold text-nowrap">
+                {tr("Qty for this Job Card")}:
+              </label>
+              <FormControl
+                type="number"
+                size="sm"
+                min="1"
+                step="1"
+                value={partQty}
+                onChange={(e) => setPartQty(e.target.value)}
+                style={{ width: "100px", fontWeight: 700 }}
+                disabled={!canAdd && !canEdit}
+              />
+              {itemOrderQty > 0 && (
+                <span className="badge bg-info text-dark text-nowrap">
+                  {tr("Item Qty")}: {itemOrderQty}
+                </span>
+              )}
+            </div>
+          </Col>
+        )}
         <Col md="2">
           <div className="d-flex align-items-center">
             <Input
@@ -453,6 +536,23 @@ const PageList_CardMaster = () => {
           </div>
         </Col>
       </Row>
+      {creationResults.length > 0 && (
+        <Row className="mb-2">
+          <Col>
+            <div className="alert alert-light border py-2 px-3 mb-0 small d-flex flex-wrap gap-2 align-items-center">
+              <strong className="me-1">{tr("Result")}:</strong>
+              {creationResults.map((r, idx) => (
+                <span
+                  key={idx}
+                  className={`badge ${r.Status === "CREATED" ? "bg-success" : r.Status === "SKIPPED" ? "bg-secondary" : "bg-danger"}`}
+                >
+                  {r.ComponentName}: {r.Message}
+                </span>
+              ))}
+            </div>
+          </Col>
+        </Row>
+      )}
 
       <Row>
         <Col>
@@ -499,6 +599,14 @@ const PageList_CardMaster = () => {
                     <th>{tr("Id")}</th>
                     <th>{tr("Category")}</th>
                     <th>{tr("Component")}</th>
+                    {selectedCML > 0 && (
+                      <>
+                        <th>{tr("Item Qty")}</th>
+                        <th>{tr("Already Carded")}</th>
+                        <th>{tr("Remaining")}</th>
+                        <th>{tr("Parts")}</th>
+                      </>
+                    )}
                     <th>{tr("Job Card No")}</th>
                     <th>{tr("Length 1")}</th>
                     <th>{tr("Width 1")}</th>
@@ -513,19 +621,42 @@ const PageList_CardMaster = () => {
                 </thead>
                 <tbody>
                   {currentItems.length > 0 ? (
-                    currentItems.map(item => (
-                      <tr key={item?.Id || Math.random()}>
+                    currentItems.map(item => {
+                      const remQty = selectedCML > 0 ? Number(item?.RemainingQty ?? 0) : 1;
+                      const isFullyCarded = selectedCML > 0 && remQty <= 0;
+                      return (
+                      <tr key={item?.Id || Math.random()} style={isFullyCarded ? { backgroundColor: "#f0fdf4" } : undefined}>
                         <td>
                           <Input
                             type="checkbox"
                             checked={selectedIds.includes(item?.Id)}
                             onChange={() => handleCheckboxChange(item?.Id)}
-                            disabled={!canAdd && !canEdit}
+                            disabled={(!canAdd && !canEdit) || isFullyCarded}
                           />
                         </td>
                         <td>{item?.Id || "N/A"}</td>
                         <td>{item?.CategoryName || "N/A"}</td>
                         <td>{item?.ComponentName || "N/A"}</td>
+                        {selectedCML > 0 && (
+                          <>
+                            <td className="fw-semibold">{Number(item?.ItemOrderQty || 0)}</td>
+                            <td>{Number(item?.CardedQty || 0)}</td>
+                            <td>
+                              {isFullyCarded ? (
+                                <span className="badge bg-success">{tr("Fully Carded")}</span>
+                              ) : (
+                                <span className="badge bg-warning text-dark">{remQty}</span>
+                              )}
+                            </td>
+                            <td style={{ maxWidth: "220px", fontSize: "12px" }}>
+                              {item?.PartsSummary ? (
+                                <span className="text-primary fw-semibold">{item.PartsSummary}</span>
+                              ) : (
+                                <span className="text-muted">-</span>
+                              )}
+                            </td>
+                          </>
+                        )}
                         <td>{item?.JobCardNo || "N/A"}</td>
                         <td>{item?.L1?.toFixed(2) || "0.00"}</td>
                         <td>{item?.W1?.toFixed(2) || "0.00"}</td>
@@ -541,14 +672,14 @@ const PageList_CardMaster = () => {
                               variant="warning"
                               size="sm"
                               onClick={() => btnEditOnClick(item?.Id)}
-                            >{tr("\n                              Edit\n                            ")}</Button>
+                            >{tr("Edit")}</Button>
                           )}
                         </td>
                       </tr>
-                    ))
+                    )})
                   ) : (
                     <tr>
-                      <td colSpan="14" className="text-center">{tr("\n                        No data available\n                      ")}</td>
+                      <td colSpan={selectedCML > 0 ? "18" : "14"} className="text-center">{tr("No data available")}</td>
                     </tr>
                   )}
                 </tbody>

@@ -1088,6 +1088,7 @@ const ContainerComparisonReport = () => {
             TargetUnits: toNum(c.TotalTargetUnits),
             PendingUnits: toNum(c.TotalPendingUnits ?? c.TotalBacklogQty),
             PackedQty: toNum(c.PackingDoneQty),
+            DispatchedQty: toNum(c.DispatchDoneQty),
             BottleneckStage: c.BottleneckStageName || c.CurrentStageName || "-",
             OutSourceInfoDays: toNum(c.OutSourceDaysInfo),
             Health: HEALTH_META[c.HealthStatus]?.label || c.HealthStatus
@@ -1910,7 +1911,7 @@ const ContainerComparisonReport = () => {
                             {/* TAB 4: Item-Wise End-to-End Matrix */}
                             {containerActiveTab === "items" && (
                                 <Card className="border-0 shadow-sm">
-                                    <Card.Header className="bg-white py-2 small text-muted">{tr("\n                                        Kisi bhi Item par click karke us Item ki Start (Wood Issue) → End (Packing) 13-stage history dekhein:\n                                    ")}</Card.Header>
+                                    <Card.Header className="bg-white py-2 small text-muted">{tr("\n                                        Kisi bhi Item par click karke us Item ki Start (Wood Issue) → End (Dispatch) stage history dekhein:\n                                    ")}</Card.Header>
                                     <Card.Body className="p-0">
                                         <div className="table-responsive">
                                             <Table hover size="sm" className="mb-0 align-middle" style={{ fontSize: "0.82rem" }}>
@@ -1952,7 +1953,7 @@ const ContainerComparisonReport = () => {
                                                                 <div className="small fw-bold mb-1">
                                                                     {toNum(it.TotalCompletedUnits).toLocaleString()} / {toNum(it.TotalTargetUnits).toLocaleString()}
                                                                 </div>
-                                                                <div className="text-muted" style={{ fontSize: "0.7rem" }}>{tr("\n                                                                    Packed: ")}{toNum(it.PackingDoneQty)} / {toNum(it.OrderQty)}{tr(" pcs\n                                                                ")}</div>
+                                                                <div className="text-muted" style={{ fontSize: "0.7rem" }}>{tr("\n                                                                    Packed: ")}{toNum(it.PackingDoneQty)} | {tr("Dispatched: ")}{toNum(it.DispatchDoneQty)} / {toNum(it.OrderQty)}{tr(" pcs\n                                                                ")}</div>
                                                                 <ProgressBar
                                                                     now={toNum(it.TotalTargetUnits) > 0 ? (toNum(it.TotalCompletedUnits) * 100) / toNum(it.TotalTargetUnits) : 0}
                                                                     variant="info"
@@ -1961,7 +1962,7 @@ const ContainerComparisonReport = () => {
                                                                 />
                                                             </td>
                                                             <td className="text-center">
-                                                                <Button size="sm" variant="outline-dark" style={{ fontSize: "0.72rem" }}>{tr("\n                                                                    13-Stage View →\n                                                                ")}</Button>
+                                                                <Button size="sm" variant="outline-dark" style={{ fontSize: "0.72rem" }}>{tr("\n                                                                    Stage View →\n                                                                ")}</Button>
                                                             </td>
                                                         </tr>
                                                     ))}

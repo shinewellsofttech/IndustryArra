@@ -4,8 +4,9 @@ import {
   Button, Table, Spinner, Badge, Input
 } from 'reactstrap';
 import { useDispatch } from 'react-redux';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import axios from 'axios';
+import swal from 'sweetalert';
 import * as signalR from '@microsoft/signalr';
 import ReactApexChart from 'react-apexcharts';
 import * as XLSX from 'xlsx';
@@ -19,10 +20,14 @@ import 'react-toastify/dist/ReactToastify.css';
 import {
   FaChartBar, FaBuilding, FaCogs, FaFolderOpen, FaList, FaListOl,
   FaQrcode, FaExternalLinkAlt, FaBoxes, FaSyncAlt, FaFileExcel,
-  FaSearch, FaCheckCircle, FaSpinner, FaCircle, FaEdit, FaBroadcastTower
+  FaSearch, FaCheckCircle, FaSpinner, FaCircle, FaEdit, FaBroadcastTower, FaSave, FaTrash
 } from 'react-icons/fa';
 import { useTranslation } from "react-i18next";
 import { tr } from "../../i18n/phraseTranslator";
+import { AssemblyIntakeBadge, AssemblyIntakePanel } from "./AssemblyIntake";
+import DeptWiseStackedChart from "./DeptWiseStackedChart";
+import TransferBatchHistoryPanel from "./TransferBatchHistoryPanel";
+import JobCardLineEditorModal from "./JobCardLineEditorModal";
 
 const getProgressColor = (pct) => {
   const n = Number(pct || 0);
@@ -52,20 +57,26 @@ const ReportingShowSystem = () => {
   const { i18n: _i18nLang } = useTranslation(); const _uiLang = _i18nLang.language;
   const dispatch = useDispatch();
   const navigate = useNavigate();
+  const location = useLocation();
+  const openedQueryContainerRef = useRef(null);
   const { background } = useContext(ThemeContext);
   const isDark =
     (background?.value ||
       (typeof document !== 'undefined' ? document.body?.getAttribute('data-theme-version') : 'dark') ||
       'dark') === 'dark';
 
-  const { canView: canViewEntry } = usePagePermissions('ReportingEntrySystem');
-  usePagePermissions('ReportingShowSystem');
+  const { canView: canViewEntry, canEdit: canEditEntry, canDelete: canDeleteEntry } = usePagePermissions('ReportingEntrySystem');
+  const { canEdit: canEditShow, canDelete: canDeleteShow } = usePagePermissions('ReportingShowSystem');
+  const { canEdit: canEditWoodIssue } = usePagePermissions('WoodIssueScanner');
+  const canEditAny = Boolean(canEditEntry || canEditShow);
+  const canDeleteAny = Boolean(canDeleteEntry || canDeleteShow);
 
   const [isLoading, setIsLoading] = useState(false);
   const [liveConnected, setLiveConnected] = useState(false);
   const [lastUpdated, setLastUpdated] = useState(null);
 
   const [containers, setContainers] = useState([]);
+  const [deptWiseRows, setDeptWiseRows] = useState([]);
   const [statusFilter, setStatusFilter] = useState('ALL');
   const [qtySizeFilter, setQtySizeFilter] = useState('ALL');
   const [stageProgressFilter, setStageProgressFilter] = useState('ALL');
@@ -74,7 +85,8 @@ const ReportingShowSystem = () => {
   const [inspGapLocked, setInspGapLocked] = useState(true);
   const [inspPreset, setInspPreset] = useState('NEXT_1M');
   const [sortMode, setSortMode] = useState('LATEST');
-  const [chartLimit, setChartLimit] = useState(15);
+  const [chartLimit, setChartLimit] = useState(8);
+  const [chartMetricMode, setChartMetricMode] = useState('REMAINING');
   const [searchQuery, setSearchQuery] = useState('');
 
   // Level 2: Departments Modal
@@ -109,6 +121,9 @@ const ReportingShowSystem = () => {
   const [woodIssueLoading, setWoodIssueLoading] = useState(false);
   const [woodIssueDetail, setWoodIssueDetail] = useState(null);
   const [woodIssueContext, setWoodIssueContext] = useState(null);
+  const [editingShowItem, setEditingShowItem] = useState(null);
+  const [woodLineEdits, setWoodLineEdits] = useState({});
+  const [jobCardEditorCtx, setJobCardEditorCtx] = useState({ isOpen: false, jobCardId: 0, containerLId: 0, componentId: 0, title: '' });
 
   const authUser = JSON.parse(localStorage.getItem('authUser') || '{}');
   const authUserId = authUser?.id || authUser?.UserId || 0;
@@ -118,6 +133,7 @@ const ReportingShowSystem = () => {
   const getAuthHeaders = () => ({ headers: authToken ? { Authorization: `Bearer ${authToken}` } : {} });
 
   const API_URL_ByStatus = `${API_WEB_URLS.MASTER}/0/token/NewReportingByStatus`;
+  const API_URL_DeptWise = `${API_WEB_URLS.MASTER}/0/token/NewReportingDeptWise`;
   const API_URL_ByContainer = `${API_WEB_URLS.MASTER}/0/token/NewReportingByContainer`;
   const API_URL_ByDepartment1 = `${API_WEB_URLS.MASTER}/0/token/NewTransferDataH`;
   const API_URL_ByTransferComponent = `${API_WEB_URLS.MASTER}/0/token/NewTransferDataComponents`;
@@ -138,20 +154,29 @@ const ReportingShowSystem = () => {
   const fetchAllContainers = useCallback(async (silent = false) => {
     if (!silent) setIsLoading(true);
     try {
-      const list = await Fn_FillListData(
-        dispatch,
-        setListTarget(setContainers),
-        'ContainerArray',
-        `${API_URL_ByStatus}/Id/0`
-      );
+      const [list, dwList] = await Promise.all([
+        Fn_FillListData(
+          dispatch,
+          setListTarget(setContainers),
+          'ContainerArray',
+          `${API_URL_ByStatus}/Id/0`
+        ),
+        Fn_FillListData(
+          dispatch,
+          setListTarget(setDeptWiseRows),
+          'DeptWiseArray',
+          `${API_URL_DeptWise}/Id/0`
+        ).catch(() => [])
+      ]);
       if (Array.isArray(list)) setContainers(list);
+      if (Array.isArray(dwList)) setDeptWiseRows(dwList);
       setLastUpdated(new Date());
     } catch (err) {
       if (!silent) toast.error(tr("Failed to load shipments."));
     } finally {
       if (!silent) setIsLoading(false);
     }
-  }, [dispatch, API_URL_ByStatus]);
+  }, [dispatch, API_URL_ByStatus, API_URL_DeptWise]);
 
   const loadDepartmentsForContainer = useCallback(async (containerId) => {
     const list = await Fn_FillListData(
@@ -368,12 +393,36 @@ const ReportingShowSystem = () => {
   };
 
   const topChartContainers = useMemo(() => {
+    const remainingByContainer = {};
+    (Array.isArray(deptWiseRows) ? deptWiseRows : []).forEach(r => {
+      if (r.RowType !== 'DATA' || r.BucketKey === 'NOT_STARTED') return;
+      const cid = Number(r.ContainerMasterId || 0);
+      if (!cid) return;
+      const rem = Math.max(0, Number(r.TotalOrderQty || 0) - Number(r.Pieces || 0));
+      remainingByContainer[cid] = (remainingByContainer[cid] || 0) + rem;
+    });
+
     const pool = hasActiveFilters ? filteredContainers : (stats.runningList.length > 0 ? stats.runningList : filteredContainers);
-    const limit = chartLimit === 'ALL' ? pool.length : Number(chartLimit || 15);
-    return [...pool]
-      .sort((a, b) => Number(b.TotalCompletedUnits || 0) - Number(a.TotalCompletedUnits || 0))
+    const activeChartPool = pool.filter(c => {
+      if (!(Number(c.TotalOrderQty || 0) > 0 && Number(c.CompletionPercentage || 0) > 0)) return false;
+      if (chartMetricMode === 'REMAINING') {
+        return Number(remainingByContainer[Number(c.ContainerMasterId)] || 0) > 0;
+      }
+      return true;
+    });
+    const limit = chartLimit === 'ALL' ? activeChartPool.length : Number(chartLimit || 8);
+    if (hasActiveFilters && sortMode !== 'LATEST') {
+      return activeChartPool.slice(0, limit);
+    }
+    return [...activeChartPool]
+      .sort((a, b) => {
+        if (chartMetricMode === 'REMAINING') {
+          return Number(remainingByContainer[Number(b.ContainerMasterId)] || 0) - Number(remainingByContainer[Number(a.ContainerMasterId)] || 0);
+        }
+        return Number(b.TotalOrderQty || 0) - Number(a.TotalOrderQty || 0);
+      })
       .slice(0, limit);
-  }, [hasActiveFilters, filteredContainers, stats.runningList, chartLimit]);
+  }, [hasActiveFilters, filteredContainers, stats.runningList, deptWiseRows, chartMetricMode, chartLimit, sortMode]);
 
   const filteredDepartments = useMemo(() => {
     return (departmentList || []).filter(d => {
@@ -411,6 +460,19 @@ const ReportingShowSystem = () => {
       setIsLoading(false);
     }
   };
+
+  useEffect(() => {
+    const params = new URLSearchParams(location.search || '');
+    const targetId = params.get('containerId');
+    if (!targetId || !containers.length || openedQueryContainerRef.current === targetId) return;
+    const match = containers.find(c => String(c.ContainerMasterId) === String(targetId));
+    if (!match) return;
+    openedQueryContainerRef.current = targetId;
+    setSelectedContainer(match);
+    setDepartmentList([]);
+    setShowDeptModal(true);
+    loadDepartmentsForContainer(match.ContainerMasterId).catch(() => {});
+  }, [location.search, containers, loadDepartmentsForContainer]);
 
   const handleDepartmentClick = async (dept) => {
     if (!dept || !selectedContainer?.ContainerMasterId) return;
@@ -482,6 +544,15 @@ const ReportingShowSystem = () => {
       const res = await axios.get(url, getAuthHeaders());
       if (res.data?.success && res.data?.data) {
         setWoodIssueDetail(res.data.data);
+        const wMap = {};
+        (res.data.data.components || []).forEach((c) => {
+          wMap[c.Id] = {
+            BatchQtyIssue: String(c.BatchQtyIssue ?? c.BatchQty ?? 0),
+            IssuedDate: c.IssuedDate ? String(c.IssuedDate).replace(' ', 'T').substring(0, 16) : '',
+            IsIssued: Boolean(c.IsIssued)
+          };
+        });
+        setWoodLineEdits(wMap);
       } else {
         toast.info(tr("No Wood Issue sheet found for this item."));
       }
@@ -489,6 +560,126 @@ const ReportingShowSystem = () => {
       toast.error(err?.response?.data?.message || 'Failed to load Wood Issue details.');
     } finally {
       setWoodIssueLoading(false);
+    }
+  };
+
+  const handleShowComponentStageDate = async (compId, field, value, isDateTime = false) => {
+    setIsLoading(true);
+    try {
+      setComponentRows((prev) => prev.map((c) => (c.Id === compId ? { ...c, [field]: value || null } : c)));
+      const ssmsValue = value
+        ? (isDateTime ? (value.length === 16 ? `${value}:00` : value) : (value.includes('T') ? `${value}:00` : `${value}T00:00:00`))
+        : '';
+      const fd = new FormData();
+      fd.append('Id', compId);
+      fd.append('StageField', field);
+      if (ssmsValue) fd.append('NewDate', ssmsValue);
+      const res = await axios.post(`${baseRoot}UpdateTransferDate/ComponentStageDate/${authUserId || 0}/token`, fd, getAuthHeaders());
+      if (res?.data?.success) {
+        if (selectedMachineItem?.Id) {
+          const list = await Fn_FillListData(dispatch, setListTarget(setComponentRows), 'ComponentDetailsData', `${API_URL_ByTransferComponent}/Id/${selectedMachineItem.Id}`);
+          if (Array.isArray(list)) setComponentRows(list);
+        }
+        await activeRefreshRef.current?.();
+        toast.success(tr(ssmsValue ? 'Date updated.' : 'Date cleared.'));
+      } else {
+        toast.error(tr(res?.data?.message || 'Failed to update date.'));
+      }
+    } catch (err) {
+      toast.error(tr(err?.response?.data?.message || 'Failed to update date.'));
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleShowSequenceDate = async (machineId, field, value) => {
+    setIsLoading(true);
+    try {
+      setSequenceRows((prev) => prev.map((m) => (m.Id === machineId ? { ...m, [field]: value || null } : m)));
+      const ssmsValue = value ? (value.length === 16 ? `${value}:00` : value) : '';
+      const fd = new FormData();
+      fd.append('Id', machineId);
+      fd.append('Type', field === 'StartDate' ? 1 : 2);
+      if (ssmsValue) fd.append('NewDate', ssmsValue);
+      fd.append('F_TransferComponentsL', selectedComponent?.Id || 0);
+      await axios.post(`${baseRoot}UpdateTransferDate/0/token`, fd, getAuthHeaders());
+      if (selectedComponent?.Id) {
+        const list = await Fn_FillListData(dispatch, setListTarget(setSequenceRows), 'ComponentMachineData', `${API_URL_ByTransferMachine}/Id/${selectedComponent.Id}`);
+        if (Array.isArray(list)) setSequenceRows(list);
+      }
+      if (selectedMachineItem?.Id) {
+        const list2 = await Fn_FillListData(dispatch, setListTarget(setComponentRows), 'ComponentDetailsData', `${API_URL_ByTransferComponent}/Id/${selectedMachineItem.Id}`);
+        if (Array.isArray(list2)) setComponentRows(list2);
+      }
+      await activeRefreshRef.current?.();
+      toast.success(tr(ssmsValue ? 'Machine date updated.' : 'Machine date cleared.'));
+    } catch (err) {
+      toast.error(tr(err?.response?.data?.message || 'Failed to update machine date.'));
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleClearAllShowSequence = async () => {
+    if (!selectedComponent?.Id) return;
+    const confirmed = await swal({
+      title: tr('Clear All Sequence Dates?'),
+      text: tr(`Reset all machine Start & End dates for ${selectedComponent.ComponentName || 'this component'}?`),
+      icon: 'warning',
+      buttons: [tr('Cancel'), tr('Yes, Clear All')],
+      dangerMode: true
+    });
+    if (!confirmed) return;
+
+    setIsLoading(true);
+    try {
+      const fd = new FormData();
+      fd.append('F_TransferComponentsL', selectedComponent.Id);
+      const res = await axios.post(`${baseRoot}UpdateTransferDate/ClearSequence/${authUserId || 0}/token`, fd, getAuthHeaders());
+      if (res?.data?.success) {
+        setSequenceRows((prev) => prev.map((m) => ({ ...m, StartDate: null, EndDate: null })));
+        if (selectedComponent?.Id) {
+          const list = await Fn_FillListData(dispatch, setListTarget(setSequenceRows), 'ComponentMachineData', `${API_URL_ByTransferMachine}/Id/${selectedComponent.Id}`);
+          if (Array.isArray(list)) setSequenceRows(list);
+        }
+        if (selectedMachineItem?.Id) {
+          const list2 = await Fn_FillListData(dispatch, setListTarget(setComponentRows), 'ComponentDetailsData', `${API_URL_ByTransferComponent}/Id/${selectedMachineItem.Id}`);
+          if (Array.isArray(list2)) setComponentRows(list2);
+        }
+        await activeRefreshRef.current?.();
+        toast.success(tr(res.data.message || 'All sequence dates cleared.'));
+      } else {
+        toast.error(tr(res?.data?.message || 'Failed to clear sequence.'));
+      }
+    } catch (err) {
+      toast.error(tr(err?.response?.data?.message || 'Failed to clear sequence.'));
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleShowWoodLineSave = async (comp) => {
+    if (!canEditWoodIssue && !canEditAny) return;
+    const d = woodLineEdits[comp.Id] || {};
+    try {
+      const res = await axios.post(`${WOOD_SCANNER_API}/UpdateLine`, {
+        WoodIssueComponentId: comp.Id,
+        BatchQtyIssue: d.BatchQtyIssue !== '' ? Number(d.BatchQtyIssue) : null,
+        IsIssued: Boolean(d.IsIssued),
+        IssuedDate: d.IssuedDate ? (d.IssuedDate.length === 16 ? `${d.IssuedDate}:00` : d.IssuedDate) : null,
+        UserId: Number(authUserId) || 0
+      }, getAuthHeaders());
+      if (res.data?.success) {
+        const updated = res.data.data || {};
+        setWoodIssueDetail((prev) => prev ? ({
+          ...prev,
+          components: (prev.components || []).map((c) => (c.Id === comp.Id ? { ...c, BatchQtyIssue: updated.BatchQtyIssue ?? d.BatchQtyIssue, IsIssued: updated.IsIssued ? 1 : 0, IssuedDate: updated.IssuedDate || null } : c))
+        }) : prev);
+        await activeRefreshRef.current?.();
+        toast.success(tr(res.data.message || 'Wood Issue updated.'));
+      }
+    } catch (err) {
+      toast.error(tr(err?.response?.data?.message || 'Failed to update Wood Issue line.'));
     }
   };
 
@@ -532,74 +723,6 @@ const ReportingShowSystem = () => {
   const mutedTextColor = isDark ? '#94a3b8' : '#475569';
   const gridColor = isDark ? '#2f2f46' : '#e2e8f0';
   const axisLineColor = isDark ? '#64748b' : '#475569';
-
-  const topContainersBarOptions = useMemo(() => ({
-    chart: {
-      type: 'bar',
-      stacked: true,
-      background: 'transparent',
-      foreColor: textColor,
-      toolbar: { show: false },
-      events: {
-        dataPointSelection: (_e, _ctx, cfg) => {
-          const c = topChartContainers[cfg.dataPointIndex];
-          if (c) handleContainerClick(c);
-        }
-      }
-    },
-    plotOptions: {
-      bar: {
-        horizontal: false,
-        borderRadius: 0,
-        columnWidth: '66%',
-        dataLabels: {
-          total: {
-            enabled: true,
-            offsetY: -4,
-            formatter: (_val, opts) => {
-              const c = topChartContainers[opts?.dataPointIndex];
-              return c ? `${Number(c.TotalCompletedUnits || 0).toLocaleString()}/${Number(c.TotalTargetUnits || 0).toLocaleString()}` : '';
-            },
-            style: { fontSize: '10px', fontWeight: 700, color: textColor }
-          }
-        }
-      }
-    },
-    stroke: { width: 1, colors: [isDark ? '#1e1e2f' : '#ffffff'] },
-    colors: ['#16a34a', '#f59e0b'],
-    theme: { mode: isDark ? 'dark' : 'light' },
-    legend: { position: 'top', labels: { colors: textColor } },
-    dataLabels: {
-      enabled: true,
-      formatter: (val) => (Number(val) > 0 ? Number(val).toLocaleString() : ''),
-      style: { fontSize: '10px', fontWeight: 700, colors: ['#ffffff'] }
-    },
-    xaxis: {
-      categories: topChartContainers.map(c => [c.ContainerNumber, `${Number(c.TotalOrderQty || 0).toLocaleString()} pcs`]),
-      title: { text: tr("Shipments (Container # & Order PCS)"), style: { color: mutedTextColor, fontSize: '12px', fontWeight: 600 } },
-      axisBorder: { show: true, color: axisLineColor, height: 1.5 },
-      axisTicks: { show: true, color: axisLineColor, height: 6 },
-      labels: { style: { colors: textColor, fontWeight: 600 }, rotate: 0 }
-    },
-    yaxis: {
-      title: { text: tr("Quantity (Units)"), style: { color: mutedTextColor, fontSize: '12px', fontWeight: 600 } },
-      axisBorder: { show: true, color: axisLineColor, width: 1.5 },
-      axisTicks: { show: true, color: axisLineColor, width: 6 },
-      labels: { style: { colors: textColor }, formatter: (v) => Math.round(Number(v || 0)).toLocaleString() }
-    },
-    grid: { borderColor: gridColor, strokeDashArray: 3, xaxis: { lines: { show: false } }, yaxis: { lines: { show: true } } },
-    tooltip: {
-      theme: isDark ? 'dark' : 'light',
-      shared: true,
-      intersect: false,
-      y: {
-        formatter: (val, opts) => {
-          const c = topChartContainers[opts.dataPointIndex];
-          return `${Number(val || 0).toLocaleString()} units (Order: ${Number(c?.TotalOrderQty || 0).toLocaleString()} pcs • Click bar to inspect 13 stages)`;
-        }
-      }
-    }
-  }), [topChartContainers, isDark, textColor, mutedTextColor, gridColor, _uiLang]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const deptBarOptions = useMemo(() => ({
     chart: {
@@ -674,7 +797,7 @@ const ReportingShowSystem = () => {
   const filteredItems = useMemo(() => {
     const q = itemSearch.trim().toLowerCase();
     return (departmentItems || []).filter(item => {
-      const hasWoodSheet = isWoodIssueDept && Number(item.WoodIssueId || 0) > 0;
+      const hasWoodSheet = isWoodIssueDept && Number(item.WoodIssueId || 0) > 0 && (Number(item.WoodIssuedComponents || 0) > 0 || Number(item.ReportQty || 0) === 0);
       const doneVal = hasWoodSheet ? Number(item.WoodIssuedComponents || 0) : Number(item.ReportQty || 0);
       const totalVal = hasWoodSheet ? Number(item.WoodTotalComponents || 0) : Number(item.Quantity || 0);
       const pct = totalVal > 0 ? (doneVal * 100) / totalVal : 0;
@@ -760,13 +883,14 @@ const ReportingShowSystem = () => {
   }), [filteredItems, isWoodIssueDept, isDark, textColor, mutedTextColor, gridColor, _uiLang]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const itemComparisonSeries = useMemo(() => {
+    const shouldShowWoodSheet = (i) => isWoodIssueDept && Number(i.WoodIssueId || 0) > 0 && (Number(i.WoodIssuedComponents || 0) > 0 || Number(i.ReportQty || 0) === 0);
     const completed = filteredItems.map(i =>
-      isWoodIssueDept && Number(i.WoodIssueId || 0) > 0
+      shouldShowWoodSheet(i)
         ? Number(i.WoodIssuedComponents || 0)
         : Number(i.ReportQty || 0)
     );
     const remaining = filteredItems.map(i =>
-      isWoodIssueDept && Number(i.WoodIssueId || 0) > 0
+      shouldShowWoodSheet(i)
         ? Math.max(0, Number(i.WoodTotalComponents || 0) - Number(i.WoodIssuedComponents || 0))
         : Math.max(0, Number(i.Quantity || 0) - Number(i.ReportQty || 0))
     );
@@ -1177,35 +1301,43 @@ const ReportingShowSystem = () => {
           <Card style={{ backgroundColor: cardBg, borderColor: borderCol }}>
             <CardHeader className="py-2 d-flex flex-wrap justify-content-between align-items-center gap-2">
               <div>
-                <h6 className="mb-0 fw-bold">{tr("Top Active Shipments Progress (Completed vs Pending Qty)")}</h6>
+                <h6 className="mb-0 fw-bold">{tr("Current Status – Department Wise")}</h6>
                 <div className="text-muted" style={{ fontSize: '11px' }}>
-                  <span style={{ color: '#16a34a', fontWeight: 700 }}>{tr("Green = Completed")}</span> &bull;{' '}
-                  <span style={{ color: '#d97706', fontWeight: 700 }}>{tr("Amber = Pending")}</span>{tr(" • Top = Done / Target • Click bar to open 13 stages\n                ")}</div>
+                  {chartMetricMode === 'REMAINING'
+                    ? tr("Remaining pieces per started department, by container • Item-wise PCS (Click bar to inspect stages)")
+                    : tr("Completed pieces per started department, by container • Item-wise PCS (Click bar to inspect stages)")}
+                </div>
               </div>
-              <div className="d-flex align-items-center gap-2">
+              <div className="d-flex align-items-center gap-2 flex-wrap">
+                <div className="btn-group btn-group-sm">
+                  <Button size="sm" color={chartMetricMode === 'REMAINING' ? 'primary' : 'outline-secondary'} onClick={() => setChartMetricMode('REMAINING')}>
+                    {tr("Remaining")}
+                  </Button>
+                  <Button size="sm" color={chartMetricMode === 'COMPLETED' ? 'primary' : 'outline-secondary'} onClick={() => setChartMetricMode('COMPLETED')}>
+                    {tr("Completed")}
+                  </Button>
+                </div>
                 <span className="text-muted small">{tr("Show:")}</span>
                 <Input type="select" bsSize="sm" value={chartLimit} onChange={(e) => setChartLimit(e.target.value)} style={{ width: '95px' }}>
-                  <option value="10">{tr("Top 10")}</option>
-                  <option value="15">{tr("Top 15")}</option>
-                  <option value="25">{tr("Top 25")}</option>
+                  <option value="6">{tr("Top 6")}</option>
+                  <option value="8">{tr("Top 8")}</option>
+                  <option value="12">{tr("Top 12")}</option>
+                  <option value="18">{tr("Top 18")}</option>
                   <option value="ALL">{tr("All (")}{filteredContainers.length})</option>
                 </Input>
               </div>
             </CardHeader>
             <CardBody className="py-2">
-              {topChartContainers.length > 0 ? (
-                <ReactApexChart
-                  options={topContainersBarOptions}
-                  series={[
-                    { name: 'Completed Qty', data: topChartContainers.map(c => Number(c.TotalCompletedUnits || 0)) },
-                    { name: 'Pending Qty', data: topChartContainers.map(c => Number(c.TotalPendingUnits || 0)) }
-                  ]}
-                  type="bar"
-                  height={330}
-                />
-              ) : (
-                <div className="text-center text-muted py-4">{tr("No matching shipments for current filters.")}</div>
-              )}
+              <DeptWiseStackedChart
+                containers={topChartContainers}
+                deptWiseRows={deptWiseRows}
+                isDark={isDark}
+                height={660}
+                minSlotWidth={122}
+                valueMode={chartMetricMode}
+                onBarClick={handleContainerClick}
+                emptyMessage={chartMetricMode === 'REMAINING' ? 'No remaining pieces in started departments for current filters.' : 'No matching shipments for current filters.'}
+              />
             </CardBody>
           </Card>
         </Col>
@@ -1283,10 +1415,10 @@ const ReportingShowSystem = () => {
         </CardBody>
       </Card>
 
-      {/* Level 2 Modal: 13-Stage Department Analytics */}
+      {/* Level 2 Modal: Department Progress */}
       <Modal isOpen={showDeptModal} toggle={() => setShowDeptModal(false)} size="xl" contentClassName={isDark ? 'rss-dark-modal' : 'rss-light-modal'}>
         <ModalHeader toggle={() => setShowDeptModal(false)}>
-          <FaBuilding className="me-2 text-primary" />{tr("\n          13-Stage Department Progress — ")}<strong>{selectedContainer?.ContainerNumber}</strong>
+          <FaBuilding className="me-2 text-primary" />{tr("\n          Department Progress — ")}<strong>{selectedContainer?.ContainerNumber}</strong>
         </ModalHeader>
         <ModalBody style={{ maxHeight: '76vh', overflowY: 'auto' }}>
           {departmentList.length > 0 ? (
@@ -1361,6 +1493,9 @@ const ReportingShowSystem = () => {
                               <div className="text-success" style={{ fontSize: '10px' }}>
                                 <FaQrcode className="me-1" />{dept.WoodIssuedCompCount || 0}/{dept.WoodTotalCompCount || 0}{tr(" Comp (")}{dept.WoodIssueSheetCount}{tr(" Sheets)\n                              ")}</div>
                             )}
+                            {dept.PlanningStageKey === 'Assembly' && (
+                              <AssemblyIntakeBadge containerId={selectedContainer?.ContainerMasterId} />
+                            )}
                           </td>
                           <td className="text-center">
                             {(dept.IsParallel === true || dept.IsParallel === 1) && <Badge color="info" pill className="me-1" style={{ fontSize: '9px' }}>{tr("Parallel")}</Badge>}
@@ -1403,6 +1538,9 @@ const ReportingShowSystem = () => {
           {isWoodIssueDept ? 'Wood Issue Live Analytics' : 'Stage Item Breakdown'} — <strong>{selectedDepartment?.DepartmentName}</strong> ({selectedContainer?.ContainerNumber})
         </ModalHeader>
         <ModalBody style={{ maxHeight: '76vh', overflowY: 'auto' }}>
+          {showItemModal && selectedDepartment?.PlanningStageKey === 'Assembly' && (
+            <AssemblyIntakePanel containerId={selectedContainer?.ContainerMasterId} isDark={isDark} />
+          )}
           {isWoodIssueDept && (
             <div className="mb-2 p-2 rounded d-flex flex-wrap justify-content-between align-items-center gap-2"
                  style={{
@@ -1480,8 +1618,9 @@ const ReportingShowSystem = () => {
               <tbody>
                 {filteredItems.length > 0 ? filteredItems.map(item => {
                   const hasWoodSheet = isWoodIssueDept && Number(item.WoodIssueId || 0) > 0;
-                  const doneVal = hasWoodSheet ? Number(item.WoodIssuedComponents || 0) : Number(item.ReportQty || 0);
-                  const totalVal = hasWoodSheet ? Number(item.WoodTotalComponents || 0) : Number(item.Quantity || 0);
+                  const preferScannerCounts = hasWoodSheet && (Number(item.WoodIssuedComponents || 0) > 0 || Number(item.ReportQty || 0) === 0);
+                  const doneVal = preferScannerCounts ? Number(item.WoodIssuedComponents || 0) : Number(item.ReportQty || 0);
+                  const totalVal = preferScannerCounts ? Number(item.WoodTotalComponents || 0) : Number(item.Quantity || 0);
                   const pendVal = Math.max(0, totalVal - doneVal);
                   return (
                     <tr key={item.F_ContainerMasterL || item.Id}>
@@ -1504,20 +1643,34 @@ const ReportingShowSystem = () => {
                         </td>
                       )}
                       <td className="text-center">
-                        {hasWoodSheet ? (
-                          <div className="d-flex justify-content-center gap-1">
-                            <Button color="primary" size="sm" style={{ fontSize: '11px', padding: '1px 6px' }} onClick={() => handleOpenWoodIssueSheet(item)}>
-                              <FaBoxes className="me-1" />{doneVal}/{totalVal}
+                        <div className="d-flex justify-content-center align-items-center gap-1">
+                          {hasWoodSheet ? (
+                            <>
+                              <Button color="primary" size="sm" style={{ fontSize: '11px', padding: '1px 6px' }} onClick={() => handleOpenWoodIssueSheet(item)}>
+                                <FaBoxes className="me-1" />{doneVal}/{totalVal}
+                              </Button>
+                              <Button color="success" size="sm" outline style={{ fontSize: '11px', padding: '1px 6px' }} onClick={() => openWoodIssueScannerPage(item.WoodIssueId, item.F_ContainerMasterL, item.F_ItemMaster)}>
+                                <FaQrcode />
+                              </Button>
+                            </>
+                          ) : (
+                            <Badge color={totalVal > 0 && doneVal >= totalVal ? 'success' : doneVal > 0 ? 'warning' : 'danger'} pill style={{ fontSize: '10px' }}>
+                              {totalVal > 0 && doneVal >= totalVal ? tr("Done") : doneVal > 0 ? 'Running' : 'Pending'}
+                            </Badge>
+                          )}
+                          {canEditAny && (
+                            <Button
+                              color="primary"
+                              size="sm"
+                              outline
+                              style={{ fontSize: '11px', padding: '1px 6px' }}
+                              onClick={() => setEditingShowItem(item)}
+                              title={tr("Edit / Add Qty & Dates")}
+                            >
+                              <FaEdit />
                             </Button>
-                            <Button color="success" size="sm" outline style={{ fontSize: '11px', padding: '1px 6px' }} onClick={() => openWoodIssueScannerPage(item.WoodIssueId, item.F_ContainerMasterL, item.F_ItemMaster)}>
-                              <FaQrcode />
-                            </Button>
-                          </div>
-                        ) : (
-                          <Badge color={totalVal > 0 && doneVal >= totalVal ? 'success' : doneVal > 0 ? 'warning' : 'danger'} pill style={{ fontSize: '10px' }}>
-                            {totalVal > 0 && doneVal >= totalVal ? tr("Done") : doneVal > 0 ? 'Running' : 'Pending'}
-                          </Badge>
-                        )}
+                          )}
+                        </div>
                       </td>
                     </tr>
                   );
@@ -1610,6 +1763,11 @@ const ReportingShowSystem = () => {
                     <td>
                       <div className="fw-bold text-primary">{item.ItemCode}</div>
                       <div className="text-muted" style={{ fontSize: '11px' }}>{item.ItemName}</div>
+                      {Boolean(item.HasPartialJobCards) && (
+                        <Badge color={Number(item.MinCardedQty || 0) >= Number(item.ItemOrderQty || item.Quantity || 0) ? 'success' : 'warning'} pill style={{ fontSize: '10px' }}>
+                          {tr("Carded")}: {Number(item.MinCardedQty || 0)} / {Number(item.ItemOrderQty || item.Quantity || 0)}
+                        </Badge>
+                      )}
                     </td>
                     <td>{item.ContractNo || '-'}</td>
                     <td className="text-center fw-semibold">{item.Quantity}</td>
@@ -1689,6 +1847,7 @@ const ReportingShowSystem = () => {
             <thead className="table-light">
               <tr>
                 <th>{tr("Component")}</th>
+                <th>{tr("Parts")}</th>
                 <th>{tr("Size")}</th>
                 <th>{tr("Stages Done")}</th>
                 <th>{tr("Wood Issue Status")}</th>
@@ -1703,14 +1862,29 @@ const ReportingShowSystem = () => {
             <tbody>
               {filteredComponents.length > 0 ? filteredComponents.map(comp => {
                 const woodDone = comp.HasWoodIssueSheet ? !!comp.WoodIsIssued : !!comp.WoodIssueEndDate;
-                const machDone = !!comp.MachineEndDate;
-                const storeDone = !!comp.StorageEndDate;
+                const machDone = comp.HasParts ? (Number(comp.ItemOrderQty || 0) > 0 && Number(comp.MachEndedQty || 0) >= Number(comp.ItemOrderQty || 0)) : !!comp.MachineEndDate;
+                const storeDone = comp.HasParts ? (Number(comp.ItemOrderQty || 0) > 0 && Number(comp.StoreEndedQty || 0) >= Number(comp.ItemOrderQty || 0)) : !!comp.StorageEndDate;
                 const sandDone = !!comp.SandingEndDate;
                 const stagesDoneCount = [woodDone, machDone, storeDone, sandDone].filter(Boolean).length;
                 const stagePct = (stagesDoneCount * 100) / 4;
                 return (
                 <tr key={comp.Id}>
                   <td className="text-start fw-semibold">{comp.ComponentName}</td>
+                  <td className="text-start small">
+                    {Boolean(comp.HasParts) ? (
+                      <div>
+                        <div className="fw-semibold text-primary">
+                          {Number(comp.MachEndedQty || 0)}/{Number(comp.ItemOrderQty || 0)} {tr("machined")}
+                          {Number(comp.RemainingToCardQty || 0) > 0 && (
+                            <span className="text-danger ms-1">({Number(comp.RemainingToCardQty)} {tr("not carded")})</span>
+                          )}
+                        </div>
+                        {comp.PartsSummary && <div className="text-muted" style={{ fontSize: '11px' }}>{comp.PartsSummary}</div>}
+                      </div>
+                    ) : (
+                      <span className="text-muted">{tr("Full Qty")}</span>
+                    )}
+                  </td>
                   <td>{comp.Size}</td>
                   <td style={{ minWidth: '110px' }}>
                     <div className="small fw-bold" style={{ color: getProgressColor(stagePct) }}>{stagesDoneCount}{tr(" / 4 stages")}</div>
@@ -1730,9 +1904,21 @@ const ReportingShowSystem = () => {
                     )}
                   </td>
                   <td>
-                    <div className="d-flex align-items-center justify-content-center gap-1">
-                      <span className="small">{formatDisplayDate(comp.WoodIsIssued ? comp.WoodIssuedDate : (comp.WoodIssueEndDate || comp.WoodIssueStartDate))}</span>
-                      {comp.HasWoodIssueSheet && (
+                    {comp.HasWoodIssueSheet ? (
+                      <div className="d-flex align-items-center justify-content-center gap-1">
+                        <span className="small">{formatDisplayDate(comp.WoodIsIssued ? comp.WoodIssuedDate : (comp.WoodIssueEndDate || comp.WoodIssueStartDate))}</span>
+                        {(canEditWoodIssue || canEditAny) && (
+                          <Button
+                            color="primary"
+                            size="sm"
+                            outline
+                            style={{ padding: '1px 5px', fontSize: '10px' }}
+                            onClick={() => handleOpenWoodIssueSheet({ WoodIssueId: comp.WoodIssueId, F_ContainerMasterL: comp.F_ContainerMasterL, F_ItemMaster: comp.F_ItemMaster, ItemCode: selectedMachineItem?.ItemCode, ItemName: comp.ComponentName })}
+                            title={tr("Edit Wood Issue Qty & Date")}
+                          >
+                            <FaEdit />
+                          </Button>
+                        )}
                         <Button
                           color="success"
                           size="sm"
@@ -1743,20 +1929,78 @@ const ReportingShowSystem = () => {
                         >
                           <FaQrcode />
                         </Button>
-                      )}
-                    </div>
+                      </div>
+                    ) : canEditAny ? (
+                      <div className="d-flex flex-column gap-1" style={{ minWidth: '135px' }}>
+                        <div className="d-flex align-items-center gap-1">
+                          <Input type="date" bsSize="sm" value={comp.WoodIssueStartDate ? String(comp.WoodIssueStartDate).slice(0, 10) : ''} onChange={(e) => handleShowComponentStageDate(comp.Id, 'WoodIssueStartDate', e.target.value, false)} />
+                          {comp.WoodIssueStartDate && <Button color="light" size="sm" onClick={() => handleShowComponentStageDate(comp.Id, 'WoodIssueStartDate', '', false)}>×</Button>}
+                        </div>
+                        <div className="d-flex align-items-center gap-1">
+                          <Input type="date" bsSize="sm" value={comp.WoodIssueEndDate ? String(comp.WoodIssueEndDate).slice(0, 10) : ''} onChange={(e) => handleShowComponentStageDate(comp.Id, 'WoodIssueEndDate', e.target.value, false)} />
+                          {comp.WoodIssueEndDate && <Button color="light" size="sm" onClick={() => handleShowComponentStageDate(comp.Id, 'WoodIssueEndDate', '', false)}>×</Button>}
+                        </div>
+                      </div>
+                    ) : (
+                      <span className="small">{formatDisplayDate(comp.WoodIssueEndDate || comp.WoodIssueStartDate)}</span>
+                    )}
                   </td>
                   <td className="small">{formatDisplayDate(comp.MachineStartDate)}</td>
                   <td className="small">{formatDisplayDate(comp.MachineEndDate)}</td>
                   <td>
-                    <Button color="primary" size="sm" onClick={() => handleOpenSequence(comp)}>{tr("Sequence")}</Button>
+                    <div className="d-flex justify-content-center gap-1 flex-wrap">
+                      <Button color="primary" size="sm" onClick={() => handleOpenSequence(comp)}>{tr("Sequence")}</Button>
+                      {canEditAny && comp.F_ContainerMasterL && comp.F_ComponentMaster && (
+                        <Button
+                          color="info"
+                          size="sm"
+                          outline
+                          onClick={() => setJobCardEditorCtx({
+                            isOpen: true,
+                            jobCardId: 0,
+                            containerLId: comp.F_ContainerMasterL,
+                            componentId: comp.F_ComponentMaster,
+                            title: `${comp.ComponentName || 'Component'} — Job Card Scan Editor`
+                          })}
+                          title={tr("Edit Job Card quantities & machine scans")}
+                        >
+                          <FaEdit className="me-1" />{tr("Job Cards")}
+                        </Button>
+                      )}
+                    </div>
                   </td>
-                  <td className="small">{formatDisplayDate(comp.StorageStartDate)} → {formatDisplayDate(comp.StorageEndDate)}</td>
-                  <td className="small">{formatDisplayDate(comp.SandingStartDate)} → {formatDisplayDate(comp.SandingEndDate)}</td>
+                  <td className="small">
+                    {canEditAny ? (
+                      <div className="d-flex flex-column gap-1" style={{ minWidth: '135px' }}>
+                        <div className="d-flex align-items-center gap-1">
+                          <Input type="date" bsSize="sm" value={comp.StorageStartDate ? String(comp.StorageStartDate).slice(0, 10) : ''} onChange={(e) => handleShowComponentStageDate(comp.Id, 'StorageStartDate', e.target.value, false)} />
+                          {comp.StorageStartDate && <Button color="light" size="sm" onClick={() => handleShowComponentStageDate(comp.Id, 'StorageStartDate', '', false)}>×</Button>}
+                        </div>
+                        <div className="d-flex align-items-center gap-1">
+                          <Input type="date" bsSize="sm" value={comp.StorageEndDate ? String(comp.StorageEndDate).slice(0, 10) : ''} onChange={(e) => handleShowComponentStageDate(comp.Id, 'StorageEndDate', e.target.value, false)} />
+                          {comp.StorageEndDate && <Button color="light" size="sm" onClick={() => handleShowComponentStageDate(comp.Id, 'StorageEndDate', '', false)}>×</Button>}
+                        </div>
+                      </div>
+                    ) : `${formatDisplayDate(comp.StorageStartDate)} → ${formatDisplayDate(comp.StorageEndDate)}`}
+                  </td>
+                  <td className="small">
+                    {canEditAny ? (
+                      <div className="d-flex flex-column gap-1" style={{ minWidth: '175px' }}>
+                        <div className="d-flex align-items-center gap-1">
+                          <Input type="datetime-local" bsSize="sm" value={comp.SandingStartDate ? String(comp.SandingStartDate).slice(0, 16) : ''} onChange={(e) => handleShowComponentStageDate(comp.Id, 'SandingStartDate', e.target.value, true)} />
+                          {comp.SandingStartDate && <Button color="light" size="sm" onClick={() => handleShowComponentStageDate(comp.Id, 'SandingStartDate', '', true)}>×</Button>}
+                        </div>
+                        <div className="d-flex align-items-center gap-1">
+                          <Input type="datetime-local" bsSize="sm" value={comp.SandingEndDate ? String(comp.SandingEndDate).slice(0, 16) : ''} onChange={(e) => handleShowComponentStageDate(comp.Id, 'SandingEndDate', e.target.value, true)} />
+                          {comp.SandingEndDate && <Button color="light" size="sm" onClick={() => handleShowComponentStageDate(comp.Id, 'SandingEndDate', '', true)}>×</Button>}
+                        </div>
+                      </div>
+                    ) : `${formatDisplayDate(comp.SandingStartDate)} → ${formatDisplayDate(comp.SandingEndDate)}`}
+                  </td>
                 </tr>
                 );
               }) : (
-                <tr><td colSpan="10" className="text-center text-muted">{tr("No components found.")}</td></tr>
+                <tr><td colSpan="11" className="text-center text-muted">{tr("No components found.")}</td></tr>
               )}
             </tbody>
           </Table>
@@ -1769,7 +2013,7 @@ const ReportingShowSystem = () => {
       {/* Sequence Details Read-Only Modal */}
       <Modal isOpen={showSequenceModal} toggle={() => setShowSequenceModal(false)} size="lg" contentClassName={isDark ? 'rss-dark-modal' : 'rss-light-modal'}>
         <ModalHeader toggle={() => setShowSequenceModal(false)}>
-          <FaListOl className="me-2 text-primary" />{tr("\n          Machine Sequence (Read-Only) — ")}<strong>{selectedComponent?.ComponentName}</strong>
+          <FaListOl className="me-2 text-primary" />{tr("\n          Machine Sequence — ")}<strong>{selectedComponent?.ComponentName}</strong>
         </ModalHeader>
         <ModalBody>
           {sequenceSummary.total > 0 && (
@@ -1802,8 +2046,22 @@ const ReportingShowSystem = () => {
                 <tr key={m.Id}>
                   <td>{m.Series || m.Sequence || '-'}</td>
                   <td className="text-start fw-semibold">{m.MachineName}</td>
-                  <td className="small">{formatDisplayDate(m.StartDate)}</td>
-                  <td className="small">{formatDisplayDate(m.EndDate)}</td>
+                  <td className="small">
+                    {canEditAny ? (
+                      <div className="d-flex align-items-center gap-1">
+                        <Input type="datetime-local" bsSize="sm" value={m.StartDate ? String(m.StartDate).replace(' ', 'T').slice(0, 16) : ''} onChange={(e) => handleShowSequenceDate(m.Id, 'StartDate', e.target.value)} />
+                        {m.StartDate && <Button color="light" size="sm" title={tr("Clear Start Date")} onClick={() => handleShowSequenceDate(m.Id, 'StartDate', '')}>×</Button>}
+                      </div>
+                    ) : formatDisplayDate(m.StartDate)}
+                  </td>
+                  <td className="small">
+                    {canEditAny ? (
+                      <div className="d-flex align-items-center gap-1">
+                        <Input type="datetime-local" bsSize="sm" value={m.EndDate ? String(m.EndDate).replace(' ', 'T').slice(0, 16) : ''} onChange={(e) => handleShowSequenceDate(m.Id, 'EndDate', e.target.value)} />
+                        {m.EndDate && <Button color="light" size="sm" title={tr("Clear End Date")} onClick={() => handleShowSequenceDate(m.Id, 'EndDate', '')}>×</Button>}
+                      </div>
+                    ) : formatDisplayDate(m.EndDate)}
+                  </td>
                   <td>
                     <Badge color={m.EndDate ? 'success' : m.StartDate ? 'warning' : 'secondary'} pill>
                       {m.EndDate ? tr("Done") : m.StartDate ? 'Running' : 'Queued'}
@@ -1816,8 +2074,32 @@ const ReportingShowSystem = () => {
             </tbody>
           </Table>
         </ModalBody>
-        <ModalFooter>
-          <Button color="secondary" size="sm" onClick={() => setShowSequenceModal(false)}>{tr("Close")}</Button>
+        <ModalFooter className="d-flex justify-content-between align-items-center flex-wrap gap-2">
+          <div>
+            {canEditAny && selectedComponent?.F_ContainerMasterL && selectedComponent?.F_ComponentMaster && (
+              <Button
+                color="info"
+                size="sm"
+                onClick={() => setJobCardEditorCtx({
+                  isOpen: true,
+                  jobCardId: 0,
+                  containerLId: selectedComponent.F_ContainerMasterL,
+                  componentId: selectedComponent.F_ComponentMaster,
+                  title: `${selectedComponent.ComponentName || 'Component'} — Job Card Scan Editor`
+                })}
+              >
+                <FaEdit className="me-1" />{tr("Edit Job Card Scans")}
+              </Button>
+            )}
+          </div>
+          <div className="d-flex gap-2">
+            {canEditAny && selectedComponent?.Id && (
+              <Button color="danger" outline size="sm" onClick={handleClearAllShowSequence} disabled={isLoading}>
+                <FaTrash className="me-1" />{tr("Clear All Dates")}
+              </Button>
+            )}
+            <Button color="secondary" size="sm" onClick={() => setShowSequenceModal(false)}>{tr("Close")}</Button>
+          </div>
         </ModalFooter>
       </Modal>
 
@@ -1855,17 +2137,28 @@ const ReportingShowSystem = () => {
                     <th>{tr("Issue CFT")}</th>
                     <th>{tr("Excess CFT")}</th>
                     <th>{tr("Status / Issued Date")}</th>
+                    {(canEditWoodIssue || canEditAny) && <th>{tr("Action")}</th>}
                   </tr>
                 </thead>
                 <tbody>
-                  {(woodIssueDetail.components || []).map(comp => (
+                  {(woodIssueDetail.components || []).map(comp => {
+                    const wd = woodLineEdits[comp.Id] || {
+                      BatchQtyIssue: String(comp.BatchQtyIssue ?? comp.BatchQty ?? 0),
+                      IssuedDate: comp.IssuedDate ? String(comp.IssuedDate).replace(' ', 'T').substring(0, 16) : '',
+                      IsIssued: Boolean(comp.IsIssued)
+                    };
+                    return (
                     <tr key={comp.Id} className={comp.IsIssued ? 'table-success' : ''}>
                       <td>{comp.SNo}</td>
                       <td className="text-start fw-semibold">{comp.Description}</td>
                       <td>{comp.CategoryName || '-'}</td>
                       <td>{`${comp.L1 || 0} x ${comp.W1 || 0} x ${comp.T1 || 0}`}</td>
                       <td>{`${comp.L2 || 0} x ${comp.W2 || 0} x ${comp.T2 || 0}`}</td>
-                      <td>{comp.BatchQtyIssue || comp.BatchQty || 0}</td>
+                      <td>
+                        {(canEditWoodIssue || canEditAny) ? (
+                          <Input type="number" bsSize="sm" value={wd.BatchQtyIssue} onChange={(e) => setWoodLineEdits(p => ({ ...p, [comp.Id]: { ...wd, BatchQtyIssue: e.target.value } }))} style={{ width: '75px', margin: '0 auto' }} />
+                        ) : (comp.BatchQtyIssue || comp.BatchQty || 0)}
+                      </td>
                       <td>{Number(comp.FinalCFT || 0).toFixed(2)}</td>
                       <td>{Number(comp.IssueCFT || 0).toFixed(2)}</td>
                       <td className={Number(comp.ExcessIssueCFT || 0) > 0 ? 'text-danger fw-bold' : ''}>
@@ -1873,17 +2166,29 @@ const ReportingShowSystem = () => {
                         {comp.ExtraLogCount > 0 && <Badge color="danger" pill className="ms-1">{comp.ExtraLogCount}</Badge>}
                       </td>
                       <td>
-                        {comp.IsIssued ? (
-                          <div>
-                            <Badge color="success" pill>{tr("Issued")}</Badge>
-                            <div style={{ fontSize: '10px', color: '#4b5563' }}>{comp.IssuedDate ? formatDisplayDate(comp.IssuedDate) : ''}</div>
+                        {(canEditWoodIssue || canEditAny) ? (
+                          <div className="d-flex flex-column align-items-center gap-1">
+                            <Input type="datetime-local" bsSize="sm" value={wd.IssuedDate} onChange={(e) => setWoodLineEdits(p => ({ ...p, [comp.Id]: { ...wd, IssuedDate: e.target.value, IsIssued: Boolean(e.target.value) } }))} style={{ width: '165px' }} />
+                            <Badge color={wd.IsIssued ? 'success' : 'warning'} pill>{wd.IsIssued ? tr("Issued") : tr("Pending")}</Badge>
                           </div>
                         ) : (
-                          <Badge color="warning" pill>{tr("Pending")}</Badge>
+                          comp.IsIssued ? (
+                            <div>
+                              <Badge color="success" pill>{tr("Issued")}</Badge>
+                              <div style={{ fontSize: '10px', color: '#4b5563' }}>{comp.IssuedDate ? formatDisplayDate(comp.IssuedDate) : ''}</div>
+                            </div>
+                          ) : <Badge color="warning" pill>{tr("Pending")}</Badge>
                         )}
                       </td>
+                      {(canEditWoodIssue || canEditAny) && (
+                        <td>
+                          <Button color="primary" size="sm" onClick={() => handleShowWoodLineSave(comp)} title={tr("Save Qty & Date")}>
+                            <FaSave className="me-1" />{tr("Save")}
+                          </Button>
+                        </td>
+                      )}
                     </tr>
-                  ))}
+                  );})}
                 </tbody>
               </Table>
             </>
@@ -1899,6 +2204,77 @@ const ReportingShowSystem = () => {
           <Button color="secondary" size="sm" onClick={() => setShowWoodIssueModal(false)}>{tr("Close")}</Button>
         </ModalFooter>
       </Modal>
+
+      {/* Direct Department Batch Editor Modal inside ReportingShowSystem */}
+      <Modal isOpen={Boolean(editingShowItem)} toggle={() => setEditingShowItem(null)} size="md" contentClassName={isDark ? 'rss-dark-modal' : 'rss-light-modal'}>
+        <ModalHeader toggle={() => setEditingShowItem(null)}>
+          <FaEdit className="me-2 text-primary" />
+          {editingShowItem ? `${editingShowItem.ItemCode || ''} — ${selectedDepartment?.DepartmentName || ''}` : tr('Edit Entry')}
+        </ModalHeader>
+        <ModalBody>
+          {editingShowItem && (() => {
+            let showBatches = [];
+            try {
+              if (editingShowItem.OpenBatchesJson) showBatches = JSON.parse(editingShowItem.OpenBatchesJson);
+            } catch {
+              showBatches = [];
+            }
+            return (
+              <div>
+                <div className="small mb-2 text-muted">
+                  {editingShowItem.ItemName} • {tr('Target')}: <strong>{Number(editingShowItem.Quantity || 0)}</strong> {tr('pcs')}
+                </div>
+                <TransferBatchHistoryPanel
+                  batches={showBatches}
+                  departmentId={selectedDepartment?.DepartmentId}
+                  departmentName={selectedDepartment?.DepartmentName}
+                  containerMasterId={editingShowItem.F_ContainerMaster || selectedContainer?.ContainerMasterId || 0}
+                  containerMasterLId={editingShowItem.F_ContainerMasterL || editingShowItem.Id}
+                  orderQty={Number(editingShowItem.Quantity || 0)}
+                  canEdit={canEditAny}
+                  canDelete={canDeleteAny}
+                  allowOverrideDefault={true}
+                  showQuickAdd={true}
+                  baseRoot={baseRoot}
+                  authUserId={authUserId}
+                  getAuthHeaders={getAuthHeaders}
+                  onChanged={async () => {
+                    await activeRefreshRef.current?.();
+                    if (selectedContainer?.ContainerMasterId && selectedDepartment) {
+                      await loadDepartmentItems(selectedContainer.ContainerMasterId, selectedDepartment);
+                    }
+                    setEditingShowItem(null);
+                  }}
+                />
+              </div>
+            );
+          })()}
+        </ModalBody>
+        <ModalFooter>
+          <Button color="secondary" size="sm" onClick={() => setEditingShowItem(null)}>{tr("Close")}</Button>
+        </ModalFooter>
+      </Modal>
+
+      <JobCardLineEditorModal
+        isOpen={jobCardEditorCtx.isOpen}
+        toggle={() => setJobCardEditorCtx((prev) => ({ ...prev, isOpen: false }))}
+        jobCardId={jobCardEditorCtx.jobCardId}
+        containerLId={jobCardEditorCtx.containerLId}
+        componentId={jobCardEditorCtx.componentId}
+        title={jobCardEditorCtx.title}
+        canEdit={canEditAny}
+        onSaved={async () => {
+          if (selectedComponent?.Id) {
+            const list = await Fn_FillListData(dispatch, setListTarget(setSequenceRows), 'ComponentMachineData', `${API_URL_ByTransferMachine}/Id/${selectedComponent.Id}`);
+            if (Array.isArray(list)) setSequenceRows(list);
+          }
+          if (selectedMachineItem?.Id) {
+            const list2 = await Fn_FillListData(dispatch, setListTarget(setComponentRows), 'ComponentDetailsData', `${API_URL_ByTransferComponent}/Id/${selectedMachineItem.Id}`);
+            if (Array.isArray(list2)) setComponentRows(list2);
+          }
+          await activeRefreshRef.current?.();
+        }}
+      />
 
       {isLoading && (
         <div style={{

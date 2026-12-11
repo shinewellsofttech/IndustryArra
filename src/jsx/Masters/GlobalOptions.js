@@ -20,6 +20,8 @@ const GlobalOptions = () => {
   const [thresholdValue, setThresholdValue] = useState("");
   const [excludedIds, setExcludedIds] = useState("");
   const [enforcePrevDeptQty, setEnforcePrevDeptQty] = useState(true);
+  const [autoFinishPreceding, setAutoFinishPreceding] = useState(false);
+  const [allowUnrestrictedEdits, setAllowUnrestrictedEdits] = useState(true);
   
   const [actionLoading, setActionLoading] = useState(false);
   const [successMessage, setSuccessMessage] = useState(null);
@@ -86,6 +88,16 @@ const GlobalOptions = () => {
         const raw = String(handoverOpt.OptionValue ?? "1").trim().toLowerCase();
         setEnforcePrevDeptQty(!["0", "false", "off", "no"].includes(raw));
       }
+      const autoFinishOpt = options.find((o) => o.OptionKey === "AutoFinishPrecedingDepartments");
+      if (autoFinishOpt) {
+        const raw = String(autoFinishOpt.OptionValue ?? "0").trim().toLowerCase();
+        setAutoFinishPreceding(["1", "true", "on", "yes"].includes(raw));
+      }
+      const unresOpt = options.find((o) => o.OptionKey === "AllowUnrestrictedReportingEdits");
+      if (unresOpt) {
+        const raw = String(unresOpt.OptionValue ?? "1").trim().toLowerCase();
+        setAllowUnrestrictedEdits(["1", "true", "on", "yes"].includes(raw));
+      }
     }
   }, [options]);
 
@@ -139,6 +151,8 @@ const GlobalOptions = () => {
     try {
       await saveSingleOption("MachineDelayThresholdHours", thresholdValue, excludedIds);
       await saveSingleOption("EnforcePrevDeptHandoverQty", enforcePrevDeptQty ? "1" : "0");
+      await saveSingleOption("AutoFinishPrecedingDepartments", autoFinishPreceding ? "1" : "0");
+      await saveSingleOption("AllowUnrestrictedReportingEdits", allowUnrestrictedEdits ? "1" : "0");
       setSuccessMessage(tr("Global options updated successfully!"));
       fetchOptions();
     } catch (err) {
@@ -242,6 +256,39 @@ const GlobalOptions = () => {
 
             <Row className="mb-4">
               <Col md="12">
+                <Form.Group className="mb-2">
+                  <Form.Label className="fw-bold text-dark fs-14 d-flex align-items-center gap-2">
+                    <span>{tr("Auto-Finish Preceding Departments")}</span>
+                    <Badge bg={autoFinishPreceding ? "info" : "secondary"}>
+                      {autoFinishPreceding ? tr("ON (Auto-Cascade)") : tr("OFF (Manual)")}
+                    </Badge>
+                  </Form.Label>
+                  <div className="border rounded p-3 bg-light d-flex align-items-center justify-content-between">
+                    <div>
+                      <div className="fw-semibold text-dark" style={{ fontSize: "13px" }}>
+                        {autoFinishPreceding
+                          ? tr("Finishing work in a downstream stage automatically finishes all earlier stages before it")
+                          : tr("Each department must be completed individually")}
+                      </div>
+                      <Form.Text className="text-muted d-block mt-1">
+                        {tr("When ON, ending qty in any parent department (up to Dispatch) automatically closes preceding child departments, Wood Issue, Machining, and Closing Report Assembly Receiving. Previous department handover blocking is also bypassed while ON.")}
+                      </Form.Text>
+                    </div>
+                    <Form.Check
+                      type="switch"
+                      id="auto-finish-preceding-depts-switch"
+                      checked={autoFinishPreceding}
+                      onChange={(e) => setAutoFinishPreceding(e.target.checked)}
+                      className="ms-3 fs-4"
+                      aria-label={tr("Auto-Finish Preceding Departments")}
+                    />
+                  </div>
+                </Form.Group>
+              </Col>
+            </Row>
+
+            <Row className="mb-4">
+              <Col md="12">
                 <Form.Group>
                   <Form.Label className="fw-bold text-dark fs-14 d-block mb-1">{tr("\n                    Exclude Machines from Multiple Job Cards Check\n                  ")}</Form.Label>
                   <Form.Text className="text-muted d-block mb-3">{tr("\n                    Select which machines are allowed to run multiple job cards simultaneously. Programmatic validation will be bypassed for the selected machines.\n                  ")}</Form.Text>
@@ -291,6 +338,39 @@ const GlobalOptions = () => {
                     ) : (
                       <div className="text-center py-4 col-span-full text-muted">{tr("\n                        No machines found.\n                      ")}</div>
                     )}
+                  </div>
+                </Form.Group>
+              </Col>
+            </Row>
+
+            <Row className="mb-4">
+              <Col md="12">
+                <Form.Group className="mb-2">
+                  <Form.Label className="fw-bold text-dark fs-14 d-flex align-items-center gap-2">
+                    <span>{tr("Unrestricted Reporting Edits (Free Qty & Dates Override)")}</span>
+                    <Badge bg={allowUnrestrictedEdits ? "success" : "secondary"}>
+                      {allowUnrestrictedEdits ? tr("ON (Edit Anything)") : tr("OFF (Strict Validation)")}
+                    </Badge>
+                  </Form.Label>
+                  <div className="border rounded p-3 bg-light d-flex align-items-center justify-content-between">
+                    <div>
+                      <div className="fw-semibold text-dark" style={{ fontSize: "13px" }}>
+                        {allowUnrestrictedEdits
+                          ? tr("Authorized editors can modify any quantity or dates in Reporting without blocks")
+                          : tr("Edits validate Order Qty, upstream completed qty, and downstream limits unless overridden")}
+                      </div>
+                      <Form.Text className="text-muted d-block mt-1">
+                        {tr("Allows updating any reported qty (even above Order Qty), Start Date, End Date, or reopening completed entries cleanly.")}
+                      </Form.Text>
+                    </div>
+                    <Form.Check
+                      type="switch"
+                      id="allow-unrestricted-reporting-edits-switch"
+                      checked={allowUnrestrictedEdits}
+                      onChange={(e) => setAllowUnrestrictedEdits(e.target.checked)}
+                      className="ms-3 fs-4"
+                      aria-label={tr("Unrestricted Reporting Edits")}
+                    />
                   </div>
                 </Form.Group>
               </Col>

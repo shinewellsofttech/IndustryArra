@@ -45,5 +45,7 @@
   "MachineComponentMapReport": "MACHINE COMPONENT REPORT",
   "ClosingReport": "CLOSING REPORT",
   "TotalItemSummary": "ITEM SUMMARY",
-  "ReportBuilder": "⚡ REPORT BUILDER STUDIO"
+  "ReportBuilder": "⚡ REPORT BUILDER STUDIO",
+  "AssemblyIntake": "ASSEMBLY INTAKE",
+  "BreakJobCard": "BREAK JOB CARD"
 }

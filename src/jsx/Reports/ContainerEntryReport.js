@@ -511,7 +511,8 @@ function ContainerEntryReport() {
       deptName == 'Polish' ? 4 : 
       deptName == 'Fitting' ? 5 : 
       deptName == 'QC' ? 6 : 
-      deptName == 'Packaging' ? 7 : null
+      deptName == 'Packaging' ? 7 : 
+      String(deptName || '').toUpperCase() === 'DISPATCH' ? 15 : null
     );
 
     setSelectedDepartmentId(deptId);
@@ -636,7 +637,8 @@ function ContainerEntryReport() {
         selectedDepartmentName == 'Polish' ? 4 : 
         selectedDepartmentName == 'Fitting' ? 5 : 
         selectedDepartmentName == 'QC' ? 6 : 
-        selectedDepartmentName == 'Packaging' ? 7 : null
+        selectedDepartmentName == 'Packaging' ? 7 : 
+        String(selectedDepartmentName || '').toUpperCase() === 'DISPATCH' ? 15 : null
       );
 
       const vformData = new FormData();
@@ -1083,7 +1085,7 @@ function ContainerEntryReport() {
     const items = Array.isArray(gridData) ? gridData : [];
     const depts = activeDepartments && activeDepartments.length > 0
       ? activeDepartments.map((d) => d.Name)
-      : ["COMPONENTS", "ASSEMBLY", "SANDING", "POLISH", "FITTING", "QC", "PACKAGING"];
+      : ["COMPONENTS", "ASSEMBLY", "SANDING", "POLISH", "FITTING", "QC", "PACKAGING", "DISPATCH"];
 
     const doneArr = [];
     const runArr = [];

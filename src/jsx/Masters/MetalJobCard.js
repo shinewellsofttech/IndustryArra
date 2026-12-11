@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { Row, Col, Button } from "react-bootstrap";
 import { Fn_AddEditData, Fn_FillListData, Fn_GetReport } from "../../store/Functions";
 import { API_WEB_URLS } from "../../constants/constAPI";
+import axios from "axios";
 import { useDispatch } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import jsPDF from 'jspdf';
@@ -39,6 +40,28 @@ const [pdfProgress, setPdfProgress] = useState({ current: 0, total: 0 });
   const [selectedJobCardIds, setSelectedJobCardIds] = useState([]);
   const [drawingsData, setDrawingsData] = useState({});
   const [drawingsLoading, setDrawingsLoading] = useState({});
+
+const authUser = JSON.parse(localStorage.getItem("authUser") || "{}");
+const authUserId = authUser?.id || authUser?.UserId || 1;
+const authToken = localStorage.getItem("token") || authUser?.token || "";
+const baseRoot = (API_WEB_URLS.BASE || "").endsWith("/") ? API_WEB_URLS.BASE : `${API_WEB_URLS.BASE}/`;
+
+const isPartialCard = (jc) =>
+  Boolean(jc?.IsPartial) || Number(jc?.PartNo || 1) > 1 || (Number(jc?.ItemOrderQty || 0) > 0 && Number(jc?.OrderQty || 0) < Number(jc?.ItemOrderQty || 0));
+
+const handleDeleteUnstartedPart = async (jc) => {
+  if (!window.confirm(`Delete unstarted Part ${jc.PartNo || 1} (${jc.JobCardNo}, Qty ${jc.OrderQty})? Remaining qty will be freed.`)) return;
+  try {
+    const res = await axios.delete(
+      `${baseRoot}MultiJobCard/Part/${authUserId || 0}/token/${jc.ID}`,
+      { headers: authToken ? { Authorization: `Bearer ${authToken}` } : {} }
+    );
+    alert(res?.data?.message || tr("Part deleted successfully."));
+    await fetchData();
+  } catch (err) {
+    alert(err?.response?.data?.message || tr("Unable to delete part."));
+  }
+};
 
 useEffect(() => {
   fetchData();
@@ -545,7 +568,7 @@ const fetchData = async () => {
                   <td class="label" style="width: 25%">WOOD MACHINE CENTRE</td>
                   <td class="label" style="width: 15%">JOB CARD</td>
                   <td class="label" style="width: 10%">NO.</td>
-                  <td style="width: 50%">${jobCard.JobCardNo || 'N/A'}</td>
+                  <td style="width: 50%">${jobCard.JobCardNo || 'N/A'}${isPartialCard(jobCard) ? ` <span style="background:#dbeafe;color:#1e40af;padding:1px 5px;border-radius:3px;font-size:10px;">PART ${jobCard.PartNo || 1} · QTY ${jobCard.OrderQty}/${jobCard.ItemOrderQty || jobCard.OrderQty}</span>` : ''}</td>
                 </tr>
               </table>
 
@@ -559,7 +582,7 @@ const fetchData = async () => {
                 <tr class="info-row">
                   <td class="label">ITEM</td>
                   <td colspan="2">${jobCard.ItemName || 'N/A'}</td>
-                  <td class="label">ORDER QTY: ${jobCard.OrderQty || 'N/A'}</td>
+                  <td class="label">ORDER QTY: ${jobCard.OrderQty || 'N/A'}${isPartialCard(jobCard) && jobCard.ItemOrderQty ? ` (of ${jobCard.ItemOrderQty})` : ''}</td>
                 </tr>
                 <tr class="info-row">
                   <td class="label">BATCH CODE OF MATERIAL</td>
@@ -1009,6 +1032,21 @@ const fetchData = async () => {
               style={{ marginRight: '8px' }}
             />
             <span style={{ fontWeight: 600 }}>{tr("Select this Job Card")}</span>
+            {isPartialCard(jobCard) && (
+              <span className="badge bg-info text-dark ms-2">
+                PART {jobCard.PartNo || 1} · QTY {jobCard.OrderQty} / {jobCard.ItemOrderQty || jobCard.OrderQty}
+              </span>
+            )}
+            {isPartialCard(jobCard) && !jobCard.HasStartedMachines && (
+              <Button
+                variant="outline-danger"
+                size="sm"
+                className="ms-2 py-0 px-2"
+                onClick={() => handleDeleteUnstartedPart(jobCard)}
+              >
+                {tr("Delete Unstarted Part")}
+              </Button>
+            )}
           </div>
           {/* Header Row - AARA DESIGN */}
           <Row className="g-0 align-items-center">
@@ -1065,7 +1103,7 @@ const fetchData = async () => {
               borderBottom: "1px solid #000000",
               padding: "10px",
               textAlign: "center"
-            }}>{jobCard.JobCardNo}</Col>
+            }}>{jobCard.JobCardNo}{isPartialCard(jobCard) ? ` (PART ${jobCard.PartNo || 1} · QTY ${jobCard.OrderQty}/${jobCard.ItemOrderQty || jobCard.OrderQty})` : ""}</Col>
           </Row>
 
           {/* Container No Row */}
@@ -1125,7 +1163,7 @@ const fetchData = async () => {
               padding: "10px",
               textAlign: "center"
             }}>
-              {jobCard.OrderQty}
+              {jobCard.OrderQty}{isPartialCard(jobCard) && jobCard.ItemOrderQty ? ` (of ${jobCard.ItemOrderQty})` : ""}
             </Col>
           </Row>
 

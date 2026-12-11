@@ -159,7 +159,7 @@ const getStageOut = (stageIn, days) => {
     return addWorkDays(validIn, d - 1);
 };
 
-// 13 Active Production Stages (including new Component Store, Metal & Upholstery)
+// 14 Active Production Stages (including Component Store, Metal, Upholstery & Dispatch)
 const STAGE_ORDER = [
     { key: 'WoodIssue', inKey: 'WoodIssueIn', outKey: 'WoodIssueOut', daysKey: 'WoodIssueDays', label: 'Wood Issue', isSerial: true },
     { key: 'PreCutting', inKey: 'PreCuttingIn', outKey: 'PreCuttingOut', daysKey: 'PreCuttingDays', label: 'Pre Cutting', isSerial: true },
@@ -174,14 +174,15 @@ const STAGE_ORDER = [
     { key: 'Qc', inKey: 'QcIn', outKey: 'QcOut', daysKey: 'QcDays', label: 'QC', isSerial: true },
     { key: 'FinalQc', inKey: 'FinalQcIn', outKey: 'FinalQcOut', daysKey: 'FinalQcDays', label: 'Final QC', isSerial: true },
     { key: 'Packing', inKey: 'PackingIn', outKey: 'PackingOut', daysKey: 'PackingDays', label: 'Packing', isSerial: true },
+    { key: 'Dispatch', inKey: 'DispatchIn', outKey: 'DispatchOut', daysKey: 'DispatchDays', label: 'Dispatch', isSerial: true },
 ];
 
-// 41 Editable columns specification for desktop keyboard navigation (Arrow keys, Tab, Enter, Ctrl+D)
+// 44 Editable columns specification for desktop keyboard navigation (Arrow keys, Tab, Enter, Ctrl+D)
 const EDITABLE_COLS = [
     // Col 0: Target Date
     { key: 'InspectionDate', label: 'Insp Date', isDate: true, width: '115px' },
 
-    // Cols 1 to 14: Department Days (14 columns)
+    // Cols 1 to 15: Department Days (15 columns)
     { key: 'WoodIssueDays', label: 'Wood Days', isDay: true, width: '54px' },
     { key: 'PreCuttingDays', label: 'PreCut Days', isDay: true, width: '54px' },
     { key: 'OutSourceDays', label: 'OutSrc Days', isDay: true, isInfo: true, width: '54px' },
@@ -196,8 +197,9 @@ const EDITABLE_COLS = [
     { key: 'QcDays', label: 'QC Days', isDay: true, width: '54px' },
     { key: 'FinalQcDays', label: 'FinalQC Days', isDay: true, width: '64px' },
     { key: 'PackingDays', label: 'Pack Days', isDay: true, width: '54px' },
+    { key: 'DispatchDays', label: 'Dispatch Days', isDay: true, width: '62px' },
 
-    // Cols 15 to 40: Department Dates (13 stages IN & OUT = 26 columns)
+    // Cols 16 to 43: Department Dates (14 stages IN & OUT = 28 columns)
     { key: 'WoodIssueIn', label: 'Wood IN', isDate: true, width: '115px' },
     { key: 'WoodIssueOut', label: 'Wood OUT', isDate: true, width: '115px' },
     { key: 'PreCuttingIn', label: 'PreCut IN', isDate: true, width: '115px' },
@@ -224,6 +226,8 @@ const EDITABLE_COLS = [
     { key: 'FinalQcOut', label: 'FinalQC OUT', isDate: true, width: '115px' },
     { key: 'PackingIn', label: 'Pack IN', isDate: true, width: '115px' },
     { key: 'PackingOut', label: 'Pack OUT', isDate: true, width: '115px' },
+    { key: 'DispatchIn', label: 'Dispatch IN', isDate: true, width: '115px' },
+    { key: 'DispatchOut', label: 'Dispatch OUT', isDate: true, width: '115px' },
 ];
 
 // Helper to reliably retrieve JWT auth token and User ID from authUser/userDetails/localStorage
@@ -385,6 +389,7 @@ export const ProductionPlanningModal = ({
                     QcDays: getVal(saved, 'QcDays', 0),
                     FinalQcDays: getVal(saved, 'FinalQcDays', 0),
                     PackingDays: getVal(saved, 'PackingDays', 0),
+                    DispatchDays: getVal(saved, 'DispatchDays', 0),
                     WoodIssueIn: toStandardDateStr(getVal(saved, 'WoodIssueIn', null)),
                     WoodIssueOut: toStandardDateStr(getVal(saved, 'WoodIssueOut', null)),
                     PreCuttingIn: toStandardDateStr(getVal(saved, 'PreCuttingIn', null)),
@@ -411,6 +416,8 @@ export const ProductionPlanningModal = ({
                     FinalQcOut: toStandardDateStr(getVal(saved, 'FinalQcOut', null)),
                     PackingIn: toStandardDateStr(getVal(saved, 'PackingIn', null)),
                     PackingOut: toStandardDateStr(getVal(saved, 'PackingOut', null)),
+                    DispatchIn: toStandardDateStr(getVal(saved, 'DispatchIn', null)),
+                    DispatchOut: toStandardDateStr(getVal(saved, 'DispatchOut', null)),
                     IsManualWoodIssueIn: false,
                 };
 
@@ -454,10 +461,11 @@ export const ProductionPlanningModal = ({
         const qcDays = parseDays(item.QcDays);
         const finalQcDays = parseDays(item.FinalQcDays);
         const packDays = parseDays(item.PackingDays);
+        const dispatchDays = parseDays(item.DispatchDays);
 
         // Serial production lead days (strictly excludes OutSourceDays and parallel Metal/Upholstery):
         const serialProductionDays = woodDays + preCutDays + machDays + compStoreDays + assemDays + sandDays + 
-                                     polishDays + fitDays + qcDays + finalQcDays + packDays;
+                                     polishDays + fitDays + qcDays + finalQcDays + packDays + dispatchDays;
 
         // Total Lead Days displayed in the Total column before dates (includes OutSourceDays as requested):
         const totalLeadDays = serialProductionDays + outSourceDays;
@@ -476,6 +484,7 @@ export const ProductionPlanningModal = ({
         let qcIn = null, qcOut = null;
         let finalQcIn = null, finalQcOut = null;
         let packIn = null, packOut = null;
+        let dispatchIn = null, dispatchOut = null;
         let metalIn = null, metalOut = null;
         let upholsteryIn = null, upholsteryOut = null;
 
@@ -531,11 +540,15 @@ export const ProductionPlanningModal = ({
 
             packIn = packDays > 0 ? addWorkDays(finalQcOut, 1) : finalQcOut;
             packOut = getStageOut(packIn, packDays);
+
+            dispatchIn = dispatchDays > 0 ? addWorkDays(packOut, 1) : packOut;
+            dispatchOut = getStageOut(dispatchIn, dispatchDays);
         }
 
         let daysWithBuffer = 0;
-        if (packOut && woodIssueIn) {
-            daysWithBuffer = getWorkDaysCount(packOut, woodIssueIn);
+        const finalEndOut = dispatchOut || packOut;
+        if (finalEndOut && woodIssueIn) {
+            daysWithBuffer = getWorkDaysCount(finalEndOut, woodIssueIn);
         }
 
         const isFinalQcDelayed = (inspectionDate && finalQcOut) ? (finalQcOut > inspectionDate) : false;
@@ -565,6 +578,7 @@ export const ProductionPlanningModal = ({
             QcDays: item.QcDays === '' ? '' : qcDays,
             FinalQcDays: item.FinalQcDays === '' ? '' : finalQcDays,
             PackingDays: item.PackingDays === '' ? '' : packDays,
+            DispatchDays: item.DispatchDays === '' ? '' : dispatchDays,
             TotalLeadDays: totalLeadDays,
             DaysWithBuffer: daysWithBuffer,
             IsFinalQcDelayed: isFinalQcDelayed,
@@ -600,6 +614,8 @@ export const ProductionPlanningModal = ({
             FinalQcOut: finalQcOut,
             PackingIn: packIn,
             PackingOut: packOut,
+            DispatchIn: dispatchIn,
+            DispatchOut: dispatchOut,
         };
     };
 
@@ -807,13 +823,15 @@ export const ProductionPlanningModal = ({
                     (parseInt(updated.FittingDays, 10) || 0) +
                     (parseInt(updated.QcDays, 10) || 0) +
                     (parseInt(updated.FinalQcDays, 10) || 0) +
-                    (parseInt(updated.PackingDays, 10) || 0);
+                    (parseInt(updated.PackingDays, 10) || 0) +
+                    (parseInt(updated.DispatchDays, 10) || 0);
 
                 const outSourceDays = parseInt(updated.OutSourceDays, 10) || 0;
                 updated.TotalLeadDays = prodTotal + outSourceDays;
 
-                if (updated.PackingOut && updated.WoodIssueIn) {
-                    updated.DaysWithBuffer = getWorkDaysCount(updated.PackingOut, updated.WoodIssueIn);
+                const finalEndOut = updated.DispatchOut || updated.PackingOut;
+                if (finalEndOut && updated.WoodIssueIn) {
+                    updated.DaysWithBuffer = getWorkDaysCount(finalEndOut, updated.WoodIssueIn);
                 }
 
                 return enrichProblemStatus(updated);
@@ -938,6 +956,7 @@ export const ProductionPlanningModal = ({
             QcDays: row1.QcDays,
             FinalQcDays: row1.FinalQcDays,
             PackingDays: row1.PackingDays,
+            DispatchDays: row1.DispatchDays,
         }));
 
         setPlanItems(updated);
@@ -963,7 +982,7 @@ export const ProductionPlanningModal = ({
         return Math.round((utc - excelEpoch) / 86400000);
     };
 
-    // Download Pre-filled Template (.xlsx) matching the 47-column standard with live dynamic micro-programming formulas
+    // Download Pre-filled Template (.xlsx) matching the 50-column standard with live dynamic micro-programming formulas
     const handleDownloadTemplate = () => {
         if (!planItems || planItems.length === 0) {
             toast.warn('No items to export.');
@@ -973,7 +992,7 @@ export const ProductionPlanningModal = ({
         const row1 = [
             'CONT \nNO.', 'ITEM NO.', 'CONTRACT NO.', 'ITEM DESCRIPTION', 'ITEM \n QTY', 'INSPECTION DATE',
             'WOOD ISSUE', 'PRE CUTTING', 'OUT SOURCE JOB', 'MACHINING', 'COMPONENT\nSTORE', 'ASSEMBLY',
-            'METAL', 'UPHOLSTERY', 'SANDING', 'POLISH', 'FITTING', 'QC', 'FINAL QC', 'PACKING',
+            'METAL', 'UPHOLSTERY', 'SANDING', 'POLISH', 'FITTING', 'QC', 'FINAL QC', 'PACKING', 'DISPATCH',
             'TOTAL DAYS',
             'WOOD ISSUE DATE', 'WOOD ISSUE',
             'PRE CUTTING', 'PRE CUTTING',
@@ -987,14 +1006,16 @@ export const ProductionPlanningModal = ({
             'FITTING', 'FITTING',
             'QC', 'QC',
             'FINAL QC', 'FINAL QC',
-            'PACKING', 'PACKING'
+            'PACKING', 'PACKING',
+            'DISPATCH', 'DISPATCH'
         ];
 
         const row2 = [
             '', '', '', '', '', '',
             '', '', '', '', '', '',
-            '', '', '', '', '', '', '', '',
+            '', '', '', '', '', '', '', '', '',
             '',
+            'IN', 'OUT',
             'IN', 'OUT',
             'IN', 'OUT',
             'IN', 'OUT',
@@ -1045,11 +1066,12 @@ export const ProductionPlanningModal = ({
             ws['R' + r] = { t: 'n', v: parseInt(item.QcDays, 10) || 0 };
             ws['S' + r] = { t: 'n', v: parseInt(item.FinalQcDays, 10) || 0 };
             ws['T' + r] = { t: 'n', v: parseInt(item.PackingDays, 10) || 0 };
+            ws['U' + r] = { t: 'n', v: parseInt(item.DispatchDays, 10) || 0 };
 
-            // Col U: Total Lead Days Formula (serial production + OutSourceDays; Metal & Upholstery parallel excluded)
-            ws['U' + r] = { 
+            // Col V: Total Lead Days Formula (serial production + OutSourceDays; Metal & Upholstery parallel excluded)
+            ws['V' + r] = { 
                 t: 'n', 
-                f: `G${r}+H${r}+I${r}+J${r}+K${r}+L${r}+O${r}+P${r}+Q${r}+R${r}+S${r}+T${r}`, 
+                f: `G${r}+H${r}+I${r}+J${r}+K${r}+L${r}+O${r}+P${r}+Q${r}+R${r}+S${r}+T${r}+U${r}`, 
                 v: item.TotalLeadDays || 0 
             };
 
@@ -1064,98 +1086,47 @@ export const ProductionPlanningModal = ({
                 };
             };
 
-            // Col V: Wood Issue IN = WORKDAY.INTL(F{r}, -U{r}, 11) (skips Sunday backwards from target inspection date)
-            addDateCell('V', `WORKDAY.INTL(F${r}, -U${r}, 11)`, item.WoodIssueIn);
-
-            // Col W: Wood Issue OUT = IF(G{r}<=1, V{r}, WORKDAY.INTL(V{r}, G${r}-1, 11))
-            addDateCell('W', `IF(G${r}<=1, V${r}, WORKDAY.INTL(V${r}, G${r}-1, 11))`, item.WoodIssueOut);
-
-            // Col X: Pre Cutting IN = IF(H{r}>0, WORKDAY.INTL(W{r}, 1, 11), W{r})
-            addDateCell('X', `IF(H${r}>0, WORKDAY.INTL(W${r}, 1, 11), W${r})`, item.PreCuttingIn);
-
-            // Col Y: Pre Cutting OUT = IF(H{r}<=1, X{r}, WORKDAY.INTL(X${r}, H${r}-1, 11))
-            addDateCell('Y', `IF(H${r}<=1, X${r}, WORKDAY.INTL(X${r}, H${r}-1, 11))`, item.PreCuttingOut);
-
-            // Col Z: Machining IN = IF(J{r}>0, WORKDAY.INTL(Y{r}, IF(I{r}>0, I{r}, 1), 11), Y{r})
-            addDateCell('Z', `IF(J${r}>0, WORKDAY.INTL(Y${r}, IF(I${r}>0, I${r}, 1), 11), Y${r})`, item.MachiningIn);
-
-            // Col AA: Machining OUT = IF(J{r}<=1, Z{r}, WORKDAY.INTL(Z${r}, J${r}-1, 11))
-            addDateCell('AA', `IF(J${r}<=1, Z${r}, WORKDAY.INTL(Z${r}, J${r}-1, 11))`, item.MachiningOut);
-
-            // Col AB: Component Store IN = IF(K{r}>0, WORKDAY.INTL(AA{r}, 1, 11), AA{r})
-            addDateCell('AB', `IF(K${r}>0, WORKDAY.INTL(AA${r}, 1, 11), AA${r})`, item.ComponentStoreIn);
-
-            // Col AC: Component Store OUT = IF(K{r}<=1, AB${r}, WORKDAY.INTL(AB${r}, K${r}-1, 11))
-            addDateCell('AC', `IF(K${r}<=1, AB${r}, WORKDAY.INTL(AB${r}, K${r}-1, 11))`, item.ComponentStoreOut);
-
-            // Col AD: Assembly IN = IF(L{r}>0, WORKDAY.INTL(AC{r}, 1, 11), AC{r})
-            addDateCell('AD', `IF(L${r}>0, WORKDAY.INTL(AC${r}, 1, 11), AC${r})`, item.AssemblyIn);
-
-            // Col AE: Assembly OUT = IF(L{r}<=1, AD${r}, WORKDAY.INTL(AD${r}, L${r}-1, 11))
-            addDateCell('AE', `IF(L${r}<=1, AD${r}, WORKDAY.INTL(AD${r}, L${r}-1, 11))`, item.AssemblyOut);
-
-            // Parallel Stage 1: Metal start date = Machine start date
-            // Col AF: Metal IN = Z{r} (Machining IN)
-            addDateCell('AF', `Z${r}`, item.MetalIn);
-
-            // Col AG: Metal OUT = IF(M{r}<=1, AF${r}, WORKDAY.INTL(AF${r}, M${r}-1, 11))
-            addDateCell('AG', `IF(M${r}<=1, AF${r}, WORKDAY.INTL(AF${r}, M${r}-1, 11))`, item.MetalOut);
-
-            // Parallel Stage 2: Upholstery start date = Assembly start date
-            // Col AH: Upholstery IN = AD{r} (Assembly IN)
-            addDateCell('AH', `AD${r}`, item.UpholsteryIn);
-
-            // Col AI: Upholstery OUT = IF(N{r}<=1, AH${r}, WORKDAY.INTL(AH${r}, N${r}-1, 11))
-            addDateCell('AI', `IF(N${r}<=1, AH${r}, WORKDAY.INTL(AH${r}, N${r}-1, 11))`, item.UpholsteryOut);
-
-            // Col AJ: Sanding IN = IF(O{r}>0, WORKDAY.INTL(AE{r}, 1, 11), AE{r})
-            addDateCell('AJ', `IF(O${r}>0, WORKDAY.INTL(AE${r}, 1, 11), AE${r})`, item.SandingIn);
-
-            // Col AK: Sanding OUT = IF(O{r}<=1, AJ${r}, WORKDAY.INTL(AJ${r}, O${r}-1, 11))
-            addDateCell('AK', `IF(O${r}<=1, AJ${r}, WORKDAY.INTL(AJ${r}, O${r}-1, 11))`, item.SandingOut);
-
-            // Col AL: Polish IN = IF(P{r}>0, WORKDAY.INTL(AK{r}, 1, 11), AK${r})
-            addDateCell('AL', `IF(P${r}>0, WORKDAY.INTL(AK${r}, 1, 11), AK${r})`, item.PolishIn);
-
-            // Col AM: Polish OUT = IF(P{r}<=1, AL${r}, WORKDAY.INTL(AL${r}, P${r}-1, 11))
-            addDateCell('AM', `IF(P${r}<=1, AL${r}, WORKDAY.INTL(AL${r}, P${r}-1, 11))`, item.PolishOut);
-
-            // Col AN: Fitting IN = IF(Q{r}>0, WORKDAY.INTL(AM{r}, 1, 11), AM{r})
-            addDateCell('AN', `IF(Q${r}>0, WORKDAY.INTL(AM${r}, 1, 11), AM${r})`, item.FittingIn);
-
-            // Col AO: Fitting OUT = IF(Q{r}<=1, AN${r}, WORKDAY.INTL(AN${r}, Q${r}-1, 11))
-            addDateCell('AO', `IF(Q${r}<=1, AN${r}, WORKDAY.INTL(AN${r}, Q${r}-1, 11))`, item.FittingOut);
-
-            // Col AP: QC IN = IF(R{r}>0, WORKDAY.INTL(AO{r}, 1, 11), AO{r})
-            addDateCell('AP', `IF(R${r}>0, WORKDAY.INTL(AO${r}, 1, 11), AO${r})`, item.QcIn);
-
-            // Col AQ: QC OUT = IF(R{r}<=1, AP{r}, WORKDAY.INTL(AP${r}, R{r}-1, 11))
-            addDateCell('AQ', `IF(R${r}<=1, AP${r}, WORKDAY.INTL(AP${r}, R${r}-1, 11))`, item.QcOut);
-
-            // Col AR: Final QC IN = IF(S{r}>0, WORKDAY.INTL(AQ{r}, 1, 11), AQ{r})
-            addDateCell('AR', `IF(S${r}>0, WORKDAY.INTL(AQ${r}, 1, 11), AQ${r})`, item.FinalQcIn);
-
-            // Col AS: Final QC OUT = IF(S{r}<=1, AR{r}, WORKDAY.INTL(AR${r}, S{r}-1, 11))
-            addDateCell('AS', `IF(S${r}<=1, AR${r}, WORKDAY.INTL(AR${r}, S${r}-1, 11))`, item.FinalQcOut);
-
-            // Col AT: Packing IN = IF(T{r}>0, WORKDAY.INTL(AS{r}, 1, 11), AS{r})
-            addDateCell('AT', `IF(T${r}>0, WORKDAY.INTL(AS${r}, 1, 11), AS${r})`, item.PackingIn);
-
-            // Col AU: Packing OUT = IF(T{r}<=1, AT${r}, WORKDAY.INTL(AT${r}, T${r}-1, 11))
-            addDateCell('AU', `IF(T${r}<=1, AT${r}, WORKDAY.INTL(AT${r}, T${r}-1, 11))`, item.PackingOut);
+            addDateCell('W', `WORKDAY.INTL(F${r}, -V${r}, 11)`, item.WoodIssueIn);
+            addDateCell('X', `IF(G${r}<=1, W${r}, WORKDAY.INTL(W${r}, G${r}-1, 11))`, item.WoodIssueOut);
+            addDateCell('Y', `IF(H${r}>0, WORKDAY.INTL(X${r}, 1, 11), X${r})`, item.PreCuttingIn);
+            addDateCell('Z', `IF(H${r}<=1, Y${r}, WORKDAY.INTL(Y${r}, H${r}-1, 11))`, item.PreCuttingOut);
+            addDateCell('AA', `IF(J${r}>0, WORKDAY.INTL(Z${r}, IF(I${r}>0, I${r}, 1), 11), Z${r})`, item.MachiningIn);
+            addDateCell('AB', `IF(J${r}<=1, AA${r}, WORKDAY.INTL(AA${r}, J${r}-1, 11))`, item.MachiningOut);
+            addDateCell('AC', `IF(K${r}>0, WORKDAY.INTL(AB${r}, 1, 11), AB${r})`, item.ComponentStoreIn);
+            addDateCell('AD', `IF(K${r}<=1, AC${r}, WORKDAY.INTL(AC${r}, K${r}-1, 11))`, item.ComponentStoreOut);
+            addDateCell('AE', `IF(L${r}>0, WORKDAY.INTL(AD${r}, 1, 11), AD${r})`, item.AssemblyIn);
+            addDateCell('AF', `IF(L${r}<=1, AE${r}, WORKDAY.INTL(AE${r}, L${r}-1, 11))`, item.AssemblyOut);
+            addDateCell('AG', `AA${r}`, item.MetalIn);
+            addDateCell('AH', `IF(M${r}<=1, AG${r}, WORKDAY.INTL(AG${r}, M${r}-1, 11))`, item.MetalOut);
+            addDateCell('AI', `AE${r}`, item.UpholsteryIn);
+            addDateCell('AJ', `IF(N${r}<=1, AI${r}, WORKDAY.INTL(AI${r}, N${r}-1, 11))`, item.UpholsteryOut);
+            addDateCell('AK', `IF(O${r}>0, WORKDAY.INTL(AF${r}, 1, 11), AF${r})`, item.SandingIn);
+            addDateCell('AL', `IF(O${r}<=1, AK${r}, WORKDAY.INTL(AK${r}, O${r}-1, 11))`, item.SandingOut);
+            addDateCell('AM', `IF(P${r}>0, WORKDAY.INTL(AL${r}, 1, 11), AL${r})`, item.PolishIn);
+            addDateCell('AN', `IF(P${r}<=1, AM${r}, WORKDAY.INTL(AM${r}, P${r}-1, 11))`, item.PolishOut);
+            addDateCell('AO', `IF(Q${r}>0, WORKDAY.INTL(AN${r}, 1, 11), AN${r})`, item.FittingIn);
+            addDateCell('AP', `IF(Q${r}<=1, AO${r}, WORKDAY.INTL(AO${r}, Q${r}-1, 11))`, item.FittingOut);
+            addDateCell('AQ', `IF(R${r}>0, WORKDAY.INTL(AP${r}, 1, 11), AP${r})`, item.QcIn);
+            addDateCell('AR', `IF(R${r}<=1, AQ${r}, WORKDAY.INTL(AQ${r}, R${r}-1, 11))`, item.QcOut);
+            addDateCell('AS', `IF(S${r}>0, WORKDAY.INTL(AR${r}, 1, 11), AR${r})`, item.FinalQcIn);
+            addDateCell('AT', `IF(S${r}<=1, AS${r}, WORKDAY.INTL(AS${r}, S${r}-1, 11))`, item.FinalQcOut);
+            addDateCell('AU', `IF(T${r}>0, WORKDAY.INTL(AT${r}, 1, 11), AT${r})`, item.PackingIn);
+            addDateCell('AV', `IF(T${r}<=1, AU${r}, WORKDAY.INTL(AU${r}, T${r}-1, 11))`, item.PackingOut);
+            addDateCell('AW', `IF(U${r}>0, WORKDAY.INTL(AV${r}, 1, 11), AV${r})`, item.DispatchIn);
+            addDateCell('AX', `IF(U${r}<=1, AW${r}, WORKDAY.INTL(AW${r}, U${r}-1, 11))`, item.DispatchOut);
         });
 
-        ws['!ref'] = `A1:AU${planItems.length + 2}`;
+        ws['!ref'] = `A1:AX${planItems.length + 2}`;
         ws['!cols'] = [
             { wch: 14 }, { wch: 12 }, { wch: 15 }, { wch: 35 }, { wch: 10 }, { wch: 14 },
             { wch: 10 }, { wch: 10 }, { wch: 12 }, { wch: 10 }, { wch: 12 }, { wch: 10 },
-            { wch: 10 }, { wch: 12 }, { wch: 10 }, { wch: 10 }, { wch: 10 }, { wch: 10 }, { wch: 12 }, { wch: 10 },
+            { wch: 10 }, { wch: 12 }, { wch: 10 }, { wch: 10 }, { wch: 10 }, { wch: 10 }, { wch: 12 }, { wch: 10 }, { wch: 10 },
             { wch: 11 },
             { wch: 12 }, { wch: 12 }, { wch: 12 }, { wch: 12 }, { wch: 12 }, { wch: 12 },
             { wch: 12 }, { wch: 12 }, { wch: 12 }, { wch: 12 }, { wch: 12 }, { wch: 12 },
             { wch: 12 }, { wch: 12 }, { wch: 12 }, { wch: 12 }, { wch: 12 }, { wch: 12 },
             { wch: 12 }, { wch: 12 }, { wch: 12 }, { wch: 12 }, { wch: 12 }, { wch: 12 },
-            { wch: 12 }, { wch: 12 }
+            { wch: 12 }, { wch: 12 }, { wch: 12 }, { wch: 12 }
         ];
 
         const wbOut = XLSX.utils.book_new();
@@ -1259,12 +1230,13 @@ export const ProductionPlanningModal = ({
                 const colQcDays = findDayColSequential(/^qc/i, 17);
                 const colFinalQcDays = findDayColSequential(/final\s*qc/i, 18);
                 const colPackDays = findDayColSequential(/pack/i, 19);
+                const colDispatchDays = findDayColSequential(/dispatch/i, 20);
 
-                const colWoodIn = findDateCol(/wood/i, false, 21);
-                const colMetalIn = findDateCol(/metal/i, false, 31);
-                const colMetalOut = findDateCol(/metal/i, true, 32);
-                const colUphIn = findDateCol(/uphol/i, false, 33);
-                const colUphOut = findDateCol(/uphol/i, true, 34);
+                const colWoodIn = findDateCol(/wood/i, false, 22);
+                const colMetalIn = findDateCol(/metal/i, false, 32);
+                const colMetalOut = findDateCol(/metal/i, true, 33);
+                const colUphIn = findDateCol(/uphol/i, false, 34);
+                const colUphOut = findDateCol(/uphol/i, true, 35);
 
                 const cleanVal = (v) => String(v || '').replace(/[\r\n\t]+/g, ' ').trim();
                 const parseExcelDay = (val, currentVal) => {
@@ -1331,6 +1303,7 @@ export const ProductionPlanningModal = ({
                         const qcDays = parseExcelDay(colQcDays >= 0 ? matchedRow[colQcDays] : null, item.QcDays);
                         const finalQcDays = parseExcelDay(colFinalQcDays >= 0 ? matchedRow[colFinalQcDays] : null, item.FinalQcDays);
                         const packDays = parseExcelDay(colPackDays >= 0 ? matchedRow[colPackDays] : null, item.PackingDays);
+                        const dispatchDays = parseExcelDay(colDispatchDays >= 0 ? matchedRow[colDispatchDays] : null, item.DispatchDays);
 
                         const woodIn = parseExcelDate(colWoodIn >= 0 ? matchedRow[colWoodIn] : null, item.WoodIssueIn);
                         const metalIn = parseExcelDate(colMetalIn >= 0 ? matchedRow[colMetalIn] : null, item.MetalIn);
@@ -1355,6 +1328,7 @@ export const ProductionPlanningModal = ({
                             QcDays: qcDays,
                             FinalQcDays: finalQcDays,
                             PackingDays: packDays,
+                            DispatchDays: dispatchDays,
                             WoodIssueIn: woodIn,
                             IsManualWoodIssueIn: false,
                             MetalIn: metalIn,
@@ -1457,13 +1431,15 @@ export const ProductionPlanningModal = ({
                 const qc = getEffectiveDays(item.QcIn, item.QcOut, item.QcDays);
                 const finalQc = getEffectiveDays(item.FinalQcIn, item.FinalQcOut, item.FinalQcDays);
                 const pack = getEffectiveDays(item.PackingIn, item.PackingOut, item.PackingDays);
+                const dispatch = getEffectiveDays(item.DispatchIn, item.DispatchOut, item.DispatchDays);
 
                 // TOTAL LEAD DAYS INCLUDES OutSourceDays as requested, dates unaffected
-                const totalLead = wood + preCut + outSource + mach + compStore + assem + sand + polish + fit + qc + finalQc + pack;
+                const totalLead = wood + preCut + outSource + mach + compStore + assem + sand + polish + fit + qc + finalQc + pack + dispatch;
 
                 let daysWithBuffer = 0;
-                if (item.PackingOut && item.WoodIssueIn) {
-                    daysWithBuffer = getWorkDaysCount(item.PackingOut, item.WoodIssueIn);
+                const finalEndOut = item.DispatchOut || item.PackingOut;
+                if (finalEndOut && item.WoodIssueIn) {
+                    daysWithBuffer = getWorkDaysCount(finalEndOut, item.WoodIssueIn);
                 }
 
                 const isExceeded = (item.InspectionDate && item.FinalQcOut) ? (item.FinalQcOut > item.InspectionDate) : false;
@@ -1485,6 +1461,7 @@ export const ProductionPlanningModal = ({
                     QcDays: qc,
                     FinalQcDays: finalQc,
                     PackingDays: pack,
+                    DispatchDays: dispatch,
                     TotalLeadDays: totalLead,
                     DaysWithBuffer: daysWithBuffer,
                     IsDeadlineExceeded: isExceeded,
@@ -1513,7 +1490,9 @@ export const ProductionPlanningModal = ({
                     FinalQcIn: item.FinalQcIn,
                     FinalQcOut: item.FinalQcOut,
                     PackingIn: item.PackingIn,
-                    PackingOut: item.PackingOut
+                    PackingOut: item.PackingOut,
+                    DispatchIn: item.DispatchIn,
+                    DispatchOut: item.DispatchOut
                 });
             }
 
@@ -1825,12 +1804,12 @@ export const ProductionPlanningModal = ({
                                         <th rowSpan="2" style={{ padding: '4px 6px', border: '1px solid #cbd5e1', textAlign: 'center', width: '50px', minWidth: '50px' }}>{tr("Qty")}</th>
                                         <th rowSpan="2" style={{ padding: '4px 6px', border: '1px solid #cbd5e1', textAlign: 'center', width: '115px', minWidth: '115px' }}>{tr("Insp Date")}</th>
                                         
-                                        {/* Department Days Group (ColSpan 14) */}
-                                        <th colSpan="14" style={{ padding: '4px 6px', border: '1px solid #cbd5e1', textAlign: 'center', backgroundColor: '#e2e8f0', whiteSpace: 'nowrap' }}>{tr("\n                                            Department Lead Times (Days)\n                                        ")}</th>
+                                        {/* Department Days Group (ColSpan 15) */}
+                                        <th colSpan="15" style={{ padding: '4px 6px', border: '1px solid #cbd5e1', textAlign: 'center', backgroundColor: '#e2e8f0', whiteSpace: 'nowrap' }}>{tr("\n                                            Department Lead Times (Days)\n                                        ")}</th>
                                         
                                         <th rowSpan="2" style={{ padding: '4px 6px', border: '1px solid #cbd5e1', textAlign: 'center', width: '55px', minWidth: '55px', backgroundColor: '#f1f5f9' }}>{tr("Total")}</th>
 
-                                        {/* 13 Department Stage Dates (IN & OUT - ColSpan 26) */}
+                                        {/* 14 Department Stage Dates (IN & OUT - ColSpan 28) */}
                                         <th colSpan="2" style={{ padding: '4px 6px', border: '1px solid #cbd5e1', textAlign: 'center', backgroundColor: '#e2e8f0' }}>{tr("Wood Issue")}</th>
                                         <th colSpan="2" style={{ padding: '4px 6px', border: '1px solid #cbd5e1', textAlign: 'center', backgroundColor: '#e2e8f0' }}>{tr("Pre Cutting")}</th>
                                         <th colSpan="2" style={{ padding: '4px 6px', border: '1px solid #cbd5e1', textAlign: 'center', backgroundColor: '#e2e8f0' }}>{tr("Machining")}</th>
@@ -1844,6 +1823,7 @@ export const ProductionPlanningModal = ({
                                         <th colSpan="2" style={{ padding: '4px 6px', border: '1px solid #cbd5e1', textAlign: 'center', backgroundColor: '#e2e8f0' }}>{tr("QC")}</th>
                                         <th colSpan="2" style={{ padding: '4px 6px', border: '1px solid #cbd5e1', textAlign: 'center', backgroundColor: '#e2e8f0' }}>{tr("Final QC")}</th>
                                         <th colSpan="2" style={{ padding: '4px 6px', border: '1px solid #cbd5e1', textAlign: 'center', backgroundColor: '#e2e8f0' }}>{tr("Packing")}</th>
+                                        <th colSpan="2" style={{ padding: '4px 6px', border: '1px solid #cbd5e1', textAlign: 'center', backgroundColor: '#e2e8f0' }}>{tr("Dispatch")}</th>
 
                                         <th rowSpan="2" style={{ padding: '4px 6px', border: '1px solid #cbd5e1', textAlign: 'center', width: '60px', minWidth: '60px', backgroundColor: '#f1f5f9' }}>{tr("Buffer")}</th>
                                         <th rowSpan="2" style={{ padding: '4px 6px', border: '1px solid #cbd5e1', textAlign: 'center', width: '85px', minWidth: '85px', backgroundColor: '#f1f5f9' }}>{tr("Status")}</th>
@@ -1865,8 +1845,11 @@ export const ProductionPlanningModal = ({
                                         <th style={{ padding: '3px 4px', border: '1px solid #cbd5e1', textAlign: 'center', width: '54px', minWidth: '54px' }}>{tr("QC")}</th>
                                         <th style={{ padding: '3px 4px', border: '1px solid #cbd5e1', textAlign: 'center', width: '64px', minWidth: '64px' }}>{tr("FinalQC")}</th>
                                         <th style={{ padding: '3px 4px', border: '1px solid #cbd5e1', textAlign: 'center', width: '54px', minWidth: '54px' }}>{tr("Pack")}</th>
+                                        <th style={{ padding: '3px 4px', border: '1px solid #cbd5e1', textAlign: 'center', width: '62px', minWidth: '62px' }}>{tr("Dispatch")}</th>
 
-                                        {/* 13 Stages IN / OUT Headers (26 cols) */}
+                                        {/* 14 Stages IN / OUT Headers (28 cols) */}
+                                        <th style={{ padding: '3px 4px', border: '1px solid #cbd5e1', textAlign: 'center', width: '115px', minWidth: '115px' }}>{tr("IN")}</th>
+                                        <th style={{ padding: '3px 4px', border: '1px solid #cbd5e1', textAlign: 'center', width: '115px', minWidth: '115px' }}>{tr("OUT")}</th>
                                         <th style={{ padding: '3px 4px', border: '1px solid #cbd5e1', textAlign: 'center', width: '115px', minWidth: '115px' }}>{tr("IN")}</th>
                                         <th style={{ padding: '3px 4px', border: '1px solid #cbd5e1', textAlign: 'center', width: '115px', minWidth: '115px' }}>{tr("OUT")}</th>
                                         <th style={{ padding: '3px 4px', border: '1px solid #cbd5e1', textAlign: 'center', width: '115px', minWidth: '115px' }}>{tr("IN")}</th>
@@ -1899,7 +1882,7 @@ export const ProductionPlanningModal = ({
                                 <tbody>
                                     {filteredItems.length === 0 ? (
                                         <tr>
-                                            <td colSpan="50" style={{ textAlign: 'center', padding: '20px', color: '#64748b' }}>
+                                            <td colSpan="53" style={{ textAlign: 'center', padding: '20px', color: '#64748b' }}>
                                                 {showOnlyProblems ? '🎉 No problem rows found! All items have valid dates.' : 'No items match your filter.'}
                                             </td>
                                         </tr>
@@ -1994,9 +1977,9 @@ export const ProductionPlanningModal = ({
                                                         />
                                                     </td>
 
-                                                    {/* Department Inputs: Wood to Pack (Col Indices 1 to 14) */}
-                                                    {EDITABLE_COLS.slice(1, 15).map((dept, deptIdx) => {
-                                                        const colIdx = deptIdx + 1; // 1 to 14
+                                                    {/* Department Inputs: Wood to Dispatch (Col Indices 1 to 15) */}
+                                                    {EDITABLE_COLS.slice(1, 16).map((dept, deptIdx) => {
+                                                        const colIdx = deptIdx + 1; // 1 to 15
                                                         const colWidth = dept.width || '54px';
                                                         return (
                                                             <td 
@@ -2039,9 +2022,9 @@ export const ProductionPlanningModal = ({
                                                         {item.TotalLeadDays}d
                                                     </td>
 
-                                                    {/* Department Date Inputs (Col Indices 15 to 40) */}
-                                                    {EDITABLE_COLS.slice(15).map((dateCol, dateIdx) => {
-                                                        const colIdx = dateIdx + 15; // 15 to 40
+                                                    {/* Department Date Inputs (Col Indices 16 to 43) */}
+                                                    {EDITABLE_COLS.slice(16).map((dateCol, dateIdx) => {
+                                                        const colIdx = dateIdx + 16; // 16 to 43
                                                         const dateVal = toStandardDateStr(item[dateCol.key]) || '';
                                                         const isLateFinalQc = dateCol.key === 'FinalQcOut' && targetInsp && dateVal && dateVal > targetInsp;
 

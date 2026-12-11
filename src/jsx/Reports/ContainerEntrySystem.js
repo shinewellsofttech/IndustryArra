@@ -22,6 +22,8 @@ import {
 import PageList_ClosingReport from "../Masters/PageList_ClosingReport";
 import { useTranslation } from "react-i18next";
 import { tr } from "../../i18n/phraseTranslator";
+import usePagePermissions from "../../helpers/usePagePermissions";
+import TransferBatchHistoryPanel from "../NewReportingSystem/TransferBatchHistoryPanel";
 
 function ContainerEntrySystem() {
   useTranslation();
@@ -84,6 +86,7 @@ function ContainerEntrySystem() {
 
   // Search state
   const [searchTerm, setSearchTerm] = useState("");
+  const { canEdit: canEditEntry, canDelete: canDeleteEntry } = usePagePermissions("ContainerEntrySystem");
 
   const dispatch = useDispatch();
   const location = useLocation();
@@ -389,7 +392,8 @@ function ContainerEntrySystem() {
       deptName == 'Polish' ? 4 : 
       deptName == 'Fitting' ? 5 : 
       deptName == 'QC' ? 6 : 
-      deptName == 'Packaging' ? 7 : null
+      deptName == 'Packaging' ? 7 : 
+      String(deptName || '').toUpperCase() === 'DISPATCH' ? 15 : null
     );
 
     setSelectedDepartmentId(deptId);
@@ -479,7 +483,8 @@ function ContainerEntrySystem() {
       selectedDepartmentName == 'Polish' ? 4 :
       selectedDepartmentName == 'Fitting' ? 5 :
       selectedDepartmentName == 'QC' ? 6 :
-      selectedDepartmentName == 'Packaging' ? 7 : null
+      selectedDepartmentName == 'Packaging' ? 7 :
+      String(selectedDepartmentName || '').toUpperCase() === 'DISPATCH' ? 15 : null
     );
 
     const orderQty = Number(handoverBalance?.OrderQty ?? departmentStatusData?.Quantity ?? 0);
@@ -577,6 +582,39 @@ function ContainerEntrySystem() {
       setDepartmentStatusLoading(false);
     }
   }, [departmentStatusLoading, selectedDepartmentId, selectedDepartmentName, handoverBalance, departmentStatusData, doneQty, endWipQty, endWipDate, actualQuantity, startDate, endDate, selectedContainer, dispatch]);
+
+  const refreshContainerDeptAndBalance = useCallback(async () => {
+    const authUser = JSON.parse(localStorage.getItem('authUser') || '{}');
+    const uid = authUser?.id || authUser?.UserId || 0;
+    const tok = localStorage.getItem('token') || authUser?.token || 'token';
+    const baseRoot = (API_WEB_URLS.BASE || '').endsWith('/') ? API_WEB_URLS.BASE : `${API_WEB_URLS.BASE}/`;
+
+    if (departmentStatusData?.ContainerLId && selectedDepartmentId) {
+      try {
+        const balRes = await axios.get(
+          `${baseRoot}TransferDataByDepartment/Balance/${uid}/token/${departmentStatusData.ContainerLId}/${selectedDepartmentId}`,
+          { headers: tok ? { Authorization: `Bearer ${tok}` } : {} }
+        );
+        const bal = balRes?.data?.data?.balance || null;
+        setHandoverBalance(bal);
+        setDoneQty(bal?.CurrentEndedQty ?? 0);
+        setEndWipQty(bal?.CurrentWipQty > 0 ? String(bal.CurrentWipQty) : "");
+      } catch {}
+    }
+
+    if (selectedContainer?.Id) {
+      const vformData2 = new FormData();
+      vformData2.append("F_ContainerMaster", selectedContainer.Id);
+      await Fn_GetReport(
+        dispatch,
+        setGridData,
+        "tenderData",
+        "GetContainerDepartmentStatus/0/token",
+        { arguList: { id: 0, formData: vformData2 } },
+        true
+      );
+    }
+  }, [departmentStatusData, selectedDepartmentId, selectedContainer, dispatch]);
 
   function renderDepartmentStatusRectangle(value, dept, item) {
     let color = '';
@@ -894,13 +932,17 @@ function ContainerEntrySystem() {
       );
 
       // Successfully saved, update the date fields in the local MachineSequenceData state
+      const effEnd = (field === 'StartDate' && !value) ? '' : endToSend;
+      if (field === 'StartDate' && !value) {
+        handleMachineSequenceInputChange(seqRow.Id, 'EndDate', '');
+      }
       setState(prevState => {
         const updatedSequence = (prevState.MachineSequenceData || []).map(item => {
           if (item.Id === seqRow.Id) {
             return {
               ...item,
-              StartDate: startToSend,
-              EndDate: endToSend
+              StartDate: startToSend || null,
+              EndDate: effEnd || null
             };
           }
           return item;
@@ -910,6 +952,7 @@ function ContainerEntrySystem() {
           MachineSequenceData: updatedSequence
         };
       });
+      toast.success(value ? tr("Date updated!") : tr("Date cleared!"));
     } catch (error) {
       console.error("Error updating machine sequence date:", error);
       // Revert the local edit
@@ -917,6 +960,36 @@ function ContainerEntrySystem() {
       handleMachineSequenceInputChange(seqRow.Id, field, toDatetimeLocal(previousValue));
     }
   }, [dispatch, navigate, state.id, machineSequenceEdits]);
+
+  const handleClearAllContainerSequence = useCallback(async () => {
+    const seqRows = state.MachineSequenceData || [];
+    if (seqRows.length === 0) return;
+    if (!window.confirm(tr("Clear all Start & End dates for this machine sequence?"))) return;
+    const user = JSON.parse(localStorage.getItem('authUser') || '{}');
+    setMachineSequenceLoading(true);
+    try {
+      for (const row of seqRows) {
+        const fd = new FormData();
+        fd.append('Id', row.Id);
+        fd.append('UserId', user?.id || 0);
+        fd.append('StartDate', '');
+        fd.append('EndDate', '');
+        await Fn_AddEditData(dispatch, () => {}, { arguList: { id: state.id, formData: fd } }, 'TransferL/0/token', true, 'Id', navigate, '#');
+        handleMachineSequenceInputChange(row.Id, 'StartDate', '');
+        handleMachineSequenceInputChange(row.Id, 'EndDate', '');
+      }
+      setState(prev => ({
+        ...prev,
+        MachineSequenceData: (prev.MachineSequenceData || []).map(r => ({ ...r, StartDate: null, EndDate: null }))
+      }));
+      toast.success(tr("All sequence dates cleared!"));
+      await reloadComponentsDepartmentModal();
+    } catch (error) {
+      toast.error(tr("Failed to clear sequence dates."));
+    } finally {
+      setMachineSequenceLoading(false);
+    }
+  }, [state.MachineSequenceData, state.id, dispatch, navigate, reloadComponentsDepartmentModal]);
 
   // Filter components based on search term
   const getFilteredComponents = () => {
@@ -1884,6 +1957,35 @@ function ContainerEntrySystem() {
                   >{tr("\n                    Complete / End Running WIP\n                  ")}</Button>
                 </div>
               )}
+
+              {(() => {
+                let containerBatches = [];
+                try {
+                  if (handoverBalance?.OpenBatchesJson) containerBatches = JSON.parse(handoverBalance.OpenBatchesJson);
+                } catch {
+                  containerBatches = [];
+                }
+                const authU = JSON.parse(localStorage.getItem('authUser') || '{}');
+                const uid = authU?.id || authU?.UserId || 0;
+                const tok = localStorage.getItem('token') || authU?.token || '';
+                const bRoot = (API_WEB_URLS.BASE || '').endsWith('/') ? API_WEB_URLS.BASE : `${API_WEB_URLS.BASE}/`;
+                return (
+                  <TransferBatchHistoryPanel
+                    batches={containerBatches}
+                    departmentId={selectedDepartmentId}
+                    departmentName={selectedDepartmentName}
+                    containerMasterId={selectedContainer?.Id || 0}
+                    containerMasterLId={departmentStatusData?.ContainerLId}
+                    orderQty={orderQty}
+                    canEdit={canEditEntry}
+                    canDelete={canDeleteEntry}
+                    baseRoot={bRoot}
+                    authUserId={uid}
+                    getAuthHeaders={() => (tok ? { headers: { Authorization: `Bearer ${tok}` } } : {})}
+                    onChanged={refreshContainerDeptAndBalance}
+                  />
+                );
+              })()}
             </div>
             );
           })()}
@@ -2315,6 +2417,11 @@ function ContainerEntrySystem() {
           )}
         </ModalBody>
         <ModalFooter>
+          {(state.MachineSequenceData || []).length > 0 && canEditEntry && (
+            <Button color="danger" outline onClick={handleClearAllContainerSequence} disabled={machineSequenceLoading}>
+              {tr("Clear All Dates")}
+            </Button>
+          )}
           <Button color="secondary" onClick={toggleMachineSequenceModal}>{tr("Close")}</Button>
         </ModalFooter>
       </Modal>

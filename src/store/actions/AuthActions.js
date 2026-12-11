@@ -103,12 +103,7 @@ export function loginAction(email, password, navigate) {
                          // Save to localStorage
                          localStorage.setItem('authUser', JSON.stringify(userData));
                          
-                         // Run logout timer
-                         runLogoutTimer(
-                             dispatch,
-                             userData.expiresIn * 1000,
-                             navigate
-                         );
+                         // Auto-logout timer removed: user stays logged in until they log out (or the JWT expires).
                          
                          // Dispatch login success
                          dispatch(loginConfirmedAction(userData));
@@ -134,7 +129,6 @@ export function loginAction(email, password, navigate) {
                              permissions: []
                          };
                          localStorage.setItem('authUser', JSON.stringify(userData));
-                         runLogoutTimer(dispatch, userData.expiresIn * 1000, navigate);
                         dispatch(loginConfirmedAction(userData));
                         navigate('/dashboard');
                     });
